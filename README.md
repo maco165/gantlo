@@ -1,6 +1,6 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/banner.png">
-  <img alt="gantlo: API と HTTP の基礎。HTTP・DNS・TLS・REST・OAuth を、問題を解いて学ぶ。計画はガントチャートで、進捗はブラウザの中だけに" src="docs/images/banner.png">
+  <img alt="gantlo: API・HTTP とテスト設計。HTTP・DNS・TLS・REST・OAuth と、テスト設計を、問題を解いて学ぶ。計画はガントチャートで、進捗はブラウザの中だけに" src="docs/images/banner.png">
 </picture>
 
 **gantlo** は、API と HTTP の基礎と、ソフトウェアのテスト設計を、問題を解きながら学ぶ無料のサイトです。
@@ -29,6 +29,16 @@
     <td>ホーム</td>
     <td>計画</td>
     <td>コマンドの穴埋め</td>
+  </tr>
+  <tr>
+    <td width="33%"><img alt="テスト設計の数値入力: よくある誤答の 400 と、違う理由" src="docs/images/number-phone.png"></td>
+    <td width="33%"><img alt="テスト設計の記述: 模範解答と、観点のチェック" src="docs/images/free-phone.png"></td>
+    <td width="33%"></td>
+  </tr>
+  <tr>
+    <td>数値入力 (テスト設計)</td>
+    <td>記述と自己採点 (テスト設計)</td>
+    <td></td>
   </tr>
 </table>
 
