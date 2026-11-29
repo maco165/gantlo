@@ -44,6 +44,9 @@ export const ANSWER_WRONG_MEDIA_TYPE: Status = {
   ja: 'メディアタイプが違います。不正解として明日の復習に入ります',
 };
 
+/** 数値入力で、整数として読めない答え (採点しない。打ち直してもらう) */
+export const NUMBER_INVALID: Status = { code: 422, reason: 'Unprocessable Content', ja: '整数として読めません。数字だけで入れ直してください' };
+
 /** 実習を終えた (採点はしない) */
 /** 数値入力で、整数として読めない答え (採点しない。打ち直してもらう) */
 export const NUMBER_INVALID: Status = { code: 422, reason: 'Unprocessable Content', ja: '整数として読めません。数字だけで入れ直してください' };

@@ -75,7 +75,7 @@ describe('数値入力', () => {
 
   it('よくある誤答は 400 と、その答えが違う理由を出し、不正解として記録する', async () => {
     await start();
-    await type('input', '6');
+    await type('input', '8');
     await click(button('POST 答えを送る'));
     expect(text()).toContain('400');
     expect(host.querySelector('[data-testid="wrong-note"]')?.textContent).toContain('3 値の境界値分析の数です');
@@ -104,6 +104,8 @@ describe('記述と自己採点', () => {
     await type('textarea', '正しい組でログインできる');
     await click(button('GET 模範解答を見る'));
     expect(host.querySelector('[data-testid="free-model"]')?.textContent).toContain('締め出される');
+    // 模範解答を見たあとは、自分の答えを書き直せない
+    expect((host.querySelector('textarea') as HTMLTextAreaElement).readOnly).toBe(true);
     expect(host.querySelectorAll('input[type="checkbox"]').length).toBe(lesson.questions[1].kind === 'free' ? lesson.questions[1].checklist.length : -1);
     expect(text()).toContain('必須');
   });
@@ -132,5 +134,18 @@ describe('記述と自己採点', () => {
     expect(text()).toContain('200');
     expect(host.querySelector('[data-testid="free-missing"]')).toBeNull();
     expect(latest.answers['spring-l99-q2']).toMatchObject({ right: 1, wrong: 0 });
+  });
+
+  it('長い自分の答えは、絵文字の境で割らずに頭の 300 字だけ AI に聞く文に入れ、模範解答は残る', async () => {
+    await toFree();
+    await type('textarea', 'あ'.repeat(299) + '😀' + 'ゑ'.repeat(500));
+    await click(button('GET 模範解答を見る'));
+    await click(button('POST 自己採点を送る'));
+    expect(text()).toContain('400');
+    const href = (host.querySelector('a[href*="claude.ai"]') as HTMLAnchorElement).href;
+    const q = new URL(href).searchParams.get('q') ?? '';
+    expect(q).toContain('あ'.repeat(299) + '😀');
+    expect(q).not.toContain('ゑ');
+    expect(q).toContain('正しい組でログインできること');
   });
 });

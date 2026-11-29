@@ -1951,6 +1951,14 @@ code {
   overflow-wrap: anywhere;
 }
 
+/* ハンドブックの本文の中の用語集の語。本文の文字の色のまま、点線の下線で語だと分かるようにする */
+.hb-term {
+  color: inherit;
+  text-decoration-line: underline;
+  text-decoration-style: dotted;
+  text-underline-offset: 0.2em;
+}
+
 /* 記述と自己採点: 読む仕様と模範解答の枠 (穴埋めのコードの枠と同じ線と地の色) */
 .free-spec,
 .free-model {

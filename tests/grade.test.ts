@@ -136,6 +136,7 @@ describe('parseIntegerInput と gradeNumber (数値入力)', () => {
     expect(parseIntegerInput(' ４ ')).toBe(4);
     expect(parseIntegerInput('-3')).toBe(-3);
     expect(parseIntegerInput('－３')).toBe(-3);
+    expect(parseIntegerInput('−3')).toBe(-3); // U+2212 (数学の負の符号)
     for (const bad of ['', ' ', '4.0', '4個', 'four', '1e3', '0x4', '1 2']) expect(parseIntegerInput(bad), bad).toBeNull();
   });
 
