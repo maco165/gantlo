@@ -1,4 +1,5 @@
 // ハンドブック: 規格ごとに、curl の実例と出力で流れを説明する読み物。データの正本は src/content/handbook/
+import type { CourseId } from './route';
 // (目録 topics.json と、項目ごとの本文 sections/<id>.json)。
 // 様式は docs/content-format.md、検査は scripts/check-content.mjs (npm run check:content)。
 
@@ -30,8 +31,10 @@ export type HandbookSection = {
 export type HandbookTopicMeta = {
   /** 英小文字・数字・- 。道 /handbook/<id>/ に使う */
   id: string;
-  /** 扱う規格 (用語集の 11 の規格の語の id) */
-  standard: string;
+  /** 扱う規格 (用語集の 11 の規格の語の id)。規格の無い題材は書かず、course を書く */
+  standard?: string;
+  /** 規格の無い題材 (テスト設計など) が扱うコース。standard とどちらか一方 */
+  course?: CourseId;
   title: string;
   /** 一覧と検索の説明に使う短い要約 */
   summary: string;

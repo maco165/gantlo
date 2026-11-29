@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -361,9 +361,11 @@ describe('check-content のハンドブック', { timeout: 30_000 }, () => {
   const REAL = join(__dirname, '../src/content/handbook');
   const glossary = JSON.parse(readFileSync(join(__dirname, '../src/content/glossary.json'), 'utf8')).terms as { id: string; standard?: number }[];
   const opts = {
-    lessonIds: ['main-w1-l1', 'main-w1-l3', 'main-w1-l5', 'tech-history-l6'],
+    // 本物の問題データのレッスンの id (項目の lessons が実在するかを見るため)
+    lessonIds: readdirSync(join(__dirname, '../src/content/courses')).flatMap((c) => readdirSync(join(__dirname, '../src/content/courses', c)).filter((f) => f.endsWith('.json')).flatMap((f) => JSON.parse(readFileSync(join(__dirname, '../src/content/courses', c, f), 'utf8')).lessons.map((l: { id: string }) => l.id))),
     termIds: glossary.map((t) => t.id),
     standardIds: glossary.filter((t) => t.standard !== undefined).map((t) => t.id),
+    courseIds: COURSES.map((c) => c.id),
   };
   /** 本物の写しを置き、目録 (topics) と http の本文 (sections) を変える */
   function copy(fn: (topics: any, sections: any) => void = () => {}): string {
@@ -373,6 +375,8 @@ describe('check-content のハンドブック', { timeout: 30_000 }, () => {
     const dir = mkdtempSync(join(tmpdir(), 'gantlo-handbook-'));
     mkdirSync(join(dir, 'sections'));
     writeFileSync(join(dir, 'topics.json'), JSON.stringify(topics));
+    // http のほかの項目の本文はそのまま写す (目録と本文の 1 対 1 を崩さない)
+    for (const t of topics.topics) if (t.id !== 'http' && existsSync(join(REAL, `sections/${t.id}.json`))) copyFileSync(join(REAL, `sections/${t.id}.json`), join(dir, `sections/${t.id}.json`));
     writeFileSync(join(dir, 'sections/http.json'), JSON.stringify(sections));
     return dir;
   }
@@ -397,6 +401,9 @@ describe('check-content のハンドブック', { timeout: 30_000 }, () => {
       ['知らない欄', (_, s) => (s.sections[0].Sources = []), /知らない欄 Sources/],
       ['目録の知らない最上位の欄', (t) => (t.extra = 1), /知らない欄 extra/],
       ['知らない規格', (t) => (t.topics[0].standard = 'no-such'), /規格の語にありません/],
+      ['規格もコースも無い', (t) => delete t.topics[0].standard, /どちらか一方を書きます/],
+      ['規格とコースの両方', (t) => (t.topics[0].course = 'test-basics'), /どちらか一方を書きます/],
+      ['知らないコース', (t) => { delete t.topics[0].standard; t.topics[0].course = 'no-such'; }, /コースの id にありません/],
       ['知らないレッスン', (t) => t.topics[0].lessons.push('no-such'), /問題データにありません/],
       ['知らない用語', (t) => t.topics[0].terms.push('no-such'), /用語集にありません/],
       ['用語が重なる', (t) => t.topics[0].terms.push(t.topics[0].terms[0]), /同じ語が重なっています/],
