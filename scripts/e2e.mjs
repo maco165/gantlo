@@ -198,7 +198,7 @@ function secretsOf(q) {
     for (const c of q.choices) if (c.why) out.push(c.why);
   }
   if (q.kind === 'lab') out.push(q.expected);
-  if (q.kind === 'number') for (const w of q.wrong) out.push(w.why);
+  if (q.kind === 'number') out.push(`${q.answer}${q.unit ?? ''}`, ...q.wrong.map((w) => w.why));
   if (q.kind === 'free') out.push(q.modelAnswer, ...q.checklist.map((c) => c.text));
   // 並べ替えの項目の文は必ず出るので、正しい順に並んだ形で入っていないかを見る
   if (q.kind === 'order') out.push(q.answer.map((id) => `- ${q.items.find((it) => it.id === id).text}`).join('\n'));
@@ -539,7 +539,11 @@ async function run(browser, name, width, height) {
     await page.goto(`${BASE}lesson/${extra.id}/`);
     await startLesson(page);
     const e1 = await walk(page, extra, () => 'right', {
-      before: async (q) => (q.kind === 'lab' && once('lab-ui') ? await finishLabChecked(page, q, tag, width, phone) : false),
+      before: async (q, i) => {
+        // 数値入力と記述も、答える前の AI のリンクに正解・模範解答・観点が入っていないかを見る
+        if (q.kind === 'number' || q.kind === 'free') await checkNoLeak(page, q, `${tag} ${extra.id} ${i + 1} 問目`);
+        return q.kind === 'lab' && once('lab-ui') ? await finishLabChecked(page, q, tag, width, phone) : false;
+      },
       after: async (q) => {
         const caseInsensitive = (q.kind === 'command' || q.kind === 'http') && rightInputs(q).some((v, k) => v !== q.blanks[k].answers[0]);
         if (caseInsensitive) seen.add('case');
@@ -548,6 +552,27 @@ async function run(browser, name, width, height) {
     const wantE = expectedScore(extra.questions, e1.outcomes);
     const { parsed } = await resultJson(e1.r);
     check(JSON.stringify(parsed) === JSON.stringify({ lesson: extra.id, ...wantE }), `${tag} ${extra.id} を全部正しく答えると、結果の JSON が全問正解 (${JSON.stringify(parsed)})`);
+    // 数値入力と記述: 2 周目で数値入力はよくある誤答を、記述は観点に印を付けずに送り、400 と説明 (誤答の理由・欠けた観点) を見る
+    if (extra.questions.some((q) => q.kind === 'number' || q.kind === 'free')) {
+      await page.getByRole('button', { name: 'もう一度解く' }).click();
+      const nf = await walk(page, extra, (q) => (q.kind === 'number' || q.kind === 'free' ? 'wrong' : 'right'), {
+        after: async (q, i, mode, res) => {
+          if (mode !== 'wrong') return;
+          const bad = await res.getByText('Bad Request').isVisible();
+          if (q.kind === 'number') {
+            seen.add('number-400');
+            check(bad && (await page.getByTestId('wrong-note').innerText()).includes(q.wrong[0].why), `${tag} ${extra.id} ${i + 1} 問目: 数値入力のよくある誤答は 400 と、その答えが違う理由`);
+          } else {
+            seen.add('free-400');
+            const missing = await page.getByTestId('free-missing').innerText();
+            check(bad && q.checklist.filter((c) => c.required).every((c) => missing.includes(c.text)), `${tag} ${extra.id} ${i + 1} 問目: 記述で印を付けずに送ると 400 と、入っていなかった必須の観点`);
+          }
+          await noHorizontalOverflow(page, width, `${tag} ${extra.id} ${i + 1} 問目の 400`);
+        },
+      });
+      const nfCodes = await page.locator('.result__code').allInnerTexts();
+      check(nfCodes.join(',') === nf.codes.join(','), `${tag} ${extra.id} の完了画面の一覧は答えの画面と同じコード (${nfCodes.join(',')} = ${nf.codes.join(',')})`);
+    }
     if (!extra.questions.some(hasMediaBlank)) continue;
     await page.getByRole('button', { name: 'もう一度解く' }).click();
     let mediaDone = false;
@@ -563,7 +588,7 @@ async function run(browser, name, width, height) {
     check(listCodes.join(',') === e2.codes.join(','), `${tag} 完了画面の一覧は答えの画面と同じコード (メディアタイプの誤り 415 を含む) (${listCodes.join(',')} = ${e2.codes.join(',')})`);
   }
   check(seen.has('case'), `${tag} ヘッダー名とメディアタイプは、大文字と小文字を変えて入れても正解になる`);
-  const must = ['fill-ui', 'fill-200', '400', 'choice-200', '409', 'lab-ui', 'case', '415'];
+  const must = ['fill-ui', 'fill-200', '400', 'choice-200', '409', 'lab-ui', 'case', '415', 'number-400', 'free-400'];
   check(
     must.every((k) => seen.has(k)),
     `${tag} 種類ごとの検査を全部行った (無いもの: ${must.filter((k) => !seen.has(k)).join(',') || 'なし'}; ${[lesson.id, ...extraLessons.map((l) => l.id)].join(',')})`,

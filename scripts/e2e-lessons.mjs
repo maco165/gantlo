@@ -170,7 +170,7 @@ const KINDS = ['command', 'http', 'order', 'choice', 'lab', 'number', 'free'];
 export const isPlainFill = (q) => (q.kind === 'command' || q.kind === 'http') && !hasMediaBlank(q);
 
 /**
- * 通しで解くレッスン。並べ替え・4 択・メディアタイプの無い穴埋めを持つものから、5 種類のうち多くを持つものを選ぶ
+ * 通しで解くレッスン。並べ替え・4 択・メディアタイプの無い穴埋めを持つものから、7 種類のうち多くを持つものを選ぶ
  * (同じ数ならデータの順で先のもの)
  */
 export function pickWalkLesson(lessons) {
