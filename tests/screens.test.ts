@@ -214,7 +214,7 @@ describe('コースの画面 (B-024)', () => {
     return { h1: doc.querySelector('h1')?.textContent, h2: [...doc.querySelectorAll('h2')].map((h) => h.textContent), links: [...doc.querySelectorAll('ol:not(nav ol) a')].map((a) => a.getAttribute('href')) };
   };
 
-  it('5 コースとも、見出し (h1・h2) とレッスンの並びが書き出す HTML と同じで、空の記録では 202 と 1 つ目が次', async () => {
+  it('全コースとも、見出し (h1・h2) とレッスンの並びが書き出す HTML と同じで、空の記録では 202 と 1 つ目が次', async () => {
     for (const c of COURSES) {
       await act(async () => root.render(createElement(CourseScreen, { course: c.id, progress: emptyProgress() })));
       const pre = prerendered(c.id);

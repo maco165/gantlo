@@ -81,7 +81,7 @@ export async function runProgressAndGlossary(browser, { base, check, noHorizonta
     check((await page.title()).startsWith('進捗'), `${tag} ページの題が「進捗」で始まる`);
     check((await stat('accuracy')) === '—' && (await stat('week-xp')) === '0', `${tag} 空の記録では正答率 — と 7 日の XP 0`);
     check((await page.locator('.xp7__col').count()) === 7, `${tag} この 7 日の XP は 7 本の棒`);
-    check((await page.locator('.prog__table tbody tr').count()) === 5, `${tag} コースごとの進み具合は 5 コースの行`);
+    check((await page.locator('.prog__table tbody tr').count()) === 8, `${tag} コースごとの進み具合は 8 コースの行`);
     check((await page.locator('.wf__row[data-learned="false"]').count()) === 8, `${tag} 旅の 8 段がすべて未学習`);
     check((await code()) === '202', `${tag} 空の記録では 202`);
     await noHorizontalOverflow(page, width, `${tag} 進捗 (空)`);

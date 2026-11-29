@@ -8,7 +8,7 @@ export const XP_PER_LAB = 10;
 
 const COURSES_DIR = new URL('../src/content/courses/', import.meta.url);
 // 本編 → 追加のコース (src/lib/route.ts の COURSES と同じ順)。計画が無いときのホームの順
-export const COURSE_ORDER = ['main', 'spring', 'tech-history', 'mgmt-history', 'security'];
+export const COURSE_ORDER = ['main', 'spring', 'tech-history', 'mgmt-history', 'security', 'test-basics', 'test-techniques', 'test-practice'];
 
 /** 問題データを、ホームと同じ順 (コースの順 → ファイル名の順 → ファイルの中の順) に読む */
 export function loadLessons() {
@@ -142,6 +142,16 @@ export async function answer(page, q, mode = 'right') {
   } else if (q.kind === 'lab') {
     for (const box of await page.getByRole('checkbox').all()) await box.check();
     await page.getByRole('button', { name: 'POST 実習を終える' }).click();
+  } else if (q.kind === 'number') {
+    // 不正解はよくある誤答の 1 つ目 (違う理由が出る)
+    await page.getByRole('textbox', { name: '答え (整数)' }).fill(String(mode === 'right' ? q.answer : q.wrong[0].answer));
+    await send();
+  } else if (q.kind === 'free') {
+    // 書いて模範解答を開き、正解なら必須の観点だけに印を付ける (任意の観点は正誤に関わらない)。不正解なら印を付けない
+    await page.getByRole('textbox', { name: '自分の答え' }).fill('e2e で書いた答え');
+    await page.getByRole('button', { name: 'GET 模範解答を見る' }).click();
+    if (mode === 'right') for (const c of q.checklist.filter((x) => x.required)) await page.getByRole('checkbox', { name: c.text }).check();
+    await page.getByRole('button', { name: 'POST 自己採点を送る' }).click();
   }
   await page.locator('section.response[data-status]').first().waitFor();
 }
@@ -155,7 +165,7 @@ export function expectedOutcome(q, mode) {
   return { code: 400, outcome: 'wrong' };
 }
 
-const KINDS = ['command', 'http', 'order', 'choice', 'lab'];
+const KINDS = ['command', 'http', 'order', 'choice', 'lab', 'number', 'free'];
 /** 不正解の 400 を確かめるのに使える穴埋め (メディアタイプの空欄が無いもの) */
 export const isPlainFill = (q) => (q.kind === 'command' || q.kind === 'http') && !hasMediaBlank(q);
 

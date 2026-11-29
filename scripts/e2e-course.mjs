@@ -1,6 +1,6 @@
 // コースの画面 (/gantlo/course/<id>/) の通しの検査 (B-024)。scripts/e2e.mjs (npm run e2e) から呼ぶ。
 // スマホ (390 幅) と PC (1280 幅) のそれぞれで次を確かめる。コースのレッスンと順は問題データから読む (中身を決め打ちしない):
-//   1. 5 コースの /gantlo/course/<id>/ を直に開くと HTTP の 200 で、見出しが題 (<title> の頭) と同じ、
+//   1. 全コースの /gantlo/course/<id>/ を直に開くと HTTP の 200 で、見出しが題 (<title> の頭) と同じ、
 //      Network の表にそのコースのレッスンがデータの順にそろい、空の記録では GET /course/<id> の 202 (レッスンが無ければ 204)
 //   2. 2 つ以上のレッスンを持つコースで、1 つ目を済ませると 1 行目が「200 完了」、2 行目が「次」で、206 と
 //      次のレッスンのボタン (GET /lesson/<2 つ目>) が出る。ボタンでレッスンが開き、表の行のリンクでも開く
@@ -51,7 +51,7 @@ export async function runCourse(browser, { base, check, noHorizontalOverflow }) 
       await page.evaluate((p) => localStorage.setItem('gantlo.v1', JSON.stringify(p)), progressWith(ids));
     };
 
-    // 1. 5 コースを空の記録で開く
+    // 1. 全コースを空の記録で開く
     for (const c of COURSE_ORDER) {
       const own = byCourse.get(c);
       const res = await page.goto(`${base}course/${c}/`);

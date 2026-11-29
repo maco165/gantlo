@@ -91,6 +91,9 @@ const extraLessons = coverLessons(LESSONS, {
   ...(lesson.questions.some(hasMediaBlank) ? {} : { メディアタイプの空欄: (l) => l.questions.some(hasMediaBlank) }),
   ...(caseBlank(lesson) ? {} : { 大文字と小文字を区別しない空欄: caseBlank }),
   ...(hasKind(lesson, 'lab') ? {} : { 実習: (l) => hasKind(l, 'lab') }),
+  // テスト設計のコースの 2 種類 (数値入力と記述+自己採点) も、2 つの幅で通しで解く
+  ...(hasKind(lesson, 'number') ? {} : { 数値入力: (l) => hasKind(l, 'number') }),
+  ...(hasKind(lesson, 'free') ? {} : { 記述: (l) => hasKind(l, 'free') }),
 });
 
 let failures = 0;
@@ -195,6 +198,8 @@ function secretsOf(q) {
     for (const c of q.choices) if (c.why) out.push(c.why);
   }
   if (q.kind === 'lab') out.push(q.expected);
+  if (q.kind === 'number') for (const w of q.wrong) out.push(w.why);
+  if (q.kind === 'free') out.push(q.modelAnswer, ...q.checklist.map((c) => c.text));
   // 並べ替えの項目の文は必ず出るので、正しい順に並んだ形で入っていないかを見る
   if (q.kind === 'order') out.push(q.answer.map((id) => `- ${q.items.find((it) => it.id === id).text}`).join('\n'));
   return out;
