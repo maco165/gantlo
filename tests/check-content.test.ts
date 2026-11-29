@@ -474,6 +474,7 @@ describe('書き出す HTML の問題の本文 (number と free)', () => {
     const nh = questionHtml(n);
     expect(nh).toContain('18 ≦ 年齢 ≦ 65');
     expect(nh).not.toContain('3 値の境界値分析の数です');
+    expect(nh).not.toContain(`${n.answer}${n.unit}`);
     const fh = questionHtml(f);
     expect(fh).toContain('仕様: メールアドレスとパスワードでログインする');
     expect(fh).toContain('画面の項目: メール・パスワード');
