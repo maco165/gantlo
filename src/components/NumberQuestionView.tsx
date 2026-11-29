@@ -9,7 +9,7 @@ import { NUMBER_INVALID, RETRY_AFTER_SECONDS, choiceStatus, type Status } from '
 import AnswerResponse, { sourceHeaders } from './AnswerResponse';
 import AskAi from './AskAi';
 import ReportIssue from './ReportIssue';
-import { ActionArea, EXAM_SUBMIT_LABEL, PrimaryAction, QuestionHead } from './QuestionFrame';
+import { ActionArea, PrimaryAction, QuestionHead } from './QuestionFrame';
 import { KIND_LABELS } from '../lib/questionKind';
 
 /** 数値入力。整数 1 つを答える。整数として読めない答えは採点せず 422 を出して打ち直してもらう */
@@ -20,7 +20,6 @@ export default function NumberQuestionView({
   onChecked,
   nextLabel,
   onNext,
-  isExam = false,
 }: {
   question: NumberQuestion;
   head: string;
@@ -28,8 +27,6 @@ export default function NumberQuestionView({
   onChecked: (correct: boolean, status: Status) => void;
   nextLabel: string;
   onNext: () => void;
-  /** 模擬試験の時は true: 答えを送っても正誤を見せず (onChecked だけ呼ぶ)、AI に聞くリンクも出さない */
-  isExam?: boolean;
 }) {
   const [value, setValue] = useState('');
   const [result, setResult] = useState<{ correct: boolean; wrong?: WrongNumber } | null>(null);
@@ -45,10 +42,6 @@ export default function NumberQuestionView({
       return;
     }
     setInvalid(false);
-    if (isExam) {
-      onChecked(r.correct, choiceStatus(r.correct));
-      return;
-    }
     setResult(r);
     onChecked(r.correct, choiceStatus(r.correct));
   };
@@ -89,8 +82,8 @@ export default function NumberQuestionView({
       <ActionArea>
         {!checked ? (
           <>
-            <PrimaryAction label={isExam ? EXAM_SUBMIT_LABEL : 'POST 答えを送る'} onClick={check} isDisabled={value.trim() === ''} />
-            {!isExam && <AskAi question={question} />}
+            <PrimaryAction label="POST 答えを送る" onClick={check} isDisabled={value.trim() === ''} />
+            <AskAi question={question} />
           </>
         ) : (
           <>

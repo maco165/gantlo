@@ -104,6 +104,8 @@ describe('記述と自己採点', () => {
     await type('textarea', '正しい組でログインできる');
     await click(button('GET 模範解答を見る'));
     expect(host.querySelector('[data-testid="free-model"]')?.textContent).toContain('締め出される');
+    // 模範解答を見たあとは、自分の答えを書き直せない
+    expect((host.querySelector('textarea') as HTMLTextAreaElement).readOnly).toBe(true);
     expect(host.querySelectorAll('input[type="checkbox"]').length).toBe(lesson.questions[1].kind === 'free' ? lesson.questions[1].checklist.length : -1);
     expect(text()).toContain('必須');
   });

@@ -448,6 +448,7 @@ describe('check-content: number と free', { timeout: 30_000 }, () => {
       ['f-required-str', 'spring-l99-q2', (d) => (q(d, 1).checklist[0].required = 'yes'), /required は true か false/],
       ['f-unknown', 'spring-l99-q2', (d) => (q(d, 1).checklist[0].weight = 2), /知らない欄 \(checklist\[0\]\.weight\)/],
       ['n-wrong-many', 'spring-l99-q1', (d) => q(d, 0).wrong.push({ answer: 1, why: 'a' }, { answer: 3, why: 'b' }, { answer: 5, why: 'c' }), /よくある誤答 \(wrong\) を 2〜4 個書きます \(5 個\)/],
+      ['n-too-big', 'spring-l99-q1', (d) => (q(d, 0).answer = 1_000_000_000), /999999999 以下の整数にします/],
       ['n-wrong-float', 'spring-l99-q1', (d) => (q(d, 0).wrong[0].answer = 2.5), /wrong\[0\] は answer \(誤答の整数\)/],
       ['n-why-3', 'spring-l99-q1', (d) => (q(d, 0).wrong[0].why = '一。二。三。'), /wrong\[0\]\.why は 2 文まで/],
       ['n-unit-empty', 'spring-l99-q1', (d) => (q(d, 0).unit = ''), /unit は空でない文字列/],

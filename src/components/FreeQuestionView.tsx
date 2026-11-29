@@ -17,6 +17,9 @@ import { KIND_LABELS } from '../lib/questionKind';
  * 記述と自己採点。仕様を読んで書き (write)、模範解答を見て観点に印を付け (check)、送ると採点する (done)。
  * 必須の観点を全部チェックしたら正解で、記録と復習は 4 択と同じに入る。書いた文はどこにも残さない
  */
+/** AI に聞く文に入れる、自分の答えの字数の上限 */
+export const FREE_PICKED_MAX = 300;
+
 export default function FreeQuestionView({
   question,
   head,
@@ -134,7 +137,8 @@ export default function FreeQuestionView({
               <Text>{question.explanation}</Text>
             </AnswerResponse>
             <PrimaryAction label={nextLabel} onClick={onNext} />
-            <AskAi question={question} answered={{ picked: text.trim(), correct: result.correct }} />
+            {/* 書いた文が長いと AI に聞く文の模範解答と依頼が 1500 字で切れるので、自分の答えは頭の 300 字だけ渡す */}
+            <AskAi question={question} answered={{ picked: text.trim().slice(0, FREE_PICKED_MAX), correct: result.correct }} />
             <ReportIssue questionId={question.id} />
           </>
         )}
