@@ -2,7 +2,7 @@
   "name": "gantlo",
   "version": "0.1.0",
   "private": true,
-  "description": "gantlo: API と HTTP の基礎を、問題を解きながら学ぶ学習サイト。ガントチャートで計画し、進捗はブラウザに残す。",
+  "description": "gantlo: API と HTTP の基礎とテスト設計を、問題を解きながら学ぶ学習サイト。ガントチャートで計画し、進捗はブラウザに残す。",
   "license": "MIT",
   "type": "module",
   "scripts": {

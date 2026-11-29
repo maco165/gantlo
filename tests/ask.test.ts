@@ -131,3 +131,11 @@ describe('AI に聞く文の長さ (コードポイントで数える)', () => {
     expect(() => aiLinks(text)).not.toThrow();
   });
 });
+
+describe('AI に聞く文の書き出し', () => {
+  it('テスト設計のコースの問題はテスト設計を、ほかは API と HTTP の基礎を勉強していると書く', () => {
+    const base: Question = { id: 'main-w1-l1-q1', kind: 'choice', prompt: 'p', choices: [{ id: 'a', text: 'A' }, { id: 'b', text: 'B' }, { id: 'c', text: 'C' }, { id: 'd', text: 'D' }], answer: 'a', explanation: 'e', sources: ['https://example.com/'] };
+    expect(questionText(base).split('\n')[0]).toBe('API と HTTP の基礎を勉強しています。次の問題について日本語で教えてください。');
+    expect(questionText({ ...base, id: 'test-basics-l1-q1' }).split('\n')[0]).toBe('ソフトウェアのテスト設計を勉強しています。次の問題について日本語で教えてください。');
+  });
+});

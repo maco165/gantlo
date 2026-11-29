@@ -175,7 +175,7 @@ export function studyPlanIcs({ time, days, now, timeZone = Intl.DateTimeFormat()
     'DURATION:PT15M',
     rrule,
     `SUMMARY:${escapeText('gantlo で学ぶ')}`,
-    `DESCRIPTION:${escapeText(`API と HTTP の基礎を 1 レッスン学ぶ時間です。${url}`)}`,
+    `DESCRIPTION:${escapeText(`gantlo で 1 レッスン学ぶ時間です。${url}`)}`,
     `URL:${url}`,
     'BEGIN:VALARM',
     'ACTION:DISPLAY',

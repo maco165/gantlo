@@ -20,6 +20,9 @@ node scripts/check-content.mjs <ファイル>   # 1 つだけ
 | 技術の歴史 | `courses/tech-history/` | 同上 |
 | 管理の歴史 | `courses/mgmt-history/` | 同上 |
 | セキュリティ | `courses/security/` | 同上 |
+| テスト設計 初級 | `courses/test-basics/` | 同上 |
+| テスト設計 中級 | `courses/test-techniques/` | 同上 |
+| テスト設計 応用 | `courses/test-practice/` | 同上 |
 
 コースの id の正本は `src/lib/route.ts` の `COURSES` です。レッスンはコースの順、ファイル名の順、ファイルの中の順に並びます。
 
