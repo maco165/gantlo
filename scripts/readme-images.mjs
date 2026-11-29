@@ -31,6 +31,9 @@ const lessonById = (id) => {
 /** 穴埋めの不正解 (400) を撮るレッスンと、並べ替えの正解 (階段の帯) を撮るレッスン */
 const FILL_LESSON = lessonById('main-w1-l1');
 const ORDER_LESSON = lessonById('main-w1-l2');
+/** テスト設計: 数値入力を撮るレッスン (同値分割) と、記述を撮るレッスン (単体テスト) */
+const NUMBER_LESSON = lessonById('test-techniques-l1');
+const FREE_LESSON = lessonById('test-practice-l1');
 
 /** 帯の画像の中身。t は画面から読んだトークン */
 function bannerHtml(t) {
@@ -56,9 +59,9 @@ function bannerHtml(t) {
 </style>
 <div class="banner">
   <div class="lead">
-    <div class="eyebrow">API と HTTP の基礎 · 問題を解いて学ぶサイト</div>
+    <div class="eyebrow">API・HTTP とテスト設計 · 問題を解いて学ぶサイト</div>
     <div class="brand"><img src="${BASE}favicon.svg" alt=""><h1>gantlo</h1></div>
-    <p>HTTP・DNS・TLS・REST・OAuth を、問題を解いて学ぶ。<br>計画はガントチャートで、進捗はブラウザの中だけに。</p>
+    <p>HTTP・DNS・TLS・REST・OAuth と、テスト設計を、問題を解いて学ぶ。<br>計画はガントチャートで、進捗はブラウザの中だけに。</p>
   </div>
   <div class="card">
     <div class="req">GET /me/lessons</div>
@@ -66,8 +69,8 @@ function bannerHtml(t) {
     <div class="rows">
       <div class="row">HTTP と URI<div class="bar done" style="width:38%"></div></div>
       <div class="row">DNS と TLS<div class="bar" style="width:30%;margin-left:38%"></div></div>
-      <div class="row">REST と OpenAPI<div class="bar" style="width:22%;margin-left:68%"></div></div>
-      <div class="row">OAuth と JWT<div class="bar" style="width:10%;margin-left:90%"></div></div>
+      <div class="row">REST と OAuth<div class="bar" style="width:22%;margin-left:68%"></div></div>
+      <div class="row">テスト設計<div class="bar" style="width:10%;margin-left:90%"></div></div>
     </div>
   </div>
 </div>`;
@@ -104,9 +107,9 @@ function ogHtml(t) {
 </style>
 <div class="og">
   <div class="lead">
-    <div class="eyebrow">API と HTTP の基礎 · 問題を解いて学ぶ</div>
+    <div class="eyebrow">API・HTTP とテスト設計 · 問題を解いて学ぶ</div>
     <div class="brand"><img src="${BASE}favicon.svg" alt=""><h1>gantlo</h1></div>
-    <p>HTTP・DNS・TLS・REST・OAuth を、<br>curl と HTTP の問題で学ぶ。<br>計画はガントチャートで。</p>
+    <p>HTTP・DNS・TLS・REST・OAuth と<br>テスト設計を、問題を解いて学ぶ。<br>計画はガントチャートで。</p>
     <div class="url">maco165.github.io/gantlo</div>
   </div>
   <div class="card">
@@ -115,8 +118,8 @@ function ogHtml(t) {
     <div class="rows">
       <div class="row">HTTP と URI<div class="bar done" style="width:38%"></div></div>
       <div class="row">DNS と TLS<div class="bar" style="width:30%;margin-left:38%"></div></div>
-      <div class="row">REST と OpenAPI<div class="bar" style="width:22%;margin-left:68%"></div></div>
-      <div class="row">OAuth と JWT<div class="bar" style="width:10%;margin-left:90%"></div></div>
+      <div class="row">REST と OAuth<div class="bar" style="width:22%;margin-left:68%"></div></div>
+      <div class="row">テスト設計<div class="bar" style="width:10%;margin-left:90%"></div></div>
     </div>
   </div>
 </div>`;
@@ -260,6 +263,31 @@ try {
     await page.locator('[data-testid="fill-code"] input').first().fill('-d');
     await page.getByRole('button', { name: 'POST 答えを送る' }).click();
     await page.locator('section.response[data-status]').first().scrollIntoViewIfNeeded();
+  });
+  // テスト設計: 数値入力のよくある誤答 (400 と違う理由) と、記述の模範解答と観点のチェック
+  await shoot('number-phone', phone, `lesson/${NUMBER_LESSON.id}/`, async (page) => {
+    await page.getByRole('button', { name: '問題を始める' }).click();
+    for (const q of NUMBER_LESSON.questions) {
+      await page.getByRole('heading', { name: q.prompt }).waitFor();
+      if (q.kind === 'number') {
+        await answer(page, q, 'wrong');
+        break;
+      }
+      await answer(page, q, 'right');
+      await page.getByRole('button', { name: '次の問題へ' }).click();
+    }
+    await page.locator('section.response[data-status]').first().scrollIntoViewIfNeeded();
+  });
+  await shoot('free-phone', phone, `lesson/${FREE_LESSON.id}/`, async (page) => {
+    const q = FREE_LESSON.questions[0];
+    await page.getByRole('button', { name: '問題を始める' }).click();
+    await page.getByRole('textbox', { name: '自分の答え' }).fill('正常・異常・境界の 3 つの観点で書き出した');
+    await page.getByRole('button', { name: 'GET 模範解答を見る' }).click();
+    await page.getByRole('checkbox', { name: q.checklist.find((c) => c.required).text }).check();
+    await page.getByTestId('free-model').evaluate((el) => {
+      el.scrollIntoView({ block: 'start' });
+      document.getElementById('astryx-app-shell-main')?.scrollBy(0, -(document.querySelector('.mobile-bar')?.getBoundingClientRect().height ?? 0) - 16);
+    });
   });
   await shoot('order-phone', phone, `lesson/${ORDER_LESSON.id}/`, async (page) => {
     await answer(page, ORDER_LESSON.questions[0], 'right');
