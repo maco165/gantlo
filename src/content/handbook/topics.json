@@ -33,7 +33,11 @@
         "accept",
         "media-type",
         "location",
-        "quic"
+        "quic",
+        "tcp-ip",
+        "uri",
+        "json",
+        "scheme"
       ]
     }
   ]

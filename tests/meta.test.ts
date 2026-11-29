@@ -546,7 +546,8 @@ describe('JS なしの HTML のページどうしのリンク', () => {
     for (const t of HANDBOOK) {
       const path = `handbook/${t.id}/`;
       const root = docOfPath(path).querySelector('#root')!;
-      expect(inner(root, 'glossary/').filter((h) => h.startsWith('glossary/#term-')).sort(), t.id).toEqual(t.terms.map((id) => `glossary/#term-${id}`).sort());
+      // 本文の語のリンク (lib/termLinks.ts) と関係する用語の欄を合わせて、語の集まりが terms と同じ (本文でリンクになる語は terms に入れる)
+      expect([...new Set(inner(root, 'glossary/').filter((h) => h.startsWith('glossary/#term-')))].sort(), t.id).toEqual(t.terms.map((id) => `glossary/#term-${id}`).sort());
       expect(inner(root, 'lesson/').sort(), t.id).toEqual(t.lessons.map((id) => `lesson/${id}/`).sort());
       const dd = (id: string) => glossary.getElementById(`term-${id}`)!.nextElementSibling!;
       expect(t.terms.filter((id) => !inner(dd(id), 'handbook/').includes(path)), `${t.id} 用語集 → 項目`).toEqual([]);
