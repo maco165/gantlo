@@ -75,7 +75,9 @@ export function questionText(q: Question, answered?: AnswerState): string {
   }
 
   const text = lines.join('\n');
-  return text.length > MAX_PROMPT_LENGTH ? `${text.slice(0, MAX_PROMPT_LENGTH - 1)}…` : text;
+  // 絵文字などのサロゲートペアを割ると encodeURIComponent が投げるので、コードポイントで数えて切る
+  const chars = Array.from(text);
+  return chars.length > MAX_PROMPT_LENGTH ? `${chars.slice(0, MAX_PROMPT_LENGTH - 1).join('')}…` : text;
 }
 
 export function aiLinks(text: string): { claude: string; chatgpt: string } {

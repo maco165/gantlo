@@ -33,6 +33,8 @@ const TRY_MAX = 2;
 export const WRONG_RANGE = [2, 4];
 /** 記述の観点のチェックリストの数 */
 export const CHECKLIST_RANGE = [2, 8];
+/** 数値入力の答えの絶対値の上限 (画面は 9 桁まで読む) */
+export const NUMBER_MAX = 999_999_999;
 const WRONG_SENTENCES_MAX = 2;
 /** 動詞の終わり (う段の仮名)。分かるようになることは「〜できる」「〜を読み分ける」のように動詞で終える */
 const VERB_END = /[うくぐすつぬぶむる]$/;
@@ -287,7 +289,9 @@ export function checkFiles(files, { stages, courseIds }) {
             break;
           }
           case 'number': {
+            // 画面は 9 桁までの整数しか読まない (src/lib/grade.ts の parseIntegerInput) ので、答えられない正解を置かない
             if (!Number.isInteger(q.answer)) ng(qid, `answer (正解) は整数にします (${JSON.stringify(q.answer)})`);
+            else if (Math.abs(q.answer) > NUMBER_MAX) ng(qid, `answer (正解) は ${NUMBER_MAX} 以下の整数にします (画面は 9 桁まで読む)`);
             if (q.unit !== undefined && !isNonEmptyString(q.unit)) ng(qid, 'unit は空でない文字列にします');
             checkCode(q, qid, ng, onlyFields);
             checkWrongNumber(q, qid, ng, onlyFields);
