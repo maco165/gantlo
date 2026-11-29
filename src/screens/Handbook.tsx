@@ -8,12 +8,32 @@ import { findTopic, loadSections, TOPICS } from '../content/handbook';
 import { TERMS } from '../content/glossary';
 import { HANDBOOK_HOWTO, HANDBOOK_LEAD, type HandbookSection, type HandbookTopicMeta } from '../lib/handbook';
 import { HANDBOOK_TITLE } from '../lib/pageMeta';
+import { makeTermLinker, termNames, type TermPiece } from '../lib/termLinks';
 import { COURSES, handbookHref, lessonHref, pageHref } from '../lib/route';
 import { HANDBOOK_OK, NOT_FOUND } from '../lib/status';
 import StatusPage from './StatusPage';
 
 const courseTitle = (id: string) => COURSES.find((c) => c.id === id)?.title ?? id;
 const termName = (id: string) => TERMS.find((x) => x.id === id)?.term ?? id;
+const TERM_NAMES = termNames(TERMS);
+const termHref = (id: string) => `${pageHref('glossary')}#term-${id}`;
+
+/** 段落 1 つ。用語集の語は、その語の説明へのリンクにする */
+function Prose({ pieces }: { pieces: TermPiece[] }) {
+  return (
+    <p className="hb-section__text">
+      {pieces.map((p, i) =>
+        typeof p === 'string' ? (
+          p
+        ) : (
+          <a key={i} className="hb-term" data-term={p.id} href={termHref(p.id)}>
+            {p.text}
+          </a>
+        ),
+      )}
+    </p>
+  );
+}
 
 /** 一覧 (/gantlo/handbook/)。項目ごとに題・要約・節の数 */
 function Index() {
@@ -57,17 +77,15 @@ function Code({ title, text }: { title: string; text: string }) {
 }
 
 /** 節 1 つ。見出し・段落・試すコマンドと出力の例・添え書き・出典 */
-function Section({ s, index }: { s: HandbookSection; index: number }) {
+function Section({ s, index, texts }: { s: HandbookSection; index: number; texts: TermPiece[][] }) {
   const id = `s${index + 1}`;
   return (
     <section className="hb-section" id={id} aria-labelledby={`${id}-h`}>
       <h2 className="hb-section__title" id={`${id}-h`}>
         {s.heading}
       </h2>
-      {s.text.map((p) => (
-        <p key={p} className="hb-section__text">
-          {p}
-        </p>
+      {texts.map((pieces, i) => (
+        <Prose key={s.text[i]} pieces={pieces} />
       ))}
       {s.code && <Code title={`試すコマンド (${s.code.language})`} text={s.code.text} />}
       {s.output && <Code title="出力の例" text={s.output} />}
@@ -91,6 +109,9 @@ function Section({ s, index }: { s: HandbookSection; index: number }) {
 function Topic({ t }: { t: HandbookTopicMeta }) {
   const sections = use(loadSections(t.id)) ?? [];
   const lessons = t.lessons.map((id) => findLessonMeta(id)).filter((l) => l !== undefined);
+  // 1 ページの中で、各語の最初の 1 回だけをリンクにする (節の順に当てる)
+  const link = makeTermLinker(TERM_NAMES);
+  const texts = sections.map((s) => s.text.map(link));
   return (
     <div className="page hb">
       <h1 className="page__title">{t.title}</h1>
@@ -109,7 +130,7 @@ function Topic({ t }: { t: HandbookTopicMeta }) {
         </ol>
       </nav>
       {sections.map((s, i) => (
-        <Section key={s.heading} s={s} index={i} />
+        <Section key={s.heading} s={s} index={i} texts={texts[i]} />
       ))}
       <section className="hb-section" aria-labelledby="hb-related">
         <h2 className="hb-section__title" id="hb-related">
@@ -129,7 +150,7 @@ function Topic({ t }: { t: HandbookTopicMeta }) {
           {t.terms.map((id, i) => (
             <span key={id} className="joined">
               {i > 0 && <span className="joined__sep">・</span>}
-              <Link href={`${pageHref('glossary')}#term-${id}`}>{termName(id)}</Link>
+              <Link href={termHref(id)}>{termName(id)}</Link>
             </span>
           ))}
         </p>
