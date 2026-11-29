@@ -318,7 +318,7 @@ export function sitePages(lessons: readonly Lesson[] = LESSONS): SitePage[] {
 
   {
     const crumbs = breadcrumbs({ name: 'handbook' })!;
-    const description = clip(`API と HTTP の基礎の規格を、curl の実例と出力で流れから説明する gantlo のハンドブック。${HANDBOOK_LEAD}`);
+    const description = clip(`API と HTTP の規格とテスト設計の考え方を、実例で流れから説明する gantlo のハンドブック。${HANDBOOK_LEAD}`);
     pages.push({
       path: rel(handbookHref()),
       title: titleOfPath(handbookHref()),
