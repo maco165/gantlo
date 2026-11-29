@@ -75,7 +75,37 @@ export type LabQuestion = QuestionBase & {
   expected: string;
 };
 
-export type Question = CommandQuestion | HttpQuestion | OrderQuestion | ChoiceQuestion | LabQuestion;
+/** 数値の誤答 1 つ。穴埋めの WrongAnswer と同じ考え方で、答えが数 */
+export type WrongNumber = { answer: number; why: string };
+
+/** 数値入力。整数 1 つを答える (テストケースの数・境界値など)。code があれば問題文の下に出す (表や仕様) */
+export type NumberQuestion = QuestionBase & {
+  kind: 'number';
+  code?: { format: string; text: string };
+  /** 正解 (整数) */
+  answer: number;
+  /** 入力欄の後ろに出す単位 (例: 個・件) */
+  unit?: string;
+  /** よくある誤答と、なぜ違うか (2〜4 個) */
+  wrong: WrongNumber[];
+};
+
+/** 観点のチェックリストの 1 行。required の観点を全部チェックしたら正解 */
+export type ChecklistItem = { id: string; text: string; required?: boolean };
+
+/** 記述と自己採点。仕様を読んで書き、模範解答と観点のチェックリストで自分で採点する */
+export type FreeQuestion = QuestionBase & {
+  kind: 'free';
+  /** 読む仕様 */
+  spec: string;
+  code?: { format: string; text: string };
+  /** 模範解答 (書いたあとに見せる) */
+  modelAnswer: string;
+  /** 観点 (2〜8 個。required が 1 つ以上) */
+  checklist: ChecklistItem[];
+};
+
+export type Question = CommandQuestion | HttpQuestion | OrderQuestion | ChoiceQuestion | LabQuestion | NumberQuestion | FreeQuestion;
 export type QuestionKind = Question['kind'];
 
 /** 要点の図。flow は矢印でつなぐ箱の並び、table は 2 列の表 (名前と意味) */

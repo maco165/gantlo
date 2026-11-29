@@ -409,3 +409,50 @@ describe('check-content のハンドブック', { timeout: 30_000 }, () => {
     }
   });
 });
+
+// 数値入力 (number) と記述+自己採点 (free) の見本。テスト設計のコースのための 2 種類を 1 問ずつ持つ
+// (q1 が number、q2 が free)。5 種類の見本 (SAMPLE) は画面のテストも使うので、別のファイルに置く
+const SAMPLE_NF = join(__dirname, 'fixtures/check-content-sample-number-free.json');
+
+function mutateNF(name: string, fn: (d: any) => void): string {
+  const data = JSON.parse(readFileSync(SAMPLE_NF, 'utf8'));
+  fn(data);
+  const file = join(mkdtempSync(join(tmpdir(), 'gantlo-content-')), `${name}.json`);
+  writeFileSync(file, JSON.stringify(data));
+  return file;
+}
+
+describe('check-content: number と free', { timeout: 30_000 }, () => {
+  it('見本は OK で終了コード 0', () => {
+    const r = run(SAMPLE_NF);
+    expect(r.code).toBe(0);
+    expect(r.out).toMatch(/^OK .*check-content-sample-number-free\.json/m);
+  });
+
+  it('壊した写しは、ファイル名と id と理由を添えて NG', () => {
+    const cases: [string, string, (d: any) => void, RegExp][] = [
+      ['n-float', 'spring-l99-q1', (d) => (q(d, 0).answer = 4.5), /answer \(正解\) は整数にします/],
+      ['n-string', 'spring-l99-q1', (d) => (q(d, 0).answer = '4'), /answer \(正解\) は整数にします/],
+      ['n-no-answer', 'spring-l99-q1', (d) => delete q(d, 0).answer, /answer \(正解\) は整数にします/],
+      ['n-wrong-same', 'spring-l99-q1', (d) => (q(d, 0).wrong[0].answer = 4), /誤答 \(4\) が正解と同じです/],
+      ['n-wrong-dup', 'spring-l99-q1', (d) => (q(d, 0).wrong[1].answer = 2), /誤答 \(2\) が重なっています/],
+      ['n-wrong-few', 'spring-l99-q1', (d) => q(d, 0).wrong.pop(), /よくある誤答 \(wrong\) を 2〜4 個/],
+      ['n-no-wrong', 'spring-l99-q1', (d) => delete q(d, 0).wrong, /よくある誤答 \(wrong\) を 2〜4 個/],
+      ['n-wrong-why', 'spring-l99-q1', (d) => delete q(d, 0).wrong[0].why, /wrong\[0\] は answer .* と why/],
+      ['n-unknown', 'spring-l99-q1', (d) => (q(d, 0).answers = [4]), /知らない欄 \(answers\)/],
+      ['f-no-model', 'spring-l99-q2', (d) => delete q(d, 1).modelAnswer, /modelAnswer がありません/],
+      ['f-no-spec', 'spring-l99-q2', (d) => delete q(d, 1).spec, /spec がありません/],
+      ['f-no-required', 'spring-l99-q2', (d) => q(d, 1).checklist.forEach((c: any) => delete c.required), /必須の観点 \(required: true\) が 1 つもありません/],
+      ['f-dup-id', 'spring-l99-q2', (d) => (q(d, 1).checklist[1].id = 'ok'), /観点の id が重複しています/],
+      ['f-few', 'spring-l99-q2', (d) => (q(d, 1).checklist = [q(d, 1).checklist[0]]), /checklist \(観点\) は 2〜8 個/],
+      ['f-required-str', 'spring-l99-q2', (d) => (q(d, 1).checklist[0].required = 'yes'), /required は true か false/],
+      ['f-unknown', 'spring-l99-q2', (d) => (q(d, 1).checklist[0].weight = 2), /知らない欄 \(checklist\[0\]\.weight\)/],
+    ];
+    for (const [name, id, fn, re] of cases) {
+      const r = run(mutateNF(name, fn));
+      expect(r.code, name).toBe(1);
+      expect(r.out, name).toMatch(new RegExp(`^NG .*${name}\\.json ${id}: `, 'm'));
+      expect(r.out, name).toMatch(re);
+    }
+  });
+});

@@ -9,6 +9,8 @@ export const KIND_LABELS = {
   choice: '4 択',
   order: '並べ替え',
   lab: '実習',
+  number: '数値入力',
+  free: '記述',
 } as const;
 
 /** 問題 1 つの種類の呼び名 (HTTP の穴埋めは HTTP と JSON を分ける) */

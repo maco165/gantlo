@@ -108,7 +108,7 @@ flowchart LR
   json --> index["content/index.ts<br/>LESSONS・findQuestion"]
   json -->|?catalog| catalog["content/catalog.ts<br/>目録 (id・題・段・問題の id)"]
   catalog --> index
-  types["content/types.ts<br/>5 種類の型"] --> index
+  types["content/types.ts<br/>7 種類の型"] --> index
   index --> lesson["screens/LessonScreen.tsx<br/>種類ごとの画面"]
   shuffle["lib/shuffle.ts<br/>4 択を混ぜる"] --> lesson
   order["lib/order.ts<br/>並べ替えの始めの並び・採点"] --> lesson
@@ -175,7 +175,7 @@ flowchart LR
 | `src/lib/courses.ts` | コースの紹介文・一覧の見出し (`Network`)・レッスンの無いコースの文の正本。コースの画面と書き出す HTML (`src/prerender/pages.ts`) が同じものを使い、見出しが食い違わないようにする |
 | `src/components/LessonNetwork.tsx` | Network の表 (レッスン 1 つが 1 行)。ホームとコースの画面で使う。390 幅では形の列を隠し、レッスンのリンクの押せる高さを 44px にする |
 | `src/components/PlanGantt.tsx` | 計画のガントチャート。表示する期間の切り替え (Astryx の `SegmentedControl`。指定は日付の入力欄 2 つで、空・終わりが始まりより前・2 年を超えるときは軸を変えず、`aria-invalid` とそれぞれの補助の文)、日付の目盛り (狭い画面は軸の 18%、広い画面は 12% の間を空けて字を間引き、右端の字は左へ寄せる)、予定の帯 (端で切れた側は角を丸めない)・判定の色の済みの塗り・今日の線・今ここの縦の印・巻き/遅れのステータスと凡例 (字でも書く)・次のレッスンへのリンク。選んだ期間は設定 (`profile.ganttView`) にすぐ残す |
-| `src/content/types.ts` | 問題データの型。問題は 5 種類 (コマンドの穴埋め・HTTP と JSON の穴埋め・並べ替え・4 択・実習) |
+| `src/content/types.ts` | 問題データの型。問題は 7 種類 (コマンドの穴埋め・HTTP と JSON の穴埋め・並べ替え・4 択・実習・数値入力・記述と自己採点)。数値入力と記述はテスト設計のコースのためのもので、画面はまだ無い (画面を足すまで問題データには置かない) |
 | `src/content/courses/<course>/*.json` | 問題データ。置けばそのコースに自動でつながる。様式は [docs/content-format.md](content-format.md) |
 | `src/content/index.ts` | 問題データを読み、コースの順に並べる。レッスンと問題を id で引く。問題の本文まで含むので、ホーム・メニュー・題・パンくず・用語集・コースの画面からは読まない (復習・計画・模擬試験などの画面と一緒に読む) |
 | `src/content/lesson.ts` | レッスンの画面 (`screens/LessonPage.tsx`) が読む問題データ。全部のデータではなく、そのレッスンを持つファイル (目録の `LESSON_FILE` で引く) だけを `import.meta.glob` で開いたときに読み、React の `use` で待つ。同じレッスンは同じ Promise を返す |

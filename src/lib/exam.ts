@@ -154,6 +154,8 @@ export function expectedText(q: Question): string {
   if (q.kind === 'command' || q.kind === 'http') return q.blanks.map((b) => b.answers[0]).join(' / ');
   if (q.kind === 'choice') return q.choices.find((c) => c.id === q.answer)?.text ?? '';
   if (q.kind === 'order') return q.answer.map((id) => q.items.find((it) => it.id === id)?.text ?? id).join(' → ');
+  if (q.kind === 'number') return `${q.answer}${q.unit ?? ''}`;
+  if (q.kind === 'free') return q.modelAnswer;
   return q.expected;
 }
 
