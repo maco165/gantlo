@@ -13,7 +13,7 @@
 // E2E_SHOT_DIR を付けると、各幅の途中 (206) のコースの画面の写しをそこに置く
 import { COURSE_ORDER, loadLessons, startLesson } from './e2e-lessons.mjs';
 
-const COURSE_TITLES = { main: '本編 4 週', spring: 'Spring Boot の流れ', 'tech-history': '技術の歴史', 'mgmt-history': '管理の歴史', security: 'セキュリティ' };
+const COURSE_TITLES = { main: '本編 4 週', spring: 'Spring Boot の流れ', 'tech-history': '技術の歴史', 'mgmt-history': '管理の歴史', security: 'セキュリティ', 'test-basics': 'テスト設計 初級', 'test-techniques': 'テスト設計 中級', 'test-practice': 'テスト設計 応用' };
 
 const MIN_TARGET = 44;
 
