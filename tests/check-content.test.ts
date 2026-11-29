@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { execFileSync } from 'node:child_process';
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -361,7 +361,8 @@ describe('check-content のハンドブック', { timeout: 30_000 }, () => {
   const REAL = join(__dirname, '../src/content/handbook');
   const glossary = JSON.parse(readFileSync(join(__dirname, '../src/content/glossary.json'), 'utf8')).terms as { id: string; standard?: number }[];
   const opts = {
-    lessonIds: ['main-w1-l1', 'main-w1-l3', 'main-w1-l5', 'tech-history-l6'],
+    // 本物の問題データのレッスンの id (項目の lessons が実在するかを見るため)
+    lessonIds: readdirSync(join(__dirname, '../src/content/courses')).flatMap((c) => readdirSync(join(__dirname, '../src/content/courses', c)).filter((f) => f.endsWith('.json')).flatMap((f) => JSON.parse(readFileSync(join(__dirname, '../src/content/courses', c, f), 'utf8')).lessons.map((l: { id: string }) => l.id))),
     termIds: glossary.map((t) => t.id),
     standardIds: glossary.filter((t) => t.standard !== undefined).map((t) => t.id),
     courseIds: COURSES.map((c) => c.id),

@@ -1045,6 +1045,569 @@
       "lessons": [
         "main-w1-l4"
       ]
+    },
+    {
+      "id": "test-level",
+      "term": "テストレベル",
+      "description": "テストを、何をひとまとまりとして確かめるかで分けた段です。シラバスは、コンポーネント・コンポーネント統合・システム・システム統合・受け入れの 5 つを挙げます。",
+      "sources": [
+        {
+          "label": "JSTQB FL シラバス 2.2.1",
+          "url": "https://www.jstqb.jp/syllabus"
+        }
+      ],
+      "lessons": [
+        "test-basics-l2",
+        "test-basics-l5"
+      ]
+    },
+    {
+      "id": "component-test",
+      "term": "コンポーネントテスト",
+      "aliases": [
+        "ユニットテスト",
+        "単体テスト",
+        "component testing"
+      ],
+      "description": "関数や部品を 1 つだけ切り出して確かめるテストレベルです。ふつうは開発担当者が、開発の環境で行います。",
+      "sources": [
+        {
+          "label": "JSTQB FL シラバス 2.2.1",
+          "url": "https://www.jstqb.jp/syllabus"
+        }
+      ],
+      "lessons": [
+        "test-practice-l1",
+        "test-practice-l2"
+      ]
+    },
+    {
+      "id": "integration-test",
+      "term": "統合テスト",
+      "aliases": [
+        "結合テスト",
+        "コンポーネント統合テスト",
+        "システム統合テスト",
+        "integration testing"
+      ],
+      "description": "部品どうしや、ほかのシステムとのつなぎ目を確かめるテストレベルです。部品どうしはコンポーネント統合テスト、外のシステムやサービスとはシステム統合テストと呼び分けます。",
+      "sources": [
+        {
+          "label": "JSTQB FL シラバス 2.2.1",
+          "url": "https://www.jstqb.jp/syllabus"
+        }
+      ],
+      "lessons": [
+        "test-basics-l2",
+        "test-practice-l2"
+      ]
+    },
+    {
+      "id": "system-test",
+      "term": "システムテスト",
+      "aliases": [
+        "system testing"
+      ],
+      "description": "全部そろったシステムの振る舞いを、端から端まで確かめるテストレベルです。機能だけでなく、速さや使いやすさのような品質も見ます。",
+      "sources": [
+        {
+          "label": "JSTQB FL シラバス 2.2.1",
+          "url": "https://www.jstqb.jp/syllabus"
+        }
+      ],
+      "lessons": [
+        "test-practice-l3",
+        "test-basics-l2"
+      ]
+    },
+    {
+      "id": "acceptance-test",
+      "term": "受け入れテスト",
+      "aliases": [
+        "ユーザー受け入れテスト",
+        "UAT",
+        "acceptance testing"
+      ],
+      "description": "使う人の必要を満たし、使い始めてよいかを確かめるテストレベルです。できれば、実際に使う人が行います。",
+      "sources": [
+        {
+          "label": "JSTQB FL シラバス 2.2.1",
+          "url": "https://www.jstqb.jp/syllabus"
+        }
+      ],
+      "lessons": [
+        "test-practice-l4",
+        "test-basics-l2"
+      ]
+    },
+    {
+      "id": "test-basis",
+      "term": "テストベース",
+      "aliases": [
+        "test basis"
+      ],
+      "description": "テスト分析で読み解く、テストの元になる資料です。何をテストするかは、ここから決めます。",
+      "sources": [
+        {
+          "label": "JSTQB FL シラバス 1.4.1・2.2.1",
+          "url": "https://www.jstqb.jp/syllabus"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "test-condition",
+      "term": "テスト条件",
+      "aliases": [
+        "test condition"
+      ],
+      "description": "テストで確かめる事柄です。テスト分析で、テストベースから見つけて優先順位を付けます。受け入れ基準もテスト条件の一つです。",
+      "sources": [
+        {
+          "label": "JSTQB FL シラバス 1.4.1・4.5.2",
+          "url": "https://www.jstqb.jp/syllabus"
+        }
+      ],
+      "lessons": [
+        "test-basics-l4"
+      ]
+    },
+    {
+      "id": "test-case",
+      "term": "テストケース",
+      "aliases": [
+        "test case"
+      ],
+      "description": "テスト条件を確かめるために用意する、入力と期待する結果などの組です。テスト設計で、テスト条件から作ります。",
+      "sources": [
+        {
+          "label": "JSTQB FL シラバス 1.4.1・1.4.3",
+          "url": "https://www.jstqb.jp/syllabus"
+        }
+      ],
+      "lessons": [
+        "test-basics-l4",
+        "test-basics-l2"
+      ]
+    },
+    {
+      "id": "coverage",
+      "term": "カバレッジ",
+      "aliases": [
+        "網羅率",
+        "coverage"
+      ],
+      "description": "数えると決めた項目 (カバレッジアイテム) のうち、テストで通した割合です。通した数を全体の数で割り、% で表します。",
+      "sources": [
+        {
+          "label": "JSTQB FL シラバス 4.2・4.3",
+          "url": "https://www.jstqb.jp/syllabus"
+        }
+      ],
+      "lessons": [
+        "test-basics-l4",
+        "test-techniques-l1",
+        "test-techniques-l4"
+      ]
+    },
+    {
+      "id": "black-box-testing",
+      "term": "ブラックボックステスト",
+      "aliases": [
+        "ブラックボックステスト技法",
+        "仕様ベース技法",
+        "black-box testing"
+      ],
+      "description": "中の作りを見ずに、仕様に書かれた振る舞いからテストを作るやり方です。仕様ベースの技法とも呼びます。",
+      "sources": [
+        {
+          "label": "JSTQB FL シラバス 4.1",
+          "url": "https://www.jstqb.jp/syllabus"
+        }
+      ],
+      "lessons": [
+        "test-basics-l4"
+      ]
+    },
+    {
+      "id": "white-box-testing",
+      "term": "ホワイトボックステスト",
+      "aliases": [
+        "ホワイトボックステスト技法",
+        "構造ベース技法",
+        "white-box testing"
+      ],
+      "description": "コードなど中の作りをもとにテストを作るやり方です。どこまで通したかを、カバレッジで客観的に測れます。",
+      "sources": [
+        {
+          "label": "JSTQB FL シラバス 4.1・4.3.3",
+          "url": "https://www.jstqb.jp/syllabus"
+        }
+      ],
+      "lessons": [
+        "test-basics-l4",
+        "test-basics-l2"
+      ]
+    },
+    {
+      "id": "equivalence-partitioning",
+      "term": "同値分割法",
+      "aliases": [
+        "同値分割",
+        "EP",
+        "equivalence partitioning"
+      ],
+      "description": "同じ扱いになる値を 1 つのまとまり (パーティション) に分け、各まとまりから 1 つずつ試す技法です。受け付けない値のまとまりも数に入れます。",
+      "sources": [
+        {
+          "label": "JSTQB FL シラバス 4.2.1",
+          "url": "https://www.jstqb.jp/syllabus"
+        }
+      ],
+      "lessons": [
+        "test-techniques-l1",
+        "test-techniques-l2"
+      ]
+    },
+    {
+      "id": "boundary-value-analysis",
+      "term": "境界値分析",
+      "aliases": [
+        "境界値",
+        "BVA",
+        "boundary value analysis"
+      ],
+      "description": "パーティションの端の値を狙う技法です。各パーティションの最小値と最大値が境界値で、大小の順序がある値にだけ使えます。",
+      "sources": [
+        {
+          "label": "JSTQB FL シラバス 4.2.2",
+          "url": "https://www.jstqb.jp/syllabus"
+        }
+      ],
+      "lessons": [
+        "test-techniques-l2",
+        "test-techniques-l1",
+        "test-basics-l4"
+      ]
+    },
+    {
+      "id": "decision-table-testing",
+      "term": "デシジョンテーブルテスト",
+      "aliases": [
+        "デシジョンテーブル",
+        "decision table testing"
+      ],
+      "description": "条件の組み合わせと、それぞれで起きる動作を表にして確かめる技法です。表の 1 列が 1 つのルールで、ありうる列を全部通すとカバレッジ 100% です。",
+      "sources": [
+        {
+          "label": "JSTQB FL シラバス 4.2.3",
+          "url": "https://www.jstqb.jp/syllabus"
+        }
+      ],
+      "lessons": [
+        "test-techniques-l3"
+      ]
+    },
+    {
+      "id": "state-transition-testing",
+      "term": "状態遷移テスト",
+      "aliases": [
+        "状態遷移図",
+        "状態遷移",
+        "状態表",
+        "state transition testing"
+      ],
+      "description": "取りうる状態と、イベントによる状態の移り方を、図や表にして確かめる技法です。状態表では、許されない遷移が空のセルとして見えます。",
+      "sources": [
+        {
+          "label": "JSTQB FL シラバス 4.2.4",
+          "url": "https://www.jstqb.jp/syllabus"
+        }
+      ],
+      "lessons": [
+        "test-techniques-l4"
+      ]
+    },
+    {
+      "id": "pairwise-testing",
+      "term": "ペアワイズテスト",
+      "aliases": [
+        "ペアワイズ",
+        "pairwise testing"
+      ],
+      "description": "どの 2 つの因子をとっても、その値の組が 1 回はテストに出るように選ぶ組み合わせテストです。全組み合わせより少ない件数で済みます。",
+      "sources": [
+        {
+          "label": "NIST ACTS FAQ",
+          "url": "https://csrc.nist.gov/Projects/automated-combinatorial-testing-for-software/faqs"
+        },
+        {
+          "label": "NIST 故障に関わる要因の数",
+          "url": "https://csrc.nist.gov/Projects/automated-combinatorial-testing-for-software/combinatorial-methods-in-testing/interactions-involved-in-software-failures"
+        }
+      ],
+      "lessons": [
+        "test-techniques-l5"
+      ]
+    },
+    {
+      "id": "statement-coverage",
+      "term": "ステートメントカバレッジ",
+      "aliases": [
+        "ステートメントテスト",
+        "statement coverage"
+      ],
+      "description": "実行できる文 (ステートメント) のうち、テストで通った割合です。100% でも、すべての分かれ道を通ったとは限りません。",
+      "sources": [
+        {
+          "label": "JSTQB FL シラバス 4.3.1",
+          "url": "https://www.jstqb.jp/syllabus"
+        }
+      ],
+      "lessons": [
+        "test-basics-l4"
+      ]
+    },
+    {
+      "id": "branch-coverage",
+      "term": "ブランチカバレッジ",
+      "aliases": [
+        "ブランチテスト",
+        "branch coverage"
+      ],
+      "description": "コードの分かれ道 (ブランチ) のうち、テストで通った割合です。if の真と偽の両方などを数えます。100% なら、ステートメントカバレッジも 100% になります。",
+      "sources": [
+        {
+          "label": "JSTQB FL シラバス 4.3.2",
+          "url": "https://www.jstqb.jp/syllabus"
+        }
+      ],
+      "lessons": [
+        "test-basics-l4"
+      ]
+    },
+    {
+      "id": "static-testing",
+      "term": "静的テスト",
+      "aliases": [
+        "static testing"
+      ],
+      "description": "ソフトウェアを動かさずに、仕様書やコードなどを調べるテストです。人が読むレビューと、ツールで調べる静的解析があります。",
+      "sources": [
+        {
+          "label": "JSTQB FL シラバス 1.1・3.1",
+          "url": "https://www.jstqb.jp/syllabus"
+        }
+      ],
+      "lessons": [
+        "test-basics-l3",
+        "test-basics-l1",
+        "test-basics-l6"
+      ]
+    },
+    {
+      "id": "dynamic-testing",
+      "term": "動的テスト",
+      "aliases": [
+        "dynamic testing"
+      ],
+      "description": "ソフトウェアを実際に動かして確かめるテストです。故障を起こし、そのあとの分析で原因の欠陥を突き止めます。",
+      "sources": [
+        {
+          "label": "JSTQB FL シラバス 1.1・3.1.3",
+          "url": "https://www.jstqb.jp/syllabus"
+        }
+      ],
+      "lessons": [
+        "test-basics-l3",
+        "test-basics-l1",
+        "test-basics-l4"
+      ]
+    },
+    {
+      "id": "review",
+      "term": "レビュー",
+      "aliases": [
+        "review"
+      ],
+      "description": "人が作業成果物を読んで、欠陥や気になる点を見つける静的テストです。決まりの少ないものから、最も形式的なインスペクションまで種類があります。",
+      "sources": [
+        {
+          "label": "JSTQB FL シラバス 3.2.2・3.2.4",
+          "url": "https://www.jstqb.jp/syllabus"
+        }
+      ],
+      "lessons": [
+        "test-basics-l3",
+        "test-basics-l1",
+        "test-basics-l2"
+      ]
+    },
+    {
+      "id": "regression-testing",
+      "term": "リグレッションテスト",
+      "aliases": [
+        "回帰テスト",
+        "regression testing"
+      ],
+      "description": "変更のせいで、ほかの所が壊れていないかを確かめるテストです。何度も繰り返すので、自動化に向きます。",
+      "sources": [
+        {
+          "label": "JSTQB FL シラバス 2.2.3",
+          "url": "https://www.jstqb.jp/syllabus"
+        }
+      ],
+      "lessons": [
+        "test-basics-l2",
+        "test-basics-l1",
+        "test-basics-l6"
+      ]
+    },
+    {
+      "id": "confirmation-testing",
+      "term": "確認テスト",
+      "aliases": [
+        "confirmation testing"
+      ],
+      "description": "直した欠陥が、本当に直ったかを確かめるテストです。欠陥のせいで落ちたテストを、もう一度実行するのが基本です。",
+      "sources": [
+        {
+          "label": "JSTQB FL シラバス 2.2.3",
+          "url": "https://www.jstqb.jp/syllabus"
+        }
+      ],
+      "lessons": [
+        "test-basics-l2"
+      ]
+    },
+    {
+      "id": "acceptance-criteria",
+      "term": "受け入れ基準",
+      "aliases": [
+        "acceptance criteria"
+      ],
+      "description": "ユーザーストーリーの実装を受け入れてもらうために満たす条件です。前提・操作・結果の場面 (Given/When/Then) や、決まりの一覧で書きます。",
+      "sources": [
+        {
+          "label": "JSTQB FL シラバス 4.5.2",
+          "url": "https://www.jstqb.jp/syllabus"
+        }
+      ],
+      "lessons": [
+        "test-practice-l4",
+        "test-basics-l4",
+        "test-basics-l2"
+      ]
+    },
+    {
+      "id": "defect",
+      "term": "欠陥",
+      "aliases": [
+        "フォールト",
+        "バグ",
+        "defect"
+      ],
+      "description": "仕様書やコードなどに入り込んだ誤りです。欠陥のある所が動くと、故障につながることがあります。",
+      "sources": [
+        {
+          "label": "JSTQB FL シラバス 1.2.3",
+          "url": "https://www.jstqb.jp/syllabus"
+        }
+      ],
+      "lessons": [
+        "test-basics-l1",
+        "test-basics-l4",
+        "test-basics-l5"
+      ]
+    },
+    {
+      "id": "failure",
+      "term": "故障",
+      "aliases": [
+        "failure"
+      ],
+      "description": "システムが期待と違う動きをする、外から見える失敗です。原因はふつう欠陥ですが、放射線のような環境の条件で起きることもあります。",
+      "sources": [
+        {
+          "label": "JSTQB FL シラバス 1.2.3",
+          "url": "https://www.jstqb.jp/syllabus"
+        }
+      ],
+      "lessons": [
+        "test-basics-l1",
+        "test-basics-l3",
+        "test-techniques-l5"
+      ]
+    },
+    {
+      "id": "error",
+      "term": "エラー (誤り)",
+      "aliases": [
+        "エラー",
+        "error"
+      ],
+      "description": "人が起こす間違いです。急ぎや疲れ、知識の不足などで起き、欠陥を生みます。",
+      "sources": [
+        {
+          "label": "JSTQB FL シラバス 1.2.3",
+          "url": "https://www.jstqb.jp/syllabus"
+        }
+      ],
+      "lessons": [
+        "test-basics-l1"
+      ]
+    },
+    {
+      "id": "root-cause",
+      "term": "根本原因",
+      "aliases": [
+        "根本原因分析",
+        "root cause"
+      ],
+      "description": "問題が起きた根っこの理由です。見つけて取り除くと、同じような欠陥や故障を防げたり、減らせたりします。",
+      "sources": [
+        {
+          "label": "JSTQB FL シラバス 1.2.3",
+          "url": "https://www.jstqb.jp/syllabus"
+        }
+      ],
+      "lessons": [
+        "test-basics-l1"
+      ]
+    },
+    {
+      "id": "error-guessing",
+      "term": "エラー推測",
+      "aliases": [
+        "error guessing"
+      ],
+      "description": "過去の故障や、人が犯しやすい間違いの知識から、欠陥のありそうな所を予想してテストする技法です。経験ベースの技法の一つです。",
+      "sources": [
+        {
+          "label": "JSTQB FL シラバス 4.4.1",
+          "url": "https://www.jstqb.jp/syllabus"
+        }
+      ],
+      "lessons": [
+        "test-basics-l4"
+      ]
+    },
+    {
+      "id": "exploratory-testing",
+      "term": "探索的テスト",
+      "aliases": [
+        "exploratory testing"
+      ],
+      "description": "テスト対象を学びながら、テストの設計・実行・評価を同時に進めるやり方です。仕様が少ないときや、時間が足りないときに役立ちます。",
+      "sources": [
+        {
+          "label": "JSTQB FL シラバス 4.4.2",
+          "url": "https://www.jstqb.jp/syllabus"
+        }
+      ],
+      "lessons": [
+        "test-basics-l4"
+      ]
     }
   ]
 }
