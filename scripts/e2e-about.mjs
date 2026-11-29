@@ -97,7 +97,7 @@ export async function runAbout(browser, { base, check, noHorizontalOverflow }) {
       await target(gh, `${label} のメニューの「GitHub のリポジトリ」`);
       if (label === 'ホーム') {
         // 4. コースの画面があるので、コースに「準備中」が付かない
-        const courses = await menu.getByRole('link', { name: /本編 4 週|Spring Boot の流れ|技術の歴史|管理の歴史|セキュリティ|テスト設計/ }).allInnerTexts();
+        const courses = await menu.getByRole('link', { name: /本編 4 週|Spring Boot の流れ|技術の歴史|管理の歴史|セキュリティ|テスト設計 (初級|中級|応用)/ }).allInnerTexts();
         check(courses.length === 8 && courses.every((t) => !t.includes('準備中')), `${where}: メニューのコースに「準備中」が付かない (${courses.map((t) => t.replace(/\s+/g, ' ')).join(' / ')})`);
       }
       await closeMenu();
