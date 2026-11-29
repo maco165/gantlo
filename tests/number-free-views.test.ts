@@ -135,4 +135,17 @@ describe('記述と自己採点', () => {
     expect(host.querySelector('[data-testid="free-missing"]')).toBeNull();
     expect(latest.answers['spring-l99-q2']).toMatchObject({ right: 1, wrong: 0 });
   });
+
+  it('長い自分の答えは、絵文字の境で割らずに頭の 300 字だけ AI に聞く文に入れ、模範解答は残る', async () => {
+    await toFree();
+    await type('textarea', 'あ'.repeat(299) + '😀' + 'ゑ'.repeat(500));
+    await click(button('GET 模範解答を見る'));
+    await click(button('POST 自己採点を送る'));
+    expect(text()).toContain('400');
+    const href = (host.querySelector('a[href*="claude.ai"]') as HTMLAnchorElement).href;
+    const q = new URL(href).searchParams.get('q') ?? '';
+    expect(q).toContain('あ'.repeat(299) + '😀');
+    expect(q).not.toContain('ゑ');
+    expect(q).toContain('正しい組でログインできること');
+  });
 });
