@@ -11,6 +11,18 @@ import { readFileSync } from 'node:fs';
 
 const read = (p) => JSON.parse(readFileSync(new URL(`../src/content/handbook/${p}`, import.meta.url), 'utf8'));
 
+/**
+ * 用語集の語が見える位置にあるか。ふつうは画面の上半分。一覧の終わり近くの語は、ページの下端より先へは送れないので、
+ * 下端まで送ってあり、語の行の全体が画面の中に見えていればよい
+ */
+async function termInView(page, term, height) {
+  const box = await page.locator(`#term-${term}`).boundingBox();
+  const atBottom = await page.evaluate(() => window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2);
+  const y = box ? Math.round(box.y) : -1;
+  const ok = !!box && box.y >= 0 && (box.y < height / 2 || (atBottom && box.y + box.height <= height));
+  return { ok, y };
+}
+
 export async function runHandbook(browser, { base, check, noHorizontalOverflow }) {
   const topics = read('topics.json').topics;
   for (const [name, width, height] of [
@@ -65,8 +77,8 @@ export async function runHandbook(browser, { base, check, noHorizontalOverflow }
       await page.locator(`#term-${term}`).waitFor();
       check(new URL(page.url()).hash === `#term-${term}`, `${tag} ${t.id}: 用語集の ${term} の位置へ移る (${page.url()})`);
       await page.waitForTimeout(300);
-      const top = (await page.locator(`#term-${term}`).boundingBox())?.y ?? -1;
-      check(top >= 0 && top < height / 2, `${tag} ${t.id}: 用語集の ${term} が画面の上半分に見える (y=${Math.round(top)})`);
+      const top = await termInView(page, term, height);
+      check(top.ok, `${tag} ${t.id}: 用語集の ${term} が画面の上半分に見える (終わり近くの語は、下端まで送って全体が見える) (y=${top.y})`);
       // その語が選ばれる (PC は右の枠にその語の説明、スマホはその行が開く)
       const chosen = phone
         ? (await page.locator(`#term-${term} button`).getAttribute('aria-expanded')) === 'true'
@@ -79,8 +91,8 @@ export async function runHandbook(browser, { base, check, noHorizontalOverflow }
       await page.goForward();
       await page.locator(`#term-${term}`).waitFor();
       await page.waitForTimeout(300);
-      const again = (await page.locator(`#term-${term}`).boundingBox())?.y ?? -1;
-      check(again >= 0 && again < height / 2, `${tag} ${t.id}: 戻って進んでも ${term} が画面の上半分に見える (y=${Math.round(again)})`);
+      const again = await termInView(page, term, height);
+      check(again.ok, `${tag} ${t.id}: 戻って進んでも ${term} が画面の上半分に見える (終わり近くの語は、下端まで送って全体が見える) (y=${again.y})`);
 
       // 節の # 付きの URL を直に開くと、その節の位置へ送る (最後の節で見る)
       const last = `s${sections.length}`;
