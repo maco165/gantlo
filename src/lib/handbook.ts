@@ -1,15 +1,15 @@
-// ハンドブック: 規格ごとに、curl の実例と出力で流れを説明する読み物。データの正本は src/content/handbook/
-import type { CourseId } from './route';
+// ハンドブック: 規格とテスト設計を実例で説明する読み物 (規格は curl の実例と出力で、テスト設計は小さな例で)。データの正本は src/content/handbook/
 // (目録 topics.json と、項目ごとの本文 sections/<id>.json)。
 // 様式は docs/content-format.md、検査は scripts/check-content.mjs (npm run check:content)。
+import type { CourseId } from './route';
 
 /** 一覧の画面と書き出す HTML の説明の文 (同じ文を使う) */
 export const HANDBOOK_LEAD =
-  '規格ごとに、curl で実際のやり取りを見ながら流れを説明する読み物です。問題を解く前の下調べにも、間違えたあとの見直しにも使えます。どの節にも、RFC などの一次情報の出典を節まで付けています。';
+  '規格とテスト設計の考え方を、実例で流れから説明する読み物です。API と HTTP の項目は curl で実際のやり取りを見ながら、テスト設計の項目は小さな例で手順を追います。問題を解く前の下調べにも、間違えたあとの見直しにも使えます。どの節にも、一次情報の出典を節まで付けています。';
 
 /** 読み方の文 (一覧の画面と書き出す HTML で同じ文を使う) */
 export const HANDBOOK_HOWTO =
-  '各節は、説明・試すコマンド・出力の例・出典の順に並びます。コマンドは手元の端末にそのまま貼って試せます。送り先は example.com・httpbin.org など、試しに使うための公開のサーバーだけです。出力の日付やヘッダーの並びは、試す日と経路で変わります。';
+  '各節は、説明・試すコマンド・出力の例・出典の順に並びます (テスト設計の項目は、説明と出典だけです)。コマンドは手元の端末にそのまま貼って試せます。送り先は example.com・httpbin.org など、試しに使うための公開のサーバーだけです。出力の日付やヘッダーの並びは、試す日と経路で変わります。';
 
 export type HandbookSource = { label: string; url: string };
 

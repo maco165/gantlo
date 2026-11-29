@@ -17,7 +17,12 @@ const read = (p) => JSON.parse(readFileSync(new URL(`../src/content/handbook/${p
  */
 async function termInView(page, term, height) {
   const box = await page.locator(`#term-${term}`).boundingBox();
-  const atBottom = await page.evaluate(() => window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2);
+  // スクロールするのはページ (window) ではなく、本文の箱 (.astryx-layout-content)。箱が無ければ window で測る
+  const atBottom = await page.evaluate(() => {
+    const c = document.querySelector('.astryx-layout-content');
+    if (c && c.scrollHeight > c.clientHeight) return c.scrollTop + c.clientHeight >= c.scrollHeight - 2;
+    return window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+  });
   const y = box ? Math.round(box.y) : -1;
   const ok = !!box && box.y >= 0 && (box.y < height / 2 || (atBottom && box.y + box.height <= height));
   return { ok, y };

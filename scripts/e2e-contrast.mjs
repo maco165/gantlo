@@ -16,7 +16,15 @@ export const GOTHIC_BODY = 'rgb(16, 19, 20)';
 // 測るレッスンは問題データから選ぶ (並べ替え・4 択・穴埋めを持つもの。実習が無ければ実習を持つレッスンも足す)
 const LESSONS = loadLessons();
 const walkLesson = pickWalkLesson(LESSONS);
-const lessonsToMeasure = [walkLesson, ...coverLessons(LESSONS, hasKind(walkLesson, 'lab') ? {} : { 実習: (l) => hasKind(l, 'lab') })];
+const lessonsToMeasure = [
+  walkLesson,
+  ...coverLessons(LESSONS, {
+    ...(hasKind(walkLesson, 'lab') ? {} : { 実習: (l) => hasKind(l, 'lab') }),
+    // テスト設計のコースの 2 種類 (数値入力と記述+自己採点) の画面も測る
+    数値入力: (l) => hasKind(l, 'number'),
+    記述: (l) => hasKind(l, 'free'),
+  }),
+];
 
 /**
  * 画面の中の文字を持つ要素ごとに、文字の色・地の色・コントラスト比を測る (ブラウザの中で動く)。
@@ -247,6 +255,27 @@ export async function runContrast(browser, { base, check }) {
           await answer(page, q, 'unsorted');
           await response(409);
           await measure('応答 409 (並べ替えの帯)', ['409', 'Conflict']);
+        } else if (q.kind === 'number' && first('number')) {
+          // 答えを入れる前は送るボタンを押せない (押せないボタンは測らない) ので、問題の画面だけを測る
+          await measure('レッスンの問題 (数値入力)');
+          // 整数として読めない答えは 422 を欄に出す (採点しない)
+          await page.getByRole('textbox', { name: '答え (整数)' }).fill('よん');
+          await page.getByRole('button', { name: 'POST 答えを送る' }).click();
+          await page.getByText('422 Unprocessable Content', { exact: false }).first().waitFor();
+          // 測る文字は頭の 30 字で比べる (measureInPage)
+          await measure('数値入力の 422', ['422 Unprocessable Content: 整数と']);
+          await answer(page, q, 'wrong');
+          await response(400);
+          await measure('応答 400 (数値入力の誤答の理由)', ['400', 'Bad Request']);
+        } else if (q.kind === 'free' && first('free')) {
+          await measure('レッスンの問題 (記述)', ['仕様', '自分の答え']);
+          await page.getByRole('textbox', { name: '自分の答え' }).fill('観点を書いた');
+          await page.getByRole('button', { name: 'GET 模範解答を見る' }).click();
+          await page.getByTestId('free-model').waitFor();
+          await measure('記述の模範解答と観点', ['模範解答', '必須', 'POST 自己採点を送る']);
+          await page.getByRole('button', { name: 'POST 自己採点を送る' }).click();
+          await response(400);
+          await measure('応答 400 (記述の欠けた観点)', ['400', 'Bad Request', '入っていなかった必須の観点']);
         } else if (q.kind === 'lab' && first('lab')) {
           for (const box of await page.getByRole('checkbox').all()) await box.check();
           await measure('レッスンの問題 (実習)');
