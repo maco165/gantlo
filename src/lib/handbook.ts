@@ -1,7 +1,7 @@
-// ハンドブック: 規格ごとに、curl の実例と出力で流れを説明する読み物。データの正本は src/content/handbook/
-import type { CourseId } from './route';
+// ハンドブック: 規格とテスト設計を実例で説明する読み物 (規格は curl の実例と出力で、テスト設計は小さな例で)。データの正本は src/content/handbook/
 // (目録 topics.json と、項目ごとの本文 sections/<id>.json)。
 // 様式は docs/content-format.md、検査は scripts/check-content.mjs (npm run check:content)。
+import type { CourseId } from './route';
 
 /** 一覧の画面と書き出す HTML の説明の文 (同じ文を使う) */
 export const HANDBOOK_LEAD =

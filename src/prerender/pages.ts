@@ -53,7 +53,7 @@ const PAGE_DESCRIPTIONS: Record<PageName, string> = {
   review: '間違えた問題を、日をおいて解き直す gantlo の復習の画面。答えの記録はブラウザの localStorage にだけ残り、サーバーには送りません。',
   exam: 'HTTP・DNS・TLS・REST・OAuth 2.0・JWT を学ぶ本編 4 週の総まとめの模擬試験。各週 10 問ずつ 40 問を 60 分で解き、合格の目安は 75% 以上。週ごとの正答率と読み直すレッスンを出します。',
   progress: '正答率・この 7 日の XP・コースごとの進み具合・旅の 8 段の学習状況を見る gantlo の進捗の画面。記録はブラウザの localStorage にだけ残り、サーバーには送りません。',
-  glossary: 'HTTP・URI・JSON・DNS・TLS・REST・OAuth など API の基礎の 11 の規格と、gantlo の問題に出る用語を、RFC などの一次情報の出典付きで短くまとめた用語集。',
+  glossary: 'HTTP・DNS・TLS・REST・OAuth など API の基礎の 11 の規格と、テスト設計の語、gantlo の問題に出る用語を、一次情報の出典付きで短くまとめた用語集。',
   settings: 'gantlo の学び方の設定の画面。設定はブラウザの localStorage にだけ残り、サーバーには送りません。',
   try: 'HTTP のメソッド・ステータスコード・ヘッダーと CORS を、ブラウザから公開の API (httpbin.org・api.github.com) に本物の要求を送って確かめる gantlo の画面。Cookie は送りません。',
   about: 'gantlo がどんなサイトかと、ソースコードの置き場所・問題の誤りの知らせ方・記録の置き場所・AI に聞くリンク・問題の出典・ライセンスをまとめたページ。',
@@ -318,7 +318,7 @@ export function sitePages(lessons: readonly Lesson[] = LESSONS): SitePage[] {
 
   {
     const crumbs = breadcrumbs({ name: 'handbook' })!;
-    const description = clip(`API と HTTP の規格とテスト設計の考え方を、実例で流れから説明する gantlo のハンドブック。${HANDBOOK_LEAD}`);
+    const description = clip(`gantlo のハンドブック。${HANDBOOK_LEAD}`);
     pages.push({
       path: rel(handbookHref()),
       title: titleOfPath(handbookHref()),
