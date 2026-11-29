@@ -12,7 +12,7 @@ const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const COURSES_DIR = resolve(process.env.GANTLO_COURSES_DIR || join(ROOT, 'src/content/courses'));
 const HANDBOOK_DIR = resolve(process.env.GANTLO_HANDBOOK_DIR || join(ROOT, 'src/content/handbook'));
 const BLANK = '{{blank}}';
-const KINDS = ['command', 'http', 'order', 'choice', 'lab'];
+const KINDS = ['command', 'http', 'order', 'choice', 'lab', 'number', 'free'];
 const TOOLS = ['curl', 'dig', 'openssl'];
 const HTTP_FORMATS = ['http', 'json'];
 const MATCHES = ['text', 'header-name', 'media-type'];
@@ -31,6 +31,8 @@ const FIGURE_ITEMS = [2, 8];
 const TRY_MAX = 2;
 /** 穴埋め 1 問のよくある誤答の数 (空欄を合わせて) と、説明の文の数の上限 */
 export const WRONG_RANGE = [2, 4];
+/** 記述の観点のチェックリストの数 */
+export const CHECKLIST_RANGE = [2, 8];
 const WRONG_SENTENCES_MAX = 2;
 /** 動詞の終わり (う段の仮名)。分かるようになることは「〜できる」「〜を読み分ける」のように動詞で終える */
 const VERB_END = /[うくぐすつぬぶむる]$/;
@@ -45,6 +47,9 @@ const FIELDS = {
   order: ['items', 'answer'],
   choice: ['code', 'choices', 'answer', 'fixedOrder'],
   lab: ['steps', 'expected'],
+  number: ['code', 'answer', 'unit', 'wrong'],
+  free: ['spec', 'code', 'modelAnswer', 'checklist'],
+  checklistItem: ['id', 'text', 'required'],
   blank: ['answers', 'match', 'wrong'],
   wrong: ['answer', 'why'],
   intro: ['goals', 'body', 'figure', 'figureOmitted', 'tryIt', 'sources'],
@@ -268,8 +273,7 @@ export function checkFiles(files, { stages, courseIds }) {
             if (!isNonEmptyString(q.answer)) ng(qid, 'answer (正解の選択肢の id) がありません');
             else if (!ids.includes(q.answer)) ng(qid, `正解 (${q.answer}) が選択肢にありません`);
             if (q.fixedOrder !== undefined && typeof q.fixedOrder !== 'boolean') ng(qid, 'fixedOrder は true か false にします');
-            onlyFields(q.code, FIELDS.code, qid, 'code.');
-            if (q.code !== undefined && (!isNonEmptyString(q.code?.text) || !isNonEmptyString(q.code?.format))) ng(qid, 'code は format と text を持ちます');
+            checkCode(q, qid, ng, onlyFields);
             break;
           }
           case 'lab': {
@@ -280,6 +284,28 @@ export function checkFiles(files, { stages, courseIds }) {
               if (step?.command !== undefined && !isNonEmptyString(step.command)) ng(qid, `steps[${si}] の command が空です`);
             }
             if (!isNonEmptyString(q.expected)) ng(qid, 'expected (観察できること) がありません');
+            break;
+          }
+          case 'number': {
+            if (!Number.isInteger(q.answer)) ng(qid, `answer (正解) は整数にします (${JSON.stringify(q.answer)})`);
+            if (q.unit !== undefined && !isNonEmptyString(q.unit)) ng(qid, 'unit は空でない文字列にします');
+            checkCode(q, qid, ng, onlyFields);
+            checkWrongNumber(q, qid, ng, onlyFields);
+            break;
+          }
+          case 'free': {
+            for (const key of ['spec', 'modelAnswer']) if (!isNonEmptyString(q[key])) ng(qid, `${key} がありません`);
+            checkCode(q, qid, ng, onlyFields);
+            const list = Array.isArray(q.checklist) ? q.checklist : [];
+            if (list.length < CHECKLIST_RANGE[0] || list.length > CHECKLIST_RANGE[1]) ng(qid, `checklist (観点) は ${CHECKLIST_RANGE[0]}〜${CHECKLIST_RANGE[1]} 個にします (${list.length} 個)`);
+            for (const [ci, c] of list.entries()) {
+              onlyFields(c, FIELDS.checklistItem, qid, `checklist[${ci}].`);
+              if (!isNonEmptyString(c?.id) || !isNonEmptyString(c?.text)) ng(qid, `checklist[${ci}] に id か text がありません`);
+              if (c?.required !== undefined && typeof c.required !== 'boolean') ng(qid, `checklist[${ci}].required は true か false にします`);
+            }
+            const ids = list.map((c) => c?.id);
+            if (new Set(ids).size !== ids.length) ng(qid, '観点の id が重複しています');
+            if (list.length > 0 && !list.some((c) => c?.required === true)) ng(qid, '必須の観点 (required: true) が 1 つもありません');
             break;
           }
           default:
@@ -348,6 +374,33 @@ function checkIntro(lesson, lid, ng, onlyFields) {
     for (const b of Array.isArray(q.blanks) ? q.blanks : [])
       for (const a of Array.isArray(b?.answers) ? b.answers : [])
         if (isNonEmptyString(a) && containsWord(text, a.trim(), b.match === 'header-name' || b.match === 'media-type')) ng(lid, `intro に ${q.id} の答え (${a}) が書いてあります。答えの文字列は書かず、考え方を書きます`);
+  }
+}
+
+/** 問題文の下に出す code (4 択・数値入力・記述)。書くなら format と text を持つ */
+function checkCode(q, qid, ng, onlyFields) {
+  onlyFields(q.code, FIELDS.code, qid, 'code.');
+  if (q.code !== undefined && (!isNonEmptyString(q.code?.text) || !isNonEmptyString(q.code?.format))) ng(qid, 'code は format と text を持ちます');
+}
+
+/** 数値入力のよくある誤答 (wrong)。2〜4 個で、どれも整数の answer と why (2 文まで) を持ち、正解と同じでなく、重ならない */
+function checkWrongNumber(q, qid, ng, onlyFields) {
+  if (!Array.isArray(q.wrong)) {
+    ng(qid, `よくある誤答 (wrong) を ${WRONG_RANGE[0]}〜${WRONG_RANGE[1]} 個書きます`);
+    return;
+  }
+  if (q.wrong.length < WRONG_RANGE[0] || q.wrong.length > WRONG_RANGE[1]) ng(qid, `よくある誤答 (wrong) を ${WRONG_RANGE[0]}〜${WRONG_RANGE[1]} 個書きます (${q.wrong.length} 個)`);
+  const seen = new Set();
+  for (const [wi, w] of q.wrong.entries()) {
+    onlyFields(w, FIELDS.wrong, qid, `wrong[${wi}].`);
+    if (!Number.isInteger(w?.answer) || !isNonEmptyString(w?.why)) {
+      ng(qid, `wrong[${wi}] は answer (誤答の整数) と why (なぜ違うか) を持ちます`);
+      continue;
+    }
+    if (w.answer === q.answer) ng(qid, `wrong[${wi}] の誤答 (${w.answer}) が正解と同じです`);
+    if (seen.has(w.answer)) ng(qid, `wrong[${wi}] の誤答 (${w.answer}) が重なっています`);
+    seen.add(w.answer);
+    if (sentences(w.why).length > WRONG_SENTENCES_MAX) ng(qid, `wrong[${wi}].why は ${WRONG_SENTENCES_MAX} 文までにします`);
   }
 }
 

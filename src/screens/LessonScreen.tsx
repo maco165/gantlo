@@ -142,7 +142,10 @@ export default function LessonScreen({ lesson, progress, updateProgress, review 
     view = <ChoiceQuestionView key={key} question={q} head={head} request={request} onChecked={onChecked} nextLabel={nextLabel} onNext={onNext} />;
   else if (q.kind === 'order')
     view = <OrderQuestionView key={key} question={q} head={head} request={request} onChecked={onChecked} nextLabel={nextLabel} onNext={onNext} />;
-  else view = <LabQuestionView key={key} question={q} head={head} request={request} onDone={() => setOutcome('done')} nextLabel={nextLabel} onNext={onNext} />;
+  else if (q.kind === 'lab')
+    view = <LabQuestionView key={key} question={q} head={head} request={request} onDone={() => setOutcome('done')} nextLabel={nextLabel} onNext={onNext} />;
+  // 数値入力 (number) と記述 (free) の画面は次の PR で足す。それまで問題データには置かない (テスト設計のコースは画面の後に足す)
+  else view = null;
 
   return (
     <div className="lesson">

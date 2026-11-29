@@ -24,6 +24,10 @@ function rightAnswer(q: Question): string {
       return q.answer.map((id) => q.items.find((it) => it.id === id)?.text ?? id).join(' → ');
     case 'lab':
       return q.expected;
+    case 'number':
+      return `${q.answer}${q.unit ?? ''}`;
+    case 'free':
+      return q.modelAnswer;
   }
 }
 
@@ -51,6 +55,9 @@ export function questionText(q: Question, answered?: AnswerState): string {
     const items = [...q.items];
     if (!answered && items.length >= 2 && items.every((it, i) => it.id === q.answer[i])) items.push(items.shift()!);
     lines.push('', ...items.map((it) => `- ${it.text}`));
+  } else if (q.kind === 'number' || q.kind === 'free') {
+    if (q.kind === 'free') lines.push('', `仕様: ${q.spec}`);
+    if (q.code) lines.push('', '```' + q.code.format, q.code.text, '```');
   } else {
     lines.push('', ...q.steps.map((s, i) => `${i + 1}. ${s.text}${s.command ? `: ${s.command}` : ''}`));
   }

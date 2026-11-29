@@ -409,3 +409,76 @@ describe('check-content のハンドブック', { timeout: 30_000 }, () => {
     }
   });
 });
+
+// 数値入力 (number) と記述+自己採点 (free) の見本。テスト設計のコースのための 2 種類を 1 問ずつ持つ
+// (q1 が number、q2 が free)。5 種類の見本 (SAMPLE) は画面のテストも使うので、別のファイルに置く
+const SAMPLE_NF = join(__dirname, 'fixtures/check-content-sample-number-free.json');
+
+function mutateNF(name: string, fn: (d: any) => void): string {
+  const data = JSON.parse(readFileSync(SAMPLE_NF, 'utf8'));
+  fn(data);
+  const file = join(mkdtempSync(join(tmpdir(), 'gantlo-content-')), `${name}.json`);
+  writeFileSync(file, JSON.stringify(data));
+  return file;
+}
+
+describe('check-content: number と free', { timeout: 30_000 }, () => {
+  it('見本は OK で終了コード 0', () => {
+    const r = run(SAMPLE_NF);
+    expect(r.code).toBe(0);
+    expect(r.out).toMatch(/^OK .*check-content-sample-number-free\.json/m);
+  });
+
+  it('壊した写しは、ファイル名と id と理由を添えて NG', () => {
+    const cases: [string, string, (d: any) => void, RegExp][] = [
+      ['n-float', 'spring-l99-q1', (d) => (q(d, 0).answer = 4.5), /answer \(正解\) は整数にします/],
+      ['n-string', 'spring-l99-q1', (d) => (q(d, 0).answer = '4'), /answer \(正解\) は整数にします/],
+      ['n-no-answer', 'spring-l99-q1', (d) => delete q(d, 0).answer, /answer \(正解\) は整数にします/],
+      ['n-wrong-same', 'spring-l99-q1', (d) => (q(d, 0).wrong[0].answer = 4), /誤答 \(4\) が正解と同じです/],
+      ['n-wrong-dup', 'spring-l99-q1', (d) => (q(d, 0).wrong[1].answer = 2), /誤答 \(2\) が重なっています/],
+      ['n-wrong-few', 'spring-l99-q1', (d) => q(d, 0).wrong.pop(), /よくある誤答 \(wrong\) を 2〜4 個/],
+      ['n-no-wrong', 'spring-l99-q1', (d) => delete q(d, 0).wrong, /よくある誤答 \(wrong\) を 2〜4 個/],
+      ['n-wrong-why', 'spring-l99-q1', (d) => delete q(d, 0).wrong[0].why, /wrong\[0\] は answer .* と why/],
+      ['n-unknown', 'spring-l99-q1', (d) => (q(d, 0).answers = [4]), /知らない欄 \(answers\)/],
+      ['f-no-model', 'spring-l99-q2', (d) => delete q(d, 1).modelAnswer, /modelAnswer がありません/],
+      ['f-no-spec', 'spring-l99-q2', (d) => delete q(d, 1).spec, /spec がありません/],
+      ['f-no-required', 'spring-l99-q2', (d) => q(d, 1).checklist.forEach((c: any) => delete c.required), /必須の観点 \(required: true\) が 1 つもありません/],
+      ['f-dup-id', 'spring-l99-q2', (d) => (q(d, 1).checklist[1].id = 'ok'), /観点の id が重複しています/],
+      ['f-few', 'spring-l99-q2', (d) => (q(d, 1).checklist = [q(d, 1).checklist[0]]), /checklist \(観点\) は 2〜8 個/],
+      ['f-required-str', 'spring-l99-q2', (d) => (q(d, 1).checklist[0].required = 'yes'), /required は true か false/],
+      ['f-unknown', 'spring-l99-q2', (d) => (q(d, 1).checklist[0].weight = 2), /知らない欄 \(checklist\[0\]\.weight\)/],
+      ['n-wrong-many', 'spring-l99-q1', (d) => q(d, 0).wrong.push({ answer: 1, why: 'a' }, { answer: 3, why: 'b' }, { answer: 5, why: 'c' }), /よくある誤答 \(wrong\) を 2〜4 個書きます \(5 個\)/],
+      ['n-wrong-float', 'spring-l99-q1', (d) => (q(d, 0).wrong[0].answer = 2.5), /wrong\[0\] は answer \(誤答の整数\)/],
+      ['n-why-3', 'spring-l99-q1', (d) => (q(d, 0).wrong[0].why = '一。二。三。'), /wrong\[0\]\.why は 2 文まで/],
+      ['n-unit-empty', 'spring-l99-q1', (d) => (q(d, 0).unit = ''), /unit は空でない文字列/],
+      ['n-code-notext', 'spring-l99-q1', (d) => delete q(d, 0).code.text, /code は format と text を持ちます/],
+      ['f-code-notext', 'spring-l99-q2', (d) => (q(d, 1).code = { format: 'text' }), /code は format と text を持ちます/],
+      ['f-many', 'spring-l99-q2', (d) => { for (let i = 0; i < 5; i++) q(d, 1).checklist.push({ id: `x${i}`, text: `観点 ${i}` }); }, /checklist \(観点\) は 2〜8 個にします \(9 個\)/],
+      ['f-no-text', 'spring-l99-q2', (d) => delete q(d, 1).checklist[1].text, /checklist\[1\] に id か text がありません/],
+    ];
+    for (const [name, id, fn, re] of cases) {
+      const r = run(mutateNF(name, fn));
+      expect(r.code, name).toBe(1);
+      expect(r.out, name).toMatch(new RegExp(`^NG .*${name}\\.json ${id}: `, 'm'));
+      expect(r.out, name).toMatch(re);
+    }
+  });
+});
+
+describe('書き出す HTML の問題の本文 (number と free)', () => {
+  it('答える前に見えるもの (記述の仕様・数値入力と記述のコード) を書き、正解・模範解答・観点は書かない', async () => {
+    const { questionHtml } = await import('../src/prerender/pages');
+    const data = JSON.parse(readFileSync(SAMPLE_NF, 'utf8'));
+    const [n, f] = data.lessons[0].questions;
+    f.code = { format: 'text', text: '画面の項目: メール・パスワード' };
+    const nh = questionHtml(n);
+    expect(nh).toContain('18 ≦ 年齢 ≦ 65');
+    expect(nh).not.toContain('3 値の境界値分析の数です');
+    expect(nh).not.toContain(`${n.answer}${n.unit}`);
+    const fh = questionHtml(f);
+    expect(fh).toContain('仕様: メールアドレスとパスワードでログインする');
+    expect(fh).toContain('画面の項目: メール・パスワード');
+    expect(fh).not.toContain(f.modelAnswer);
+    expect(fh).not.toContain(f.checklist[0].text);
+  });
+});

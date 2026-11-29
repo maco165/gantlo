@@ -106,6 +106,10 @@ export function questionHtml(q: Question): string {
     parts.push(`<ul>${(q.fixedOrder ? q.choices : byText(q.choices)).map((c) => `<li>${esc(c.text)}</li>`).join('')}</ul>`);
   }
   if (q.kind === 'order') parts.push(`<p>並べる項目 (順不同):</p><ul>${pageOrderItems(q).map((i) => `<li>${esc(i.text)}</li>`).join('')}</ul>`);
+  if (q.kind === 'number' || q.kind === 'free') {
+    if (q.kind === 'free') parts.push(`<p>仕様: ${esc(q.spec)}</p>`);
+    if (q.code) parts.push(code(q.code.text));
+  }
   if (q.kind === 'lab') parts.push(`<ol>${q.steps.map((s) => `<li>${esc(s.text)}${s.command ? code(s.command) : ''}</li>`).join('')}</ol>`);
   return `<li>${parts.join('')}</li>`;
 }

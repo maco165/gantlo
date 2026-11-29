@@ -9,7 +9,7 @@ npm run check:content                      # 全部
 node scripts/check-content.mjs <ファイル>   # 1 つだけ
 ```
 
-`NG <ファイル> <id>: <理由>` の行が出たら、その id の問題を直します。CI も同じ検査を走らせます。見本は `tests/fixtures/check-content-sample.json` です (5 種類の問題を 1 問ずつ持つ、検査とテストのための見本。本物の問題データとは別のファイル)。
+`NG <ファイル> <id>: <理由>` の行が出たら、その id の問題を直します。CI も同じ検査を走らせます。見本は `tests/fixtures/check-content-sample.json` です (5 種類の問題を 1 問ずつ持つ、検査とテストのための見本。本物の問題データとは別のファイル)。数値入力 (`number`) と記述 (`free`) の見本は `tests/fixtures/check-content-sample-number-free.json` です。
 
 ## 置き場所とファイル
 
@@ -71,12 +71,12 @@ node scripts/check-content.mjs <ファイル>   # 1 つだけ
 }
 ```
 
-## 問題 (5 種類で共通の欄)
+## 問題 (7 種類で共通の欄)
 
 | 欄 | 必須 | 意味 |
 |---|---|---|
 | `id` | 必須 | `<レッスンの id>-q<番号>`。レッスンの id と `-` で始める。サイト全体で重ねない |
-| `kind` | 必須 | `command` `http` `order` `choice` `lab` のどれか |
+| `kind` | 必須 | `command` `http` `order` `choice` `lab` `number` `free` のどれか |
 | `prompt` | 必須 | 問題文 |
 | (正解) | 必須 | 種類ごとに欄が違う (下の表) |
 | `explanation` | 必須 | 解説。なぜその答えか、出典のどこに書いてあるか |
@@ -88,10 +88,12 @@ node scripts/check-content.mjs <ファイル>   # 1 つだけ
 | `order` | `answer` (項目の id を正しい順に並べた配列) |
 | `choice` | `answer` (正解の選択肢の id) |
 | `lab` | `expected` (手元で観察できること) |
+| `number` | `answer` (整数) |
+| `free` | `modelAnswer` (模範解答) と `checklist` (観点) |
 
 ## 種類ごとの欄と例
 
-下の例は、見本 (`tests/fixtures/check-content-sample.json`) の問題を短くしたものです。id (`main-w1-l1-q1`〜`q5`) は見本の中の id で、`src/content/courses/main/week1.json` の同じ id の問題とは中身が違います。
+下の例は、見本 (`tests/fixtures/check-content-sample.json`。`number` と `free` は `tests/fixtures/check-content-sample-number-free.json`) の問題を短くしたものです。id (`main-w1-l1-q1`〜`q5`) は見本の中の id で、`src/content/courses/main/week1.json` の同じ id の問題とは中身が違います。
 
 ### command: コマンドの穴埋め
 
@@ -243,6 +245,61 @@ curl・dig・openssl のコマンドの 1 か所を埋めます。
 
 セキュリティのコースの実習は、自分で用意した環境の中だけで試すことを `prompt` か `steps` に書きます。
 
+### number: 数値入力
+
+整数を 1 つ答えます (テストケースの数・境界値など)。入力が正解と同じ整数なら正解です。
+
+| 欄 | 必須 | 意味 |
+|---|---|---|
+| `answer` | 必須 | 正解の整数 |
+| `wrong` | 必須 | よくある誤答 `{ "answer", "why" }` を 2〜4 個。`answer` は整数で、正解と同じにせず、重ねない。`why` は「なぜ違うか」を 2 文まで |
+| `unit` | 任意 | 入力欄の後ろに出す単位 (`個`・`件` など) |
+| `code` | 任意 | 問題文の下に出す `{ "format", "text" }` (決定表・状態遷移表・仕様の表など) |
+
+```json
+{
+  "id": "spring-l99-q1",
+  "kind": "number",
+  "prompt": "年齢の入力欄は 18 以上 65 以下を受け付けます。2 値の境界値分析で、必要なテスト値はいくつですか。",
+  "answer": 4,
+  "unit": "個",
+  "wrong": [
+    { "answer": 2, "why": "受け付ける範囲の端 (18 と 65) だけを数えています。隣の無効のパーティションの端 (17 と 66) も境界値です。" },
+    { "answer": 8, "why": "3 値の境界値分析の数です。" }
+  ],
+  "explanation": "境界値は各パーティションの最小値と最大値で、17・18・65・66 の 4 個です。",
+  "sources": ["https://www.jstqb.jp/syllabus"]
+}
+```
+
+### free: 記述と自己採点
+
+仕様を読んで観点やケースを書き、模範解答と観点のチェックリストで自分で採点します。`required` の観点を全部チェックしたら正解として記録し、外れたら復習に回ります。
+
+| 欄 | 必須 | 意味 |
+|---|---|---|
+| `spec` | 必須 | 読む仕様 |
+| `modelAnswer` | 必須 | 模範解答。書いたあとに見せる |
+| `checklist` | 必須 | 観点 `{ "id", "text", "required"? }` を 2〜8 個。id は重ねない。`required: true` の観点が 1 つ以上要る |
+| `code` | 任意 | 仕様の下に出す `{ "format", "text" }` (画面の項目の表など) |
+
+```json
+{
+  "id": "spring-l99-q2",
+  "kind": "free",
+  "prompt": "次のログイン画面の仕様を読んで、システムテストで確かめる観点を挙げてください。",
+  "spec": "メールアドレスとパスワードでログインする。パスワードを 5 回続けて間違えると、30 分のあいだログインできない。",
+  "modelAnswer": "正しい組でログインできること。誤りが 4 回まではログインを試せること。5 回目の誤りで締め出されること。…",
+  "checklist": [
+    { "id": "ok", "text": "正しい組でログインできる", "required": true },
+    { "id": "lock", "text": "5 回目の誤りで締め出される (4 回目では締め出されない)", "required": true },
+    { "id": "reset", "text": "途中で成功したときの、誤りの数の扱いを確かめる" }
+  ],
+  "explanation": "回数と時間の境界が、観点の中心です。",
+  "sources": ["https://www.jstqb.jp/syllabus"]
+}
+```
+
 ## ハンドブック (src/content/handbook/)
 
 ハンドブックは、目録 `topics.json` の `{ "topics": [項目, ...] }` と、項目ごとの本文 `sections/<id>.json` の `{ "sections": [節, ...] }` に分けて書きます。目録はメニューや題に使うのですぐ読み、本文は画面を開いたときに読みます。型の正本は `src/lib/handbook.ts`、検査は `npm run check:content` (ファイルを指定しないとき) です。並びはファイルの中の順のままです。
@@ -276,11 +333,13 @@ curl・dig・openssl のコマンドの 1 か所を埋めます。
 - `stage` が `stages.ts` にあること。本編では `stage` が必須
 - 本編のファイル名が `week<N>.json` で、その中のレッスンの段が第 N 週の段 (`stages.ts` の `week`) で、id が `main-w<N>-` で始まること
 - どの問題も `prompt`・`explanation`・`sources` を持ち、`sources` の URL がすべて `https://` であること
-- `kind` が 5 種類のどれかで、種類ごとの必須の欄があること
+- `kind` が 7 種類のどれかで、種類ごとの必須の欄があること
 - `command` の `{{blank}}` がちょうど 1 つ、`http` は 1〜2 つで、`blanks` の数と合うこと。`blanks` の `answers` が空でない文字列の配列で、`match` が 3 つのどれかであること
 - `order` の `answer` が `items` の id をちょうど 1 回ずつ並べたものであること (足りない・知らない id・重なりは NG)
 - `choice` の選択肢がちょうど 4 つで、`answer` が選択肢の id にあり、選択肢の id が重ならないこと
 - `lab` の `steps` の `text` が空でなく、`expected` があること
+- `number` の `answer` が整数で、よくある誤答 (`wrong`) が 2〜4 個あり、どれも整数の `answer` と `why` (2 文まで) を持ち、正解と同じでなく、重ならないこと
+- `free` が `spec` と `modelAnswer` を持ち、`checklist` が 2〜8 個で、どれも `id` と `text` を持ち、id が重ならず、`required: true` の観点が 1 つ以上あること
 - どのレッスンも `intro` を持ち、`goals` がちょうど 3 行で動詞で終わり、`body` が 200〜400 字 (1 文 60 字まで)、`figure` か `figureOmitted` のどちらか一方、`tryIt` が 1〜2 個 (書くなら)、`sources` がすべて https で RFC は節まで指すこと。同じレッスンの穴埋めの正解が要点に出ないこと
 - 穴埋めの問題が、よくある誤答 (`blanks[].wrong`) を合わせて 2〜4 個持ち、どれも `answer` と `why` (2 文まで) を持ち、正解と同じでなく、重ならないこと (本当の採点で不正解になることは `tests/grade.test.ts` が見る)
 
