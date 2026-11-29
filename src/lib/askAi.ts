@@ -42,7 +42,9 @@ function myAnswer(q: Question, picked: string): string {
  * 答えたあとなら自分の答えと正解も添える
  */
 export function questionText(q: Question, answered?: AnswerState): string {
-  const lines: string[] = ['API と HTTP の基礎を勉強しています。次の問題について日本語で教えてください。', '', `問題: ${q.prompt}`];
+  // テスト設計のコース (問題の id が test- で始まる) とそれ以外で、何を勉強しているかを変える
+  const topic = q.id.startsWith('test-') ? 'ソフトウェアのテスト設計' : 'API と HTTP の基礎';
+  const lines: string[] = [`${topic}を勉強しています。次の問題について日本語で教えてください。`, '', `問題: ${q.prompt}`];
 
   if (q.kind === 'command' || q.kind === 'http') {
     const lang = q.kind === 'command' ? 'sh' : q.format;

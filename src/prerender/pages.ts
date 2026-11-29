@@ -60,7 +60,7 @@ const PAGE_DESCRIPTIONS: Record<PageName, string> = {
 };
 
 const HOME_DESCRIPTION =
-  'gantlo は API と HTTP の基礎 (HTTP・URI・DNS・TLS・REST・OAuth) を、curl や HTTP の穴埋め・並べ替えの問題で学ぶサイト。コースを選ぶとガントチャートで計画し、進捗はブラウザに残ります。';
+  'gantlo は API と HTTP の基礎 (HTTP・DNS・TLS・REST・OAuth) と、テスト設計 (同値分割・境界値分析・観点の洗い出し) を問題で学ぶサイト。ガントチャートで計画し、進捗はブラウザに残ります。';
 
 export const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 /** 説明は検索の結果で切られない長さに収める (末尾は …) */
@@ -278,7 +278,7 @@ export function sitePages(lessons: readonly Lesson[] = LESSONS): SitePage[] {
     body: [
       // 画面のホームと同じ見出し
       `<h1>${esc(`${SITE_NAME} — ${SITE_TAGLINE}`)}</h1>`,
-      '<p>gantlo は、ブラウザに URL を打ってから画面が出るまでの「リクエストの旅」に沿って、API と HTTP の基礎の規格を学ぶ学習サイトです。名前は、ガントチャートと、1969 年に ARPANET で最初に届いた 2 文字「lo」から取りました。</p>',
+      '<p>gantlo は、ブラウザに URL を打ってから画面が出るまでの「リクエストの旅」に沿って API と HTTP の基礎の規格を学び、テスト設計のコースで同値分割・境界値分析から仕様の観点の洗い出しまでを練習する学習サイトです。名前は、ガントチャートと、1969 年に ARPANET で最初に届いた 2 文字「lo」から取りました。</p>',
       '<h2>コース</h2>',
       `<ul>${COURSES.map((c) => `<li>${a(courseHref(c.id), c.title)}: ${esc(COURSE_LEADS[c.id])}</li>`).join('')}</ul>`,
       '<h2>画面</h2>',
