@@ -75,7 +75,7 @@ describe('数値入力', () => {
 
   it('よくある誤答は 400 と、その答えが違う理由を出し、不正解として記録する', async () => {
     await start();
-    await type('input', '6');
+    await type('input', '8');
     await click(button('POST 答えを送る'));
     expect(text()).toContain('400');
     expect(host.querySelector('[data-testid="wrong-note"]')?.textContent).toContain('3 値の境界値分析の数です');
