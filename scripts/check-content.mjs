@@ -60,7 +60,7 @@ const FIELDS = {
   option: ['id', 'text', 'why'],
   step: ['text', 'command'],
   code: ['format', 'text'],
-  handbookTopic: ['id', 'standard', 'title', 'summary', 'lessons', 'terms'],
+  handbookTopic: ['id', 'standard', 'course', 'title', 'summary', 'lessons', 'terms'],
   handbookSection: ['heading', 'text', 'code', 'output', 'note', 'sources'],
   handbookCode: ['language', 'text'],
   handbookSource: ['label', 'url'],
@@ -438,7 +438,7 @@ function checkWrong(q, qid, ng, onlyFields) {
  * 目録の項目には本文のファイルが要り、本文のファイルには目録の項目が要る。どの節にも https の出典が 1 つ以上要る。
  * 扱う規格・関係するレッスン・用語は、用語集とレッスンに実在する id に限る (両向きのリンクが壊れないように)
  */
-export function checkHandbook(dir, { lessonIds, termIds, standardIds }) {
+export function checkHandbook(dir, { lessonIds, termIds, standardIds, courseIds = [] }) {
   const lines = [];
   let failed = false;
   const topicsFile = join(dir, 'topics.json');
@@ -469,7 +469,10 @@ export function checkHandbook(dir, { lessonIds, termIds, standardIds }) {
     if (!isNonEmptyString(t?.title)) ng(name, id, 'title がありません');
     else if (t.title.length > LESSON_TAB_TITLE_MAX) ng(name, id, `title は ${LESSON_TAB_TITLE_MAX} 字までにします (<title> を 35 字に収めるため)`);
     if (!isNonEmptyString(t?.summary)) ng(name, id, 'summary がありません');
-    if (!standardIds.includes(t?.standard)) ng(name, id, `standard (${t?.standard}) が用語集の規格の語にありません`);
+    // 扱うものは、規格 (用語集の 11 の規格の語) か、規格の無い題材ならコース (テスト設計など) のどちらか一方
+    if ((t?.standard === undefined) === (t?.course === undefined)) ng(name, id, 'standard (扱う規格) か course (扱うコース) のどちらか一方を書きます');
+    else if (t.standard !== undefined && !standardIds.includes(t.standard)) ng(name, id, `standard (${t.standard}) が用語集の規格の語にありません`);
+    else if (t.course !== undefined && !courseIds.includes(t.course)) ng(name, id, `course (${t.course}) がコースの id にありません`);
     if (!Array.isArray(t?.lessons)) ng(name, id, 'lessons (配列) がありません');
     else for (const l of t.lessons) if (!lessonIds.includes(l)) ng(name, id, `lessons の ${l} が問題データにありません`);
     if (!Array.isArray(t?.terms) || t.terms.length === 0) ng(name, id, 'terms (用語集の語の id) がありません');
@@ -577,6 +580,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       lessonIds: lessonIdsOf(files),
       termIds: glossary.map((t) => t.id),
       standardIds: glossary.filter((t) => t.standard !== undefined).map((t) => t.id),
+      courseIds: readIds('src/lib/route.ts', 'COURSES'),
     });
     for (const line of hb.lines) console.log(line);
     handbookOk = hb.ok;
