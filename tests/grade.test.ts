@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { LESSONS } from '../src/content/index';
-import { findWrong, gradeBlank, gradeChoice, gradeFill, normalizeAnswer, normalizeMediaType } from '../src/lib/grade';
+import { findWrong, gradeBlank, gradeChoice, gradeFill, gradeFree, gradeNumber, normalizeAnswer, normalizeMediaType, parseIntegerInput } from '../src/lib/grade';
 
 describe('gradeBlank (text)', () => {
   const b = { answers: ['-I'] };
@@ -125,5 +125,42 @@ describe('findWrong (よくある誤答)', () => {
         });
       }
     expect(n).toBeGreaterThan(0);
+  });
+});
+
+describe('parseIntegerInput と gradeNumber (数値入力)', () => {
+  const q = { answer: 4, wrong: [{ answer: 2, why: '境界の値だけです。' }, { answer: 6, why: '3 値の数です。' }] };
+
+  it('整数として読む。全角・前後の空白・符号も読み、数でないものは null', () => {
+    expect(parseIntegerInput('4')).toBe(4);
+    expect(parseIntegerInput(' ４ ')).toBe(4);
+    expect(parseIntegerInput('-3')).toBe(-3);
+    expect(parseIntegerInput('－３')).toBe(-3);
+    for (const bad of ['', ' ', '4.0', '4個', 'four', '1e3', '0x4', '1 2']) expect(parseIntegerInput(bad), bad).toBeNull();
+  });
+
+  it('同じ整数なら正解。違えば不正解で、よくある誤答に当たればその why を添える', () => {
+    expect(gradeNumber(q, '4')).toEqual({ correct: true });
+    expect(gradeNumber(q, '０４')).toEqual({ correct: true });
+    expect(gradeNumber(q, '6')).toEqual({ correct: false, wrong: q.wrong[1] });
+    expect(gradeNumber(q, '5')).toEqual({ correct: false, wrong: undefined });
+    expect(gradeNumber(q, 'よん')).toBeNull();
+  });
+});
+
+describe('gradeFree (記述の自己採点)', () => {
+  const q = {
+    checklist: [
+      { id: 'a', text: '観点 A', required: true },
+      { id: 'b', text: '観点 B', required: true },
+      { id: 'c', text: '観点 C' },
+    ],
+  };
+
+  it('必須の観点を全部チェックしたときだけ正解。任意の観点は正誤に関わらない', () => {
+    expect(gradeFree(q, ['a', 'b'])).toEqual({ correct: true, missing: [] });
+    expect(gradeFree(q, ['a', 'b', 'c'])).toEqual({ correct: true, missing: [] });
+    expect(gradeFree(q, ['a', 'c'])).toEqual({ correct: false, missing: ['観点 B'] });
+    expect(gradeFree(q, [])).toEqual({ correct: false, missing: ['観点 A', '観点 B'] });
   });
 });

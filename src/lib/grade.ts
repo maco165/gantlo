@@ -1,4 +1,4 @@
-import type { Blank, ChoiceQuestion, WrongAnswer } from '../content/types';
+import type { Blank, ChoiceQuestion, FreeQuestion, NumberQuestion, WrongAnswer, WrongNumber } from '../content/types';
 
 /** 前後の空白を除き、間の空白の並びを 1 つにする。大文字と小文字はそのまま (curl のオプションも JSON のキーも区別する) */
 export function normalizeAnswer(input: string): string {
@@ -88,6 +88,30 @@ export function gradeFill(q: { blanks: readonly Blank[] }, inputs: readonly stri
 
 export function gradeChoice(q: Pick<ChoiceQuestion, 'answer'>, choiceId: string): boolean {
   return q.answer === choiceId;
+}
+
+/**
+ * 数値入力の答えを整数にする。全角の数字と符号も読み (NFKC)、前後の空白は無視する。
+ * 整数として読めなければ null (採点せずに打ち直してもらう)
+ */
+export function parseIntegerInput(input: string): number | null {
+  const s = input.normalize('NFKC').trim().replace(/^−/, '-');
+  if (!/^[-+]?\d{1,9}$/.test(s)) return null;
+  return Number(s);
+}
+
+/** 数値入力を採点する。読めない入力は null。不正解でよくある誤答に当たれば、その誤答を添える */
+export function gradeNumber(q: Pick<NumberQuestion, 'answer' | 'wrong'>, input: string): { correct: boolean; wrong?: WrongNumber } | null {
+  const n = parseIntegerInput(input);
+  if (n === null) return null;
+  if (n === q.answer) return { correct: true };
+  return { correct: false, wrong: q.wrong.find((w) => w.answer === n) };
+}
+
+/** 記述の自己採点。必須 (required) の観点を全部チェックしたら正解。欠けた必須の観点も返す */
+export function gradeFree(q: Pick<FreeQuestion, 'checklist'>, checkedIds: readonly string[]): { correct: boolean; missing: string[] } {
+  const missing = q.checklist.filter((c) => c.required === true && !checkedIds.includes(c.id)).map((c) => c.text);
+  return { correct: missing.length === 0, missing };
 }
 
 /** 1 問正解ごとの XP と、実習を終えたときの XP */

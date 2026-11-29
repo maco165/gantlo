@@ -11,6 +11,8 @@ import AnswerResponse from '../components/AnswerResponse';
 import ChoiceQuestionView from '../components/ChoiceQuestionView';
 import FillQuestionView from '../components/FillQuestionView';
 import LabQuestionView from '../components/LabQuestionView';
+import NumberQuestionView from '../components/NumberQuestionView';
+import FreeQuestionView from '../components/FreeQuestionView';
 import { IntroFolded, IntroGate } from '../components/LessonIntro';
 import OrderQuestionView from '../components/OrderQuestionView';
 import ShareButtons from '../components/ShareButtons';
@@ -144,8 +146,9 @@ export default function LessonScreen({ lesson, progress, updateProgress, review 
     view = <OrderQuestionView key={key} question={q} head={head} request={request} onChecked={onChecked} nextLabel={nextLabel} onNext={onNext} />;
   else if (q.kind === 'lab')
     view = <LabQuestionView key={key} question={q} head={head} request={request} onDone={() => setOutcome('done')} nextLabel={nextLabel} onNext={onNext} />;
-  // 数値入力 (number) と記述 (free) の画面は次の PR で足す。それまで問題データには置かない (テスト設計のコースは画面の後に足す)
-  else view = null;
+  else if (q.kind === 'number')
+    view = <NumberQuestionView key={key} question={q} head={head} request={request} onChecked={onChecked} nextLabel={nextLabel} onNext={onNext} />;
+  else view = <FreeQuestionView key={key} question={q} head={head} request={request} onChecked={onChecked} nextLabel={nextLabel} onNext={onNext} />;
 
   return (
     <div className="lesson">
