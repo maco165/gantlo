@@ -1,12 +1,12 @@
 // 本文の中の用語集の語を見つけ、用語集のその語へのリンクにする (ハンドブックで使う)。
-// 当て方はクラネイ (kcna-dojo) の src/lib/termLinks.ts と同じ。画面 (screens/Handbook.tsx) と書き出す HTML (prerender/pages.ts) が同じものを使う
+// 当て方はクラネイ (kcna-dojo) の src/lib/termLinks.ts と同じ。ただし英数字の語の境目に / と : を足した (TCP/IP・HTTP/2 と、HTTP/2 の擬似ヘッダー :scheme のため)。画面 (screens/Handbook.tsx) と書き出す HTML (prerender/pages.ts) が同じものを使う
 import type { GlossaryTerm } from './glossary';
 
 export type TermPiece = string | { text: string; id: string };
 
 const ASCII = /[A-Za-z0-9]/;
 /** 英数字の語は、前後が英数字・ハイフン・ドット・下線・スラッシュでないときだけ当てる (IP が HTTP や IPv6 に、GET が GETS に当たらないように) */
-const WORD_CHAR = /[A-Za-z0-9_./-]/;
+const WORD_CHAR = /[A-Za-z0-9_./:-]/;
 /** カタカナの語は、前後がカタカナでないときだけ当てる (ポートの中のポ、ヘッダーフィールドの中のヘッダーに当てない) */
 const KATAKANA = /[ァ-ヺー]/;
 /** 漢字で始まる語は、直前がカタカナか漢字なら当てない (複合語の一部) */

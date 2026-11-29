@@ -546,8 +546,16 @@ describe('JS なしの HTML のページどうしのリンク', () => {
     for (const t of HANDBOOK) {
       const path = `handbook/${t.id}/`;
       const root = docOfPath(path).querySelector('#root')!;
-      // 本文の語のリンク (lib/termLinks.ts) と関係する用語の欄を合わせて、語の集まりが terms と同じ (本文でリンクになる語は terms に入れる)
-      expect([...new Set(inner(root, 'glossary/').filter((h) => h.startsWith('glossary/#term-')))].sort(), t.id).toEqual(t.terms.map((id) => `glossary/#term-${id}`).sort());
+      // 「用語集:」の欄 (本文の語のリンク a.hb-term を除く) は terms と同じ。本文でリンクになる語は terms の中だけ
+      const want = t.terms.map((id) => `glossary/#term-${id}`).sort();
+      const isTerm = (h: string) => h.startsWith('glossary/#term-');
+      const all = inner(root, 'glossary/').filter(isTerm);
+      const prose = inner(root.querySelectorAll('a.hb-term').length ? (() => { const f = root.ownerDocument!.createElement('div'); root.querySelectorAll('a.hb-term').forEach((a) => f.appendChild(a.cloneNode(true))); return f; })() : root.ownerDocument!.createElement('div'), 'glossary/').filter(isTerm);
+      const list = [...all];
+      for (const h of prose) list.splice(list.indexOf(h), 1);
+      expect(list.sort(), `${t.id} 用語集の欄`).toEqual(want);
+      expect(prose.length, `${t.id} 本文の語のリンク`).toBeGreaterThan(0);
+      expect(prose.filter((h) => !want.includes(h)), `${t.id} 本文のリンクは terms の中だけ`).toEqual([]);
       expect(inner(root, 'lesson/').sort(), t.id).toEqual(t.lessons.map((id) => `lesson/${id}/`).sort());
       const dd = (id: string) => glossary.getElementById(`term-${id}`)!.nextElementSibling!;
       expect(t.terms.filter((id) => !inner(dd(id), 'handbook/').includes(path)), `${t.id} 用語集 → 項目`).toEqual([]);

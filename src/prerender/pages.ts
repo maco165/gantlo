@@ -196,7 +196,7 @@ export function handbookTopicBody(t: HandbookTopic, lessons: readonly Lesson[] =
   const termName = (id: string) => terms.find((x) => x.id === id)?.term ?? id;
   // 画面と同じく、本文の用語集の語を、各語の最初の 1 回だけ用語集へのリンクにする
   const link = makeTermLinker(termNames(terms));
-  const prose = (p: string) => link(p).map((x) => (typeof x === 'string' ? esc(x) : `<a href="${esc(`${pageHref('glossary')}#term-${x.id}`)}" data-term="${esc(x.id)}">${esc(x.text)}</a>`)).join('');
+  const prose = (p: string) => link(p).map((x) => (typeof x === 'string' ? esc(x) : `<a class="hb-term" href="${esc(`${pageHref('glossary')}#term-${x.id}`)}" data-term="${esc(x.id)}">${esc(x.text)}</a>`)).join('');
   return [
     `<p>${esc(t.summary)}</p>`,
     ...t.sections.flatMap((s, i) => [

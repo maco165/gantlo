@@ -41,6 +41,8 @@ describe('makeTermLinker', () => {
   it('英数字の語は語の一部に当てない (IP を HTTPS・IPv6 に、TLS を TLSv1 に)', () => {
     const link = makeTermLinker(termNames(T));
     expect(links(link('HTTPS と IPv6 と TLSv1 と xTCP'))).toEqual([]);
+    // / と : も語の境目 (x/IP・IP/x・HTTP/2 の擬似ヘッダー :TLS の形)
+    expect(links(link('x/IP と IP/x と :TLS'))).toEqual([]);
   });
 
   it('カタカナの語は複合語の一部に当てない (ヘッダーフィールドは長い別名として 1 つで当てる・ポートの前後のカタカナ)', () => {
@@ -48,6 +50,12 @@ describe('makeTermLinker', () => {
     expect(links(link('エクスポート と サポートページ'))).toEqual([]);
     expect(links(link('ポートフォワード と ヘッダーメニュー'))).toEqual([]);
     expect(links(link('ヘッダーフィールドは'))).toEqual([{ text: 'ヘッダーフィールド', id: 'header' }]);
+  });
+
+  it('漢字で始まる語は、前が漢字かカタカナなら複合語の一部として当てない', () => {
+    const link = makeTermLinker(termNames([{ id: 'req', term: '要求行' }]));
+    expect(links(link('前要求行 と カナ要求行'))).toEqual([]);
+    expect(links(link('この要求行を'))).toEqual([{ text: '要求行', id: 'req' }]);
   });
 
   it('長い語を先に当て、中の短い語はリンクにしない (TLS ハンドシェイクの中の TLS)', () => {
@@ -67,6 +75,6 @@ describe('書き出す HTML のハンドブック', () => {
     expect(ids.length).toBeGreaterThan(3);
     expect(new Set(ids).size).toBe(ids.length);
     for (const id of ids) expect(TERMS.some((x) => x.id === id), id).toBe(true);
-    expect(html).toMatch(/<a href="\/gantlo\/glossary\/#term-[a-z0-9-]+" data-term=/);
+    expect(html).toMatch(/<a class="hb-term" href="\/gantlo\/glossary\/#term-[a-z0-9-]+" data-term=/);
   });
 });
