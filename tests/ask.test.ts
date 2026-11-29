@@ -122,3 +122,12 @@ describe('AI に聞くリンク', () => {
     expect(questionText(long).length).toBe(MAX_PROMPT_LENGTH);
   });
 });
+
+describe('AI に聞く文の長さ (コードポイントで数える)', () => {
+  it('1500 字の境で絵文字を割らず、リンクを作っても投げない', () => {
+    const q: Question = { id: 'x-q1', kind: 'choice', prompt: 'あ' + '😀'.repeat(3000), choices: [{ id: 'a', text: 'A' }, { id: 'b', text: 'B' }, { id: 'c', text: 'C' }, { id: 'd', text: 'D' }], answer: 'a', explanation: 'e', sources: ['https://example.com/'] };
+    const text = questionText(q);
+    expect(Array.from(text).length).toBe(MAX_PROMPT_LENGTH);
+    expect(() => aiLinks(text)).not.toThrow();
+  });
+});
