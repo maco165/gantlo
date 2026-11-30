@@ -47,6 +47,7 @@ export default function App() {
   if (route.name === 'page' && route.page === 'plan') screen = <Plan key={nav} progress={progress} updateProgress={updateProgress} />;
   else if (route.name === 'page' && route.page === 'review') screen = <Review key={nav} progress={progress} updateProgress={updateProgress} />;
   else if (route.name === 'page' && route.page === 'exam') screen = <Exam key={nav} progress={progress} updateProgress={updateProgress} />;
+  else if (route.name === 'page' && route.page === 'test-exam') screen = <Exam key={nav} spec="test" progress={progress} updateProgress={updateProgress} />;
   else if (route.name === 'page' && route.page === 'progress') screen = <ProgressScreen progress={progress} />;
   else if (route.name === 'page' && route.page === 'glossary') screen = <Glossary key={nav} />;
   else if (route.name === 'page' && route.page === 'settings') screen = <Settings key={nav} progress={progress} updateProgress={updateProgress} />;

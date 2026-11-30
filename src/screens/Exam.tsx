@@ -10,27 +10,28 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import AnswerResponse from '../components/AnswerResponse';
 import ChoiceQuestionView from '../components/ChoiceQuestionView';
 import FillQuestionView from '../components/FillQuestionView';
+import NumberQuestionView from '../components/NumberQuestionView';
 import OrderQuestionView from '../components/OrderQuestionView';
 import ShareButtons from '../components/ShareButtons';
 import StatusLine from '../components/StatusLine';
 import {
-  EXAM_MINUTES,
-  EXAM_PER_WEEK,
-  EXAM_TOTAL,
-  EXAM_WEEKS,
+  EXAM_SPECS,
+  MAIN_EXAM,
   PASS_MARK,
   PASS_MARK_NOTE,
   answeredCount,
   examSlots,
+  examTotal,
   expectedText,
   nextIndex,
   toggleMark,
   formatClock,
-  gradeExam,
+  gradeExamFor,
   isPassed,
+  examRecords,
   lessonsToReread,
   examRandom,
-  examBank,
+  examBankFor,
   isRecordedRun,
   loadExamRun,
   pickExam,
@@ -38,8 +39,9 @@ import {
   recordExpiredRun,
   toSavedExam,
   type ExamAnswer,
-  type ExamItem,
-  type ExamResult,
+  type ExamQuestionItem,
+  type ExamSpec,
+  type ExamSpecResult,
   type RestoredExam,
 } from '../lib/exam';
 import { sortLessons } from '../content/catalog';
@@ -53,10 +55,10 @@ import { examShare } from '../lib/share';
 import { examDone, examIntroStatus, examReviewStatus, examResumeStatus, type Status } from '../lib/status';
 import { WIDE_QUERY, useMediaQuery } from '../lib/useMediaQuery';
 
-type Props = { progress: Progress; updateProgress: (fn: (p: Progress) => Progress) => void };
+/** spec はどの試験か (既定は本編の模擬試験。テスト設計の模擬試験は 'test') */
+type Props = { progress: Progress; updateProgress: (fn: (p: Progress) => Progress) => void; spec?: ExamSpec['id'] };
 
 const pct = (rate: number) => `${Math.round(rate * 100)}%`;
-const LIMIT_MS = EXAM_MINUTES * 60_000;
 /** 並べ替えの問題を出してから答えを受け付けるまでの間 (2 度押しで次の問題を送らないため) */
 const ORDER_GUARD_MS = 400;
 
@@ -65,109 +67,119 @@ const ORDER_GUARD_MS = 400;
  * answers は位置ごと (答えていない位置は undefined)。marks は「あとで見直す」の印を付けた位置。
  * reviewing は採点の前の確かめの画面にいるか (保存しない。読み直すと最後に見ていた問題から)
  */
-type Run = { runId: string; items: ExamItem[]; answers: (ExamAnswer | undefined)[]; index: number; deadline: number; shownAt: number; marks: number[]; reviewing: boolean };
-type Done = { items: ExamItem[]; answers: (ExamAnswer | undefined)[]; result: ExamResult };
+type Run = { runId: string; items: ExamQuestionItem[]; answers: (ExamAnswer | undefined)[]; index: number; deadline: number; shownAt: number; marks: number[]; reviewing: boolean };
+type Done = { items: ExamQuestionItem[]; answers: (ExamAnswer | undefined)[]; result: ExamSpecResult };
 
 /** 残した途中の回 (lib/exam.ts の loadExamRun が読み直したもの) */
-type Saved = RestoredExam;
+type Saved = RestoredExam<ExamQuestionItem>;
 
 /**
- * 本編の問題データのファイル (開いたときには読まない)。レッスンの画面と同じファイルごとのチャンクを読む。
+ * 試験ごとの問題データのファイル (開いたときには読まない)。レッスンの画面と同じファイルごとのチャンクを読む。
  * content/index.ts や content/lesson.ts を後から読む形にすると、rolldown が共有の部品を細かいチャンクに切り直し、
- * どのページも最初に読む JS の本数が増えるので、この画面だけの glob にする
+ * どのページも最初に読む JS の本数が増えるので、この画面だけの glob にする (glob は文字の並びしか取れないので試験ごとに書く)
  */
-const MAIN_FILES = import.meta.glob<LessonFile>('../content/courses/main/*.json', { import: 'default' });
+const FILES: Record<ExamSpec['id'], Record<string, () => Promise<LessonFile>>> = {
+  main: import.meta.glob<LessonFile>('../content/courses/main/*.json', { import: 'default' }),
+  test: import.meta.glob<LessonFile>(['../content/courses/test-basics/*.json', '../content/courses/test-techniques/*.json'], { import: 'default' }),
+};
 
 /** 問題データと、そこから作った出題の元 */
-type Content = { lessons: readonly Lesson[]; bank: ExamItem[] };
-let contentPromise: Promise<Content> | null = null;
+type Content = { lessons: readonly Lesson[]; bank: ExamQuestionItem[] };
+const contentPromises = new Map<ExamSpec['id'], Promise<Content>>();
 /**
- * 問題データ (全部のレッスンの本文) を読む。始めるとき・途中の回が残っているときだけ読み、一度読めば使い回す
+ * 試験の問題データ (範囲のレッスンの本文) を読む。始めるとき・途中の回が残っているときだけ読み、一度読めば試験ごとに使い回す
  * (始める前の案内の画面を開いたときに、問題データの大きな JS を読まないため)
  */
-function loadContent(): Promise<Content> {
-  // 出題の元は本編だけなので、本編のファイルだけを読む
-  contentPromise ??= Promise.all(Object.entries(MAIN_FILES).map(async ([k, load]) => [k, await load()] as const)).then((files) => {
-    const lessons = sortLessons(Object.fromEntries(files));
-    return { lessons, bank: examBank(lessons) };
-  });
-  return contentPromise;
+function loadContent(spec: ExamSpec): Promise<Content> {
+  let promise = contentPromises.get(spec.id);
+  if (!promise) {
+    // 出題の元はその試験の範囲だけなので、範囲のコースのファイルだけを読む
+    promise = Promise.all(Object.entries(FILES[spec.id]).map(async ([k, load]) => [k, await load()] as const)).then((files) => {
+      const lessons = sortLessons(Object.fromEntries(files));
+      return { lessons, bank: examBankFor(spec, lessons) };
+    });
+    contentPromises.set(spec.id, promise);
+  }
+  return promise;
 }
 
 /**
- * 模擬試験の画面 (/gantlo/exam/)。本編 4 週から週ごとに 10 問ずつ選んで 60 分で解き、最後にまとめて採点する。
+ * 模擬試験の画面。本編 (/gantlo/exam/) は本編 4 週から週ごとに 10 問ずつ、テスト設計 (/gantlo/test-exam/) は初級 24 問・中級 16 問を選んで
+ * 60 分で解き、最後にまとめて採点する。試験ごとの違い (範囲・種類・保存のキー・文) は lib/exam.ts の ExamSpec が持つ。
  * 解いている間は正誤を見せない。時間が切れたら、答えていない問題を不正解として採点する。
  * 解いている途中の回 (回の id・出題・答え・期限) は localStorage の別のキー (gantlo.exam.v2) に残し、読み直したり閉じて開き直したりすると
  * 「続きから解く / やめて最初から」を出す。期限 (始めてから 60 分) は閉じている間も進み、過ぎていれば時間切れとして採点する
  * (開いたとき・案内を出している間に期限が来たとき・案内から新しく始めるとき)。採点した回は id を記録に残し、同じ回を 2 回記録しない。
  * 終えた・やめたときは残した回を消す。やめた回は記録しない
  */
-export default function Exam({ progress, updateProgress }: Props) {
+export default function Exam({ progress, updateProgress, spec: specId = 'main' }: Props) {
+  const spec = EXAM_SPECS.find((x) => x.id === specId) ?? MAIN_EXAM;
+  const key = spec.saveKey;
   const [run, setRun] = useState<Run | null>(null);
   const [done, setDone] = useState<Done | null>(null);
   const [content, setContent] = useState<Content | null>(null);
   // 開いたときに残っていた途中の回 (もう記録した回は捨てる)。期限の前なら続けるかを聞き、過ぎていれば時間切れとして採点する。
   // 残っていれば問題データを読んでから突き合わせる (それまでは「読み込んでいます」)
   const [saved, setSaved] = useState<Saved | null>(null);
-  const [checking, setChecking] = useState(() => savedRunId() !== null);
+  const [checking, setChecking] = useState(() => savedRunId(undefined, key) !== null);
   const [starting, setStarting] = useState(false);
   useEffect(() => {
     if (!checking) return;
     let alive = true;
-    loadContent().then((c) => {
+    loadContent(spec).then((c) => {
       if (!alive) return;
       setContent(c);
-      setSaved(loadExamRun(c.bank, undefined, loadProgress()));
+      setSaved(loadExamRun(c.bank, undefined, loadProgress(), spec));
       setChecking(false);
     });
     return () => {
       alive = false;
     };
-  }, [checking]);
+  }, [checking, spec]);
 
   const finish = useCallback(
     (r: Pick<Run, 'runId' | 'items' | 'answers'>, timeUp: boolean) => {
       // 残っているのがこの回のときだけ消す (別のタブが始めた新しい回は消さない)
-      if (savedRunId() === r.runId) clearExamRun();
-      const result = gradeExam(r.items, r.answers, timeUp);
+      if (savedRunId(undefined, key) === r.runId) clearExamRun(undefined, key);
+      const result = gradeExamFor(spec, r.items, r.answers, timeUp);
       // 別のタブがこの回をもう採点していれば (ブラウザの記録に id がある)、記録しない
-      if (!isRecordedRun(loadProgress(), r.runId)) updateProgress((p) => recordExam(p, r.items, r.answers, result, new Date(), r.runId));
+      if (!isRecordedRun(loadProgress(), r.runId)) updateProgress((p) => recordExam(p, r.items, r.answers, result, new Date(), r.runId, spec));
       setRun(null);
       setSaved(null);
       setDone({ items: r.items, answers: r.answers, result });
       scrollToTop();
     },
-    [updateProgress],
+    [updateProgress, spec, key],
   );
 
   // 期限を過ぎた回は、開いたときに 1 回だけ時間切れとして採点する。
   // 採点の前に localStorage にまだ残っているかを読み直す。記録は回の id で 1 回だけ (lib/exam.ts の recordExam)
   useEffect(() => {
     if (!saved || !content || Date.now() < saved.deadline) return;
-    const still = loadExamRun(content.bank, undefined, loadProgress());
+    const still = loadExamRun(content.bank, undefined, loadProgress(), spec);
     if (!still || still.runId !== saved.runId) return;
     finish(still, true);
-  }, [saved, content, finish]);
+  }, [saved, content, finish, spec]);
 
   // 解いている間は、答えるたびに出題・答え・期限を残す。残っている回がこの回でなければ (別のタブが採点した・新しく始めた) 残し直さない
   useEffect(() => {
-    if (run) saveExamRun(toSavedExam(run.items, run.answers, run.deadline, run.runId, { index: run.index, marks: run.marks }), undefined, { onlyIfSame: true });
-  }, [run]);
+    if (run) saveExamRun(toSavedExam(run.items, run.answers, run.deadline, run.runId, { index: run.index, marks: run.marks }), undefined, { onlyIfSame: true, key });
+  }, [run, key]);
 
   const start = async () => {
     if (starting) return;
     setStarting(true);
-    const c = await loadContent();
+    const c = await loadContent(spec);
     setContent(c);
     setStarting(false);
     // 続きの案内の回が期限を過ぎていれば、新しく始める前に時間切れとして 1 回だけ記録する
     const now = Date.now();
-    if (saved && now >= saved.deadline) updateProgress((p) => recordExpiredRun(p, saved, new Date(now)).progress);
-    clearExamRun();
+    if (saved && now >= saved.deadline) updateProgress((p) => recordExpiredRun(p, saved, new Date(now), spec).progress);
+    clearExamRun(undefined, key);
     setSaved(null);
     setDone(null);
-    const next: Run = { runId: newRunId(), items: pickExam(c.bank, examRandom(window.location.search)), answers: [], index: 0, deadline: now + LIMIT_MS, shownAt: now, marks: [], reviewing: false };
-    saveExamRun(toSavedExam(next.items, next.answers, next.deadline, next.runId, { index: 0 }));
+    const next: Run = { runId: newRunId(), items: pickExam(c.bank, examRandom(window.location.search), spec), answers: [], index: 0, deadline: now + spec.minutes * 60_000, shownAt: now, marks: [], reviewing: false };
+    saveExamRun(toSavedExam(next.items, next.answers, next.deadline, next.runId, { index: 0 }), undefined, { key });
     setRun(next);
     scrollToTop();
   };
@@ -179,27 +191,27 @@ export default function Exam({ progress, updateProgress }: Props) {
   };
 
   const quit = () => {
-    if (run && savedRunId() === run.runId) clearExamRun();
+    if (run && savedRunId(undefined, key) === run.runId) clearExamRun(undefined, key);
     setRun(null);
   };
 
-  if (run) return <Running run={run} setRun={setRun} onFinish={finish} onQuit={quit} />;
-  if (done) return <ResultView done={done} lessons={content?.lessons ?? []} onRetry={start} />;
+  if (run) return <Running spec={spec} run={run} setRun={setRun} onFinish={finish} onQuit={quit} />;
+  if (done) return <ResultView spec={spec} done={done} lessons={content?.lessons ?? []} onRetry={start} />;
   if (checking)
     return (
       <div className="page" aria-busy="true">
         <Text type="supporting">読み込んでいます。</Text>
       </div>
     );
-  if (saved && Date.now() < saved.deadline) return <ResumePrompt saved={saved} onResume={() => resume(saved)} onRestart={start} onExpire={() => finish(saved, true)} />;
-  return <Intro progress={progress} onStart={start} isStarting={starting} />;
+  if (saved && Date.now() < saved.deadline) return <ResumePrompt spec={spec} saved={saved} onResume={() => resume(saved)} onRestart={start} onExpire={() => finish(saved, true)} />;
+  return <Intro spec={spec} progress={progress} onStart={start} isStarting={starting} />;
 }
 
 /**
  * 途中の回が残っているときの画面。続きから解くか、その回をやめて最初から始めるかを選ぶ (期限の前にやめた回は記録しない)。
  * 案内を出している間に期限が来たら、時間切れとして採点する (onExpire)
  */
-function ResumePrompt({ saved, onResume, onRestart, onExpire }: { saved: Saved; onResume: () => void; onRestart: () => void; onExpire: () => void }) {
+function ResumePrompt({ spec, saved, onResume, onRestart, onExpire }: { spec: ExamSpec; saved: Saved; onResume: () => void; onRestart: () => void; onExpire: () => void }) {
   const isWide = useMediaQuery(WIDE_QUERY);
   useEffect(() => {
     const id = window.setTimeout(onExpire, Math.max(0, saved.deadline - Date.now()));
@@ -209,8 +221,8 @@ function ResumePrompt({ saved, onResume, onRestart, onExpire }: { saved: Saved; 
   const answered = answeredCount(saved.answers);
   return (
     <div className="page" data-testid="exam-resume">
-      <h1 className="page__title">模擬試験の続き</h1>
-      <StatusLine status={examResumeStatus(answered, saved.items.length)} request="GET /me/exams/current" />
+      <h1 className="page__title">{spec.title}の続き</h1>
+      <StatusLine status={examResumeStatus(answered, saved.items.length)} request={`GET ${spec.meApi}/current`} />
       <Text>
         途中の回があります。{saved.items.length} 問のうち {answered} 問に答え{saved.marks.length > 0 ? `、${saved.marks.length} 問に見直しの印を付け` : ''}、残り時間は {formatClock(saved.deadline - Date.now())} です (時間は閉じている間も進みます)。
       </Text>
@@ -223,28 +235,30 @@ function ResumePrompt({ saved, onResume, onRestart, onExpire }: { saved: Saved; 
   );
 }
 
-function Intro({ progress, onStart, isStarting }: { progress: Progress; onStart: () => void; isStarting: boolean }) {
+function Intro({ spec, progress, onStart, isStarting }: { spec: ExamSpec; progress: Progress; onStart: () => void; isStarting: boolean }) {
   const isWide = useMediaQuery(WIDE_QUERY);
-  const exams = progress.exams ?? [];
+  // これまでの回は、この試験の欄の回だけ
+  const exams = examRecords(progress, spec);
+  const total = examTotal(spec);
   return (
     <div className="page">
-      <h1 className="page__title">模擬試験</h1>
+      <h1 className="page__title">{spec.title}</h1>
       <Text type="supporting">
-        本編 4 週の総まとめです。各週から {EXAM_PER_WEEK} 問ずつ、合わせて {EXAM_TOTAL} 問を開くたびに選び直します。解いている間は正誤を出さず、最後にまとめて採点します。{PASS_MARK_NOTE}
+        {spec.lead}解いている間は正誤を出さず、最後にまとめて採点します。{PASS_MARK_NOTE}
       </Text>
-      <StatusLine status={examIntroStatus(EXAM_TOTAL, EXAM_MINUTES)} request="GET /exam" />
+      <StatusLine status={examIntroStatus(total, spec.minutes, spec.scope)} request={`GET ${spec.api}`} />
       <dl className="stats">
         <div className="stats__item">
           <dt>
             <Text type="supporting">問題</Text>
           </dt>
-          <dd>{EXAM_TOTAL} 問</dd>
+          <dd>{total} 問</dd>
         </div>
         <div className="stats__item">
           <dt>
             <Text type="supporting">制限時間</Text>
           </dt>
-          <dd>{EXAM_MINUTES} 分</dd>
+          <dd>{spec.minutes} 分</dd>
         </div>
         <div className="stats__item">
           <dt>
@@ -258,16 +272,16 @@ function Intro({ progress, onStart, isStarting }: { progress: Progress; onStart:
           出題の範囲
         </h2>
         <List hasDividers>
-          {EXAM_WEEKS.map((w) => (
-            <ListItem key={w.week} label={<Text>{`第 ${w.week} 週 · ${w.title}`}</Text>} endContent={<Text type="supporting">{EXAM_PER_WEEK} 問</Text>} />
+          {spec.sections.map((s) => (
+            <ListItem key={s.key} label={<Text>{`${s.name} · ${s.title}`}</Text>} endContent={<Text type="supporting">{s.count} 問</Text>} />
           ))}
         </List>
         <Text type="supporting">
-          実習は出しません。間違えた問題と、時間内に答えられなかった問題は、翌日の復習に入ります。正解 1 問ごとに {XP_PER_CORRECT} XP です。途中で閉じても、このブラウザに途中の回が残り、開き直すと続きから解けます (時間は閉じている間も進みます)。やめるボタンでやめた回は記録しません。
+          {spec.kindsNote}間違えた問題と、時間内に答えられなかった問題は、翌日の復習に入ります。正解 1 問ごとに {XP_PER_CORRECT} XP です。途中で閉じても、このブラウザに途中の回が残り、開き直すと続きから解けます (時間は閉じている間も進みます)。やめるボタンでやめた回は記録しません。
         </Text>
       </section>
       <p>
-        <Button variant="primary" label="模擬試験を始める" onClick={onStart} isLoading={isStarting} width={isWide ? undefined : '100%'} size="lg" />
+        <Button variant="primary" label={`${spec.title}を始める`} onClick={onStart} isLoading={isStarting} width={isWide ? undefined : '100%'} size="lg" />
       </p>
       <section aria-labelledby="exam-history">
         <h2 id="exam-history" className="result__sub">
@@ -292,11 +306,13 @@ function Intro({ progress, onStart, isStarting }: { progress: Progress; onStart:
 }
 
 function Running({
+  spec,
   run,
   setRun,
   onFinish,
   onQuit,
 }: {
+  spec: ExamSpec;
   run: Run;
   setRun: (r: Run) => void;
   onFinish: (r: Run, timeUp: boolean) => void;
@@ -351,10 +367,10 @@ function Running({
   const answered = answeredCount(run.answers);
   const bar = (
     <header className="lesson-bar">
-      <Button variant="ghost" label="模擬試験をやめる (記録しません)" isIconOnly icon={<XMarkIcon width={20} height={20} />} onClick={onQuit} />
+      <Button variant="ghost" label={`${spec.title}をやめる (記録しません)`} isIconOnly icon={<XMarkIcon width={20} height={20} />} onClick={onQuit} />
       <div className="lesson-bar__progress">
         <Text type="supporting">
-          模擬試験 · {run.reviewing ? '採点の前の確かめ' : `${run.index + 1} / ${total} 問`} ·{' '}
+          {spec.title} · {run.reviewing ? '採点の前の確かめ' : `${run.index + 1} / ${total} 問`} ·{' '}
           <span className={lowTime ? 'exam-clock exam-clock--low' : 'exam-clock'} data-testid="exam-clock" aria-label={`残り時間 ${formatClock(left)}`}>
             残り {formatClock(left)}
           </span>
@@ -374,7 +390,7 @@ function Running({
           <h1 className="page__title">採点の前の確かめ</h1>
           <AnswerResponse
             status={examReviewStatus(unanswered, run.marks.length)}
-            request="POST /me/exams (Expect: 100-continue)"
+            request={`POST ${spec.meApi} (Expect: 100-continue)`}
             headers={[
               { name: 'X-Unanswered', value: String(unanswered), ja: '答えていない問題の数 (採点すると不正解になります)' },
               { name: 'X-Marked', value: String(run.marks.length), ja: '「あとで見直す」の印を付けた問題の数' },
@@ -392,7 +408,7 @@ function Running({
   }
 
   const head = `${run.index + 1} / ${total} 問`;
-  const request = `POST /me/exams/answers/${run.index + 1}`;
+  const request = `POST ${spec.meApi}/answers/${run.index + 1}`;
   const q = item.question;
   // 答えた問題へ戻ると、入れた答えは残っていない (記録は正誤とコードだけ)。送り直すと答えを置き換える
   const key = `${run.index}-${q.id}-${run.answers[run.index] ? 'again' : 'new'}`;
@@ -401,7 +417,8 @@ function Running({
   if (q.kind === 'command' || q.kind === 'http') view = <FillQuestionView key={key} {...props} question={q} />;
   else if (q.kind === 'choice') view = <ChoiceQuestionView key={key} {...props} question={q} />;
   else if (q.kind === 'order') view = <OrderQuestionView key={key} {...props} question={q} />;
-  // 実習は出題しない (examBank が外す)
+  else if (q.kind === 'number') view = <NumberQuestionView key={key} {...props} question={q} />;
+  // 実習は出題しない (examBankFor が外す)。記述はどの試験も出さない (本編の範囲に無く、テスト設計の試験は種類で外す)
   else view = null;
 
   const marked = run.marks.includes(run.index);
@@ -473,28 +490,29 @@ function ExamSlots({ total, answers, marks, current, onGo }: { total: number; an
   );
 }
 
-function ResultView({ done, lessons, onRetry }: { done: Done; lessons: readonly Lesson[]; onRetry: () => void }) {
+function ResultView({ spec, done, lessons, onRetry }: { spec: ExamSpec; done: Done; lessons: readonly Lesson[]; onRetry: () => void }) {
   const isWide = useMediaQuery(WIDE_QUERY);
   const { items, answers, result } = done;
   const status = examDone(result.correct, result.total, result.passed, result.timeUp);
-  const reread = result.weakest ? lessonsToReread(items, answers, result.weakest.week, lessons) : [];
+  const reread = result.weakest ? lessonsToReread(items, answers, result.weakest.key, lessons) : [];
+  const sectionName = (key: string) => spec.sections.find((s) => s.key === key)?.name ?? '';
   const body = JSON.stringify(
     {
       correct: result.correct,
       total: result.total,
       rate: Math.round(result.rate * 100) / 100,
       passed: result.passed,
-      byWeek: result.byWeek.map((w) => ({ week: w.week, correct: w.correct, total: w.total })),
+      [spec.jsonKey]: result.bySection.map((w) => ({ ...spec.sections.find((s) => s.key === w.key)?.json, correct: w.correct, total: w.total })),
     },
     null,
     2,
   );
   return (
     <div className="page result">
-      <h1 className="page__title">模擬試験の結果 · {result.passed ? '合格' : '不合格'}</h1>
+      <h1 className="page__title">{spec.title}の結果 · {result.passed ? '合格' : '不合格'}</h1>
       <AnswerResponse
         status={status}
-        request="POST /me/exams"
+        request={`POST ${spec.meApi}`}
         headers={[
           { name: 'X-Result', value: result.passed ? 'pass' : 'fail', ja: `合否 (このサイトの目安で、${pct(PASS_MARK)} 以上を合格とします)` },
           { name: 'X-XP', value: `+${result.correct * XP_PER_CORRECT}`, ja: 'この回で得た XP' },
@@ -529,13 +547,13 @@ function ResultView({ done, lessons, onRetry }: { done: Done; lessons: readonly 
 
       <section aria-labelledby="exam-weeks">
         <h2 id="exam-weeks" className="result__sub">
-          週ごとの正答率
+          {spec.unit}ごとの正答率
         </h2>
         <List hasDividers>
-          {result.byWeek.map((w) => (
+          {result.bySection.map((w) => (
             <ListItem
-              key={w.week}
-              label={<Text>{`第 ${w.week} 週 · ${w.title}`}</Text>}
+              key={w.key}
+              label={<Text>{`${w.name} · ${w.title}`}</Text>}
               endContent={
                 <Text type="supporting">
                   {w.correct} / {w.total} ({pct(w.rate)})
@@ -547,7 +565,7 @@ function ResultView({ done, lessons, onRetry }: { done: Done; lessons: readonly 
         {result.weakest ? (
           <>
             <Text>
-              いちばん低いのは第 {result.weakest.week} 週 ({result.weakest.title}) の {pct(result.weakest.rate)} です。間違えた問題のあるレッスンを読み直しましょう。
+              いちばん低いのは{result.weakest.name} ({result.weakest.title}) の {pct(result.weakest.rate)} です。間違えた問題のあるレッスンを読み直しましょう。
             </Text>
             <ul className="exam-reread">
               {reread.map((l) => (
@@ -558,7 +576,7 @@ function ResultView({ done, lessons, onRetry }: { done: Done; lessons: readonly 
             </ul>
           </>
         ) : (
-          <Text>全部の週が満点です。</Text>
+          <Text>全部の{spec.unit}が満点です。</Text>
         )}
       </section>
 
@@ -576,7 +594,7 @@ function ResultView({ done, lessons, onRetry }: { done: Done; lessons: readonly 
                 key={`${i}-${it.question.id}`}
                 align="first-line"
                 label={<Text>{it.question.prompt}</Text>}
-                description={<Text type="supporting">{a?.correct ? `第 ${it.week} 週 · ${it.lesson.title}` : `正しい答え: ${expectedText(it.question)}。${it.question.explanation}`}</Text>}
+                description={<Text type="supporting">{a?.correct ? `${sectionName(it.section)} · ${it.lesson.title}` : `正しい答え: ${expectedText(it.question)}。${it.question.explanation}`}</Text>}
                 startContent={<code className={`result__code result__code--${o}`}>{code}</code>}
                 endContent={<Text type="supporting">{a ? (a.correct ? '正解' : '不正解 · 復習へ') : '未回答 · 復習へ'}</Text>}
               />
@@ -585,7 +603,7 @@ function ResultView({ done, lessons, onRetry }: { done: Done; lessons: readonly 
         </List>
       </section>
 
-      <ShareButtons data={examShare(result.correct, result.total)} />
+      <ShareButtons data={examShare(result.correct, result.total, spec.page, spec.title)} />
 
       <HStack gap={2} justify={isWide ? 'end' : 'start'} wrap="wrap">
         <Button variant="primary" label="もう一度受ける" onClick={onRetry} width={isWide ? undefined : '100%'} size={isWide ? 'md' : 'lg'} />

@@ -5,7 +5,7 @@ import { SegmentedControl, SegmentedControlItem } from '@astryxdesign/core/Segme
 import { Text } from '@astryxdesign/core/Text';
 import { useState } from 'react';
 import StatusLine from '../components/StatusLine';
-import { clearExamRun } from '../lib/examSave';
+import { clearAllExamRuns } from '../lib/examSave';
 import { downloadBlob, downloadProgress } from '../lib/download';
 import { WEEKDAY_LABELS, isTime } from '../lib/icsFields';
 import {
@@ -235,8 +235,8 @@ export default function Settings({ progress, updateProgress }: Props) {
         cancelLabel="やめる"
         onAction={() => {
           updateProgress((p) => resetProgress(p));
-          // 模擬試験の解いている途中の回 (別のキー) も消す
-          clearExamRun();
+          // 模擬試験の解いている途中の回 (別のキー。本編とテスト設計の両方) も消す
+          clearAllExamRuns();
           setConfirmReset(false);
           setOutcome({ status: RESET_DONE, request: 'DELETE /me' });
         }}

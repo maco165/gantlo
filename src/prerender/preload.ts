@@ -14,6 +14,7 @@ const SCREENS: Record<string, string> = {
   plan: 'src/screens/Plan.tsx',
   review: 'src/screens/Review.tsx',
   exam: 'src/screens/Exam.tsx',
+  'test-exam': 'src/screens/Exam.tsx',
   progress: 'src/screens/ProgressScreen.tsx',
   glossary: 'src/screens/Glossary.tsx',
   settings: 'src/screens/Settings.tsx',
