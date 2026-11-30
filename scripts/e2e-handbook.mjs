@@ -262,8 +262,15 @@ async function checkTermTips(browser, page, { base, check, noHorizontalOverflow,
   const tTip = tp.locator('.term-tip');
   const here = new URL(tp.url()).pathname;
   await tTerm.tap();
-  await tTip.waitFor();
-  check(new URL(tp.url()).pathname === here && (await tTip.innerText()).includes(MEANINGS.get(id)), `${tag} タップでは移らずに意味が出る`);
+  // 1 回目のタップで移ってしまったら吹き出しは出ない。止まらずに FAIL にする
+  await tTip.waitFor({ timeout: 5000 }).catch(() => {});
+  const stayed = new URL(tp.url()).pathname === here;
+  check(stayed && (await tTip.count()) === 1 && (await tTip.innerText()).includes(MEANINGS.get(id)), `${tag} タップでは移らずに意味が出る (${new URL(tp.url()).pathname})`);
+  if (!stayed) {
+    // 続きの検査は 1 回目のタップで出ることが前提なので、ここで終える (もう一方の幅の検査は続ける)
+    await touch.close();
+    return;
+  }
   await tp.locator('h1').tap();
   check((await tTip.count()) === 0, `${tag} 外を押すと消える`);
   await tTerm.tap();
