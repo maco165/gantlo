@@ -1,5 +1,5 @@
 // テーマと文字のコントラストの、ブラウザでの検査。scripts/e2e.mjs (npm run e2e) から呼ぶ。
-// 390 幅と 1280 幅で、主な画面 (ホーム・計画・復習・レッスンの問題と応答 400 / 200 / 409・完了 201・404・コース・設定と記録を消す確かめ) を開き、次を確かめる:
+// 390 幅と 1280 幅で、主な画面 (ホーム・計画・復習・レッスンの問題と応答 400 / 200 / 409・完了 201・404・コース・設定と記録を消す確かめ・カードの中の結果と読み込みの確かめ) を開き、次を確かめる:
 //   - テーマが Gothic で読み込まれている (地の token --color-background-body が #101314 で、body の地がその色)
 //   - 文字を持つ見える要素 (本文・補助の文字・ボタン・リンク・ステータスのコード・入力欄) のどれも、文字の色と実際の地の色
 //     (根から要素まで地を塗り重ね、opacity の祖先は字と地の両方を奥の地に重ねる) のコントラスト比が 4.5:1 以上。大きな文字の 3:1 の例外は使わない
@@ -338,6 +338,15 @@ export async function runContrast(browser, { base, check }) {
     await measure('設定 (記録を消す確かめ)', ['記録を消しますか?', '消す', 'やめる']);
     await dialog.getByRole('button', { name: 'やめる' }).click();
     await dialog.waitFor({ state: 'hidden' });
+    // カードの中の結果と、記録の読み込みの確かめ (Astryx の Banner。gantlo で使うのはここだけ)
+    await page.getByRole('radio', { name: '20 XP' }).click();
+    await page.getByRole('button', { name: '予定を作る' }).click();
+    await page.locator('input[type="file"]').setInputFiles({ name: 'gantlo-progress.json', mimeType: 'application/json', buffer: Buffer.from(await page.evaluate(() => localStorage.getItem('gantlo.v1'))) });
+    await page.locator('.settings__confirm').waitFor();
+    // 読み込むと前の結果は消えるので、確かめを出したあとにもう一度目標を変えて結果を出す
+    await page.getByRole('radio', { name: '30 XP' }).click();
+    await page.getByText('1 日の目標を 30 XP にしました').waitFor();
+    await measure('設定 (カードの中の結果と読み込みの確かめ)', ['1 日の目標を 30 XP にしました', 'GET 予定を書き出す (.ics)', '今の記録を、読み込んだ記録で置き換えますか?', 'PUT 置き換える']);
 
     // このサイトについて (ソースコードと Issue のボタン・知っておくこと)
     await page.goto(`${base}about/`);

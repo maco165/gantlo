@@ -3,11 +3,12 @@
 //   1. 予定が今日 (手元の日付) の問題 2 つと、明日の問題 1 つを入れると、ホームの Retry-After と復習の画面に「今日の復習 2 問」が出る
 //   2. 復習を始めて 2 問とも正解すると 200 で終わり、予定が 3 日後 (段階 1) に進み、XP が入る。レッスンの完了は付かない
 //   3. 復習の画面へ戻ると「今日の復習 0 問」と 204 No Content、次の予定 (明日に 1 問) が出る。ホームの Retry-After も 0 問
-//   4. 設定で 1 日の目標を 10 XP にすると記録に残り、ホームの X-Today-XP に「/ 10」で出る
+//   4. 設定はサイト名の小見出しと h1「設定」のあとに、学習の目標・カレンダーに学ぶ予定を入れる・記録のカードが並ぶ。
+//      1 日の目標を 10 XP にすると記録に残り、200 が学習の目標のカードに出て、ホームの X-Today-XP に「/ 10」で出る
 //   5. 書き出すと gantlo-progress-<手元の日付>.json が保存され、中身は今の記録と同じ
 //   6. 記録を消すは画面の中の確認 (dialog) を挟み、消すと記録は空で目標は残る
-//   7. 壊れたファイル (JSON でない・形が違う) は 422、1 MB を超えるファイルは 413 で読み込まず理由を出し、記録は変わらない
-//   8. 書き出した JSON を読み込み、確かめて置き換えると記録が戻り、読み直しても残る
+//   7. 壊れたファイル (JSON でない・形が違う) は 422、1 MB を超えるファイルは 413 で読み込まず、理由を記録のカードに出し、記録は変わらない
+//   8. 書き出した JSON を読み込み、記録のカードの中の確かめ (Banner) で置き換えると記録が戻り、読み直しても残る
 //   9. 横にはみ出さず、文が切れない。390 幅では設定と復習のボタンの押せる範囲が 44px 以上。外へ何も送らず、ページのエラーが無い
 import { readFile } from 'node:fs/promises';
 import { answer, loadLessons } from './e2e-lessons.mjs';
@@ -148,9 +149,19 @@ export async function runReviewAndSettings(browser, { base, check, noHorizontalO
     await page.getByRole('heading', { name: '設定', exact: true }).waitFor();
     check((await page.title()).startsWith('設定'), `${tag} ページの題が「設定」で始まる`);
     await noHorizontalOverflow(page, width, `${tag} 設定`);
+    const settingsCard = (id) => page.locator(`section[aria-labelledby="settings-${id}"]`);
+    check(
+      (await page.locator('h1').innerText()).trim() === '設定' && (await page.locator('h1').evaluate((h) => h.previousElementSibling?.textContent)) === 'gantlo',
+      `${tag} 設定の見出しは、サイト名の小見出しと h1「設定」`,
+    );
+    {
+      const titles = (await page.locator('.settings__card section > h2').allInnerTexts()).map((t) => t.trim());
+      check(titles.join(' / ') === '学習の目標 / カレンダーに学ぶ予定を入れる / 記録', `${tag} 設定のカードの見出しの順 (${titles.join(' / ')})`);
+    }
     for (const g of [10, 20, 30, 50]) await target(page.getByRole('radio', { name: `${g} XP` }), `目標の ${g} XP`);
     await page.getByRole('radio', { name: '10 XP' }).click();
-    await page.getByText('1 日の目標を 10 XP にしました').waitFor();
+    await settingsCard('goal').getByText('1 日の目標を 10 XP にしました').waitFor();
+    check((await page.locator('.settings__outcome').count()) === 1, `${tag} 目標の結果は学習の目標のカードの中だけに出る`);
     check((await stored())?.profile?.dailyGoalXp === 10, `${tag} 目標を 10 XP にすると記録に残る`);
     await page.goto(base);
     await page.locator('.headers__row[data-header="X-Today-XP"]').waitFor();
@@ -196,7 +207,7 @@ export async function runReviewAndSettings(browser, { base, check, noHorizontalO
     await del.click();
     await dialog.waitFor();
     await dialog.getByRole('button', { name: '消す', exact: true }).click();
-    await page.getByText('記録を消しました。目標と計画は残しています').waitFor();
+    await settingsCard('records').getByText('記録を消しました。目標と計画は残しています').waitFor();
     const cleared = await stored();
     check(
       Object.keys(cleared?.answers ?? { x: 1 }).length === 0 && cleared?.xp?.total === 0 && cleared?.profile?.dailyGoalXp === 10,
@@ -212,10 +223,10 @@ export async function runReviewAndSettings(browser, { base, check, noHorizontalO
     const fileInput = page.locator('input[type="file"]');
     await target(page.locator('.astryx-file-input'), '記録を読み込む欄');
     const pick = (fileName, buffer) => fileInput.setInputFiles({ name: fileName, mimeType: 'application/json', buffer });
-    const outcome = page.locator('.settings__outcome');
+    const outcome = settingsCard('records').locator('.settings__outcome');
     const rejected = async (fileName, buffer, code, reason, label) => {
       await pick(fileName, buffer);
-      await page.locator(`.settings__outcome[data-status="${code}"]`).waitFor();
+      await settingsCard('records').locator(`.settings__outcome[data-status="${code}"]`).waitFor();
       const text = await outcome.innerText();
       check(
         text.includes(reason) && (await page.getByRole('button', { name: 'PUT 置き換える' }).count()) === 0 && JSON.stringify(await stored()) === JSON.stringify(cleared),
@@ -232,7 +243,7 @@ export async function runReviewAndSettings(browser, { base, check, noHorizontalO
 
     // 8. 書き出した JSON を読み込む
     await pick(`gantlo-progress-${local}.json`, Buffer.from(exportedText));
-    const confirmBox = page.locator('.settings__confirm');
+    const confirmBox = settingsCard('records').locator('.settings__confirm');
     await confirmBox.waitFor();
     check(await confirmBox.getByText(/^読み込んだ記録: 完了したレッスン 0 · 答えた問題 3 \(復習の予定 3\) · 合計 6 XP$/).isVisible(), `${tag} 置き換える前に、読み込んだ記録のあらましを出す`);
     check(JSON.stringify(await stored()) === JSON.stringify(cleared), `${tag} 置き換えを押すまでは記録は変わらない`);
@@ -240,7 +251,7 @@ export async function runReviewAndSettings(browser, { base, check, noHorizontalO
     await target(confirmBox.getByRole('button', { name: 'やめる' }), '読み込みをやめるボタン');
     await noHorizontalOverflow(page, width, `${tag} 読み込みの確かめ`);
     await confirmBox.getByRole('button', { name: 'PUT 置き換える' }).click();
-    await page.locator('.settings__outcome[data-status="200"]').waitFor();
+    await settingsCard('records').locator('.settings__outcome[data-status="200"]').waitFor();
     check(JSON.stringify(await stored()) === JSON.stringify(exported), `${tag} 書き出した JSON を読み込むと記録が戻る`);
     await page.reload();
     await page.getByRole('heading', { name: '設定', exact: true }).waitFor();
