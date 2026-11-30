@@ -1,5 +1,7 @@
-// 設定の画面を jsdom で描き、読み込みで 1 MB を超えるファイルは中身を読まずに断ることを確かめる。
-// 寸法・ダウンロード・確かめの dialog は e2e (scripts/e2e-review-settings.mjs) で見る。
+// 設定の画面を jsdom で描き、カードの構成 (学習の目標・カレンダー・記録)、週の目標の「なし」で目標が外れること、
+// カレンダーの入力欄が「予定を作る」で開くこと、結果が操作したカードの中に出ること、
+// 読み込みで 1 MB を超えるファイルは中身を読まずに断ることを確かめる。
+// 寸法・ダウンロード・確かめの dialog の見た目は e2e (scripts/e2e-review-settings.mjs・e2e-habits.mjs) で見る。
 import { act, createElement, useState } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
@@ -37,8 +39,12 @@ afterEach(async () => {
   host.remove();
 });
 
-function SettingsProbe() {
-  const [p, setP] = useState<Progress>(emptyProgress());
+/** 描いた画面の今の記録 (SettingsProbe が描くたびに入れる) */
+let current: Progress = emptyProgress();
+
+function SettingsProbe({ initial = emptyProgress() }: { initial?: Progress }) {
+  const [p, setP] = useState<Progress>(initial);
+  current = p;
   return createElement(Settings, { progress: p, updateProgress: (fn: (q: Progress) => Progress) => setP(fn) });
 }
 
@@ -71,6 +77,82 @@ async function choose(file: File) {
 }
 
 const outcome = () => host.querySelector('.settings__outcome');
+/** カード (学習の目標 goal・カレンダー ics・記録 records) の section */
+const card = (id: 'goal' | 'ics' | 'records') => host.querySelector(`section[aria-labelledby="settings-${id}"]`)!;
+const button = (label: string) => [...host.querySelectorAll('button')].find((b) => b.textContent?.trim() === label);
+const click = async (el: Element | null | undefined) => {
+  expect(el).toBeTruthy();
+  await act(async () => (el as HTMLElement).click());
+};
+
+/** 結果は 1 つだけで、そのカードの中にあり、ほかのカードには無い */
+function expectOutcomeIn(id: 'goal' | 'ics' | 'records', code: number) {
+  expect(host.querySelectorAll('.settings__outcome')).toHaveLength(1);
+  expect(card(id).querySelector('.settings__outcome')?.getAttribute('data-status')).toBe(String(code));
+  for (const other of (['goal', 'ics', 'records'] as const).filter((x) => x !== id)) expect(card(other).querySelector('.settings__outcome')).toBeNull();
+}
+
+describe('設定の画面: 構成', () => {
+  it('サイト名の小見出しと h1「設定」のあとに、学習の目標・カレンダーに学ぶ予定を入れる・記録の順でカードが並ぶ', async () => {
+    await act(async () => root.render(createElement(SettingsProbe)));
+    expect(host.querySelector('h1')?.textContent).toBe('設定');
+    expect(host.querySelector('h1')?.previousElementSibling?.textContent).toBe('gantlo');
+    expect([...host.querySelectorAll('section > h2')].map((h) => h.textContent?.trim())).toEqual(['学習の目標', 'カレンダーに学ぶ予定を入れる', '記録']);
+    for (const id of ['goal', 'ics', 'records'] as const) expect(card(id).closest('.astryx-card')).not.toBeNull();
+  });
+});
+
+describe('設定の画面: 学習の目標', () => {
+  it('週の目標は「なし・1〜7」の 1 つの切り替えで、「なし」を選ぶと目標が外れ、結果は学習の目標のカードに出る', async () => {
+    const initial = { ...emptyProgress(), profile: { dailyGoalXp: 30, weeklyGoalDays: 3 } };
+    await act(async () => root.render(createElement(SettingsProbe, { initial })));
+    const radios = [...card('goal').querySelectorAll('[role="radiogroup"][aria-label="週に学ぶ日の数 (日)"] [role="radio"]')];
+    expect(radios.map((r) => r.textContent?.trim())).toEqual(['なし', '1', '2', '3', '4', '5', '6', '7']);
+    expect(button('週の目標を外す')).toBeUndefined();
+    await click(radios[0]);
+    expect(current.profile?.weeklyGoalDays).toBeUndefined();
+    expectOutcomeIn('goal', 200);
+    expect(outcome()?.textContent).toContain('週の目標を外しました');
+    await click(radios[5]);
+    expect(current.profile?.weeklyGoalDays).toBe(5);
+    expect(outcome()?.textContent).toContain('週の目標を 5 日にしました');
+  });
+
+  it('1 日の目標を変えると、結果は学習の目標のカードに出る', async () => {
+    await act(async () => root.render(createElement(SettingsProbe)));
+    await click([...card('goal').querySelectorAll('[role="radio"]')].find((r) => r.textContent?.trim() === '10 XP'));
+    expect(current.profile?.dailyGoalXp).toBe(10);
+    expectOutcomeIn('goal', 200);
+  });
+});
+
+describe('設定の画面: カレンダー', () => {
+  it('はじめは説明と「予定を作る」だけで、押すと時刻と曜日の入力欄と書き出すボタンが開く', async () => {
+    await act(async () => root.render(createElement(SettingsProbe)));
+    expect(card('ics').querySelector('#settings-ics-time')).toBeNull();
+    expect(button('GET 予定を書き出す (.ics)')).toBeUndefined();
+    await click(button('予定を作る'));
+    expect(card('ics').querySelector('#settings-ics-time')).not.toBeNull();
+    expect(card('ics').querySelectorAll('input[type="checkbox"]')).toHaveLength(7);
+    expect(card('ics').contains(button('GET 予定を書き出す (.ics)')!)).toBe(true);
+    expect(button('予定を作る')).toBeUndefined();
+    // 押したボタンが消えるので、focus は時刻の入力欄へ移る (body に落ちない)
+    expect(document.activeElement?.id).toBe('settings-ics-time');
+    // 曜日を変えても、時刻の入力欄へ戻らない (開いたときの 1 回だけ)
+    const day = card('ics').querySelector<HTMLInputElement>('input[type="checkbox"]')!;
+    day.focus();
+    await click(day);
+    expect(document.activeElement).toBe(day);
+  });
+
+  it('曜日を全部外して書き出すと 422 で、結果はカレンダーのカードに出る', async () => {
+    await act(async () => root.render(createElement(SettingsProbe)));
+    await click(button('予定を作る'));
+    for (const box of card('ics').querySelectorAll('input[type="checkbox"]')) await click(box);
+    await click(button('GET 予定を書き出す (.ics)'));
+    expectOutcomeIn('ics', 422);
+  });
+});
 
 describe('設定の画面: 読み込み', () => {
   it('1 MB を超えるファイルは中身を読まず (text() を呼ばず)、413 と理由を出して置き換えを出さない', async () => {
@@ -78,9 +160,16 @@ describe('設定の画面: 読み込み', () => {
     const { file, reads } = trapFile(MAX_IMPORT_BYTES + 1, JSON.stringify(emptyProgress()));
     await choose(file);
     expect(reads).toEqual([]);
-    expect(outcome()?.getAttribute('data-status')).toBe('413');
+    expectOutcomeIn('records', 413);
     expect(outcome()?.textContent).toContain('1 MB');
     expect(host.querySelector('.settings__confirm')).toBeNull();
+  });
+
+  it('壊れたファイルは 422 で、理由と結果は記録のカードに出る', async () => {
+    await act(async () => root.render(createElement(SettingsProbe)));
+    await choose(trapFile(20, '{"v":1,"lessons":').file);
+    expectOutcomeIn('records', 422);
+    expect(outcome()?.textContent).toContain('JSON として読めません');
   });
 
   it('1 MB までのファイルは中身を読み、形が合えば置き換えの確かめを出す', async () => {
@@ -89,7 +178,12 @@ describe('設定の画面: 読み込み', () => {
     await choose(file);
     expect(reads).toEqual(['text']);
     expect(outcome()).toBeNull();
-    expect(host.querySelector('.settings__confirm')).not.toBeNull();
+    // 確かめは記録のカードの中の Banner で、ボタンは「やめる」と「PUT 置き換える」
+    const confirm = card('records').querySelector('.settings__confirm');
+    expect(confirm).not.toBeNull();
+    expect([...confirm!.querySelectorAll('button')].map((b) => b.textContent?.trim())).toEqual(['やめる', 'PUT 置き換える']);
+    await click(button('PUT 置き換える'));
+    expectOutcomeIn('records', 200);
   });
 });
 
@@ -112,5 +206,6 @@ describe('設定の画面: 記録を消す', () => {
     await act(async () => button('消す')!.click());
     expect(keys.map((k) => localStorage.getItem(k))).toEqual([null, null, null]);
     expect(localStorage.getItem('other.key')).toBe('x');
+    expectOutcomeIn('records', 204);
   });
 });

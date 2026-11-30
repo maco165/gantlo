@@ -416,17 +416,22 @@ code {
   flex-wrap: wrap;
   gap: var(--spacing-2);
 }
-.settings__confirm {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-2);
-  padding: var(--spacing-3);
-  border: 1px solid var(--color-border-emphasized);
-  border-radius: var(--radius-element);
-}
-.settings__confirm-title {
+.settings__subtitle {
+  margin: 0;
+  font-size: var(--text-body-size);
   font-weight: 600;
-  overflow-wrap: anywhere;
+}
+/* 学習の目標の切り替え (1 日と週) は、320 幅で字が「…」に切れないよう、項目の左右の余白を無くす (字は中央に寄る)。
+   週の目標の 8 つは 390 幅で 1 つが約 42px で、320 幅では約 33px。「なし」の 2 字 (約 32px) が入るよう、項目の間も詰める */
+.settings__section .astryx-segmented-control-item {
+  padding-inline: 0;
+}
+.settings__section .settings__week {
+  gap: 0;
+}
+/* 結果の入れ物 (aria-live)。読み上げのため最初から置くが、空のときに並びの隙間を足さないよう箱を作らない */
+.settings__live {
+  display: contents;
 }
 
 /* Network タブ (レッスン 1 つが 1 行。Waterfall の列が 1 本のガントチャートになる) */

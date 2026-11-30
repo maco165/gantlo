@@ -2,15 +2,18 @@
 // スマホ (390 幅・東京) と PC (1280 幅・ロサンゼルス) で、時計を止めて次を確かめる:
 //   1. 休みの札: 2 日前まで学び札を 1 個持つ記録で、ホームの X-Streak が切れず、X-Streak-Freeze に「休みの札 1 / 2」と「次に学ぶと 1 個使って」。
 //      復習を 1 つ終えると連続が 1 増え、札は 0 で、使った日 (昨日) が出る
-//   2. 週の目標: 設定で 3 日を選ぶと PATCH /me/profile の 200、ホームの X-Weekly-Target が「今週 n / 3 日」
-//   3. .ics: 時刻と曜日 (月・水・金) を選んで書き出すと、CRLF・75 octet 以内・TZID が端末の時刻帯・RRULE の BYDAY・記録を含まない
+//   2. 週の目標: 設定の学習の目標のカードで「なし・1〜7」が 1 列に並び (390 幅で 8 つとも幅 40px・高さ 44px 以上、390 幅と 320 幅で 1 日と週の切り替えの字が「…」に切れない)、
+//      3 日を選ぶと PATCH /me/profile の 200 がそのカードに出る。なし を選ぶと外れる。ホームの X-Weekly-Target が「今週 n / 3 日」
+//   3. .ics: カレンダーのカードの「予定を作る」で入力欄が開き、時刻と曜日 (月・水・金) を選んで書き出すと、CRLF・75 octet 以内・TZID が端末の時刻帯・RRULE の BYDAY・記録を含まない
 //   4. 進捗: 26 週 × 7 日のマス (日付と数の title)・14 日の復習・到達の表・札と週の行。横にはみ出さない
 //   5. まとめのカード: 保存すると 1080×1350 の PNG。共有に対応した端末 (navigator.share を差し替える) では files で渡し、文や URL を付けない
-//   6. 390 幅で、新しい操作 (週の目標・曜日・書き出し・カードの保存) の押せる範囲が 44px 以上。外へ何も送らず、ページのエラーが無い
+//   6. 390 幅で、新しい操作 (週の目標・予定を作る・曜日・書き出し・カードの保存) の押せる範囲が 44px 以上。外へ何も送らず、ページのエラーが無い
 import { readFile } from 'node:fs/promises';
 import { answer, loadLessons } from './e2e-lessons.mjs';
 
 const MIN_TARGET = 44;
+/** 週の目標 (なし・1〜7) の 8 つの幅の下限。理由は使う所に書く */
+const WEEK_MIN_WIDTH = 40;
 const KEY = 'gantlo.v1';
 const LESSONS = loadLessons();
 const graded = LESSONS.filter((l) => l.course === 'main').flatMap((l) => l.questions.filter((q) => q.kind !== 'lab'));
@@ -42,12 +45,13 @@ export async function runHabits(browser, { base, check, noHorizontalOverflow }) 
       if (url.origin === origin || url.protocol === 'data:' || url.protocol === 'blob:') return;
       outside.push(`${req.method()} ${req.url()}`);
     });
-    const target = async (locator, label) => {
+    // minWidth は幅だけの下限 (既定は MIN_TARGET)。高さはいつも MIN_TARGET
+    const target = async (locator, label, minWidth = MIN_TARGET) => {
       if (!phone) return;
       const boxes = [];
       for (const el of await locator.all()) boxes.push(await el.boundingBox());
-      const small = boxes.filter((b) => b === null || b.height < MIN_TARGET - 0.5 || b.width < MIN_TARGET - 0.5);
-      check(boxes.length > 0 && small.length === 0, `${tag} ${label}: 押せる範囲が ${MIN_TARGET}px 以上 (${boxes.length} 個${small.length ? `、届かない ${small.map((b) => (b ? `${Math.round(b.width)}x${Math.round(b.height)}` : '見えない')).join(' ')}` : ''})`);
+      const small = boxes.filter((b) => b === null || b.height < MIN_TARGET - 0.5 || b.width < minWidth - 0.5);
+      check(boxes.length > 0 && small.length === 0, `${tag} ${label}: 押せる範囲が ${minWidth === MIN_TARGET ? `${MIN_TARGET}px` : `幅 ${minWidth}px・高さ ${MIN_TARGET}px`} 以上 (${boxes.length} 個${small.length ? `、届かない ${small.map((b) => (b ? `${Math.round(b.width)}x${Math.round(b.height)}` : '見えない')).join(' ')}` : ''})`);
     };
     const header = async (k) => (await page.locator(`.headers__row[data-header="${k}"] dd`).first().innerText()).trim();
 
@@ -99,19 +103,58 @@ export async function runHabits(browser, { base, check, noHorizontalOverflow }) 
     const [, ym, yd] = yesterday.split('-').map(Number);
     check(fz2.startsWith('休みの札 0 / 2') && fz2.includes(`使った日 ${ym}/${yd}`), `${tag} 札が 0 になり、使った日 (昨日) が出る (${fz2})`);
 
-    // 2. 週の目標
+    // 2. 週の目標 (学習の目標のカードの中。「なし・1〜7」の 1 列で、なし を選ぶと外す)
     await page.goto(`${base}settings/`);
-    await page.getByRole('heading', { level: 2, name: '週の目標' }).waitFor();
-    const week = page.getByRole('radiogroup', { name: '週に学ぶ日の数 (日)' });
-    await target(week.getByRole('radio'), '週の目標の切り替え');
+    const goalCard = page.locator('section[aria-labelledby="settings-goal"]');
+    await goalCard.getByRole('heading', { level: 3, name: '週の目標' }).waitFor();
+    const week = goalCard.getByRole('radiogroup', { name: '週に学ぶ日の数 (日)' });
+    check((await week.getByRole('radio').allInnerTexts()).map((t) => t.trim()).join(' ') === 'なし 1 2 3 4 5 6 7', `${tag} 週の目標は「なし・1〜7」の 1 つの切り替え`);
+    const weekBoxes = await Promise.all((await week.getByRole('radio').all()).map((r) => r.boundingBox()));
+    check(weekBoxes.every((b) => b && Math.abs(b.y - weekBoxes[0].y) < 1), `${tag} 週の目標の 8 つは 1 列に並ぶ`);
+    // 週の目標の 8 つだけ、幅の下限を 40px にする (例外)。クラネイに合わせて余白のあるカードの中に 1 列で並べると、
+    // 390 幅で 8×44px (+ 溝) の約 370px は取れず 1 つ約 42px になる (320 幅では約 33px)。WCAG 2.5.8 (AA) の 24px は満たす。高さは 44px のまま
+    await target(week.getByRole('radio'), '週の目標の切り替え (なし・1〜7)', WEEK_MIN_WIDTH);
+    // 字の幅 (Range) と、字を入れる箱の幅を小数で比べる (scrollWidth と clientWidth は整数に丸まり、1px 未満の切れを見逃す)
+    const cutLabels = () =>
+      goalCard.evaluate((card) =>
+        [...card.querySelectorAll('[role="radio"]')]
+          .map((el) => {
+            const span = el.querySelector('span') ?? el;
+            const r = document.createRange();
+            r.selectNodeContents(span);
+            const text = r.getBoundingClientRect().width;
+            const box = span.getBoundingClientRect().width;
+            return text > box + 0.01 ? `${el.textContent.trim()} (字 ${text.toFixed(1)}・箱 ${box.toFixed(1)})` : null;
+          })
+          .filter(Boolean),
+      );
+    const cut = await cutLabels();
+    check(cut.length === 0, `${tag} 学習の目標の切り替え (1 日と週) の字が切れない ${cut.join('・')}`);
+    if (phone) {
+      // いちばん狭い 320 幅でも「なし」が「な…」に、「20 XP」が「20 …」に切れない
+      await page.setViewportSize({ width: 320, height });
+      const cut320 = await cutLabels();
+      check(cut320.length === 0, `${tag} 320 幅でも学習の目標の切り替え (1 日と週) の字が切れない ${cut320.join('・')}`);
+      await page.setViewportSize({ width, height });
+    }
     await week.getByRole('radio', { name: '3', exact: true }).click();
-    await page.locator('.settings__outcome[data-status="200"]').waitFor();
-    check((await page.locator('.settings__outcome').innerText()).includes('週の目標を 3 日にしました'), `${tag} 週の目標を選ぶと PATCH /me/profile の 200`);
+    await goalCard.locator('.settings__outcome[data-status="200"]').waitFor();
+    check((await goalCard.locator('.settings__outcome').innerText()).includes('週の目標を 3 日にしました'), `${tag} 週の目標を選ぶと PATCH /me/profile の 200 が学習の目標のカードに出る`);
     const saved = await page.evaluate((k) => JSON.parse(localStorage.getItem(k)), KEY);
     check(saved?.profile?.weeklyGoalDays === 3, `${tag} 週の目標が記録に残る`);
-    await target(page.getByRole('button', { name: '週の目標を外す' }), '週の目標を外すボタン');
+    check((await page.getByRole('button', { name: '週の目標を外す' }).count()) === 0, `${tag} 別の「週の目標を外す」ボタンは無い`);
+    await week.getByRole('radio', { name: 'なし' }).click();
+    await goalCard.getByText('週の目標を外しました').waitFor();
+    check((await page.evaluate((k) => JSON.parse(localStorage.getItem(k)), KEY))?.profile?.weeklyGoalDays === undefined, `${tag} なし を選ぶと週の目標が記録から外れる`);
+    await week.getByRole('radio', { name: '3', exact: true }).click();
+    await goalCard.getByText('週の目標を 3 日にしました').waitFor();
 
-    // 3. .ics
+    // 3. .ics (カレンダーのカード。「予定を作る」を押すと入力欄が開く)
+    const icsCard = page.locator('section[aria-labelledby="settings-ics"]');
+    check((await page.locator('#settings-ics-time').count()) === 0, `${tag} カレンダーの入力欄は「予定を作る」を押すまで出ない`);
+    const makePlan = icsCard.getByRole('button', { name: '予定を作る' });
+    await target(makePlan, '予定を作るボタン');
+    await makePlan.click();
     await page.locator('#settings-ics-time').fill('07:30');
     for (const d of ['火', '木', '土', '日']) await page.getByRole('checkbox', { name: d, exact: true }).uncheck();
     await target(page.locator('.settings__day'), '曜日の選び');
@@ -130,8 +173,8 @@ export async function runHabits(browser, { base, check, noHorizontalOverflow }) 
     await page.locator('#settings-ics-time').fill('');
     for (const d of ['月', '水', '金']) await page.getByRole('checkbox', { name: d, exact: true }).uncheck();
     await icsButton.click();
-    await page.locator('.settings__outcome[data-status="422"]').waitFor();
-    check(true, `${tag} 曜日を全部外すと 422 で作らない`);
+    await icsCard.locator('.settings__outcome[data-status="422"]').waitFor();
+    check((await page.locator('.settings__outcome').count()) === 1, `${tag} 曜日を全部外すと 422 で作らず、結果はカレンダーのカードの中に出る`);
     await noHorizontalOverflow(page, width, `${tag} 設定`);
 
     // 2 のつづき: ホーム
