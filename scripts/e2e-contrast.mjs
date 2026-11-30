@@ -4,6 +4,7 @@
 //   - 文字を持つ見える要素 (本文・補助の文字・ボタン・リンク・ステータスのコード・入力欄) のどれも、文字の色と実際の地の色
 //     (根から要素まで地を塗り重ね、opacity の祖先は字と地の両方を奥の地に重ねる) のコントラスト比が 4.5:1 以上。大きな文字の 3:1 の例外は使わない
 //   - 押せないボタン (disabled・aria-disabled) は WCAG 1.4.3 の対象外なので数えない。空の入力欄は placeholder の字と色を測る
+//   - ハンドブックの本文の語の吹き出しを出した状態も測る
 //   - 390 幅でスマホのメニューを開いた状態も測る (開いたモーダルの外は操作できないので、モーダルの中だけを測る)
 //   - 測り方の確かめ: opacity の群 (祖先の opacity も含む) を地と字の両方に重ねて測れること (合成のページで約 3.98:1 になる)
 import { EXAM_SEED, answer, coverLessons, hasKind, isPlainFill, loadLessons, pickWalkLesson, startLesson } from './e2e-lessons.mjs';
@@ -327,7 +328,14 @@ export async function runContrast(browser, { base, check }) {
     await page.waitForFunction(() => document.querySelector('li.gloss-item')?.getAttribute('data-term') === 'http');
     await measure('用語集 (全角で探したあと)', ['ＨＴＴＰ', '200']);
 
+    // ハンドブックの本文の語の短い意味の吹き出し (components/TermTip.tsx) を出した状態
+    await page.goto(`${base}handbook/http/`);
+    await page.locator('a.hb-term').first().hover();
+    await page.locator('.term-tip').waitFor();
+    await measure('ハンドブックの用語の吹き出し', ['用語集で詳しく →']);
+
     // 設定と、記録を消す前の確かめ (画面の中の dialog)
+
     await page.goto(`${base}settings/`);
     await page.getByRole('button', { name: 'DELETE 記録を消す' }).waitFor();
     await measure('設定', ['DELETE 記録を消す', 'GET 記録を書き出す (JSON)']);
