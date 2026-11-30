@@ -135,9 +135,9 @@ export const HANDBOOK_OK: Status = { code: 200, reason: 'OK', ja: '規格とテ�
 /** このサイトについて (GET /about) */
 export const ABOUT_OK: Status = { code: 200, reason: 'OK', ja: 'このサイトの説明です' };
 
-/** 模擬試験の画面 (GET /exam)。始める前の案内 */
-export function examIntroStatus(total: number, minutes: number): Status {
-  return { code: 200, reason: 'OK', ja: `本編 4 週から ${total} 問、制限時間は ${minutes} 分です` };
+/** 模擬試験の画面 (GET /exam・GET /test-exam)。始める前の案内。scope はどこから出すか (既定は本編 4 週) */
+export function examIntroStatus(total: number, minutes: number, scope = '本編 4 週'): Status {
+  return { code: 200, reason: 'OK', ja: `${scope}から ${total} 問、制限時間は ${minutes} 分です` };
 }
 
 /** 途中の回が残っている (GET /me/exams/current)。答えたのは一部なので、ホームの途中と同じ 206 */

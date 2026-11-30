@@ -12,6 +12,11 @@ export const EXAM_SAVE_KEY = 'gantlo.exam.v2';
  * 新しい形はこの鍵に書かない。ここに残っている古い回は、読むときに新しい鍵へ移して消す (migrateExamSave)
  */
 export const LEGACY_EXAM_SAVE_KEY = 'gantlo.exam.v1';
+/**
+ * テスト設計の模擬試験 (/gantlo/test-exam/) の途中の回を残すキー。本編の模擬試験のキーとは別にして、2 つの回を混ぜない
+ * (同時に 2 つの試験を途中にできる)。前の版の鍵は無いので移しはしない
+ */
+export const TEST_EXAM_SAVE_KEY = 'gantlo.test-exam.v1';
 
 /**
  * 古い鍵 (gantlo.exam.v1) の回を新しい鍵へ移す。新しい鍵に回が無ければ写し、どちらにしても古い鍵は消す
@@ -45,11 +50,11 @@ export function newRunId(): string {
   return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 }
 
-/** 残している途中の回の id。無い・読めないときは null */
-export function savedRunId(storage: ExamStorage | undefined = safeLocalStorage()): string | null {
-  migrateExamSave(storage);
+/** 残している途中の回の id。無い・読めないときは null。key は試験ごとのキー (既定は本編。本編のキーのときだけ前の版の鍵から移す) */
+export function savedRunId(storage: ExamStorage | undefined = safeLocalStorage(), key: string = EXAM_SAVE_KEY): string | null {
+  if (key === EXAM_SAVE_KEY) migrateExamSave(storage);
   try {
-    const raw = JSON.parse(storage?.getItem(EXAM_SAVE_KEY) ?? 'null') as { runId?: unknown } | null;
+    const raw = JSON.parse(storage?.getItem(key) ?? 'null') as { runId?: unknown } | null;
     return typeof raw?.runId === 'string' ? raw.runId : null;
   } catch {
     return null;
@@ -61,10 +66,10 @@ export function savedRunId(storage: ExamStorage | undefined = safeLocalStorage()
  * onlyIfSame なら、残っている回がこの回のときだけ上書きする (別のタブがこの回を採点して消した・新しい回を始めたあとに、
  * 走っている画面が古い回を残し直さないため)
  */
-export function saveExamRun(saved: SavedExam, storage: ExamStorage | undefined = safeLocalStorage(), { onlyIfSame = false } = {}): boolean {
+export function saveExamRun(saved: SavedExam, storage: ExamStorage | undefined = safeLocalStorage(), { onlyIfSame = false, key = EXAM_SAVE_KEY }: { onlyIfSame?: boolean; key?: string } = {}): boolean {
   try {
-    if (onlyIfSame && savedRunId(storage) !== saved.runId) return false;
-    storage?.setItem(EXAM_SAVE_KEY, JSON.stringify(saved));
+    if (onlyIfSame && savedRunId(storage, key) !== saved.runId) return false;
+    storage?.setItem(key, JSON.stringify(saved));
     return storage !== undefined;
   } catch {
     // 残せなくても解き続けられる
@@ -72,12 +77,18 @@ export function saveExamRun(saved: SavedExam, storage: ExamStorage | undefined =
   }
 }
 
-/** 途中の回を消す (終えた・時間が切れた・やめた・記録を消したとき) */
-export function clearExamRun(storage: ExamStorage | undefined = safeLocalStorage()): void {
+/** 途中の回を消す (終えた・時間が切れた・やめた・記録を消したとき)。本編のキーなら前の版の鍵も消す */
+export function clearExamRun(storage: ExamStorage | undefined = safeLocalStorage(), key: string = EXAM_SAVE_KEY): void {
   try {
-    storage?.removeItem(EXAM_SAVE_KEY);
-    storage?.removeItem(LEGACY_EXAM_SAVE_KEY);
+    storage?.removeItem(key);
+    if (key === EXAM_SAVE_KEY) storage?.removeItem(LEGACY_EXAM_SAVE_KEY);
   } catch {
     // 消せない環境では残っていない
   }
+}
+
+/** 全部の試験の途中の回を消す (設定の画面で記録を消すとき) */
+export function clearAllExamRuns(storage: ExamStorage | undefined = safeLocalStorage()): void {
+  clearExamRun(storage, EXAM_SAVE_KEY);
+  clearExamRun(storage, TEST_EXAM_SAVE_KEY);
 }
