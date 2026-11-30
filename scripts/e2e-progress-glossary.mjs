@@ -142,6 +142,10 @@ export async function runProgressAndGlossary(browser, { base, check, noHorizonta
     check((await fields.locator('tbody tr').count()) === LESSONS.filter((l) => l.course === 'main').length, `${tag} 分野ごとの正答率: 本編のレッスンが全部並ぶ`);
     const sumBox = await fields.locator('summary').boundingBox();
     check(!!sumBox && sumBox.height >= 44, `${tag} 分野ごとの正答率: コースの開閉は押せる高さ 44px 以上 (${sumBox?.height})`);
+    if (phone) {
+      const linkBox = await fRow.locator('th a').boundingBox();
+      check(!!linkBox && linkBox.height >= 44, `${tag} 分野ごとの正答率: 390 幅でレッスンのリンクの押せる高さが 44px 以上 (${linkBox?.height})`);
+    }
     await noHorizontalOverflow(page, width, `${tag} 進捗 (記録あり)`);
     await target(page.locator('.prog__note a'), '進捗の下の復習と設定のリンク');
 

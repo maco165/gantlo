@@ -335,7 +335,7 @@ export default function ProgressScreen({ progress, now = new Date(), lessons = C
         <h2 id="prog-fields-title" className="prog__title">
           分野 (レッスン) ごとの正答率
         </h2>
-        <Text type="supporting">コースを開くと、レッスンごとの正答率と答えた回数が出ます。いちばん低い分野には「読み直す」の印が付きます。</Text>
+        <Text type="supporting">コースを開くと、レッスンごとの正答率と答えた回数が出ます。満点でない分野のうち、正答率がいちばん低いものには「読み直す」の印が付きます。</Text>
         {byLesson.map((c) => {
           const low = weakest(c);
           return (

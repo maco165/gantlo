@@ -82,12 +82,20 @@ describe('lessonAccuracy と weakest (分野ごとの正答率)', () => {
     expect(rows[0].accuracy).toEqual({ right: 1, total: 3, rate: 1 / 3 });
     expect(rows[1].lessons[0].accuracy.rate).toBeNull();
   });
-  it('いちばん低い分野は、答えたことのあるレッスンのうち正答率の最も低いもの (同じなら先のもの)。答えていなければ無い', () => {
+  it('いちばん低い分野は、答えたことのある満点でないレッスンのうち正答率の最も低いもの (同じなら先のもの)。答えていないか満点なら無い', () => {
     let p = answer(emptyProgress(), 'main-w1-l1-q1', true);
     p = answer(p, 'main-w2-l1-q1', false);
     expect(weakest(lessonAccuracy(p, lessons)[0])?.id).toBe('main-w2-l1');
     expect(weakest(lessonAccuracy(answer(emptyProgress(), 'main-w1-l1-q1', false), lessons)[0])?.id).toBe('main-w1-l1');
     expect(weakest(lessonAccuracy(emptyProgress(), lessons)[0])).toBeUndefined();
+    // 同じ正答率なら先のレッスン (どちらも 0/1)
+    let tie = answer(emptyProgress(), 'main-w1-l1-q1', false);
+    tie = answer(tie, 'main-w2-l1-q1', false);
+    expect(weakest(lessonAccuracy(tie, lessons)[0])?.id).toBe('main-w1-l1');
+    // 満点の分野は読み直さなくてよいので無い
+    let full = answer(emptyProgress(), 'main-w1-l1-q1', true);
+    full = answer(full, 'main-w2-l1-q1', true);
+    expect(weakest(lessonAccuracy(full, lessons)[0])).toBeUndefined();
   });
 });
 

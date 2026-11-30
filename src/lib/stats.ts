@@ -65,7 +65,10 @@ export function lessonAccuracy(p: Progress, lessons: readonly LessonMeta[] = CAT
   });
 }
 
-/** 答えたことのある分野のうち、正答率がいちばん低いもの (同じならコースの中で先のもの)。答えた分野が無ければ undefined */
+/**
+ * 答えたことのある分野のうち、正答率がいちばん低いもの (同じならコースの中で先のもの)。
+ * 満点の分野は読み直さなくてよいので除く (模擬試験の weakest と同じ)。当てはまる分野が無ければ undefined
+ */
 export function weakest(c: Pick<CourseLessonAccuracy, 'lessons'>): LessonAccuracy | undefined {
-  return c.lessons.filter((l) => l.accuracy.rate !== null).reduce<LessonAccuracy | undefined>((w, l) => (w === undefined || l.accuracy.rate! < w.accuracy.rate! ? l : w), undefined);
+  return c.lessons.filter((l) => l.accuracy.rate !== null && l.accuracy.rate < 1).reduce<LessonAccuracy | undefined>((w, l) => (w === undefined || l.accuracy.rate! < w.accuracy.rate! ? l : w), undefined);
 }

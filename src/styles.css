@@ -27,8 +27,9 @@
   .astryx-segmented-control-item {
     min-height: var(--size-element-lg);
   }
-  /* Network の表のレッスンのリンク (ホームとコースの画面) も、押せる高さを 44px にする */
-  .net__name a {
+  /* Network の表のレッスンのリンク (ホームとコースの画面) と、進捗の分野ごとの正答率の表のリンクも、押せる高さを 44px にする */
+  .net__name a,
+  .fields__table tbody th a {
     display: inline-flex;
     align-items: center;
     min-height: var(--size-element-lg);
