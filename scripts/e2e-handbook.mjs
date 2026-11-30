@@ -213,7 +213,7 @@ async function checkTermTips(browser, page, { base, check, noHorizontalOverflow,
   check(reached >= 5 && hidden.length === 0, `${tag} Tab と Shift+Tab で移った用語と吹き出しが上の帯に隠れず画面に入る (語 ${reached} 回${hidden.length ? '、隠れた: ' + hidden.join('・') : ''})`);
   await page.evaluate(() => document.activeElement?.blur());
 
-  // 上の帯 (.mobile-bar) は吹き出しより上に重なる。下に入らず、上に出すと帯にかかる語の吹き出しは、帯にかけずに下へ出す (スマホの幅だけ)
+  // 上の帯 (.mobile-bar) は吹き出しより上に重なる。下に入らず、上に出すと帯にかかる語の吹き出しは、帯にかけずに下へ出す (帯が見える幅。いまは 2 つの幅とも)
   if (await page.locator('.mobile-bar').isVisible()) {
     const low = await browser.newContext({ viewport: { width, height } });
     const lp = await low.newPage();
@@ -254,8 +254,10 @@ async function checkTermTips(browser, page, { base, check, noHorizontalOverflow,
     });
     const onTop = await lp.evaluate(() => {
       const bar = document.querySelector('.mobile-bar').getBoundingClientRect();
-      if (!document.querySelector('.term-tip')) return 'no-tip';
-      return !!document.elementFromPoint(bar.left + bar.width / 2, bar.top + bar.height / 2)?.closest('.mobile-bar');
+      const tip = document.querySelector('.term-tip')?.getBoundingClientRect();
+      if (!tip) return 'no-tip';
+      // 吹き出しの横の範囲の中の点で見る (帯の真ん中は、PC の幅では吹き出しに届かない)
+      return !!document.elementFromPoint(tip.left + 20, bar.top + bar.height / 2)?.closest('.mobile-bar');
     });
     check(onTop === true, `${tag} 上の帯は吹き出しより上に重なる (帯の真ん中は帯のまま: ${onTop})`);
     await low.close();
@@ -314,13 +316,13 @@ async function checkTermTips(browser, page, { base, check, noHorizontalOverflow,
   await tTip.waitFor({ timeout: 5000 }).catch(() => {});
   const stayed = new URL(tp.url()).pathname === here;
   check(stayed && (await tTip.count()) === 1 && (await tTip.innerText()).includes(MEANINGS.get(id)), `${tag} タップでは移らずに意味が出る (${new URL(tp.url()).pathname})`);
-  const said = await tp.locator('.hb [aria-live="polite"]').textContent();
-  check(said === MEANINGS.get(id), `${tag} 1 回目のタップで、意味を読み上げる箱に同じ文が入る (${said})`);
   if (!stayed) {
     // 続きの検査は 1 回目のタップで出ることが前提なので、ここで終える (もう一方の幅の検査は続ける)
     await touch.close();
     return;
   }
+  const said = await tp.locator('.hb [aria-live="polite"]').textContent();
+  check(said === MEANINGS.get(id), `${tag} 1 回目のタップで、意味を読み上げる箱に同じ文が入る (${said})`);
   await tp.locator('h1').tap();
   check((await tTip.count()) === 0, `${tag} 外を押すと消える`);
   await tTerm.tap();
