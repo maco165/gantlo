@@ -3,6 +3,7 @@ import { Link } from '@astryxdesign/core/Link';
 import { Text } from '@astryxdesign/core/Text';
 import { use } from 'react';
 import StatusLine from '../components/StatusLine';
+import TermTipArea from '../components/TermTip';
 import { findLessonMeta } from '../content/catalog';
 import { findTopic, loadSections, TOPICS } from '../content/handbook';
 import { TERMS } from '../content/glossary';
@@ -17,6 +18,8 @@ const courseTitle = (id: string) => COURSES.find((c) => c.id === id)?.title ?? i
 const termName = (id: string) => TERMS.find((x) => x.id === id)?.term ?? id;
 const TERM_NAMES = termNames(TERMS);
 const termHref = (id: string) => `${pageHref('glossary')}#term-${id}`;
+/** 本文の語の吹き出しに出す短い意味 (用語集の description) */
+const MEANINGS: ReadonlyMap<string, string> = new Map(TERMS.map((t) => [t.id, t.description] as const));
 
 /** 段落 1 つ。用語集の語は、その語の説明へのリンクにする */
 function Prose({ pieces }: { pieces: TermPiece[] }) {
@@ -112,8 +115,9 @@ function Topic({ t }: { t: HandbookTopicMeta }) {
   // 1 ページの中で、各語の最初の 1 回だけをリンクにする (節の順に当てる)
   const link = makeTermLinker(TERM_NAMES);
   const texts = sections.map((s) => s.text.map(link));
+  // 本文の語にカーソル・フォーカス・1 回目のタップで短い意味を出す (吹き出しは 1 ページに 1 つ)
   return (
-    <div className="page hb">
+    <TermTipArea as="div" meanings={MEANINGS} className="page hb">
       <h1 className="page__title">{t.title}</h1>
       <StatusLine status={HANDBOOK_OK} request={`GET /handbook/${t.id}`} />
       <Text type="body">{t.summary}</Text>
@@ -155,7 +159,7 @@ function Topic({ t }: { t: HandbookTopicMeta }) {
           ))}
         </p>
       </section>
-    </div>
+    </TermTipArea>
   );
 }
 
