@@ -420,17 +420,7 @@ code {
   font-size: var(--text-body-size);
   font-weight: 600;
 }
-/* 狭い画面では設定のカードを画面の端まで広げる (.page の左右の余白を打ち消す)。
-   週の目標の 8 つ (なし・1〜7) を 1 列で 44px にするには、コントロールに 8×44 + 隙間で約 370px 要り、
-   .page の余白の内側にカードを置くと 334px しか取れないため */
-@media (max-width: 767.98px) {
-  .settings__card {
-    margin-inline: calc(-1 * max(1rem, env(safe-area-inset-left))) calc(-1 * max(1rem, env(safe-area-inset-right)));
-    border-inline-width: 0;
-    border-radius: 0;
-  }
-}
-/* 週の目標の 8 つは 390 幅で 1 つが約 45px、320 幅で約 36px。「なし」の 2 字 (約 32px) が切れないよう、左右の余白を無くす (字は中央に寄る) */
+/* 週の目標の 8 つは 390 幅で 1 つが約 40px で、320 幅ではさらに狭い。「なし」の 2 字 (約 32px) が切れないよう、左右の余白を無くす (字は中央に寄る) */
 .settings__week .astryx-segmented-control-item {
   padding-inline: 0;
 }

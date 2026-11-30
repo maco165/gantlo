@@ -114,7 +114,7 @@ export default function Settings({ progress, updateProgress }: Props) {
       )}
     </div>
   );
-  // 狭い画面はカードを画面の端まで広げ、余白を詰める (週の目標の「なし・1〜7」の 8 つを 1 列で 44px にするため。.settings__card)
+  // 狭い画面はカードの余白を詰める (週の目標の「なし・1〜7」の 8 つを 1 列で 1 つ 40px 以上にするため)
   const pad = isWide ? 4 : 2;
 
   return (

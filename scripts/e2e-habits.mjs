@@ -2,7 +2,7 @@
 // スマホ (390 幅・東京) と PC (1280 幅・ロサンゼルス) で、時計を止めて次を確かめる:
 //   1. 休みの札: 2 日前まで学び札を 1 個持つ記録で、ホームの X-Streak が切れず、X-Streak-Freeze に「休みの札 1 / 2」と「次に学ぶと 1 個使って」。
 //      復習を 1 つ終えると連続が 1 増え、札は 0 で、使った日 (昨日) が出る
-//   2. 週の目標: 設定の学習の目標のカードで「なし・1〜7」が 1 列に並び (390 幅で 8 つとも 44px 以上、「なし」の字が切れない)、
+//   2. 週の目標: 設定の学習の目標のカードで「なし・1〜7」が 1 列に並び (390 幅で 8 つとも幅 40px・高さ 44px 以上、390 幅と 320 幅で「なし」の字が切れない)、
 //      3 日を選ぶと PATCH /me/profile の 200 がそのカードに出る。なし を選ぶと外れる。ホームの X-Weekly-Target が「今週 n / 3 日」
 //   3. .ics: カレンダーのカードの「予定を作る」で入力欄が開き、時刻と曜日 (月・水・金) を選んで書き出すと、CRLF・75 octet 以内・TZID が端末の時刻帯・RRULE の BYDAY・記録を含まない
 //   4. 進捗: 26 週 × 7 日のマス (日付と数の title)・14 日の復習・到達の表・札と週の行。横にはみ出さない
@@ -12,6 +12,8 @@ import { readFile } from 'node:fs/promises';
 import { answer, loadLessons } from './e2e-lessons.mjs';
 
 const MIN_TARGET = 44;
+/** 週の目標 (なし・1〜7) の 8 つの幅の下限。理由は使う所に書く */
+const WEEK_MIN_WIDTH = 40;
 const KEY = 'gantlo.v1';
 const LESSONS = loadLessons();
 const graded = LESSONS.filter((l) => l.course === 'main').flatMap((l) => l.questions.filter((q) => q.kind !== 'lab'));
@@ -43,12 +45,13 @@ export async function runHabits(browser, { base, check, noHorizontalOverflow }) 
       if (url.origin === origin || url.protocol === 'data:' || url.protocol === 'blob:') return;
       outside.push(`${req.method()} ${req.url()}`);
     });
-    const target = async (locator, label) => {
+    // minWidth は幅だけの下限 (既定は MIN_TARGET)。高さはいつも MIN_TARGET
+    const target = async (locator, label, minWidth = MIN_TARGET) => {
       if (!phone) return;
       const boxes = [];
       for (const el of await locator.all()) boxes.push(await el.boundingBox());
-      const small = boxes.filter((b) => b === null || b.height < MIN_TARGET - 0.5 || b.width < MIN_TARGET - 0.5);
-      check(boxes.length > 0 && small.length === 0, `${tag} ${label}: 押せる範囲が ${MIN_TARGET}px 以上 (${boxes.length} 個${small.length ? `、届かない ${small.map((b) => (b ? `${Math.round(b.width)}x${Math.round(b.height)}` : '見えない')).join(' ')}` : ''})`);
+      const small = boxes.filter((b) => b === null || b.height < MIN_TARGET - 0.5 || b.width < minWidth - 0.5);
+      check(boxes.length > 0 && small.length === 0, `${tag} ${label}: 押せる範囲が ${minWidth === MIN_TARGET ? `${MIN_TARGET}px` : `幅 ${minWidth}px・高さ ${MIN_TARGET}px`} 以上 (${boxes.length} 個${small.length ? `、届かない ${small.map((b) => (b ? `${Math.round(b.width)}x${Math.round(b.height)}` : '見えない')).join(' ')}` : ''})`);
     };
     const header = async (k) => (await page.locator(`.headers__row[data-header="${k}"] dd`).first().innerText()).trim();
 
@@ -108,8 +111,17 @@ export async function runHabits(browser, { base, check, noHorizontalOverflow }) 
     check((await week.getByRole('radio').allInnerTexts()).map((t) => t.trim()).join(' ') === 'なし 1 2 3 4 5 6 7', `${tag} 週の目標は「なし・1〜7」の 1 つの切り替え`);
     const weekBoxes = await Promise.all((await week.getByRole('radio').all()).map((r) => r.boundingBox()));
     check(weekBoxes.every((b) => b && Math.abs(b.y - weekBoxes[0].y) < 1), `${tag} 週の目標の 8 つは 1 列に並ぶ`);
-    await target(week.getByRole('radio'), '週の目標の切り替え (なし・1〜7)');
-    check(await week.getByRole('radio', { name: 'なし' }).evaluate((el) => el.querySelector('span').scrollWidth <= el.querySelector('span').clientWidth), `${tag} 週の目標の「なし」の字が切れない`);
+    // 週の目標の 8 つだけ、幅の下限を 40px にする (例外)。クラネイに合わせて余白のあるカードの中に 1 列で並べると、
+    // 390 幅で 8×44px (+ 隙間) の約 370px は取れず 1 つ約 40px になる。WCAG 2.5.8 (AA) の 24px は満たす。高さは 44px のまま
+    await target(week.getByRole('radio'), '週の目標の切り替え (なし・1〜7)', WEEK_MIN_WIDTH);
+    const nashiFits = () => week.getByRole('radio', { name: 'なし' }).evaluate((el) => el.querySelector('span').scrollWidth <= el.querySelector('span').clientWidth);
+    check(await nashiFits(), `${tag} 週の目標の「なし」の字が切れない`);
+    if (phone) {
+      // いちばん狭い 320 幅でも「なし」が「な…」に切れない
+      await page.setViewportSize({ width: 320, height });
+      check(await nashiFits(), `${tag} 320 幅でも週の目標の「なし」の字が切れない`);
+      await page.setViewportSize({ width, height });
+    }
     await week.getByRole('radio', { name: '3', exact: true }).click();
     await goalCard.locator('.settings__outcome[data-status="200"]').waitFor();
     check((await goalCard.locator('.settings__outcome').innerText()).includes('週の目標を 3 日にしました'), `${tag} 週の目標を選ぶと PATCH /me/profile の 200 が学習の目標のカードに出る`);
