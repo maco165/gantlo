@@ -213,6 +213,54 @@ async function checkTermTips(browser, page, { base, check, noHorizontalOverflow,
   check(reached >= 5 && hidden.length === 0, `${tag} Tab と Shift+Tab で移った用語と吹き出しが上の帯に隠れず画面に入る (語 ${reached} 回${hidden.length ? '、隠れた: ' + hidden.join('・') : ''})`);
   await page.evaluate(() => document.activeElement?.blur());
 
+  // 上の帯 (.mobile-bar) は吹き出しより上に重なる。下に入らず、上に出すと帯にかかる語の吹き出しは、帯にかけずに下へ出す (スマホの幅だけ)
+  if (await page.locator('.mobile-bar').isVisible()) {
+    const low = await browser.newContext({ viewport: { width, height } });
+    const lp = await low.newPage();
+    lp.on('pageerror', (e) => errors.push(`low: ${e.message}`));
+    await open(lp, t0.id);
+    const lt = lp.locator('a.hb-term').nth(3);
+    await lt.focus();
+    await lp.locator('.term-tip').waitFor();
+    const m = await lp.evaluate(() => ({
+      h: document.querySelector('.term-tip').getBoundingClientRect().height,
+      th: document.activeElement.getBoundingClientRect().height,
+      bar: document.querySelector('.mobile-bar').getBoundingClientRect().bottom,
+    }));
+    // 語の上端を y にすると、上に出せば画面の中 (y - 6 - h >= 0) だが帯にかかり、下には入らない高さにする
+    const y = Math.ceil(m.h + 6 + 10);
+    const lowH = Math.floor(y + m.th + 6 + m.h - 20);
+    await lp.evaluate(() => document.activeElement?.blur());
+    await lp.setViewportSize({ width, height: lowH });
+    await lp.evaluate((y) => {
+      const a = document.querySelectorAll('a.hb-term')[3];
+      document.querySelector('.astryx-layout-content')?.scrollBy(0, a.getBoundingClientRect().top - y);
+    }, y);
+    await lt.focus();
+    await lp.locator('.term-tip').waitFor();
+    const r = await lp.evaluate(() => {
+      const bar = document.querySelector('.mobile-bar').getBoundingClientRect();
+      const tip = document.querySelector('.term-tip').getBoundingClientRect();
+      const hit = document.elementFromPoint(bar.left + bar.width / 2, bar.top + bar.height / 2);
+      return { barOnTop: !!hit?.closest('.mobile-bar'), termTop: Math.round(document.activeElement.getBoundingClientRect().top), tipTop: Math.round(tip.top), barBottom: Math.round(bar.bottom) };
+    });
+    check(r.termTop > r.barBottom && r.termTop - 6 - m.h < r.barBottom + 1, `${tag} 帯のすぐ下の語を用意できた (高さ ${lowH}・語の上端 ${r.termTop}・帯の下端 ${r.barBottom})`);
+    check(r.tipTop >= r.barBottom, `${tag} 上に出すと帯にかかる語の吹き出しは、帯にかけずに出す (吹き出しの上端 ${r.tipTop}・帯の下端 ${r.barBottom})`);
+    // 本文を送って吹き出しを帯の位置まで上げても、帯が上に重なる
+    await lp.evaluate(() => {
+      const bar = document.querySelector('.mobile-bar').getBoundingClientRect();
+      const tip = document.querySelector('.term-tip').getBoundingClientRect();
+      document.querySelector('.astryx-layout-content')?.scrollBy(0, tip.top - bar.top);
+    });
+    const onTop = await lp.evaluate(() => {
+      const bar = document.querySelector('.mobile-bar').getBoundingClientRect();
+      if (!document.querySelector('.term-tip')) return 'no-tip';
+      return !!document.elementFromPoint(bar.left + bar.width / 2, bar.top + bar.height / 2)?.closest('.mobile-bar');
+    });
+    check(onTop === true, `${tag} 上の帯は吹き出しより上に重なる (帯の真ん中は帯のまま: ${onTop})`);
+    await low.close();
+  }
+
   // 押すと用語集のその語へ (カーソルの押下はリンクのまま)
   await scrollTop(page);
   await first.click();
@@ -266,6 +314,8 @@ async function checkTermTips(browser, page, { base, check, noHorizontalOverflow,
   await tTip.waitFor({ timeout: 5000 }).catch(() => {});
   const stayed = new URL(tp.url()).pathname === here;
   check(stayed && (await tTip.count()) === 1 && (await tTip.innerText()).includes(MEANINGS.get(id)), `${tag} タップでは移らずに意味が出る (${new URL(tp.url()).pathname})`);
+  const said = await tp.locator('.hb [aria-live="polite"]').textContent();
+  check(said === MEANINGS.get(id), `${tag} 1 回目のタップで、意味を読み上げる箱に同じ文が入る (${said})`);
   if (!stayed) {
     // 続きの検査は 1 回目のタップで出ることが前提なので、ここで終える (もう一方の幅の検査は続ける)
     await touch.close();

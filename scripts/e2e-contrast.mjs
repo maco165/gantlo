@@ -328,12 +328,13 @@ export async function runContrast(browser, { base, check }) {
     await page.waitForFunction(() => document.querySelector('li.gloss-item')?.getAttribute('data-term') === 'http');
     await measure('用語集 (全角で探したあと)', ['ＨＴＴＰ', '200']);
 
-    // 設定と、記録を消す前の確かめ (画面の中の dialog)
     // ハンドブックの本文の語の短い意味の吹き出し (components/TermTip.tsx) を出した状態
     await page.goto(`${base}handbook/http/`);
     await page.locator('a.hb-term').first().hover();
     await page.locator('.term-tip').waitFor();
     await measure('ハンドブックの用語の吹き出し', ['用語集で詳しく →']);
+
+    // 設定と、記録を消す前の確かめ (画面の中の dialog)
 
     await page.goto(`${base}settings/`);
     await page.getByRole('button', { name: 'DELETE 記録を消す' }).waitFor();
