@@ -6,7 +6,7 @@
 //   3. 解いている間は正誤の枠と AI に聞くリンクを出さない。数値入力は整数でない答えを 422 で止め、整数なら次の問題へ進む
 //   4. 30 問正解 (初級 20・中級 10) で送ると、201 Created・合格・区分ごとの正答率 (20 / 24・10 / 16)・いちばん低い中級と、
 //      中級で間違えた問題のあるレッスンへのリンクが出る
-//   5. 記録 (gantlo.v1) の回にテスト設計の印 (exam: 'test') が付き、途中の回 (gantlo.test-exam.v1) は消え、本編の途中の回のキーは使わない。
+//   5. 記録 (gantlo.v1) の回はテスト設計の欄 (testExams) に残り、本編の欄 (exams) には書かず、途中の回 (gantlo.test-exam.v1) は消え、本編の途中の回のキーは使わない。
 //      テスト設計の画面のこれまでの回に出て、本編の模擬試験の画面には出ない
 //   6. 横にはみ出さない。外へ何も送らず、ページのエラーが無い
 import { EXAM_SEED, choiceRadio, loadLessons } from './e2e-lessons.mjs';
@@ -147,8 +147,9 @@ export async function runTestExam(browser, { base, check, noHorizontalOverflow }
 
     // 5. 記録
     const p = await read(KEY);
-    const rec = p?.exams?.[0];
-    check(p?.exams?.length === 1 && rec.exam === 'test' && rec.correct === 30 && rec.total === 40 && rec.timeUp === false, `${tag} 回の記録にテスト設計の印が付いて残る (${JSON.stringify(rec)})`);
+    const rec = p?.testExams?.[0];
+    check(p?.testExams?.length === 1 && rec.correct === 30 && rec.total === 40 && rec.timeUp === false, `${tag} 回の記録はテスト設計の欄 (testExams) に残る (${JSON.stringify(rec)})`);
+    check(p?.exams === undefined, `${tag} 本編の回の記録の欄 (exams) には書かない`);
     check((await read(SAVE_KEY)) === null, `${tag} 終えると途中の回 (${SAVE_KEY}) は消える`);
     const mainSaves = await Promise.all(MAIN_SAVE_KEYS.map((k) => read(k)));
     check(mainSaves.every((v) => v === null), `${tag} 本編の模擬試験の途中の回のキー (${MAIN_SAVE_KEYS.join('・')}) は使わない`);

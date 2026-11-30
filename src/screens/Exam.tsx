@@ -28,7 +28,7 @@ import {
   formatClock,
   gradeExamFor,
   isPassed,
-  isRecordOf,
+  examRecords,
   lessonsToReread,
   examRandom,
   examBankFor,
@@ -237,8 +237,8 @@ function ResumePrompt({ spec, saved, onResume, onRestart, onExpire }: { spec: Ex
 
 function Intro({ spec, progress, onStart, isStarting }: { spec: ExamSpec; progress: Progress; onStart: () => void; isStarting: boolean }) {
   const isWide = useMediaQuery(WIDE_QUERY);
-  // これまでの回は、この試験の回だけ (印の無い回は本編の回)
-  const exams = (progress.exams ?? []).filter((e) => isRecordOf(spec, e));
+  // これまでの回は、この試験の欄の回だけ
+  const exams = examRecords(progress, spec);
   const total = examTotal(spec);
   return (
     <div className="page">

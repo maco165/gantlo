@@ -1,4 +1,4 @@
-// テスト設計の模擬試験 (/gantlo/test-exam/。#84)。出題・採点・読み直すレッスン・保存のキー・記録の印・書き出す HTML と、画面 (jsdom) を確かめる。
+// テスト設計の模擬試験 (/gantlo/test-exam/。#84)。出題・採点・読み直すレッスン・保存のキー・記録の欄 (testExams)・書き出す HTML と、画面 (jsdom) を確かめる。
 // 本編の模擬試験の検査は tests/exam.test.ts のまま (同じ関数を本編の定義で通す)。
 import { StrictMode, act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
@@ -17,7 +17,8 @@ import {
   examTotal,
   fromSavedExam,
   gradeExamFor,
-  isRecordOf,
+  examRecords,
+  isRecordedRun,
   lessonsToReread,
   loadExamRun,
   pickExam,
@@ -31,7 +32,7 @@ import {
 import { EXAM_SAVE_KEY, LEGACY_EXAM_SAVE_KEY, TEST_EXAM_SAVE_KEY, clearAllExamRuns, clearExamRun, saveExamRun, savedRunId } from '../src/lib/examSave';
 import { XP_PER_CORRECT } from '../src/lib/grade';
 import { PAGE_TITLES } from '../src/lib/pageMeta';
-import { MAX_EXAM_RECORDS, STORAGE_KEY, emptyProgress, loadProgress, normalizeProgress, parseImport, type ExamRecord } from '../src/lib/progress';
+import { MAX_EXAM_RECORDS, STORAGE_KEY, emptyProgress, loadProgress, normalizeProgress, parseImport, resetProgress, type ExamRecord } from '../src/lib/progress';
 import { lessonHref, parseRoute } from '../src/lib/route';
 import { examShare } from '../src/lib/share';
 import { examIntroStatus } from '../src/lib/status';
@@ -49,13 +50,13 @@ const memory = () => {
 const bank = examBankFor(TEST_EXAM, LESSONS);
 
 describe('テスト設計の模擬試験の定義', () => {
-  it('道は /gantlo/test-exam/、題はメニュー・<title> の題と同じ。本編とは別の保存のキーと記録の印', () => {
+  it('道は /gantlo/test-exam/、題はメニュー・<title> の題と同じ。本編とは別の保存のキーと記録の欄', () => {
     expect(parseRoute('/gantlo/test-exam/')).toEqual({ name: 'page', page: 'test-exam' });
     for (const spec of EXAM_SPECS) expect(PAGE_TITLES[spec.page]).toBe(spec.title);
     expect(TEST_EXAM.saveKey).toBe('gantlo.test-exam.v1');
     expect(new Set([TEST_EXAM.saveKey, MAIN_EXAM.saveKey, LEGACY_EXAM_SAVE_KEY, STORAGE_KEY]).size).toBe(4);
-    expect(TEST_EXAM.record).toBe('test');
-    expect(MAIN_EXAM.record).toBeUndefined();
+    expect(TEST_EXAM.record).toBe('testExams');
+    expect(MAIN_EXAM.record).toBe('exams');
     expect(examTotal(TEST_EXAM)).toBe(40);
     expect([TEST_EXAM_BASICS, TEST_EXAM_TECHNIQUES]).toEqual([24, 16]);
     expect(TEST_EXAM.minutes).toBe(60);
@@ -220,57 +221,66 @@ describe('テスト設計の途中の回の保存 (本編と混ざらない)', (
   });
 });
 
-describe('テスト設計の回の記録 (progress.exams の印)', () => {
+describe('テスト設計の回の記録 (progress の一番外の欄 testExams)', () => {
   const items = fakeItems();
   const now = new Date(2026, 10, 30, 9, 0);
 
-  it('テスト設計の回には exam: "test" を付け、本編の回には付けない。間違えた問題は復習に入り、正解は XP になる', () => {
+  it('テスト設計の回は testExams に置き、本編の exams には書かない。間違えた問題は復習に入り、正解は XP になる', () => {
+    expect([MAIN_EXAM.record, TEST_EXAM.record]).toEqual(['exams', 'testExams']);
     const answers = items.map((_, i) => (i === 0 ? wrong : i === 1 ? undefined : right));
     const result = gradeExamFor(TEST_EXAM, items, answers, false);
     const p = recordExam(emptyProgress(), items, answers, result, now, 'run-t', TEST_EXAM);
-    expect(p.exams).toEqual([{ at: now.toISOString(), correct: 38, total: 40, timeUp: false, runId: 'run-t', exam: 'test' }]);
+    expect(p.testExams).toEqual([{ at: now.toISOString(), correct: 38, total: 40, timeUp: false, runId: 'run-t' }]);
+    expect(p.exams).toBeUndefined();
     expect(p.answers[items[0].question.id].nextReview).toBe('2026-12-01');
     expect(p.answers[items[1].question.id].nextReview).toBe('2026-12-01');
     expect(p.xp.total).toBe(38 * XP_PER_CORRECT);
     const main = recordExam(p, items, answers, result, now, 'run-m');
-    expect(main.exams?.[0]).toEqual({ at: now.toISOString(), correct: 38, total: 40, timeUp: false, runId: 'run-m' });
-    // 期限切れの採点もテスト設計の印を付ける
+    expect(main.exams).toEqual([{ at: now.toISOString(), correct: 38, total: 40, timeUp: false, runId: 'run-m' }]);
+    expect(main.testExams).toEqual(p.testExams);
+    expect(examRecords(main, TEST_EXAM).map((e) => e.runId)).toEqual(['run-t']);
+    expect(examRecords(main, MAIN_EXAM).map((e) => e.runId)).toEqual(['run-m']);
+    // 期限切れの採点もテスト設計の欄に書く。同じ回は (どちらの欄にあっても) 2 回記録しない
     const run = fromSavedExam(toSavedExam(items, answers, 1, 'run-x'), bank, TEST_EXAM)!;
-    expect(recordExpiredRun(emptyProgress(), run, now, TEST_EXAM).progress.exams?.[0]).toMatchObject({ exam: 'test', timeUp: true, runId: 'run-x' });
+    const expired = recordExpiredRun(emptyProgress(), run, now, TEST_EXAM).progress;
+    expect(expired.testExams?.[0]).toMatchObject({ timeUp: true, runId: 'run-x' });
+    expect(expired.exams).toBeUndefined();
+    expect(isRecordedRun(expired, 'run-x')).toBe(true);
+    expect(recordExpiredRun(expired, run, now, TEST_EXAM).progress).toBe(expired);
   });
 
-  it('読み直し・読み込み (設定の画面) で印を残し、印の無い古い回は本編の回として読む。知らない印の回は落とす', () => {
-    const exams = [
-      { at: '2026-11-30T00:00:00.000Z', correct: 30, total: 40, timeUp: false, exam: 'test' },
-      { at: '2026-11-29T00:00:00.000Z', correct: 31, total: 40, timeUp: false },
-      { at: '2026-11-28T00:00:00.000Z', correct: 32, total: 40, timeUp: false, exam: 'future' },
-      { at: '2026-11-27T00:00:00.000Z', correct: 33, total: 40, timeUp: false, exam: 1 },
+  it('読み直し・書き出し・読み込み (設定の画面) で testExams を残す。形の合わない回は落とす', () => {
+    const testExams = [
+      { at: '2026-11-30T00:00:00.000Z', correct: 30, total: 40, timeUp: false, runId: 't' },
+      { at: '2026-11-29T00:00:00.000Z', correct: 41, total: 40, timeUp: false },
+      'broken',
     ];
-    const want: ExamRecord[] = [
-      { at: '2026-11-30T00:00:00.000Z', correct: 30, total: 40, timeUp: false, exam: 'test' },
-      { at: '2026-11-29T00:00:00.000Z', correct: 31, total: 40, timeUp: false },
-    ];
-    expect(normalizeProgress({ ...emptyProgress(), exams })?.exams).toEqual(want);
-    const text = JSON.stringify({ ...emptyProgress(), exams });
+    const exams = [{ at: '2026-11-28T00:00:00.000Z', correct: 31, total: 40, timeUp: false }];
+    const wantTest: ExamRecord[] = [{ at: '2026-11-30T00:00:00.000Z', correct: 30, total: 40, timeUp: false, runId: 't' }];
+    const read = normalizeProgress({ ...emptyProgress(), exams, testExams })!;
+    expect(read.testExams).toEqual(wantTest);
+    expect(read.exams).toEqual(exams);
+    const text = JSON.stringify({ ...emptyProgress(), exams, testExams });
     const imported = parseImport(text, text.length);
-    expect(imported.ok && imported.progress.exams).toEqual(want);
-    // 書き出し (JSON にする) → 読み込みでも残る
+    expect(imported.ok && imported.progress.testExams).toEqual(wantTest);
     const again = JSON.stringify(imported.ok ? imported.progress : null);
     const back = parseImport(again, again.length);
-    expect(back.ok && back.progress.exams).toEqual(want);
-    expect(want.filter((e) => isRecordOf(TEST_EXAM, e)).map((e) => e.correct)).toEqual([30]);
-    expect(want.filter((e) => isRecordOf(MAIN_EXAM, e)).map((e) => e.correct)).toEqual([31]);
+    expect(back.ok && back.progress.testExams).toEqual(wantTest);
+    expect(back.ok && back.progress.exams).toEqual(exams);
+    expect(normalizeProgress({ ...emptyProgress(), testExams: { a: 1 } })?.testExams).toBeUndefined();
+    expect(normalizeProgress({ ...emptyProgress(), testExams: [null] })?.testExams).toBeUndefined();
+    // 記録を消すとテスト設計の回も消える
+    expect(resetProgress(read).testExams).toBeUndefined();
   });
 
   it('回の記録は試験ごとに MAX_EXAM_RECORDS 回まで (テスト設計を続けて受けても本編の回を押し出さない)', () => {
     let p = recordExam(emptyProgress(), items, items.map(() => right), { correct: 40, total: 40, timeUp: false }, now, 'main-1');
     for (let i = 0; i < MAX_EXAM_RECORDS + 3; i++) p = recordExam(p, items, items.map(() => wrong), { correct: 0, total: 40, timeUp: false }, new Date(2026, 11, 1 + i), `t-${i}`, TEST_EXAM);
-    expect(p.exams?.filter((e) => e.exam === 'test')).toHaveLength(MAX_EXAM_RECORDS);
-    expect(p.exams?.filter((e) => e.exam === undefined).map((e) => e.runId)).toEqual(['main-1']);
-    const many = [...Array.from({ length: MAX_EXAM_RECORDS + 2 }, (_, i) => ({ at: new Date(2026, 11, 1, i).toISOString(), correct: 1, total: 40, timeUp: false, exam: 'test' })), { at: '2026-11-01T00:00:00.000Z', correct: 2, total: 40, timeUp: false }];
-    const read = normalizeProgress({ ...emptyProgress(), exams: many })?.exams ?? [];
-    expect(read.filter((e) => e.exam === 'test')).toHaveLength(MAX_EXAM_RECORDS);
-    expect(read.filter((e) => e.exam === undefined)).toHaveLength(1);
+    expect(p.testExams).toHaveLength(MAX_EXAM_RECORDS);
+    expect(p.testExams?.[0].runId).toBe(`t-${MAX_EXAM_RECORDS + 2}`);
+    expect(p.exams?.map((e) => e.runId)).toEqual(['main-1']);
+    const many = Array.from({ length: MAX_EXAM_RECORDS + 2 }, (_, i) => ({ at: new Date(2026, 11, 1, i).toISOString(), correct: 1, total: 40, timeUp: false }));
+    expect(normalizeProgress({ ...emptyProgress(), testExams: many })?.testExams).toHaveLength(MAX_EXAM_RECORDS);
   });
 });
 
@@ -358,7 +368,8 @@ describe('テスト設計の模擬試験の画面 (jsdom)', () => {
     await wait(() => text('.status__code') === '408');
     expect(text('.status__code')).toBe('408');
     expect(host.textContent).toContain('区分ごとの正答率');
-    expect(loadProgress().exams?.[0]).toMatchObject({ runId: 'run-old', exam: 'test', timeUp: true, correct: 1, total: 40 });
+    expect(loadProgress().testExams?.[0]).toMatchObject({ runId: 'run-old', timeUp: true, correct: 1, total: 40 });
+    expect(loadProgress().exams).toBeUndefined();
     expect(localStorage.getItem(TEST_EXAM_SAVE_KEY)).toBeNull();
     expect(localStorage.getItem(EXAM_SAVE_KEY)).toBe(mainSaved);
   });

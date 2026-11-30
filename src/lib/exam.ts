@@ -7,7 +7,7 @@ import type { Lesson, Question, QuestionKind } from '../content/types';
 import { XP_PER_CORRECT } from './grade';
 import { shuffleItems } from './order';
 import { EXAM_SAVE_KEY, TEST_EXAM_SAVE_KEY, migrateExamSave, type ExamStorage, type SavedExam, type SavedExamItem } from './examSave';
-import { capExamRecords, completeReview, recordAnswer, safeLocalStorage, type ExamKind, type ExamRecord, type Progress } from './progress';
+import { MAX_EXAM_RECORDS, completeReview, recordAnswer, safeLocalStorage, type ExamField, type ExamRecord, type Progress } from './progress';
 import type { PageName } from './route';
 import { shuffleChoices, shuffled } from './shuffle';
 
@@ -62,8 +62,11 @@ export type ExamSpec = {
   page: PageName;
   /** 解いている途中の回を残す localStorage のキー (試験ごとに別) */
   saveKey: string;
-  /** 回の記録 (progress.exams) に付ける印。本編は付けない (印の無い回は本編の回) */
-  record?: ExamKind;
+  /**
+   * 回の記録を置く進捗の一番外の欄 (本編は exams、テスト設計は testExams)。回の中に印を置かず欄を分けるのは、
+   * 新しい欄を知らない古い版のタブが保存しても、一番外の知らない欄として残るため (lib/progress.ts の normalizeProgress)
+   */
+  record: ExamField;
   minutes: number;
   sections: readonly ExamSection[];
   /** 出す問題の種類。無ければ実習を除く全部 */
@@ -92,6 +95,7 @@ export const MAIN_EXAM: ExamSpec = {
   title: '模擬試験',
   page: 'exam',
   saveKey: EXAM_SAVE_KEY,
+  record: 'exams',
   minutes: EXAM_MINUTES,
   sections: EXAM_WEEKS.map(({ week, title }) => ({ key: String(week), name: `第 ${week} 週`, title, count: EXAM_PER_WEEK, json: { week }, match: (l) => weekOf(l) === week })),
   unit: '週',
@@ -115,7 +119,7 @@ export const TEST_EXAM: ExamSpec = {
   title: 'テスト設計の模擬試験',
   page: 'test-exam',
   saveKey: TEST_EXAM_SAVE_KEY,
-  record: 'test',
+  record: 'testExams',
   minutes: EXAM_MINUTES,
   sections: [
     { key: 'basics', name: '初級', title: 'テストの用語と考え方 (FL 1〜6 章)', count: TEST_EXAM_BASICS, json: { section: 'basics' }, match: (l) => l.course === 'test-basics' },
@@ -138,8 +142,8 @@ export const EXAM_SPECS: readonly ExamSpec[] = [MAIN_EXAM, TEST_EXAM];
 /** 試験の問題の数 (区分ごとの数の和) */
 export const examTotal = (spec: ExamSpec): number => spec.sections.reduce((n, s) => n + s.count, 0);
 
-/** 回の記録がその試験の回か (印の無い回は本編の回) */
-export const isRecordOf = (spec: ExamSpec, r: Pick<ExamRecord, 'exam'>): boolean => r.exam === spec.record;
+/** その試験の回の記録 (新しい順) */
+export const examRecords = (p: Progress, spec: ExamSpec = MAIN_EXAM): ExamRecord[] => p[spec.record] ?? [];
 
 /** 出題の元の 1 問。section は区分の key */
 export type ExamQuestionItem = { question: Question; lesson: Lesson; section: string };
@@ -235,12 +239,13 @@ export function lessonsToReread(items: readonly ExamQuestionItem[], answers: rea
 }
 
 /** その回 (runId) をもう記録したか */
-export const isRecordedRun = (p: Progress, runId: string | undefined): boolean => runId !== undefined && (p.exams ?? []).some((e) => e.runId === runId);
+export const isRecordedRun = (p: Progress, runId: string | undefined): boolean =>
+  runId !== undefined && EXAM_SPECS.some((spec) => examRecords(p, spec).some((e) => e.runId === runId));
 
 /**
  * 結果を記録に残す。問題ごとの答えは復習の予定に入れ (間違えた・答えなかった問題は翌日)、正解 1 問ごとに XP を足して連続日数を進め、
- * 回の記録を新しい順の先頭に足す (試験ごとに MAX_EXAM_RECORDS 回まで)。runId を渡すと記録に残し、同じ回をもう記録していれば何もしない
- * (2 つのタブや effect の 2 回の呼び出しで、同じ回を 2 回記録しない)。spec の印 (テスト設計なら exam: 'test') を回の記録に付ける
+ * 回の記録をその試験の欄 (spec.record) の新しい順の先頭に足す (MAX_EXAM_RECORDS 回まで)。runId を渡すと記録に残し、同じ回をもう記録していれば何もしない
+ * (2 つのタブや effect の 2 回の呼び出しで、同じ回を 2 回記録しない)
  */
 export function recordExam(
   p: Progress,
@@ -264,9 +269,8 @@ export function recordExam(
     total: result.total,
     timeUp: result.timeUp,
     ...(runId !== undefined ? { runId } : {}),
-    ...(spec.record !== undefined ? { exam: spec.record } : {}),
   };
-  return { ...next, exams: capExamRecords([rec, ...(p.exams ?? [])]) };
+  return { ...next, [spec.record]: [rec, ...examRecords(p, spec)].slice(0, MAX_EXAM_RECORDS) };
 }
 
 /** 答えた問題の数 (位置ごとの答えのうち、答えのある数) */
