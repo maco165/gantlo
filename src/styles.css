@@ -430,9 +430,9 @@ code {
     border-radius: 0;
   }
 }
-/* 週の目標の 8 つは 1 つが約 45px。「なし」の 2 字が切れないよう、左右の余白を詰める */
+/* 週の目標の 8 つは 390 幅で 1 つが約 45px、320 幅で約 36px。「なし」の 2 字 (約 32px) が切れないよう、左右の余白を無くす (字は中央に寄る) */
 .settings__week .astryx-segmented-control-item {
-  padding-inline: var(--spacing-1);
+  padding-inline: 0;
 }
 /* 結果の入れ物 (aria-live)。読み上げのため最初から置くが、空のときに並びの隙間を足さないよう箱を作らない */
 .settings__live {
