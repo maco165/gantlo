@@ -27,8 +27,9 @@
   .astryx-segmented-control-item {
     min-height: var(--size-element-lg);
   }
-  /* Network の表のレッスンのリンク (ホームとコースの画面) も、押せる高さを 44px にする */
-  .net__name a {
+  /* Network の表のレッスンのリンク (ホームとコースの画面) と、進捗の分野ごとの正答率の表のリンクも、押せる高さを 44px にする */
+  .net__name a,
+  .fields__table tbody th a {
     display: inline-flex;
     align-items: center;
     min-height: var(--size-element-lg);
@@ -1975,4 +1976,23 @@ code {
 .wrong-note ul {
   margin: var(--spacing-1) 0 0;
   padding-left: 1.25em;
+}
+
+/* 進捗の画面: 分野 (レッスン) ごとの正答率。コースごとに開く */
+.fields {
+  border-bottom: 1px solid var(--color-border);
+}
+.fields__summary {
+  /* 開閉の印を残すため display は既定 (list-item) のまま。押せる高さは 44px */
+  min-height: 44px;
+  padding: var(--spacing-2) 0;
+  cursor: pointer;
+  color: var(--color-text-primary);
+}
+.fields__table {
+  margin-bottom: var(--spacing-2);
+}
+.fields__weak {
+  color: var(--color-text-secondary);
+  white-space: nowrap;
 }
