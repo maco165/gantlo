@@ -5,7 +5,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { Lesson } from '../src/content/types';
 import { completeLesson, emptyProgress, recordAnswer, type Progress } from '../src/lib/progress';
-import { accuracy, courseProgress, formatRate, weeklyXp } from '../src/lib/stats';
+import { accuracy, courseProgress, formatRate, lessonAccuracy, weakest, weeklyXp } from '../src/lib/stats';
 import ProgressScreen from '../src/screens/ProgressScreen';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -68,6 +68,29 @@ describe('courseProgress (コースごとの進み具合)', () => {
   });
 });
 
+describe('lessonAccuracy と weakest (分野ごとの正答率)', () => {
+  it('レッスンの有るコースだけを、コースの順に、レッスンごとの正答率と答えた回数で出す', () => {
+    let p = answer(emptyProgress(), 'main-w1-l1-q1', true);
+    p = answer(p, 'main-w1-l1-q2', false);
+    p = answer(p, 'main-w2-l1-q1', false);
+    const rows = lessonAccuracy(p, lessons);
+    expect(rows.map((r) => r.course)).toEqual(['main', 'spring']);
+    expect(rows[0].lessons.map((l) => [l.id, l.accuracy.total, l.accuracy.rate])).toEqual([
+      ['main-w1-l1', 2, 0.5],
+      ['main-w2-l1', 1, 0],
+    ]);
+    expect(rows[0].accuracy).toEqual({ right: 1, total: 3, rate: 1 / 3 });
+    expect(rows[1].lessons[0].accuracy.rate).toBeNull();
+  });
+  it('いちばん低い分野は、答えたことのあるレッスンのうち正答率の最も低いもの (同じなら先のもの)。答えていなければ無い', () => {
+    let p = answer(emptyProgress(), 'main-w1-l1-q1', true);
+    p = answer(p, 'main-w2-l1-q1', false);
+    expect(weakest(lessonAccuracy(p, lessons)[0])?.id).toBe('main-w2-l1');
+    expect(weakest(lessonAccuracy(answer(emptyProgress(), 'main-w1-l1-q1', false), lessons)[0])?.id).toBe('main-w1-l1');
+    expect(weakest(lessonAccuracy(emptyProgress(), lessons)[0])).toBeUndefined();
+  });
+});
+
 describe('進捗の画面', () => {
   let host: HTMLElement;
   let root: Root;
@@ -108,5 +131,23 @@ describe('進捗の画面', () => {
     expect(host.querySelector('tr[data-course="tech-history"]')?.textContent).toContain('準備中');
     expect([...host.querySelectorAll('.wf__row[data-learned="true"]')].map((r) => r.getAttribute('data-stage'))).toEqual(['http']);
     expect(host.querySelector('.status__code')?.textContent).toBe('206');
+  });
+
+  it('分野ごとの正答率: コースごとに開く表に、レッスンの名前 (リンク)・答えた回数・正答率と、いちばん低い分野の「読み直す」が出る', async () => {
+    let p = answer(emptyProgress(), 'main-w1-l1-q1', true);
+    p = answer(p, 'main-w1-l1-q2', true);
+    p = answer(p, 'main-w2-l1-q1', false);
+    await render(p);
+    const sec = host.querySelector('[data-testid="lesson-accuracy"]')!;
+    expect([...sec.querySelectorAll('details.fields')].map((d) => d.getAttribute('data-course'))).toEqual(['main', 'spring']);
+    const main = sec.querySelector('details[data-course="main"]')!;
+    expect(main.querySelector('summary')?.textContent).toContain('67%');
+    const row = (id: string) => main.querySelector(`tr[data-lesson="${id}"]`)!;
+    expect(row('main-w1-l1').textContent).toContain('2 回');
+    expect(row('main-w1-l1').textContent).toContain('100%');
+    expect(row('main-w2-l1').getAttribute('data-weakest')).toBe('true');
+    expect(row('main-w2-l1').textContent).toContain('読み直す');
+    expect(row('main-w1-l1').getAttribute('data-weakest')).toBeNull();
+    expect(row('main-w1-l1').querySelector('a')?.getAttribute('href')).toBe('/gantlo/lesson/main-w1-l1/');
   });
 });

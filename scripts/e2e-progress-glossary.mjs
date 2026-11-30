@@ -81,7 +81,7 @@ export async function runProgressAndGlossary(browser, { base, check, noHorizonta
     check((await page.title()).startsWith('進捗'), `${tag} ページの題が「進捗」で始まる`);
     check((await stat('accuracy')) === '—' && (await stat('week-xp')) === '0', `${tag} 空の記録では正答率 — と 7 日の XP 0`);
     check((await page.locator('.xp7__col').count()) === 7, `${tag} この 7 日の XP は 7 本の棒`);
-    check((await page.locator('.prog__table tbody tr').count()) === 8, `${tag} コースごとの進み具合は 8 コースの行`);
+    check((await page.locator('section[aria-labelledby="prog-courses-title"] .prog__table tbody tr').count()) === 8, `${tag} コースごとの進み具合は 8 コースの行`);
     check((await page.locator('.wf__row[data-learned="false"]').count()) === 8, `${tag} 旅の 8 段がすべて未学習`);
     check((await code()) === '202', `${tag} 空の記録では 202`);
     await noHorizontalOverflow(page, width, `${tag} 進捗 (空)`);
@@ -133,6 +133,15 @@ export async function runProgressAndGlossary(browser, { base, check, noHorizonta
     const learned = await page.locator('.wf__row[data-learned="true"]').evaluateAll((rows) => rows.map((r) => r.getAttribute('data-stage')));
     check(JSON.stringify(learned) === JSON.stringify([lesson.stage]), `${tag} 旅の段は ${lesson.stage} だけが学習済み (${learned.join(',')})`);
     check((await code()) === '206', `${tag} 8 段のうち 1 段なので 206`);
+    // 分野 (レッスン) ごとの正答率: 本編を開くと、答えたレッスンの行に正答率が出て、いちばん低い分野に「読み直す」
+    const fields = page.locator('details.fields[data-course="main"]');
+    await fields.locator('summary').click();
+    const fRow = fields.locator(`tr[data-lesson="${lesson.id}"]`);
+    const fText = (await fRow.innerText()).replace(/\s+/g, ' ');
+    check(await fRow.isVisible() && fText.includes('75%') && (await fRow.getAttribute('data-weakest')) === 'true', `${tag} 分野ごとの正答率: 本編を開くと ${lesson.id} が 75% で、いちばん低い分野 (${fText})`);
+    check((await fields.locator('tbody tr').count()) === LESSONS.filter((l) => l.course === 'main').length, `${tag} 分野ごとの正答率: 本編のレッスンが全部並ぶ`);
+    const sumBox = await fields.locator('summary').boundingBox();
+    check(!!sumBox && sumBox.height >= 44, `${tag} 分野ごとの正答率: コースの開閉は押せる高さ 44px 以上 (${sumBox?.height})`);
     await noHorizontalOverflow(page, width, `${tag} 進捗 (記録あり)`);
     await target(page.locator('.prog__note a'), '進捗の下の復習と設定のリンク');
 

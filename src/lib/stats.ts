@@ -47,3 +47,25 @@ export function courseProgress(p: Progress, lessons: readonly LessonMeta[] = CAT
     return { course: c.id, title: c.title, done: ls.filter((l) => isDone(p, l.id)).length, total: ls.length, accuracy: accuracy(p, ls) };
   });
 }
+
+/** レッスン (分野) 1 つの正答率 */
+export type LessonAccuracy = { id: string; title: string; accuracy: Accuracy };
+/** コース 1 つの、レッスン (分野) ごとの正答率。lessons はコースの中の順 (問題データの順) */
+export type CourseLessonAccuracy = { course: CourseId; title: string; accuracy: Accuracy; lessons: LessonAccuracy[] };
+
+/**
+ * 分野 (レッスン) ごとの正答率。数え方はコースごとの正答率 (accuracy) と同じで、レッスンでも復習でも答えるたびに数える。
+ * レッスンの無いコースは入れない。いちばん低い分野 (答えたことのあるレッスンのうち) は weakest で引ける
+ */
+export function lessonAccuracy(p: Progress, lessons: readonly LessonMeta[] = CATALOG): CourseLessonAccuracy[] {
+  return COURSES.flatMap((c) => {
+    const ls = lessons.filter((l) => l.course === c.id);
+    if (ls.length === 0) return [];
+    return [{ course: c.id, title: c.title, accuracy: accuracy(p, ls), lessons: ls.map((l) => ({ id: l.id, title: l.title, accuracy: accuracy(p, [l]) })) }];
+  });
+}
+
+/** 答えたことのある分野のうち、正答率がいちばん低いもの (同じならコースの中で先のもの)。答えた分野が無ければ undefined */
+export function weakest(c: Pick<CourseLessonAccuracy, 'lessons'>): LessonAccuracy | undefined {
+  return c.lessons.filter((l) => l.accuracy.rate !== null).reduce<LessonAccuracy | undefined>((w, l) => (w === undefined || l.accuracy.rate! < w.accuracy.rate! ? l : w), undefined);
+}

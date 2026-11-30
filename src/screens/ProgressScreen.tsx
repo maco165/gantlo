@@ -11,8 +11,8 @@ import { CALENDAR_WEEKS, FORECAST_DAYS, LEVEL_MIN, calendarTotals, reviewForecas
 import { freezeCountText, freezeText, weeklyTargetText } from '../lib/habits';
 import { MASTERY_ORDER, MASTERY_SHORT, courseMastery, share } from '../lib/mastery';
 import { currentStreak, type Progress } from '../lib/progress';
-import { pageHref } from '../lib/route';
-import { accuracy, courseProgress, formatRate, weeklyXp } from '../lib/stats';
+import { lessonHref, pageHref } from '../lib/route';
+import { accuracy, courseProgress, formatRate, lessonAccuracy, weakest, weeklyXp } from '../lib/stats';
 import { progressStatus } from '../lib/status';
 
 const WEEKDAYS = ['日', '月', '火', '水', '木', '金', '土'];
@@ -138,6 +138,7 @@ export default function ProgressScreen({ progress, now = new Date(), lessons = C
   const weekTotal = days.reduce((s, d) => s + d.xp, 0);
   const maxXp = Math.max(1, ...days.map((d) => d.xp));
   const courses = courseProgress(progress, lessons);
+  const byLesson = lessonAccuracy(progress, lessons);
   const states = stageStates(progress, lessons);
   const learned = states.filter((s) => s.learned).length;
   const calendar = studyCalendar(progress, now);
@@ -328,6 +329,44 @@ export default function ProgressScreen({ progress, now = new Date(), lessons = C
           </tbody>
         </table>
         <Text type="supporting">「済み」は終えたレッスンの数とレッスンの数です。「準備中」のコースは、まだレッスンがありません。</Text>
+      </section>
+
+      <section className="prog" aria-labelledby="prog-fields-title" data-testid="lesson-accuracy">
+        <h2 id="prog-fields-title" className="prog__title">
+          分野 (レッスン) ごとの正答率
+        </h2>
+        <Text type="supporting">コースを開くと、レッスンごとの正答率と答えた回数が出ます。いちばん低い分野には「読み直す」の印が付きます。</Text>
+        {byLesson.map((c) => {
+          const low = weakest(c);
+          return (
+            <details key={c.course} className="fields" data-course={c.course}>
+              <summary className="fields__summary">
+                {c.title} <span className="prog__num">{formatRate(c.accuracy)}</span>
+              </summary>
+              <table className="prog__table fields__table">
+                <thead>
+                  <tr>
+                    <th scope="col">分野 (レッスン)</th>
+                    <th scope="col">答えた</th>
+                    <th scope="col">正答率</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {c.lessons.map((l) => (
+                    <tr key={l.id} data-lesson={l.id} data-weakest={low?.id === l.id ? 'true' : undefined}>
+                      <th scope="row">
+                        <Link href={lessonHref(l.id)}>{l.title}</Link>
+                        {low?.id === l.id && <span className="fields__weak"> 読み直す</span>}
+                      </th>
+                      <td className="prog__num">{l.accuracy.total} 回</td>
+                      <td className="prog__num">{formatRate(l.accuracy)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </details>
+          );
+        })}
       </section>
 
       <section className="prog" aria-labelledby="prog-stages-title">
