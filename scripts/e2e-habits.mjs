@@ -112,7 +112,7 @@ export async function runHabits(browser, { base, check, noHorizontalOverflow }) 
     const weekBoxes = await Promise.all((await week.getByRole('radio').all()).map((r) => r.boundingBox()));
     check(weekBoxes.every((b) => b && Math.abs(b.y - weekBoxes[0].y) < 1), `${tag} 週の目標の 8 つは 1 列に並ぶ`);
     // 週の目標の 8 つだけ、幅の下限を 40px にする (例外)。クラネイに合わせて余白のあるカードの中に 1 列で並べると、
-    // 390 幅で 8×44px (+ 隙間) の約 370px は取れず 1 つ約 40px になる。WCAG 2.5.8 (AA) の 24px は満たす。高さは 44px のまま
+    // 390 幅で 8×44px (+ 溝) の約 370px は取れず 1 つ約 42px になる (320 幅では約 33px)。WCAG 2.5.8 (AA) の 24px は満たす。高さは 44px のまま
     await target(week.getByRole('radio'), '週の目標の切り替え (なし・1〜7)', WEEK_MIN_WIDTH);
     // 字の幅 (Range) と、字を入れる箱の幅を小数で比べる (scrollWidth と clientWidth は整数に丸まり、1px 未満の切れを見逃す)
     const cutLabels = () =>
