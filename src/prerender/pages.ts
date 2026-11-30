@@ -14,7 +14,7 @@ import { COURSE_EMPTY, COURSE_LEADS, LESSON_LIST_HEADING } from '../lib/courses'
 import { ABOUT_ISSUE, ABOUT_LEAD, ABOUT_NOTES, ABOUT_SOURCE, LICENSE_NAME } from '../lib/about';
 import { NEW_ISSUE_URL, ORIGIN, REPO_URL, SITE_NAME, SITE_TAGLINE } from '../lib/site';
 import { breadcrumbs, type Crumb } from '../lib/breadcrumbs';
-import { EXAM_MINUTES, EXAM_PER_WEEK, EXAM_TOTAL, EXAM_WEEKS, PASS_MARK, PASS_MARK_NOTE, examBank, weekOf } from '../lib/exam';
+import { MAIN_EXAM, PASS_MARK, PASS_MARK_NOTE, TEST_EXAM, examBankFor, examTotal, weekOf, type ExamSpec } from '../lib/exam';
 import { kindLabel } from '../lib/questionKind';
 import { ENDPOINTS, HOSTS, STATUS_CODES } from '../lib/tryApi';
 import { STAGES } from '../content/stages';
@@ -52,6 +52,7 @@ const PAGE_DESCRIPTIONS: Record<PageName, string> = {
   plan: '学ぶコースを選んで学ぶ順に並べると、レッスンの数を帯の長さにしたガントチャートで計画を引く gantlo の画面。期限は持たず、済んだ記録は組み直しても残ります。',
   review: '間違えた問題を、日をおいて解き直す gantlo の復習の画面。答えの記録はブラウザの localStorage にだけ残り、サーバーには送りません。',
   exam: 'HTTP・DNS・TLS・REST・OAuth 2.0・JWT を学ぶ本編 4 週の総まとめの模擬試験。各週 10 問ずつ 40 問を 60 分で解き、合格の目安は 75% 以上。週ごとの正答率と読み直すレッスンを出します。',
+  'test-exam': 'テスト設計の初級 (用語と考え方) と中級 (同値分割・境界値分析などの技法) の総まとめの模擬試験。4 択と数値入力の 40 問を 60 分で解き、合格の目安は 75% 以上。区分ごとの正答率を出します。',
   progress: '正答率・この 7 日の XP・コースごとの進み具合・旅の 8 段の学習状況を見る gantlo の進捗の画面。記録はブラウザの localStorage にだけ残り、サーバーには送りません。',
   glossary: 'HTTP・DNS・TLS・REST・OAuth など API の基礎の 11 の規格と、テスト設計の語、gantlo の問題に出る用語を、一次情報の出典付きで短くまとめた用語集。',
   settings: 'gantlo の学び方の設定の画面。設定はブラウザの localStorage にだけ残り、サーバーには送りません。',
@@ -115,17 +116,18 @@ export function questionHtml(q: Question): string {
   return `<li>${parts.join('')}</li>`;
 }
 
-/** 模擬試験の本文 (形式と範囲)。数は src/lib/exam.ts の正本から書く */
-export function examBody(lessons: readonly Lesson[] = LESSONS): string[] {
-  const bank = examBank(lessons);
+/** 模擬試験の本文 (形式と範囲)。数は src/lib/exam.ts の試験の定義 (spec。既定は本編) から書く */
+export function examBody(lessons: readonly Lesson[] = LESSONS, spec: ExamSpec = MAIN_EXAM): string[] {
+  const bank = examBankFor(spec, lessons);
+  const total = examTotal(spec);
   return [
     '<h2>形式</h2>',
-    `<ul><li>問題の数: ${EXAM_TOTAL} 問 (本編の ${EXAM_WEEKS.length} 週から各週 ${EXAM_PER_WEEK} 問ずつ、重ならずに選ぶ)</li><li>時間: ${EXAM_MINUTES} 分。時間が切れたら、答えていない問題は不正解として採点する</li><li>合格の目安: 正答率 ${Math.round(PASS_MARK * 100)}% 以上 (${Math.ceil(EXAM_TOTAL * PASS_MARK)} 問以上)。${PASS_MARK_NOTE}</li><li>解いている間は正誤を見せず、最後にまとめて採点し、週ごとの正答率と読み直すレッスンを出す</li><li>問題の種類は穴埋め・4 択・並べ替え。採点しない実習は出さない。選択肢と項目の並びは毎回混ぜる</li></ul>`,
+    `<ul><li>問題の数: ${total} 問 (${esc(spec.pageScope)})</li><li>時間: ${spec.minutes} 分。時間が切れたら、答えていない問題は不正解として採点する</li><li>合格の目安: 正答率 ${Math.round(PASS_MARK * 100)}% 以上 (${Math.ceil(total * PASS_MARK)} 問以上)。${PASS_MARK_NOTE}</li><li>解いている間は正誤を見せず、最後にまとめて採点し、${spec.unit}ごとの正答率と読み直すレッスンを出す</li><li>${esc(spec.pageKinds)}</li></ul>`,
     '<h2>範囲</h2>',
-    ...EXAM_WEEKS.map(({ week, title }) => {
-      const own = lessons.filter((l) => weekOf(l) === week);
-      const n = bank.filter((b) => b.week === week).length;
-      return `<h3>第 ${week} 週: ${esc(title)} (出題の元 ${n} 問)</h3><ul>${own.map((l) => `<li>${a(lessonHref(l.id), l.title)}</li>`).join('')}</ul>`;
+    ...spec.sections.map(({ key, name, title }) => {
+      const own = lessons.filter((l) => spec.sections.find((s) => s.match(l))?.key === key);
+      const n = bank.filter((b) => b.section === key).length;
+      return `<h3>${esc(name)}: ${esc(title)} (出題の元 ${n} 問)</h3><ul>${own.map((l) => `<li>${a(lessonHref(l.id), l.title)}</li>`).join('')}</ul>`;
     }),
   ];
 }
@@ -311,7 +313,7 @@ export function sitePages(lessons: readonly Lesson[] = LESSONS): SitePage[] {
             ]
           : []),
       ],
-      body: [crumbsHtml(crumbs), `<h1>${esc(PAGE_TITLES[p])}</h1>`, `<p>${esc(PAGE_DESCRIPTIONS[p])}</p>`, ...(p === 'glossary' ? glossaryBody() : []), ...(p === 'about' ? aboutBody() : []), ...(p === 'exam' ? examBody(lessons) : []), ...(p === 'try' ? tryBody() : []), back].join('\n'),
+      body: [crumbsHtml(crumbs), `<h1>${esc(PAGE_TITLES[p])}</h1>`, `<p>${esc(PAGE_DESCRIPTIONS[p])}</p>`, ...(p === 'glossary' ? glossaryBody() : []), ...(p === 'about' ? aboutBody() : []), ...(p === 'exam' ? examBody(lessons) : []), ...(p === 'test-exam' ? examBody(lessons, TEST_EXAM) : []), ...(p === 'try' ? tryBody() : []), back].join('\n'),
       noindex: PERSONAL_PAGES.includes(p),
     });
   }

@@ -29,8 +29,14 @@ export function inRowOf(a: AnswerRecord | undefined): number {
 }
 
 /** 模擬試験の 1 回の記録。at は終えた時刻 (ISO)、timeUp は時間が切れて終わったか */
-/** 模擬試験の回の記録。runId は採点した回の id (同じ回を 2 回記録しないため。途中の回の保存 gantlo.exam.v2 と同じ id) */
-export type ExamRecord = { at: string; correct: number; total: number; timeUp: boolean; runId?: string };
+/**
+ * 模擬試験の回の記録。runId は採点した回の id (同じ回を 2 回記録しないため。途中の回の保存 gantlo.exam.v2 と同じ id)。
+ * exam はどの試験の回か: テスト設計の模擬試験は 'test'、本編の模擬試験は欄を持たない (印の無い古い記録も本編の回として読む)
+ */
+export type ExamRecord = { at: string; correct: number; total: number; timeUp: boolean; runId?: string; exam?: ExamKind };
+/** 記録に付ける試験の印。本編 (印なし) のほかに足した試験 */
+export type ExamKind = 'test';
+const EXAM_KINDS: readonly string[] = ['test'];
 
 /** 復習の間隔 (日)。間違えたら翌日、復習で続けて正解するたびに 3 日後・7 日後 */
 export const REVIEW_INTERVALS = [1, 3, 7] as const;
@@ -171,8 +177,19 @@ function cleanRecords<T>(raw: unknown, clean: (v: Record<string, unknown>) => T 
   return out;
 }
 
-/** 模擬試験の記録を残す回の数 (新しいものから)。読み込みと記録 (src/lib/exam.ts の recordExam) の両方で使う */
+/** 模擬試験の記録を残す回の数 (試験ごとに、新しいものから)。読み込みと記録 (src/lib/exam.ts の recordExam) の両方で使う */
 export const MAX_EXAM_RECORDS = 20;
+
+/** 回の記録を、試験ごと (印ごと) に新しい順の MAX_EXAM_RECORDS 回までに切る。並びはそのまま (片方の試験を続けて受けても、もう片方の回を押し出さない) */
+export function capExamRecords(records: readonly ExamRecord[]): ExamRecord[] {
+  const seen = new Map<string, number>();
+  return records.filter((r) => {
+    const k = r.exam ?? 'main';
+    const n = (seen.get(k) ?? 0) + 1;
+    seen.set(k, n);
+    return n <= MAX_EXAM_RECORDS;
+  });
+}
 
 const COURSE_IDS: readonly string[] = COURSES.map((c) => c.id);
 
@@ -215,15 +232,26 @@ export function normalizeProgress(raw: unknown): Progress | null {
     }),
   };
   if (Array.isArray(raw.exams)) {
-    // 形の合う回だけ、正答数が問題の数を超えないものを残す。並び (新しい順) はそのまま
+    // 形の合う回だけ、正答数が問題の数を超えないものを残す。並び (新しい順) はそのまま。
+    // 試験の印 (exam) は知っている値だけ残す。印の無い回は本編の回。知らない印の回は、本編の回と混ぜないよう落とす
     const exams = raw.exams.flatMap((e): ExamRecord[] => {
       if (!isObject(e) || typeof e.at !== 'string' || !Number.isFinite(Date.parse(e.at)) || !isCount(e.correct) || !isCount(e.total)) return [];
+      if (e.exam !== undefined && !EXAM_KINDS.includes(e.exam as string)) return [];
       const total = Math.floor(e.total);
       const correct = Math.floor(e.correct);
       if (total <= 0 || correct > total) return [];
-      return [{ at: e.at, correct, total, timeUp: e.timeUp === true, ...(typeof e.runId === 'string' && e.runId.length <= 64 ? { runId: e.runId } : {}) }];
+      return [
+        {
+          at: e.at,
+          correct,
+          total,
+          timeUp: e.timeUp === true,
+          ...(typeof e.runId === 'string' && e.runId.length <= 64 ? { runId: e.runId } : {}),
+          ...(e.exam !== undefined ? { exam: e.exam as ExamKind } : {}),
+        },
+      ];
     });
-    if (exams.length > 0) out.exams = exams.slice(0, MAX_EXAM_RECORDS);
+    if (exams.length > 0) out.exams = capExamRecords(exams);
   }
   if (isObject(raw.profile)) {
     const goal = raw.profile.dailyGoalXp as number;
