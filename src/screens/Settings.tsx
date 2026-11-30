@@ -6,7 +6,7 @@ import { FileInput } from '@astryxdesign/core/FileInput';
 import { SegmentedControl, SegmentedControlItem } from '@astryxdesign/core/SegmentedControl';
 import { VStack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import StatusLine from '../components/StatusLine';
 import { clearAllExamRuns } from '../lib/examSave';
 import { downloadBlob, downloadProgress } from '../lib/download';
@@ -49,6 +49,8 @@ export default function Settings({ progress, updateProgress }: Props) {
   // 学ぶ予定の .ics (記録には残さない。書き出すたびに選ぶ)
   const [icsTime, setIcsTime] = useState('20:00');
   const [icsOpen, setIcsOpen] = useState(false);
+  // 「予定を作る」で開いたら、押したボタンが消えるので時刻の入力欄へ移す (欄は開いたときにだけ置かれるので、置かれたときに 1 回だけ)
+  const focusOnMount = useCallback((el: HTMLInputElement | null) => el?.focus(), []);
   const [icsDays, setIcsDays] = useState<number[]>([0, 1, 2, 3, 4, 5, 6]);
   const toggleDay = (d: number) => setIcsDays((ds) => (ds.includes(d) ? ds.filter((x) => x !== d) : [...ds, d].sort()));
   const exportIcs = async () => {
@@ -185,7 +187,7 @@ export default function Settings({ progress, updateProgress }: Props) {
             <>
               <p className="plan__field">
                 <label htmlFor="settings-ics-time">時刻</label>
-                <input id="settings-ics-time" type="time" value={icsTime} onChange={(e) => setIcsTime(e.target.value)} />
+                <input id="settings-ics-time" ref={focusOnMount} type="time" value={icsTime} onChange={(e) => setIcsTime(e.target.value)} />
               </p>
               <fieldset className="settings__days">
                 <legend>曜日 (全部なら毎日)</legend>

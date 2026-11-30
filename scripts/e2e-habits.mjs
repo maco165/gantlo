@@ -2,7 +2,7 @@
 // スマホ (390 幅・東京) と PC (1280 幅・ロサンゼルス) で、時計を止めて次を確かめる:
 //   1. 休みの札: 2 日前まで学び札を 1 個持つ記録で、ホームの X-Streak が切れず、X-Streak-Freeze に「休みの札 1 / 2」と「次に学ぶと 1 個使って」。
 //      復習を 1 つ終えると連続が 1 増え、札は 0 で、使った日 (昨日) が出る
-//   2. 週の目標: 設定の学習の目標のカードで「なし・1〜7」が 1 列に並び (390 幅で 8 つとも幅 40px・高さ 44px 以上、390 幅と 320 幅で「なし」の字が切れない)、
+//   2. 週の目標: 設定の学習の目標のカードで「なし・1〜7」が 1 列に並び (390 幅で 8 つとも幅 40px・高さ 44px 以上、390 幅と 320 幅で 1 日と週の切り替えの字が「…」に切れない)、
 //      3 日を選ぶと PATCH /me/profile の 200 がそのカードに出る。なし を選ぶと外れる。ホームの X-Weekly-Target が「今週 n / 3 日」
 //   3. .ics: カレンダーのカードの「予定を作る」で入力欄が開き、時刻と曜日 (月・水・金) を選んで書き出すと、CRLF・75 octet 以内・TZID が端末の時刻帯・RRULE の BYDAY・記録を含まない
 //   4. 進捗: 26 週 × 7 日のマス (日付と数の title)・14 日の復習・到達の表・札と週の行。横にはみ出さない
@@ -114,12 +114,27 @@ export async function runHabits(browser, { base, check, noHorizontalOverflow }) 
     // 週の目標の 8 つだけ、幅の下限を 40px にする (例外)。クラネイに合わせて余白のあるカードの中に 1 列で並べると、
     // 390 幅で 8×44px (+ 隙間) の約 370px は取れず 1 つ約 40px になる。WCAG 2.5.8 (AA) の 24px は満たす。高さは 44px のまま
     await target(week.getByRole('radio'), '週の目標の切り替え (なし・1〜7)', WEEK_MIN_WIDTH);
-    const nashiFits = () => week.getByRole('radio', { name: 'なし' }).evaluate((el) => el.querySelector('span').scrollWidth <= el.querySelector('span').clientWidth);
-    check(await nashiFits(), `${tag} 週の目標の「なし」の字が切れない`);
+    // 字の幅 (Range) と、字を入れる箱の幅を小数で比べる (scrollWidth と clientWidth は整数に丸まり、1px 未満の切れを見逃す)
+    const cutLabels = () =>
+      goalCard.evaluate((card) =>
+        [...card.querySelectorAll('[role="radio"]')]
+          .map((el) => {
+            const span = el.querySelector('span') ?? el;
+            const r = document.createRange();
+            r.selectNodeContents(span);
+            const text = r.getBoundingClientRect().width;
+            const box = span.getBoundingClientRect().width;
+            return text > box + 0.01 ? `${el.textContent.trim()} (字 ${text.toFixed(1)}・箱 ${box.toFixed(1)})` : null;
+          })
+          .filter(Boolean),
+      );
+    const cut = await cutLabels();
+    check(cut.length === 0, `${tag} 学習の目標の切り替え (1 日と週) の字が切れない ${cut.join('・')}`);
     if (phone) {
-      // いちばん狭い 320 幅でも「なし」が「な…」に切れない
+      // いちばん狭い 320 幅でも「なし」が「な…」に、「20 XP」が「20 …」に切れない
       await page.setViewportSize({ width: 320, height });
-      check(await nashiFits(), `${tag} 320 幅でも週の目標の「なし」の字が切れない`);
+      const cut320 = await cutLabels();
+      check(cut320.length === 0, `${tag} 320 幅でも学習の目標の切り替え (1 日と週) の字が切れない ${cut320.join('・')}`);
       await page.setViewportSize({ width, height });
     }
     await week.getByRole('radio', { name: '3', exact: true }).click();

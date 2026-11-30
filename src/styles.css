@@ -420,9 +420,13 @@ code {
   font-size: var(--text-body-size);
   font-weight: 600;
 }
-/* 週の目標の 8 つは 390 幅で 1 つが約 40px で、320 幅ではさらに狭い。「なし」の 2 字 (約 32px) が切れないよう、左右の余白を無くす (字は中央に寄る) */
-.settings__week .astryx-segmented-control-item {
+/* 学習の目標の切り替え (1 日と週) は、320 幅で字が「…」に切れないよう、項目の左右の余白を無くす (字は中央に寄る)。
+   週の目標の 8 つは 390 幅で 1 つが約 40px で、320 幅では約 33px。「なし」の 2 字 (約 32px) が入るよう、項目の間も詰める */
+.settings__section .astryx-segmented-control-item {
   padding-inline: 0;
+}
+.settings__section .settings__week {
+  gap: 0;
 }
 /* 結果の入れ物 (aria-live)。読み上げのため最初から置くが、空のときに並びの隙間を足さないよう箱を作らない */
 .settings__live {

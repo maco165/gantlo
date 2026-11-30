@@ -136,6 +136,13 @@ describe('設定の画面: カレンダー', () => {
     expect(card('ics').querySelectorAll('input[type="checkbox"]')).toHaveLength(7);
     expect(card('ics').contains(button('GET 予定を書き出す (.ics)')!)).toBe(true);
     expect(button('予定を作る')).toBeUndefined();
+    // 押したボタンが消えるので、focus は時刻の入力欄へ移る (body に落ちない)
+    expect(document.activeElement?.id).toBe('settings-ics-time');
+    // 曜日を変えても、時刻の入力欄へ戻らない (開いたときの 1 回だけ)
+    const day = card('ics').querySelector<HTMLInputElement>('input[type="checkbox"]')!;
+    day.focus();
+    await click(day);
+    expect(document.activeElement).toBe(day);
   });
 
   it('曜日を全部外して書き出すと 422 で、結果はカレンダーのカードに出る', async () => {
