@@ -1,0 +1,244 @@
+{
+  "sections": [
+    {
+      "heading": "4 つの役割とアクセストークン",
+      "text": [
+        "OAuth 2.0 は、利用者のパスワードを渡さずに、アプリに HTTP の資源への限られたアクセスを許す仕組みです。パスワードを渡すと、アプリが広すぎる権限を持ち、期間や範囲を絞れません。OAuth では、アプリは持ち主のパスワードの代わりにアクセストークンを受け取ります。",
+        "RFC 6749 は 4 つの役割を定めます。資源の持ち主 (人ならエンドユーザー)、守られた資源を置くリソースサーバー、持ち主の許可を得て資源を求めるクライアント、持ち主を認証して許可を得たあとクライアントにアクセストークンを出す認可サーバーです。認可サーバーとリソースサーバーは、同じでも別でもかまいません。",
+        "アクセストークンは、守られた資源に触れるための資格で、クライアントに出された許可を表す文字列です。ふつうクライアントには中身が分からず、範囲 (scope) と期間を持ちます。"
+      ],
+      "sources": [
+        {
+          "label": "RFC 6749 1",
+          "url": "https://www.rfc-editor.org/rfc/rfc6749#section-1"
+        },
+        {
+          "label": "RFC 6749 1.1",
+          "url": "https://www.rfc-editor.org/rfc/rfc6749#section-1.1"
+        },
+        {
+          "label": "RFC 6749 1.4",
+          "url": "https://www.rfc-editor.org/rfc/rfc6749#section-1.4"
+        }
+      ]
+    },
+    {
+      "heading": "認可コードの流れ",
+      "text": [
+        "認可コードグラント (認可コードを使ってアクセストークンを得る流れ) では、クライアントが持ち主のブラウザを、認可サーバーの認可エンドポイント (持ち主の許可を得る窓口の URL) へ向けます。要求には response_type=code と client_id (どちらも必須)、戻り先の redirect_uri、範囲の scope、state を付けます。持ち主は認可サーバーとだけ認証するので、持ち主の資格はクライアントに渡りません。",
+        "持ち主が許すと、認可サーバーはブラウザを redirect_uri へ戻し、認可コードと state を渡します。認可コードは出してすぐ期限が切れなければならず (MUST。最長 10 分を推奨)、クライアントは 2 回以上使ってはなりません (MUST NOT)。state は要求と戻りを結び付ける値で、CSRF (クロスサイトリクエストフォージェリ) を防ぐのに使うべきです (SHOULD)。",
+        "最後にクライアントは、ブラウザを通さず、認可サーバーのトークンエンドポイント (認可コードをアクセストークンに換える窓口の URL) へ直接、要求を送ります。送るのは grant_type=authorization_code と認可コードで、application/x-www-form-urlencoded の本文に入れます。認可サーバーは、コードと、redirect_uri が最初の要求と同じかを確かめ、アクセストークンを返します。"
+      ],
+      "sources": [
+        {
+          "label": "RFC 6749 1.3.1",
+          "url": "https://www.rfc-editor.org/rfc/rfc6749#section-1.3.1"
+        },
+        {
+          "label": "RFC 6749 4.1",
+          "url": "https://www.rfc-editor.org/rfc/rfc6749#section-4.1"
+        },
+        {
+          "label": "RFC 6749 4.1.1",
+          "url": "https://www.rfc-editor.org/rfc/rfc6749#section-4.1.1"
+        },
+        {
+          "label": "RFC 6749 4.1.2",
+          "url": "https://www.rfc-editor.org/rfc/rfc6749#section-4.1.2"
+        },
+        {
+          "label": "RFC 6749 4.1.3",
+          "url": "https://www.rfc-editor.org/rfc/rfc6749#section-4.1.3"
+        },
+        {
+          "label": "RFC 6749 3",
+          "url": "https://www.rfc-editor.org/rfc/rfc6749#section-3"
+        }
+      ]
+    },
+    {
+      "heading": "PKCE: 横取りしたコードを使わせない",
+      "text": [
+        "スマホのアプリのような公開クライアントは、戻ってくる認可コードを別のアプリに横取りされる攻撃に弱いことが知られています。横取りした人は、そのコードでアクセストークンを得られます。PKCE (RFC 7636) は、これを防ぐために流れに 1 組の値を足します。",
+        "クライアントは認可の要求ごとに、43〜128 字のランダムな code_verifier を作ります。そこから code_challenge を作って認可の要求に付け、作り方を code_challenge_method で示します。S256 は code_verifier の SHA-256 を base64url (URL に使える文字だけの base64。あとの節で説明します) にする作り方で、使えるクライアントは S256 を使わなければなりません (MUST)。code_challenge_method を省くと、plain (そのまま) とみなされます。",
+        "トークンの要求では code_verifier そのものを送り、サーバーは同じ計算をして code_challenge と比べます。合わなければ invalid_grant で断ります。認可コードだけを横取りしても、code_verifier を知らなければトークンに換えられません。今の OAuth の安全の指針の RFC 9700 は、公開クライアントには PKCE を必須 (MUST)、機密クライアント (自分の秘密の値を安全に持てるクライアント。サーバーで動くアプリなど) にも推奨 (RECOMMENDED) としています。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "printf '%s' 'dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk' | openssl dgst -sha256 -binary | basenc --base64url | tr -d '='"
+      },
+      "output": "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM",
+      "note": "RFC 7636 の付録 B の code_verifier から、S256 の code_challenge を作っています。出力は付録 B の code_challenge と同じ値です。ネットワークは使いません。",
+      "sources": [
+        {
+          "label": "RFC 7636 1",
+          "url": "https://www.rfc-editor.org/rfc/rfc7636#section-1"
+        },
+        {
+          "label": "RFC 7636 4.1",
+          "url": "https://www.rfc-editor.org/rfc/rfc7636#section-4.1"
+        },
+        {
+          "label": "RFC 7636 4.2",
+          "url": "https://www.rfc-editor.org/rfc/rfc7636#section-4.2"
+        },
+        {
+          "label": "RFC 7636 4.3",
+          "url": "https://www.rfc-editor.org/rfc/rfc7636#section-4.3"
+        },
+        {
+          "label": "RFC 7636 4.6",
+          "url": "https://www.rfc-editor.org/rfc/rfc7636#section-4.6"
+        },
+        {
+          "label": "RFC 9700 2.1.1",
+          "url": "https://www.rfc-editor.org/rfc/rfc9700#section-2.1.1"
+        },
+        {
+          "label": "RFC 6749 2.1",
+          "url": "https://www.rfc-editor.org/rfc/rfc6749#section-2.1"
+        }
+      ]
+    },
+    {
+      "heading": "Bearer トークンを送る",
+      "text": [
+        "アクセストークンは、RFC 6750 の Bearer の方式で、Authorization ヘッダーに Bearer、空白、トークンの順に入れて送るのが基本です。クライアントはこの方法を使うべきで (SHOULD)、リソースサーバーは対応しなければなりません (MUST)。認証の方式の名前は、大文字と小文字を区別しません。",
+        "Bearer (持参人) トークンは、持っている人なら誰でも使え、鍵を持っている証明は要りません。そのため、トークンを付けた要求はいつも TLS (https) で送らなければならず (MUST)、トークンを漏らさないことが第一です。URL のクエリーで送る方法は、URL が記録されやすいので、RFC 6750 はヘッダーでも本文でも送れないとき以外は使うべきでない (SHOULD NOT) としています。今の安全の指針の RFC 9700 は、ブラウザの履歴に残る危険を挙げ、クエリーで送ることを禁じています (MUST NOT)。",
+        "資格の無い要求や、使えないトークンには、リソースサーバーは WWW-Authenticate ヘッダーを付けて答えなければなりません (MUST)。断った理由は、決まった語で伝えます。期限切れなどの無効なトークンには invalid_token と 401、範囲が足りないときは insufficient_scope と 403 で答えるべきです (SHOULD)。認証の情報がまったく無い要求には、理由の語を付けるべきではありません (SHOULD NOT)。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "curl -s -o /dev/null -D - https://httpbin.org/bearer\ncurl -s --oauth2-bearer gantlo-sample-token https://httpbin.org/headers"
+      },
+      "output": "HTTP/2 401\naccess-control-allow-credentials: true\naccess-control-allow-origin: *\naccess-control-expose-headers: Retry-After, RateLimit, RateLimit-Policy, WWW-Authenticate\ncontent-length: 0\ncontent-type: text/html; charset=utf-8\nwww-authenticate: Bearer\nx-content-type-options: nosniff\ndate: Thu, 03 Dec 2026 18:56:04 GMT\n\n{\n  \"headers\": {\n    \"Accept\": \"*/*\",\n    \"Authorization\": \"Bearer gantlo-sample-token\",\n    \"Host\": \"httpbin.org\",\n    \"User-Agent\": \"curl/8.18.0\"\n  }\n}",
+      "note": "1 つ目はトークンなしで送った応答のヘッダー、2 つ目は curl の --oauth2-bearer で送ったときに、httpbin.org に届いたヘッダーです。gantlo-sample-token は見本の値で、本物のトークンは送らないでください。RFC 6750 の 3 節は、WWW-Authenticate の Bearer の後ろに realm などの属性を 1 つ以上付けることを求めます (MUST) が、この応答には付いていません。date は試す日で変わります。User-Agent は curl の版で変わります。",
+      "sources": [
+        {
+          "label": "RFC 6750 1.2",
+          "url": "https://www.rfc-editor.org/rfc/rfc6750#section-1.2"
+        },
+        {
+          "label": "RFC 6750 2.1",
+          "url": "https://www.rfc-editor.org/rfc/rfc6750#section-2.1"
+        },
+        {
+          "label": "RFC 6750 2.3",
+          "url": "https://www.rfc-editor.org/rfc/rfc6750#section-2.3"
+        },
+        {
+          "label": "RFC 6750 3",
+          "url": "https://www.rfc-editor.org/rfc/rfc6750#section-3"
+        },
+        {
+          "label": "RFC 6750 3.1",
+          "url": "https://www.rfc-editor.org/rfc/rfc6750#section-3.1"
+        },
+        {
+          "label": "RFC 6750 5.3",
+          "url": "https://www.rfc-editor.org/rfc/rfc6750#section-5.3"
+        },
+        {
+          "label": "RFC 9700 4.3.2",
+          "url": "https://www.rfc-editor.org/rfc/rfc9700#section-4.3.2"
+        },
+        {
+          "label": "RFC 9110 11.1",
+          "url": "https://www.rfc-editor.org/rfc/rfc9110#section-11.1"
+        },
+        {
+          "label": "curl の --oauth2-bearer",
+          "url": "https://curl.se/docs/manpage.html#--oauth2-bearer"
+        }
+      ]
+    },
+    {
+      "heading": "JWT の 3 つの部分とクレーム",
+      "text": [
+        "JWT (JSON Web Token) は、2 者の間で受け渡す主張 (クレーム) を表す、小さく URL にも載せやすい形式です。クレームは JSON のオブジェクトにまとめ、JWS で署名か MAC (共通の鍵で作る、改ざんを見つけるための値) を付けるか、JWE で暗号化して運びます。",
+        "署名付きの JWT (JWS のコンパクトな形) は、ヘッダー・ペイロード・署名をそれぞれ base64url にして、. でつないだ 1 行です。base64url は URL とファイル名に使える文字の base64 で、末尾の = を省きます。ヘッダーの alg は署名か MAC の作り方で、HS256 は SHA-256 を使った HMAC です。",
+        "よく使うクレームは名前が登録されていて、iss (出した者)・sub (主題)・aud (宛先)・exp (有効期限) などがあります。どれも使うかどうかは任意です。時刻は NumericDate (1970-01-01T00:00:00Z UTC からの秒数) で書きます。base64url は暗号化ではないので、JWS のペイロードは誰でも読めます。秘密の情報を入れるなら漏れを防ぐ手立てが要り (MUST)、入れないのがいちばん簡単です。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "b64url() { basenc --base64url -w0 | tr -d '='; }\nH=$(printf '%s' '{\"alg\":\"HS256\",\"typ\":\"JWT\"}' | b64url)\nP=$(printf '%s' '{\"iss\":\"https://auth.example.com\",\"aud\":\"https://api.example.com\",\"sub\":\"user-42\",\"exp\":1924992000}' | b64url)\nS=$(printf '%s' \"$H.$P\" | openssl dgst -sha256 -mac HMAC -macopt key:gantlo-handbook-sample-key-not-secret -binary | b64url)\nJWT=\"$H.$P.$S\"\necho \"$JWT\" | tr '.' '\\n'\nfor part in $(echo \"$JWT\" | cut -d. -f1,2 | tr '.' ' '); do\n  while [ $(( ${#part} % 4 )) -ne 0 ]; do part=\"$part=\"; done\n  printf '%s' \"$part\" | basenc --base64url -d; echo\ndone"
+      },
+      "output": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9\neyJpc3MiOiJodHRwczovL2F1dGguZXhhbXBsZS5jb20iLCJhdWQiOiJodHRwczovL2FwaS5leGFtcGxlLmNvbSIsInN1YiI6InVzZXItNDIiLCJleHAiOjE5MjQ5OTIwMDB9\n45jwvAuaMLpXdEQPBVh0xoodro_qhbUnygLPGr0LRuo\n{\"alg\":\"HS256\",\"typ\":\"JWT\"}\n{\"iss\":\"https://auth.example.com\",\"aud\":\"https://api.example.com\",\"sub\":\"user-42\",\"exp\":1924992000}",
+      "note": "出力の 1〜3 行目が JWT の 3 つの部分、4・5 行目がヘッダーとペイロードを戻したものです。鍵 gantlo-handbook-sample-key-not-secret は、この例のために作った見本です。HS256 の鍵は 256 ビット (32 バイト) 以上にしなければならない (RFC 7518 3.2) ので、37 バイトにしています。base64url を戻すときは、省かれた = を足してから basenc -d に渡します。ネットワークは使いません。",
+      "sources": [
+        {
+          "label": "RFC 7519 1",
+          "url": "https://www.rfc-editor.org/rfc/rfc7519#section-1"
+        },
+        {
+          "label": "RFC 7519 2",
+          "url": "https://www.rfc-editor.org/rfc/rfc7519#section-2"
+        },
+        {
+          "label": "RFC 7519 4.1",
+          "url": "https://www.rfc-editor.org/rfc/rfc7519#section-4.1"
+        },
+        {
+          "label": "RFC 7519 12",
+          "url": "https://www.rfc-editor.org/rfc/rfc7519#section-12"
+        },
+        {
+          "label": "RFC 7515 2",
+          "url": "https://www.rfc-editor.org/rfc/rfc7515#section-2"
+        },
+        {
+          "label": "RFC 7515 3.1",
+          "url": "https://www.rfc-editor.org/rfc/rfc7515#section-3.1"
+        },
+        {
+          "label": "RFC 7518 3.2",
+          "url": "https://www.rfc-editor.org/rfc/rfc7518#section-3.2"
+        }
+      ]
+    },
+    {
+      "heading": "検証で必ず見ること: alg・exp・aud・iss",
+      "text": [
+        "受け取った JWT は決まった手順で検証し、どれか 1 つでも失敗したら拒否しなければなりません (MUST)。署名 (MAC) を計算し直し、3 つ目の部分と比べるのが中心です。下の例では、正しい鍵では一致し、違う鍵では一致しません。",
+        "alg の値を信じて、検証の方法を決めてはいけません。alg を none に書き換える攻撃や、RS256 (公開鍵で確かめる RSA の署名) を HS256 (共通の鍵で確かめる MAC) に書き換える攻撃が知られています。ライブラリは、受け入れるアルゴリズムを呼び出し側が決められるようにし、それ以外を使ってはならず (MUST NOT)、鍵ごとにアルゴリズムを 1 つに決めます (MUST)。",
+        "クレームも確かめます。exp の時刻以降の JWT は受け入れてはなりません (MUST NOT。時計のずれのために数分の余裕は持てます)。aud があるのに自分が含まれていなければ拒否します (MUST)。iss があるなら、使った鍵がその発行者のものかを確かめます (MUST)。例の exp の 1924992000 は、2031 年 1 月 1 日 0 時 (UTC) です。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "JWT='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2F1dGguZXhhbXBsZS5jb20iLCJhdWQiOiJodHRwczovL2FwaS5leGFtcGxlLmNvbSIsInN1YiI6InVzZXItNDIiLCJleHAiOjE5MjQ5OTIwMDB9.45jwvAuaMLpXdEQPBVh0xoodro_qhbUnygLPGr0LRuo'\nfor key in gantlo-handbook-sample-key-not-secret wrong-key-wrong-key-wrong-key-0000; do\n  mac=$(printf '%s' \"${JWT%.*}\" | openssl dgst -sha256 -mac HMAC -macopt \"key:$key\" -binary | basenc --base64url -w0 | tr -d '=')\n  if [ \"$mac\" = \"${JWT##*.}\" ]; then echo \"$key: 一致\"; else echo \"$key: 不一致 (拒否する)\"; fi\ndone\nLC_ALL=C date -u -d @1924992000"
+      },
+      "output": "gantlo-handbook-sample-key-not-secret: 一致\nwrong-key-wrong-key-wrong-key-0000: 不一致 (拒否する)\nWed Jan  1 00:00:00 UTC 2031",
+      "note": "前の節で作った JWT を使います。違う鍵 (wrong-key-…) も見本の値です。date の出力の形はロケールで変わるので、LC_ALL=C で英語の形にしています。ネットワークは使いません。",
+      "sources": [
+        {
+          "label": "RFC 7519 7.2",
+          "url": "https://www.rfc-editor.org/rfc/rfc7519#section-7.2"
+        },
+        {
+          "label": "RFC 7519 4.1.3",
+          "url": "https://www.rfc-editor.org/rfc/rfc7519#section-4.1.3"
+        },
+        {
+          "label": "RFC 7519 4.1.4",
+          "url": "https://www.rfc-editor.org/rfc/rfc7519#section-4.1.4"
+        },
+        {
+          "label": "RFC 8725 2.1",
+          "url": "https://www.rfc-editor.org/rfc/rfc8725#section-2.1"
+        },
+        {
+          "label": "RFC 8725 3.1",
+          "url": "https://www.rfc-editor.org/rfc/rfc8725#section-3.1"
+        },
+        {
+          "label": "RFC 8725 3.8",
+          "url": "https://www.rfc-editor.org/rfc/rfc8725#section-3.8"
+        },
+        {
+          "label": "RFC 8725 3.9",
+          "url": "https://www.rfc-editor.org/rfc/rfc8725#section-3.9"
+        }
+      ]
+    }
+  ]
+}

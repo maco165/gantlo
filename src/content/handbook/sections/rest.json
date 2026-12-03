@@ -1,0 +1,234 @@
+{
+  "sections": [
+    {
+      "heading": "REST は制約を足して作る",
+      "text": [
+        "REST は、Roy Fielding の博士論文の 5 章が示したアーキテクチャのスタイルです。スタイルは、部品に課す制約の組で表します。論文は、何も無いところから部品を積み上げる見方ではなく、制約の無い全体から始めて制約を 1 つずつ足す見方で REST を導きます。出発点は、制約が 1 つも無い Null Style です。",
+        "足す順は、クライアント・サーバー、ステートレス、キャッシュ、統一インターフェース、階層化システム、コード・オン・デマンドの 6 つです。ステートレスは、どの要求も理解に要る情報をすべて持ち、サーバーに残した文脈を使わないことです。セッションの状態はクライアントが持ちます。キャッシュは、応答のデータに、キャッシュしてよいかどうかの印を付けることです。階層化システムは、各部品が、直接やり取りする隣の層より向こうを見られないようにすることです。",
+        "論文は、制約ごとに得る性質と、引き換えに失うものを書いています。ステートレスは見通し・信頼性・スケーラビリティ (利用が増えても対応しやすいこと) を得る代わりに、毎回同じ情報を送る分だけ効率が落ちます。統一インターフェースは REST をほかのスタイルと分ける中心の特徴ですが、決まった形で送るので、アプリごとに最適な形より効率が落ちます。コード・オン・デマンドは見通しを下げるので、任意の制約です。REST の設計を読むときは、どの制約を守り、何と引き換えにしているかを見ます。"
+      ],
+      "sources": [
+        {
+          "label": "Fielding 2000 5.1.1",
+          "url": "https://ics.uci.edu/~fielding/pubs/dissertation/rest_arch_style.htm#sec_5_1_1"
+        },
+        {
+          "label": "Fielding 2000 5.1.2",
+          "url": "https://ics.uci.edu/~fielding/pubs/dissertation/rest_arch_style.htm#sec_5_1_2"
+        },
+        {
+          "label": "Fielding 2000 5.1.3",
+          "url": "https://ics.uci.edu/~fielding/pubs/dissertation/rest_arch_style.htm#sec_5_1_3"
+        },
+        {
+          "label": "Fielding 2000 5.1.4",
+          "url": "https://ics.uci.edu/~fielding/pubs/dissertation/rest_arch_style.htm#sec_5_1_4"
+        },
+        {
+          "label": "Fielding 2000 5.1.5",
+          "url": "https://ics.uci.edu/~fielding/pubs/dissertation/rest_arch_style.htm#sec_5_1_5"
+        },
+        {
+          "label": "Fielding 2000 5.1.6",
+          "url": "https://ics.uci.edu/~fielding/pubs/dissertation/rest_arch_style.htm#sec_5_1_6"
+        },
+        {
+          "label": "Fielding 2000 5.1.7",
+          "url": "https://ics.uci.edu/~fielding/pubs/dissertation/rest_arch_style.htm#sec_5_1_7"
+        }
+      ]
+    },
+    {
+      "heading": "資源と表現: 送り合うのは表現",
+      "text": [
+        "REST の情報の中心は資源 (resource) です。名前を付けられる情報なら、文書でも画像でも「今日のロサンゼルスの天気」でも資源になれます。資源はある時点の値そのものではなく、値の集まりへの対応づけです。資源は資源の識別子で見分け、Web では URL などがこれに当たります。",
+        "部品は資源そのものではなく、その表現 (representation) を送り合います。表現は、バイトの並びと、そのバイトを説明するメタデータの組です。表現のデータの形をメディアタイプと呼び、HTTP では Content-Type ヘッダーで伝えます。",
+        "HTTP の応答では、Content-Type が表現のメディアタイプを、cache-control がキャッシュの制約の「キャッシュしてよいかの印」を伝えます。統一インターフェースは、資源の識別・表現を通した資源の操作・自己記述的なメッセージ・アプリケーションの状態のエンジンとしてのハイパーメディア (応答の中のリンクで、次にできることを示す仕組み) の 4 つの制約で成ります。ヘッダーで表現の形と扱い方を伝えるのは、メッセージを自己記述的にすることにつながります。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "curl -s -o /dev/null -D - https://httpbin.org/cache/60"
+      },
+      "output": "HTTP/2 200\naccess-control-allow-credentials: true\naccess-control-allow-origin: *\naccess-control-expose-headers: Retry-After, RateLimit, RateLimit-Policy, WWW-Authenticate\ncache-control: public, max-age=60\ncontent-length: 230\ncontent-type: application/json\nx-content-type-options: nosniff\ndate: Thu, 03 Dec 2026 19:05:18 GMT",
+      "note": "httpbin.org の /cache/<秒数> は、cache-control: public, max-age=<秒数> を付けて JSON を返す試し用の道です。本文は送り元の IP アドレスを含むので、-o /dev/null で捨ててヘッダーだけを見ています。date は試す日で変わります。content-length は、送り元の IP アドレスや User-Agent の長さで変わります。",
+      "sources": [
+        {
+          "label": "Fielding 2000 5.2.1",
+          "url": "https://ics.uci.edu/~fielding/pubs/dissertation/rest_arch_style.htm#sec_5_2_1"
+        },
+        {
+          "label": "Fielding 2000 5.2.1.1",
+          "url": "https://ics.uci.edu/~fielding/pubs/dissertation/rest_arch_style.htm#sec_5_2_1_1"
+        },
+        {
+          "label": "Fielding 2000 5.2.1.2",
+          "url": "https://ics.uci.edu/~fielding/pubs/dissertation/rest_arch_style.htm#sec_5_2_1_2"
+        },
+        {
+          "label": "Fielding 2000 5.1.4",
+          "url": "https://ics.uci.edu/~fielding/pubs/dissertation/rest_arch_style.htm#sec_5_1_4"
+        },
+        {
+          "label": "Fielding 2000 5.1.5",
+          "url": "https://ics.uci.edu/~fielding/pubs/dissertation/rest_arch_style.htm#sec_5_1_5"
+        },
+        {
+          "label": "RFC 9110 8.3",
+          "url": "https://www.rfc-editor.org/rfc/rfc9110#section-8.3"
+        },
+        {
+          "label": "Fielding 2000 5.3.1",
+          "url": "https://ics.uci.edu/~fielding/pubs/dissertation/rest_arch_style.htm#sec_5_3_1"
+        },
+        {
+          "label": "RFC 9111 5.2",
+          "url": "https://www.rfc-editor.org/rfc/rfc9111#section-5.2"
+        }
+      ]
+    },
+    {
+      "heading": "メソッドの性質: 安全と冪等",
+      "text": [
+        "安全 (safe) なメソッドは、クライアントがサーバーの状態を変えることを頼まず、期待もしない、読み取りのためのものです。RFC 9110 のメソッドでは GET・HEAD・OPTIONS・TRACE が安全です。サーバーがアクセスの記録を残すなど、頼んでいない副作用があっても、安全さは崩れません。",
+        "冪等 (idempotent) なメソッドは、同じ要求を何回送っても、サーバーへの意図した効果が 1 回と同じになるものです。PUT・DELETE と、安全なメソッドがこれに当たります。PUT は、送った表現の状態で対象の資源を作るか置き換えます。同じ PUT を 2 回送っても、意図した結果の状態は同じです。返る応答は違ってかまいません。",
+        "冪等さが効くのは、応答を読む前に接続が切れたときです。冪等なメソッドなら、クライアントは自動で送り直せます。POST は冪等ではないので、その要求が実は冪等だと知る手段か、元の要求が処理されなかったと確かめる手段が無い限り、自動で送り直すべきではありません (SHOULD NOT)。送り直しを考えるときは、先にメソッドが冪等かを見ます。"
+      ],
+      "sources": [
+        {
+          "label": "RFC 9110 9.2.1",
+          "url": "https://www.rfc-editor.org/rfc/rfc9110#section-9.2.1"
+        },
+        {
+          "label": "RFC 9110 9.2.2",
+          "url": "https://www.rfc-editor.org/rfc/rfc9110#section-9.2.2"
+        },
+        {
+          "label": "RFC 9110 9.3.4",
+          "url": "https://www.rfc-editor.org/rfc/rfc9110#section-9.3.4"
+        }
+      ]
+    },
+    {
+      "heading": "作る: POST と 201 と Location",
+      "text": [
+        "POST は、送った表現を、対象の資源が自分の決まりで処理するよう求めます。まだ識別子の無い新しい資源を作るのにも使います。POST で資源を作れたら、サーバーは 201 Created を返し、作った主な資源の識別子を Location ヘッダーで示すべきです (SHOULD)。",
+        "201 の応答に Location が無いときは、要求の対象の URI そのものが、作られた資源を指すとみなします。Location の値が相対参照なら、要求の対象の URI を基準に解決します。たとえば POST /users で利用者を作り、Location: /users/42 を返せば、クライアントは新しい資源の場所を知れます。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "curl -s -o /dev/null -D - -X POST https://httpbin.org/status/201"
+      },
+      "output": "HTTP/2 201\naccess-control-allow-credentials: true\naccess-control-allow-origin: *\naccess-control-expose-headers: Retry-After, RateLimit, RateLimit-Policy, WWW-Authenticate\ncontent-length: 0\ncontent-type: text/html; charset=utf-8\nx-content-type-options: nosniff\ndate: Thu, 03 Dec 2026 18:53:37 GMT",
+      "note": "httpbin.org の /status/<コード> は、指定したコードを返すだけの試し用の道で、資源は作りません。この応答には Location がありません。RFC 9110 では Location は SHOULD なので、無いこと自体は誤りではなく、その場合は要求の対象の URI が作られた資源を指します。date は試す日で変わります。",
+      "sources": [
+        {
+          "label": "RFC 9110 9.3.3",
+          "url": "https://www.rfc-editor.org/rfc/rfc9110#section-9.3.3"
+        },
+        {
+          "label": "RFC 9110 15.3.2",
+          "url": "https://www.rfc-editor.org/rfc/rfc9110#section-15.3.2"
+        },
+        {
+          "label": "RFC 9110 10.2.2",
+          "url": "https://www.rfc-editor.org/rfc/rfc9110#section-10.2.2"
+        }
+      ]
+    },
+    {
+      "heading": "失敗を返す: 4xx の選び方",
+      "text": [
+        "4xx は、クライアントが誤ったらしいことを表す種類で、どのメソッドへの応答にも使えます。HEAD への応答を除き、サーバーは、何が誤りか、一時的か恒久的かを説明する表現を送るべきです (SHOULD)。",
+        "コードは、要求のどこが受け入れられないかで選びます。400 Bad Request は広いコードで、構文の誤りなど、クライアントの誤りと見えることのために、処理できない・しないことを表します。415 Unsupported Media Type は、本文がこのメソッドと資源で扱えない形式のときです。422 Unprocessable Content は、メディアタイプを理解し、構文も正しいのに、中の指示を処理できないときです。",
+        "JSON しか受け付けない API に XML が届いたら 415、JSON として正しいのに必須の値が足りなければ 422、JSON が壊れていれば 400 です。409 Conflict は、資源の今の状態とぶつかって完了できないときで、PUT で起きやすいとされます。409 では、ぶつかった原因が分かる内容を返すべきです (SHOULD)。"
+      ],
+      "sources": [
+        {
+          "label": "RFC 9110 15.5",
+          "url": "https://www.rfc-editor.org/rfc/rfc9110#section-15.5"
+        },
+        {
+          "label": "RFC 9110 15.5.1",
+          "url": "https://www.rfc-editor.org/rfc/rfc9110#section-15.5.1"
+        },
+        {
+          "label": "RFC 9110 15.5.16",
+          "url": "https://www.rfc-editor.org/rfc/rfc9110#section-15.5.16"
+        },
+        {
+          "label": "RFC 9110 15.5.21",
+          "url": "https://www.rfc-editor.org/rfc/rfc9110#section-15.5.21"
+        },
+        {
+          "label": "RFC 9110 15.5.10",
+          "url": "https://www.rfc-editor.org/rfc/rfc9110#section-15.5.10"
+        }
+      ]
+    },
+    {
+      "heading": "Problem Details で詳しく返す",
+      "text": [
+        "ステータスコードだけでは、API を使うプログラムに十分な情報を渡せないことがあります。RFC 9457 の Problem Details は、問題の詳細を JSON か XML の文書で返す形です。JSON のときのメディアタイプは application/problem+json です。",
+        "主な欄は 5 つです。type は問題の種類を見分ける URI で、無ければ about:blank とみなします。title は種類の短い要約、detail はこの発生に固有の説明、instance はこの発生そのものを見分ける URI です。status はサーバーが出したステータスコードで、実際の応答でも同じコードを使わなければなりません (MUST)。",
+        "受け取る側は、問題の種類を type で見分けます (MUST)。detail は人が読むためのもので、中を解析して情報を取り出すべきではありません (SHOULD NOT)。問題の種類ごとに欄を足す (拡張する) こともでき、受け取る側は知らない拡張の欄を無視しなければなりません (MUST)。"
+      ],
+      "sources": [
+        {
+          "label": "RFC 9457 1",
+          "url": "https://www.rfc-editor.org/rfc/rfc9457#section-1"
+        },
+        {
+          "label": "RFC 9457 3",
+          "url": "https://www.rfc-editor.org/rfc/rfc9457#section-3"
+        },
+        {
+          "label": "RFC 9457 3.1.1",
+          "url": "https://www.rfc-editor.org/rfc/rfc9457#section-3.1.1"
+        },
+        {
+          "label": "RFC 9457 3.1.2",
+          "url": "https://www.rfc-editor.org/rfc/rfc9457#section-3.1.2"
+        },
+        {
+          "label": "RFC 9457 3.1.3",
+          "url": "https://www.rfc-editor.org/rfc/rfc9457#section-3.1.3"
+        },
+        {
+          "label": "RFC 9457 3.1.4",
+          "url": "https://www.rfc-editor.org/rfc/rfc9457#section-3.1.4"
+        },
+        {
+          "label": "RFC 9457 3.1.5",
+          "url": "https://www.rfc-editor.org/rfc/rfc9457#section-3.1.5"
+        },
+        {
+          "label": "RFC 9457 3.2",
+          "url": "https://www.rfc-editor.org/rfc/rfc9457#section-3.2"
+        }
+      ]
+    },
+    {
+      "heading": "送りすぎ: 429 と Retry-After",
+      "text": [
+        "429 Too Many Requests は、決まった時間の中で要求を送りすぎたこと (レート制限) を表し、RFC 6585 が定めています。応答の表現には状況の説明を入れるべきで (SHOULD)、次の要求までどれだけ待てばよいかを Retry-After ヘッダーで示してもかまいません (MAY)。429 の応答はキャッシュに保存してはなりません (MUST NOT)。",
+        "Retry-After の値は、HTTP の日付か、待つ秒数です。Retry-After: 120 なら 2 分待ちます。RFC 6585 は、利用者をどう見分けるかも、要求をどう数えるかも決めていません。数え方は API ごとに違うので、429 を受けたクライアントは Retry-After があればそれだけ待ち、すぐに送り直さないようにします。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "curl -s -o /dev/null -D - https://httpbin.org/status/429"
+      },
+      "output": "HTTP/2 429\naccess-control-allow-credentials: true\naccess-control-allow-origin: *\naccess-control-expose-headers: Retry-After, RateLimit, RateLimit-Policy, WWW-Authenticate\ncontent-length: 0\ncontent-type: text/html; charset=utf-8\nx-content-type-options: nosniff\ndate: Thu, 03 Dec 2026 18:53:37 GMT",
+      "note": "httpbin.org の /status/429 は 429 を返すだけの試し用の道で、Retry-After は付いていません (RFC 6585 では MAY です)。date は試す日で変わります。",
+      "sources": [
+        {
+          "label": "RFC 6585 4",
+          "url": "https://www.rfc-editor.org/rfc/rfc6585#section-4"
+        },
+        {
+          "label": "RFC 9110 10.2.3",
+          "url": "https://www.rfc-editor.org/rfc/rfc9110#section-10.2.3"
+        }
+      ]
+    }
+  ]
+}

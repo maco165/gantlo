@@ -1,0 +1,166 @@
+{
+  "sections": [
+    {
+      "heading": "IP と TCP の役割分け",
+      "text": [
+        "IP は、データグラム (ひとかたまりのデータ) を、つながった網を越えて送り元から宛先へ運ぶ仕組みです。役目はアドレスによる宛先の指定と、小さな網を通すための分割の 2 つです。データグラムは 1 つずつ別々に扱われ、接続はありません。届いたかを確かめる仕組みも、順序をそろえる仕組みも持ちません。",
+        "TCP は、その IP の上で、信頼できて順序どおりのバイトの流れ (byte-stream) をアプリケーションに渡します。TCP のセグメントは、IP のデータグラムに入れて送ります。失われたことを番号で見つけ、壊れたことをチェックサムで見つけ、送り直して直します。だから、HTTP のようなアプリケーションは、届いたかどうかを自分で気にせずに済みます。",
+        "はじめの TCP は、運ぶ役目も届ける役目も 1 つで受け持っていました。パケットの損失を直さずにアプリケーションに任せたい用途 (音声など) が出てきて、宛先の指定と中継だけの IP と、損失の回復などを受け持つ TCP の 2 つに分けられました。TCP の働きが要らない用途のために、IP を直接使う UDP も足されました。ARPANET のホストは、1983 年 1 月 1 日に NCP から TCP/IP へ一斉に切り替わりました。"
+      ],
+      "sources": [
+        {
+          "label": "RFC 791 1.2",
+          "url": "https://www.rfc-editor.org/rfc/rfc791#section-1.2"
+        },
+        {
+          "label": "RFC 791 1.4",
+          "url": "https://www.rfc-editor.org/rfc/rfc791#section-1.4"
+        },
+        {
+          "label": "RFC 9293 2.2",
+          "url": "https://www.rfc-editor.org/rfc/rfc9293#section-2.2"
+        },
+        {
+          "label": "Internet Society「Brief History of the Internet」",
+          "url": "https://www.internetsociety.org/internet/history-internet/brief-history-internet/"
+        }
+      ]
+    },
+    {
+      "heading": "ポート番号",
+      "text": [
+        "IP のアドレスはホストを指しますが、1 つのホストでは多くのサービスが動いています。TCP は、ポート番号でアプリケーションのサービスを見分け、ホストどうしの間の別々の流れを分けます。TCP のセグメントの先頭 (TCP header) には、送り元と宛先のポート番号が 16 ビットずつ入ります。",
+        "ポート番号は 0〜65535 で、3 つの範囲に分かれます。0〜1023 はシステムポート (Well Known Ports)、1024〜49151 はユーザーポートで、どちらも IANA が割り当てます。49152〜65535 は動的なポートで、割り当てはされません。",
+        "URI にポートを書かないと、スキームの既定の番号を使います。http は TCP の 80、https は TCP の 443 です。DNS のサーバーは 53 番です。だから、サーバーを既定と違う番号で動かすときは、URI にポートを書く必要があります。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "for u in http://example.com/ https://example.com/; do curl -s -o /dev/null -w '%{remote_port}\\n' \"$u\"; done"
+      },
+      "output": "80\n443",
+      "note": "-w の %{remote_port} は、curl が最後に接続した相手のポート番号です。",
+      "sources": [
+        {
+          "label": "RFC 9293 2.2",
+          "url": "https://www.rfc-editor.org/rfc/rfc9293#section-2.2"
+        },
+        {
+          "label": "RFC 9293 3.1",
+          "url": "https://www.rfc-editor.org/rfc/rfc9293#section-3.1"
+        },
+        {
+          "label": "RFC 6335 6",
+          "url": "https://www.rfc-editor.org/rfc/rfc6335#section-6"
+        },
+        {
+          "label": "RFC 9110 4.2.1",
+          "url": "https://www.rfc-editor.org/rfc/rfc9110#section-4.2.1"
+        },
+        {
+          "label": "RFC 9110 4.2.2",
+          "url": "https://www.rfc-editor.org/rfc/rfc9110#section-4.2.2"
+        },
+        {
+          "label": "RFC 1035 4.2",
+          "url": "https://www.rfc-editor.org/rfc/rfc1035#section-4.2"
+        },
+        {
+          "label": "curl の -w",
+          "url": "https://curl.se/docs/manpage.html#-w"
+        }
+      ]
+    },
+    {
+      "heading": "3 ウェイハンドシェイク",
+      "text": [
+        "TCP は、データを送る前に 3 ウェイハンドシェイクで接続を作ります。RFC 9293 の図の例では、A が SYN で「100 番から数え始める」と伝えます。B は自分の SYN (300 番から) と、A の SYN への ACK (ACK=101) を 1 つのセグメントで返します。最後に A が B の SYN に ACK (ACK=301) を返して、両方が ESTABLISHED (確立) になります。",
+        "ACK=101 は「100 番の SYN までを受け取り、次は 101 番を待っている」という意味です。ACK だけのセグメントは番号を使わないので、A が続けて送るデータも SEQ=101 から始まります。だから、番号を読むときは、SYN と FIN は 1 つ番号を使い、ACK は使わない、と覚えておきます。",
+        "curl の -v では、Trying の行で相手のポートへの接続を始め、Established の行で接続ができたことが分かります。SYN や ACK のセグメントそのものは、curl の出力には出ません。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "curl -sv http://example.com/ -o /dev/null 2>&1 | grep -E 'Trying|Established'"
+      },
+      "output": "*   Trying [2606:4700:10::ac42:93f3]:80...\n* Established connection to example.com (2606:4700:10::ac42:93f3 port 80) from (手元のアドレス) port (手元のポート)",
+      "note": "2 行目の from の後ろの手元の IP アドレスとポート番号を、(手元のアドレス) と (手元のポート) に書き換えています。相手のアドレスは、試す日と経路で変わります (IPv4 でつながることもあります)。",
+      "sources": [
+        {
+          "label": "RFC 9293 3.5",
+          "url": "https://www.rfc-editor.org/rfc/rfc9293#section-3.5"
+        },
+        {
+          "label": "RFC 9293 3.4",
+          "url": "https://www.rfc-editor.org/rfc/rfc9293#section-3.4"
+        },
+        {
+          "label": "curl の -v",
+          "url": "https://curl.se/docs/manpage.html#-v"
+        }
+      ]
+    },
+    {
+      "heading": "順序と再送",
+      "text": [
+        "TCP で送るデータは、1 オクテット (8 ビット) ごとにシーケンス番号を持ちます。受け手は、届いたセグメントを番号の順に並べ直してアプリケーションに渡します。ACK は累積の確認で、ACK=X は「X の手前までを全部受け取った」という意味です。番号の空間は 0〜2^32-1 で、使い切ると 0 に戻るので、計算は 2^32 で割った余りで行います。",
+        "セグメントは、壊れたり網が混んだりして失われることがあります。送り手は、ACK が返らないデータを決まった時間 (再送タイムアウト) のあとに送り直します。この時間は、網の様子に合わせて動的に決めなければなりません。送り直しで同じデータが 2 回届くこともありますが、受け手は番号で重なりを見分けます。",
+        "受け手は、ウィンドウの値で「今受け取れる量」を送り手に伝えます。送り手は、その範囲に収まるようにデータを送ります。だから、受け手の処理が遅いと、送り手は待たされます。"
+      ],
+      "sources": [
+        {
+          "label": "RFC 9293 2.2",
+          "url": "https://www.rfc-editor.org/rfc/rfc9293#section-2.2"
+        },
+        {
+          "label": "RFC 9293 3.4",
+          "url": "https://www.rfc-editor.org/rfc/rfc9293#section-3.4"
+        },
+        {
+          "label": "RFC 9293 3.8",
+          "url": "https://www.rfc-editor.org/rfc/rfc9293#section-3.8"
+        },
+        {
+          "label": "RFC 9293 3.8.1",
+          "url": "https://www.rfc-editor.org/rfc/rfc9293#section-3.8.1"
+        },
+        {
+          "label": "RFC 9293 3.8.6",
+          "url": "https://www.rfc-editor.org/rfc/rfc9293#section-3.8.6"
+        }
+      ]
+    },
+    {
+      "heading": "接続の終わり方",
+      "text": [
+        "TCP の CLOSE は「もう送るデータは無い」という片方向の意味です。A が FIN を送り、B が ACK を返すと、A から B への向きだけが閉じます。B はまだデータを送れます (半分閉じた状態)。B のアプリケーションも閉じると B が FIN を送り、A が ACK を返して、両方の向きが閉じます。",
+        "先に閉じた側 (最後に ACK を返した側) は、すぐには接続を消さず、TIME-WAIT の状態で 2 MSL 待たなければなりません (MUST)。MSL はセグメントが網の中に残りうる時間で、RFC 9293 は 2 分と定めています。待つのは、相手が最後の ACK を受け取ったと確かめるためと、前の接続の遅れたセグメントが新しい接続に紛れ込まないようにするためです。",
+        "FIN による終わり方のほかに、RST で接続を打ち切る終わり方もあります。受けた側は、RST が正しいもの (番号がウィンドウの中) かを確かめてから、接続を打ち切って CLOSED になります。接続が無いところ (誰も待ち受けていないポートなど) に SYN が届くと、TCP は RST を返して断ります。"
+      ],
+      "sources": [
+        {
+          "label": "RFC 9293 3.6",
+          "url": "https://www.rfc-editor.org/rfc/rfc9293#section-3.6"
+        },
+        {
+          "label": "RFC 9293 3.6.1",
+          "url": "https://www.rfc-editor.org/rfc/rfc9293#section-3.6.1"
+        },
+        {
+          "label": "RFC 9293 3.3.2",
+          "url": "https://www.rfc-editor.org/rfc/rfc9293#section-3.3.2"
+        },
+        {
+          "label": "RFC 9293 4",
+          "url": "https://www.rfc-editor.org/rfc/rfc9293#section-4"
+        },
+        {
+          "label": "RFC 9293 3.5.2",
+          "url": "https://www.rfc-editor.org/rfc/rfc9293#section-3.5.2"
+        },
+        {
+          "label": "RFC 9293 3.5.3",
+          "url": "https://www.rfc-editor.org/rfc/rfc9293#section-3.5.3"
+        }
+      ]
+    }
+  ]
+}

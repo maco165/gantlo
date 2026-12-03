@@ -136,6 +136,194 @@
         "acceptance-test",
         "acceptance-criteria"
       ]
+    },
+    {
+      "id": "uri",
+      "standard": "uri",
+      "title": "URI の部品と符号化",
+      "summary": "URI は、資源を指す名前を決まった構文で書いたものです。スキーム・オーソリティ・パス・クエリ・フラグメントの 5 つの部品を見分け、要求に載る部分、パーセントエンコーディング、URI の比べ方、相対参照の解決を順にたどります。",
+      "lessons": [
+        "main-w1-l2",
+        "tech-history-l8"
+      ],
+      "terms": [
+        "uri",
+        "scheme",
+        "query",
+        "fragment",
+        "port",
+        "tcp-ip",
+        "header",
+        "http",
+        "request-line",
+        "host",
+        "percent-encoding",
+        "utf-8",
+        "curl",
+        "get"
+      ]
+    },
+    {
+      "id": "json",
+      "standard": "json",
+      "title": "JSON の値と UTF-8",
+      "summary": "JSON は、データを文字で書き表す形式です。値の種類、オブジェクトの名前の重なり、文字列のエスケープ、数の精度の注意を見たあと、UTF-8 と BOM の決まり、Content-Type と charset の扱いを確かめます。",
+      "lessons": [
+        "main-w1-l4",
+        "tech-history-l10",
+        "tech-history-l11"
+      ],
+      "terms": [
+        "json",
+        "media-type",
+        "utf-8",
+        "bom",
+        "http",
+        "content-type",
+        "charset"
+      ]
+    },
+    {
+      "id": "dns",
+      "standard": "dns",
+      "title": "DNS の名前解決と dig",
+      "summary": "DNS は、ホストの名前を IP アドレスなどに引く、分散した仕組みです。名前空間とラベル、スタブリゾルバからフルリゾルバ・権威サーバーへの流れ、レコードの種類、TTL とキャッシュ、dig の出力の読み方を順にたどります。",
+      "lessons": [
+        "main-w2-l1",
+        "main-w2-l2"
+      ],
+      "terms": [
+        "dns",
+        "tcp-ip",
+        "resolver"
+      ]
+    },
+    {
+      "id": "tcp",
+      "standard": "tcp-ip",
+      "title": "IP と TCP の接続",
+      "summary": "TCP は、IP の上で、信頼できて順序どおりのバイトの流れを作ります。IP と TCP の役割分け、ポート番号、3 ウェイハンドシェイク、シーケンス番号と再送、FIN と RST による接続の終わり方を順に追います。",
+      "lessons": [
+        "main-w2-l3",
+        "main-w2-l5",
+        "tech-history-l5"
+      ],
+      "terms": [
+        "tcp-ip",
+        "http",
+        "port",
+        "uri",
+        "scheme",
+        "dns",
+        "three-way-handshake",
+        "curl"
+      ]
+    },
+    {
+      "id": "tls",
+      "standard": "tls",
+      "title": "TLS 1.3 の接続と証明書の検証",
+      "summary": "TLS は、TCP の上に安全な通り道を作る規約です。TLS 1.3 のハンドシェイクの流れ、鍵の合意と暗号の組、証明書の連鎖と検証、SNI と ALPN を、curl と openssl s_client の出力で追います。",
+      "lessons": [
+        "main-w2-l4",
+        "tech-history-l12"
+      ],
+      "terms": [
+        "tls",
+        "tcp-ip",
+        "tls-handshake",
+        "http",
+        "curl"
+      ]
+    },
+    {
+      "id": "rest",
+      "standard": "rest",
+      "title": "REST の制約と API の設計",
+      "summary": "REST は、Fielding の論文が制約を足して示したスタイルです。6 つの制約、資源と表現、安全と冪等を見ます。201 と Location、4xx と Problem Details、429 と Retry-After も確かめます。",
+      "lessons": [
+        "main-w3-l1",
+        "main-w3-l2",
+        "main-w3-l4",
+        "main-w3-l5",
+        "tech-history-l7"
+      ],
+      "terms": [
+        "rest",
+        "stateless",
+        "resource",
+        "uri",
+        "media-type",
+        "http",
+        "content-type",
+        "header",
+        "method",
+        "get",
+        "head",
+        "put",
+        "delete",
+        "post",
+        "201-created",
+        "location",
+        "400-bad-request",
+        "415-unsupported-media-type",
+        "json",
+        "409-conflict",
+        "status-code",
+        "retry-after"
+      ]
+    },
+    {
+      "id": "openapi",
+      "standard": "openapi",
+      "title": "OpenAPI で API を記述する",
+      "summary": "OpenAPI は、HTTP の API を言語に依らず記述する決まりです。3.2.0 の骨組み、パスと操作、引数・本文・応答、スキーマと $ref を見ます。最後に、仕様のスキーマで実際の応答を確かめます。",
+      "lessons": [
+        "main-w3-l3",
+        "tech-history-l14"
+      ],
+      "terms": [
+        "openapi",
+        "http",
+        "json",
+        "uri",
+        "method",
+        "query",
+        "accept",
+        "content-type",
+        "authorization",
+        "header",
+        "media-type",
+        "status-code"
+      ]
+    },
+    {
+      "id": "oauth-jwt",
+      "standard": "oauth2",
+      "title": "OAuth 2.0 と JWT のしくみ",
+      "summary": "OAuth 2.0 は、パスワードを渡さずに限られたアクセスを許す仕組みです。4 つの役割、認可コードの流れ、PKCE、Bearer トークンを見ます。JWT を手元で開き、検証で見る alg・exp・aud・iss も確かめます。",
+      "lessons": [
+        "main-w4-l1",
+        "main-w4-l2",
+        "main-w4-l3",
+        "main-w4-l4",
+        "main-w4-l5",
+        "tech-history-l13"
+      ],
+      "terms": [
+        "oauth2",
+        "http",
+        "access-token",
+        "bearer-token",
+        "authorization",
+        "header",
+        "tls",
+        "uri",
+        "query",
+        "jwt",
+        "claim",
+        "json"
+      ]
     }
   ]
 }

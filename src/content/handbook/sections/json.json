@@ -1,0 +1,163 @@
+{
+  "sections": [
+    {
+      "heading": "JSON の値の種類",
+      "text": [
+        "JSON は、構造のあるデータを文字で書き表す形式です。JavaScript のオブジェクトの書き方から生まれました。値は、オブジェクト・配列・数・文字列と、false・null・true の 3 つのリテラル (決まった語) のどれかです。",
+        "オブジェクトは { } で名前と値の組を囲み、配列は [ ] で値を並べます。配列の値は、型がそろっていなくてかまいません。リテラルは小文字で書かなければならず (MUST)、ほかの語は使えません。だから Python の True や None をそのまま書くと、JSON としては読めません。",
+        "JSON のメディアタイプ application/json を最初に定めたのは、2006 年の RFC 4627 (D. Crockford) です。今の正本は、2017 年 12 月の RFC 8259 です。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "echo '{\"ok\": True}' | python3 -m json.tool"
+      },
+      "output": "Expecting value: line 1 column 8 (char 7)",
+      "note": "8 文字目の True で、値を読めずに止まっています。true と小文字で書くと、読めて整形した JSON が出ます。",
+      "sources": [
+        {
+          "label": "RFC 8259 1",
+          "url": "https://www.rfc-editor.org/rfc/rfc8259#section-1"
+        },
+        {
+          "label": "RFC 8259 3",
+          "url": "https://www.rfc-editor.org/rfc/rfc8259#section-3"
+        },
+        {
+          "label": "RFC 8259 5",
+          "url": "https://www.rfc-editor.org/rfc/rfc8259#section-5"
+        },
+        {
+          "label": "RFC 4627 6",
+          "url": "https://www.rfc-editor.org/rfc/rfc4627#section-6"
+        }
+      ]
+    },
+    {
+      "heading": "オブジェクトの名前は重ねない",
+      "text": [
+        "オブジェクトの名前は文字列で、二重引用符で囲みます。1 つのオブジェクトの中で、名前は一意であるべきです (SHOULD)。同じ名前が 2 回あると、受け取る側の振る舞いは予測できません。最後の組だけを返す実装が多い一方、誤りにする実装や、重なりも含めて全部返す実装もあります。",
+        "下の例では、Python も Node.js も最後の値の 2 を返しました。ただし、これは決まりではありません。だから API の応答を作る側は、名前を重ねないようにします。オブジェクトの組の順に意味を持たせないことも大切です。順を見せるかどうかが、実装で違うからです。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "printf '{\"a\": 1, \"a\": 2}' | python3 -c \"import json,sys; print(json.load(sys.stdin))\"\nnode -e 'console.log(JSON.parse(\"{\\\"a\\\": 1, \\\"a\\\": 2}\"))'"
+      },
+      "output": "{'a': 2}\n{ a: 2 }",
+      "note": "1 行目が Python 3.14.4、2 行目が Node.js 22.22.1 の出力です。",
+      "sources": [
+        {
+          "label": "RFC 8259 4",
+          "url": "https://www.rfc-editor.org/rfc/rfc8259#section-4"
+        }
+      ]
+    },
+    {
+      "heading": "文字列とエスケープ",
+      "text": [
+        "文字列は二重引用符で始まり、二重引用符で終わります。中にはどの Unicode の文字も入れられますが、二重引用符・逆斜線 (\\)・制御文字 (U+0000〜U+001F) は、必ずエスケープ (逆斜線で始まる書き方に置き換えること) します (MUST)。改行は \\n のように書きます。",
+        "どの文字も \\u のあとに 16 進 4 桁で書けます。U+FFFF より大きい文字 (絵文字など) は、UTF-16 のサロゲートペア (2 つの番号の組) を使って \\u を 2 つ並べて書きます。だから、受け取った JSON に \\ud83d\\ude00 のような並びがあっても、それは 1 文字です。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "python3 -c \"import json; print(json.dumps({'text': '1行目\\n\\\"引用\\\" 😀'}))\""
+      },
+      "output": "{\"text\": \"1\\u884c\\u76ee\\n\\\"\\u5f15\\u7528\\\" \\ud83d\\ude00\"}",
+      "note": "Python の json.dumps は、既定 (ensure_ascii が真) では ASCII でない文字をすべて \\u の形にします。ensure_ascii=False を付けると、日本語や絵文字をそのまま書き出します。",
+      "sources": [
+        {
+          "label": "RFC 8259 7",
+          "url": "https://www.rfc-editor.org/rfc/rfc8259#section-7"
+        },
+        {
+          "label": "Python の json.dumps",
+          "url": "https://docs.python.org/3/library/json.html#json.dumps"
+        }
+      ]
+    },
+    {
+      "heading": "数の扱いの注意",
+      "text": [
+        "数は 10 進で書きます。頭に余分な 0 は付けられず (01 は誤り)、小数の部分と指数の部分 (2.5e3 など) を付けられます。Infinity や NaN は書けません。",
+        "JSON の文法は、数の桁数を制限していません。その代わり、実装が範囲と精度に制限を設けてよいとしています。多くの実装は IEEE 754 の倍精度 (binary64) で数を扱うので、実装どうしで値が正確に一致すると言えるのは、-(2^53)+1 から 2^53-1 までの整数です。",
+        "下の例は、2^53+1 の 9007199254740993 を読んだ結果です。Python は整数のまま読みますが、倍精度にすると 1 小さい値になります。JavaScript の数は倍精度なので、Node.js は 9007199254740992 と読みました。だから大きな id を送るときは、範囲に収まるかを確かめます。文字列にして送るのも、この問題を避ける工夫の 1 つです。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "printf '%s' '{\"id\": 9007199254740993}' | python3 -c \"import json,sys; d=json.load(sys.stdin); print(d['id'], float(d['id']))\"\nnode -e 'console.log(JSON.parse(\"{\\\"id\\\": 9007199254740993}\").id)'"
+      },
+      "output": "9007199254740993 9007199254740992.0\n9007199254740992",
+      "sources": [
+        {
+          "label": "RFC 8259 6",
+          "url": "https://www.rfc-editor.org/rfc/rfc8259#section-6"
+        },
+        {
+          "label": "RFC 8259 9",
+          "url": "https://www.rfc-editor.org/rfc/rfc8259#section-9"
+        },
+        {
+          "label": "ECMA-262 6.1.6.1",
+          "url": "https://tc39.es/ecma262/#sec-ecmascript-language-types-number-type"
+        }
+      ]
+    },
+    {
+      "heading": "UTF-8 と BOM",
+      "text": [
+        "閉じた仕組みの外とやり取りする JSON は、UTF-8 で符号化しなければなりません (MUST)。UTF-8 は、Unicode の 1 文字を 1〜4 バイトで表す符号化です。ASCII の文字は 1 バイト、「あ」(U+3042) は E3 81 82 の 3 バイトになります。",
+        "ネットワークで送る JSON の先頭に、BOM (U+FEFF、バイトオーダーマーク) を付けてはなりません (MUST NOT)。UTF-8 では、BOM は EF BB BF の 3 バイトです。受け取る側は、BOM を誤りとせずに無視してもかまいません (MAY)。ただ、下の例のように誤りにする実装もあるので、送る側が付けないようにします。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "printf '{\"name\":\"あ\"}' | od -An -tx1\nprintf '\\xef\\xbb\\xbf{\"a\":1}' | python3 -m json.tool"
+      },
+      "output": " 7b 22 6e 61 6d 65 22 3a 22 e3 81 82 22 7d\nUnexpected UTF-8 BOM (decode using utf-8-sig): line 1 column 1 (char 0)",
+      "note": "1 行目の e3 81 82 が「あ」です。2 行目は、先頭に BOM を付けた JSON を Python 3.14.4 の json.tool に渡したときの誤りの表示です。",
+      "sources": [
+        {
+          "label": "RFC 8259 8.1",
+          "url": "https://www.rfc-editor.org/rfc/rfc8259#section-8.1"
+        },
+        {
+          "label": "RFC 3629 3",
+          "url": "https://www.rfc-editor.org/rfc/rfc3629#section-3"
+        },
+        {
+          "label": "RFC 3629 6",
+          "url": "https://www.rfc-editor.org/rfc/rfc3629#section-6"
+        }
+      ]
+    },
+    {
+      "heading": "Content-Type と charset",
+      "text": [
+        "HTTP で JSON を送るときは、Content-Type を application/json にします。このメディアタイプは IANA に登録されていて、登録の元は RFC 8259 です。",
+        "application/json の登録には、charset の引数が定義されていません。Content-Type: application/json; charset=utf-8 と付けても、仕様に沿う受け手には効き目がありません。符号化は、もともと UTF-8 と決まっているからです。だから、charset を変えて UTF-16 などで送ることはできません。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "curl -sI https://httpbin.org/json | grep -i '^content-type'"
+      },
+      "output": "content-type: application/json",
+      "note": "httpbin.org の /json は、JSON の例を返す道です。HTTP/2 では、ヘッダーの名前を小文字で送る決まりです。",
+      "sources": [
+        {
+          "label": "RFC 8259 11",
+          "url": "https://www.rfc-editor.org/rfc/rfc8259#section-11"
+        },
+        {
+          "label": "IANA Media Types",
+          "url": "https://www.iana.org/assignments/media-types/media-types.xhtml"
+        },
+        {
+          "label": "RFC 9110 8.3",
+          "url": "https://www.rfc-editor.org/rfc/rfc9110#section-8.3"
+        },
+        {
+          "label": "RFC 9113 8.2",
+          "url": "https://www.rfc-editor.org/rfc/rfc9113#section-8.2"
+        }
+      ]
+    }
+  ]
+}

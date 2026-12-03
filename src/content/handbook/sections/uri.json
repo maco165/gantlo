@@ -1,0 +1,209 @@
+{
+  "sections": [
+    {
+      "heading": "URI の 5 つの部品",
+      "text": [
+        "URI は、資源を指す名前を決まった構文で書いた文字列です。一般の構文では、左から scheme (スキーム)・authority (オーソリティ)・path (パス)・query (クエリ)・fragment (フラグメント) の 5 つの部品が並びます。部品の境目は、: と // と ? と # の区切りの文字で分かります。",
+        "スキームとパスは必ずあります (パスは空でもかまいません)。ほかの 3 つは無いこともあります。だから URI を読むときは、まず区切りの文字を探して、どの部品があるかを見分けます。Python の urlsplit は、この 5 つに切り分けて返します。",
+        "URI のうち、資源を取りに行く方法 (ネットワーク上の場所) も表すものを URL と呼びます。今の仕様は、URL や URN より広い「URI」の語を使うよう勧めています。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "python3 -c \"\nfrom urllib.parse import urlsplit\nu = urlsplit('https://api.example.com:8443/v1/items?limit=10#top')\nprint(u.scheme, u.netloc, u.path, u.query, u.fragment, sep='\\n')\""
+      },
+      "output": "https\napi.example.com:8443\n/v1/items\nlimit=10\ntop",
+      "note": "2 行目の netloc は、Python での authority の呼び名です。区切りの文字 (://・?・#) は結果に入りません。",
+      "sources": [
+        {
+          "label": "RFC 3986 3",
+          "url": "https://www.rfc-editor.org/rfc/rfc3986#section-3"
+        },
+        {
+          "label": "RFC 3986 1.1.3",
+          "url": "https://www.rfc-editor.org/rfc/rfc3986#section-1.1.3"
+        },
+        {
+          "label": "Python の urllib.parse.urlsplit",
+          "url": "https://docs.python.org/3/library/urllib.parse.html#urllib.parse.urlsplit"
+        }
+      ]
+    },
+    {
+      "heading": "オーソリティ: ホストとポート",
+      "text": [
+        "オーソリティは // の後ろから始まり、次の /・?・# か、URI の終わりまで続きます。中身は「userinfo@host:port」の形で、userinfo と port は省けます。https://user@example.com:8443/a なら、user が userinfo、example.com が host、8443 がポート番号です。",
+        "ポートを書かないと、スキームが決める既定の番号を使います。http は TCP の 80、https は TCP の 443 です。既定と同じ番号は書かない形が正規の形なので、https://example.com:443/ と https://example.com/ は同じものを指します。",
+        "http と https の URI では、userinfo の「user:password」の形は使わないことになっています。要求の対象やヘッダーの値として書くときは、userinfo と @ を作ってはなりません (MUST NOT)。信頼できない出どころから受け取った URI は、使う前に調べ、userinfo があれば誤りとして扱うべきです (SHOULD)。本当の行き先のホストを隠して、利用者をだますのに使われやすいからです。"
+      ],
+      "sources": [
+        {
+          "label": "RFC 3986 3.2",
+          "url": "https://www.rfc-editor.org/rfc/rfc3986#section-3.2"
+        },
+        {
+          "label": "RFC 3986 3.2.3",
+          "url": "https://www.rfc-editor.org/rfc/rfc3986#section-3.2.3"
+        },
+        {
+          "label": "RFC 9110 4.2.1",
+          "url": "https://www.rfc-editor.org/rfc/rfc9110#section-4.2.1"
+        },
+        {
+          "label": "RFC 9110 4.2.2",
+          "url": "https://www.rfc-editor.org/rfc/rfc9110#section-4.2.2"
+        },
+        {
+          "label": "RFC 9110 4.2.4",
+          "url": "https://www.rfc-editor.org/rfc/rfc9110#section-4.2.4"
+        },
+        {
+          "label": "RFC 9110 4.2.3",
+          "url": "https://www.rfc-editor.org/rfc/rfc9110#section-4.2.3"
+        }
+      ]
+    },
+    {
+      "heading": "要求に載る部分と載らない部分",
+      "text": [
+        "HTTP/1.1 でサーバーに直接要求するとき、要求行には URI のパスとクエリだけを書きます (MUST。CONNECT と、サーバー全体への OPTIONS は別の形です)。ホストとポートは Host ヘッダーで伝えます。パスが空なら、/ を送ります。",
+        "フラグメントは、サーバーへは送りません。フラグメントはクライアントの側で使うためのもので、取りに行く前に URI の残りから切り離されます。ページの中の見出しへ飛ぶのは、応答を受け取ったブラウザです。だから、サーバーに伝えたい値をフラグメントに入れても届きません。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "curl -sv --http1.1 'https://example.com/index.html?q=api#top' -o /dev/null 2>&1 | grep '^>'"
+      },
+      "output": "> GET /index.html?q=api HTTP/1.1\n> Host: example.com\n> User-Agent: curl/8.18.0\n> Accept: */*\n>",
+      "note": "要求行に #top が無いことを見てください。User-Agent の値は、手元の curl の版で変わります。",
+      "sources": [
+        {
+          "label": "RFC 9112 3.2.1",
+          "url": "https://www.rfc-editor.org/rfc/rfc9112#section-3.2.1"
+        },
+        {
+          "label": "RFC 9110 7.1",
+          "url": "https://www.rfc-editor.org/rfc/rfc9110#section-7.1"
+        },
+        {
+          "label": "RFC 3986 3.5",
+          "url": "https://www.rfc-editor.org/rfc/rfc3986#section-3.5"
+        }
+      ]
+    },
+    {
+      "heading": "パーセントエンコーディング",
+      "text": [
+        "URI に書ける文字は、ASCII の決まった集合だけです。書けない文字や、区切りの文字と紛れる文字は、% のあとにバイトの値を 16 進 2 桁で書きます。これをパーセントエンコーディング (% 符号化) と呼びます。空白は 0x20 なので %20 です。",
+        "日本語のような文字は、まず UTF-8 でバイト列にし、そのバイトを 1 つずつ % で書くよう勧められています。「検」は UTF-8 で E6 A4 9C の 3 バイトなので、%E6%A4%9C になります。16 進の A〜F は大文字と小文字が同じ意味ですが、作る側は大文字を使うべきとされています。",
+        "/ や ? や # のような予約された文字は、区切りとして使うのか、データとして使うのかで意味が変わります。データとして入れたいときは、% で書いておかなければなりません。Python の quote は、既定では / を区切りとみなしてそのまま残します。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "python3 -c \"from urllib.parse import quote; print(quote('/検索 結果'))\""
+      },
+      "output": "/%E6%A4%9C%E7%B4%A2%20%E7%B5%90%E6%9E%9C",
+      "sources": [
+        {
+          "label": "RFC 3986 2.1",
+          "url": "https://www.rfc-editor.org/rfc/rfc3986#section-2.1"
+        },
+        {
+          "label": "RFC 3986 2.2",
+          "url": "https://www.rfc-editor.org/rfc/rfc3986#section-2.2"
+        },
+        {
+          "label": "RFC 3986 2.5",
+          "url": "https://www.rfc-editor.org/rfc/rfc3986#section-2.5"
+        },
+        {
+          "label": "Python の urllib.parse.quote",
+          "url": "https://docs.python.org/3/library/urllib.parse.html#urllib.parse.quote"
+        }
+      ]
+    },
+    {
+      "heading": "符号化は 1 回だけ",
+      "text": [
+        "% で書くのは、部品をつなげて URI を作るときです。読む側は、先に部品へ切り分けてから % を元に戻します。先に戻すと、%2F が / になってパスの区切りと紛れるからです。",
+        "同じ文字列を 2 回符号化したり、2 回戻したりしてはなりません (must not)。% そのものは %25 と書くので、2 回符号化すると %20 が %2520 になり、別の値になってしまいます。だから、どこで 1 回だけ符号化するかを決めておきます。",
+        "curl の --data-urlencode は値を符号化し、-G を付けると、それを URL のクエリとして後ろに付けて GET で送ります。下の例では、空白が + に、「あ」が %e3%81%82 になりました。小文字の 16 進も大文字と同じ意味です。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "curl -s -G --data-urlencode 'q=あ い' https://httpbin.org/get"
+      },
+      "output": "{\n  \"args\": {\n    \"q\": \"あ い\"\n  },\n  \"url\": \"https://httpbin.org/get?q=%e3%81%82+%e3%81%84\"\n}",
+      "note": "応答の一部 (headers・method・送り元の IP アドレスの origin) を省いています。args は、httpbin.org がクエリを元に戻した結果です。",
+      "sources": [
+        {
+          "label": "RFC 3986 2.4",
+          "url": "https://www.rfc-editor.org/rfc/rfc3986#section-2.4"
+        },
+        {
+          "label": "curl の --data-urlencode",
+          "url": "https://curl.se/docs/manpage.html#--data-urlencode"
+        },
+        {
+          "label": "curl の -G",
+          "url": "https://curl.se/docs/manpage.html#-G"
+        }
+      ]
+    },
+    {
+      "heading": "同じ URI かを比べる",
+      "text": [
+        "スキームとホストは、大文字と小文字を区別しません。ふつうは小文字で書きます。それ以外の部品は区別して比べます。だから HTTPS://EXAMPLE.COM/Items は https://example.com/Items と同じですが、https://example.com/items とは別のパスです。",
+        "http と https では、ほかにも同じとみなす決まりがあります。既定のポートは書かない形が正規の形で、空のパスは / と同じです。予約されていない文字は、% で書いても書かなくても同じです (%7E と ~ など)。",
+        "比べ方の正規化 (表記をそろえること) をどこまでするかは、実装に任されています。そのため、正規化すると同じになる URI に、別々の資源を割り当てるべきではありません (SHOULD NOT)。たとえば http://example.com:80/~smith/home.html と http://EXAMPLE.com/%7Esmith/home.html は同じものとみなされうるので、別々の資源には使わないようにします。"
+      ],
+      "sources": [
+        {
+          "label": "RFC 3986 6.2.2.1",
+          "url": "https://www.rfc-editor.org/rfc/rfc3986#section-6.2.2.1"
+        },
+        {
+          "label": "RFC 3986 6.2.3",
+          "url": "https://www.rfc-editor.org/rfc/rfc3986#section-6.2.3"
+        },
+        {
+          "label": "RFC 9110 4.2.3",
+          "url": "https://www.rfc-editor.org/rfc/rfc9110#section-4.2.3"
+        }
+      ]
+    },
+    {
+      "heading": "相対参照の解決",
+      "text": [
+        "スキームで始まらない書き方を相対参照と呼びます。../g や /g のような書き方がこれに当たります。相対参照は、元にする URI (基底の URI) と組み合わせて、はじめて行き先の URI になります。",
+        "/ で始まる参照は、基底のパスを丸ごと置き換えます。/ で始まらない参照は、基底のパスの最後の / より後ろを取り替えます。. と .. のセグメントは、最後に取り除きます。? で始まる参照はクエリだけを、# で始まる参照はフラグメントだけを取り替えます。",
+        "基底の URI の最後に / があるかどうかで、結果が変わります。下の例の基底は RFC 3986 5.4 と同じもので、出力は RFC の表の例と一致します。Python の urljoin で手元で確かめられます。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "python3 -c \"\nfrom urllib.parse import urljoin\nbase = 'http://a/b/c/d;p?q'\nfor r in ['g', './g', 'g/', '/g', '?y', '#s', '../g', '../../g']:\n    print(r.ljust(8), urljoin(base, r))\""
+      },
+      "output": "g        http://a/b/c/g\n./g      http://a/b/c/g\ng/       http://a/b/c/g/\n/g       http://a/g\n?y       http://a/b/c/d;p?y\n#s       http://a/b/c/d;p?q#s\n../g     http://a/b/g\n../../g  http://a/g",
+      "sources": [
+        {
+          "label": "RFC 3986 4.2",
+          "url": "https://www.rfc-editor.org/rfc/rfc3986#section-4.2"
+        },
+        {
+          "label": "RFC 3986 5.2.3",
+          "url": "https://www.rfc-editor.org/rfc/rfc3986#section-5.2.3"
+        },
+        {
+          "label": "RFC 3986 5.2.4",
+          "url": "https://www.rfc-editor.org/rfc/rfc3986#section-5.2.4"
+        },
+        {
+          "label": "RFC 3986 5.4.1",
+          "url": "https://www.rfc-editor.org/rfc/rfc3986#section-5.4.1"
+        },
+        {
+          "label": "Python の urllib.parse.urljoin",
+          "url": "https://docs.python.org/3/library/urllib.parse.html#urllib.parse.urljoin"
+        }
+      ]
+    }
+  ]
+}

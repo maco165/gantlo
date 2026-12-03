@@ -1,0 +1,197 @@
+{
+  "sections": [
+    {
+      "heading": "OpenAPI の文書と版",
+      "text": [
+        "OpenAPI Specification (OAS) は、HTTP の API を、言語に依らず記述するための決まりです。ソースコードや通信を見なくても、人と機械が API で何ができるかを知れるようにします。書いた記述を OpenAPI Description (OAD) と呼び、文書を表示する道具、サーバーやクライアントのコードを作る道具、テストの道具などが読みます。",
+        "OpenAPI の文書は、それ自体が 1 つの JSON のオブジェクトで、JSON か YAML で書けます。欄の名前は大文字と小文字を区別します。最初に読む文書の名前は、openapi.json か openapi.yaml にすることが勧められています (RECOMMENDED)。",
+        "版は major.minor.patch の形で、3.2 のような major.minor が使える機能の範囲を決めます。必須の欄も版で違い、3.0.0 では paths が必須でしたが、3.1.0 からは components・paths・webhooks のうち少なくとも 1 つがあればよくなっています。このページは 3.2.0 に沿って書きます。"
+      ],
+      "sources": [
+        {
+          "label": "OAS 3.2.0 2",
+          "url": "https://spec.openapis.org/oas/v3.2.0.html#introduction"
+        },
+        {
+          "label": "OAS 3.2.0 2.1",
+          "url": "https://spec.openapis.org/oas/v3.2.0.html#versions-and-deprecation"
+        },
+        {
+          "label": "OAS 3.2.0 3",
+          "url": "https://spec.openapis.org/oas/v3.2.0.html#format"
+        },
+        {
+          "label": "OAS 3.2.0 4.1.2",
+          "url": "https://spec.openapis.org/oas/v3.2.0.html#openapi-description-structure"
+        },
+        {
+          "label": "OAS 3.2.0 4.1",
+          "url": "https://spec.openapis.org/oas/v3.2.0.html#openapi-object"
+        },
+        {
+          "label": "OAS 3.0.0 4.7.1",
+          "url": "https://spec.openapis.org/oas/v3.0.0.html#openapi-object"
+        },
+        {
+          "label": "OAS 3.1.0 3.1",
+          "url": "https://spec.openapis.org/oas/v3.1.0.html#openapi-document"
+        }
+      ]
+    },
+    {
+      "heading": "骨組み: openapi・info・paths・components",
+      "text": [
+        "文書の根は OpenAPI Object です。openapi は必須で、文書が使う OAS の版の番号を書きます。info も必須で、中の title と version が必須です。info.version はこの文書の版で、OAS の版とも、記述している API の版とも別です。",
+        "根にはほかに、servers (接続先。無ければ url が / のサーバー 1 つとみなす)、paths (使える道と操作)、components (使い回すオブジェクトの置き場) などを書きます。3.2.0 では components・paths・webhooks のうち少なくとも 1 つが要ります (MUST)。",
+        "下の例は、httpbin.org の /uuid を記述した小さな文書です。まず python3 -m json.tool で JSON として読めるかを確かめ、根と info の欄の名前を並べます。JSON として読めても、OAS の決まりに合うとは限りません。必須の欄がそろっているかは、仕様の表で REQUIRED と書かれた欄と見比べます。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "cat > openapi.json <<'JSON'\n{\n  \"openapi\": \"3.2.0\",\n  \"info\": { \"title\": \"httpbin の UUID\", \"version\": \"1.0.0\" },\n  \"servers\": [{ \"url\": \"https://httpbin.org\" }],\n  \"paths\": {\n    \"/uuid\": {\n      \"get\": {\n        \"operationId\": \"getUuid\",\n        \"responses\": {\n          \"200\": {\n            \"description\": \"UUID を 1 つ返す\",\n            \"content\": {\n              \"application/json\": {\n                \"schema\": { \"$ref\": \"#/components/schemas/Uuid\" }\n              }\n            }\n          }\n        }\n      }\n    }\n  },\n  \"components\": {\n    \"schemas\": {\n      \"Uuid\": {\n        \"type\": \"object\",\n        \"required\": [\"uuid\"],\n        \"properties\": { \"uuid\": { \"type\": \"string\", \"format\": \"uuid\" } }\n      }\n    }\n  }\n}\nJSON\npython3 -m json.tool openapi.json > /dev/null && echo 'JSON として読めた'\npython3 -c 'import json; d = json.load(open(\"openapi.json\")); print(list(d), list(d[\"info\"]))'"
+      },
+      "output": "JSON として読めた\n['openapi', 'info', 'servers', 'paths', 'components'] ['title', 'version']",
+      "note": "この文書は、説明のために手元で書いた見本です。httpbin.org が公開している文書ではありません。openapi.json は、コマンドを走らせた場所に作られます (「仕様で応答を確かめる」の節で使います)。",
+      "sources": [
+        {
+          "label": "OAS 3.2.0 4.1",
+          "url": "https://spec.openapis.org/oas/v3.2.0.html#openapi-object"
+        },
+        {
+          "label": "OAS 3.2.0 4.2",
+          "url": "https://spec.openapis.org/oas/v3.2.0.html#info-object"
+        },
+        {
+          "label": "Python の json.tool",
+          "url": "https://docs.python.org/3/library/json.html#module-json.tool"
+        }
+      ]
+    },
+    {
+      "heading": "パスと操作",
+      "text": [
+        "paths の鍵は、/ で始まる相対的な道です。servers の url の後ろに付けて、完全な URL を作ります。/users/{id} のように {} で囲んだ部分は、道の引数で置き換える所 (パステンプレート) です。{} の名前ごとに、in が path の引数を定めなければなりません (MUST)。",
+        "道の値は Path Item Object で、get・put・post・delete などの欄に、メソッドごとの操作 (Operation Object) を書きます。操作には summary・parameters・requestBody・responses などを書きます。operationId は操作を見分ける名前で、API の中で重なってはならず (MUST)、大文字と小文字を区別します。",
+        "具体的な道とテンプレートの道が両方あると、具体的な道が先に合わせられます。/pets/mine と /pets/{petId} なら、/pets/mine が先です。名前だけが違うテンプレートの道 (/pets/{petId} と /pets/{name}) は同じ道とみなされ、正しくない記述になります。"
+      ],
+      "sources": [
+        {
+          "label": "OAS 3.2.0 4.8",
+          "url": "https://spec.openapis.org/oas/v3.2.0.html#paths-object"
+        },
+        {
+          "label": "OAS 3.2.0 4.8.2",
+          "url": "https://spec.openapis.org/oas/v3.2.0.html#path-templating"
+        },
+        {
+          "label": "OAS 3.2.0 4.9",
+          "url": "https://spec.openapis.org/oas/v3.2.0.html#path-item-object"
+        },
+        {
+          "label": "OAS 3.2.0 4.10",
+          "url": "https://spec.openapis.org/oas/v3.2.0.html#operation-object"
+        }
+      ]
+    },
+    {
+      "heading": "引数: parameters",
+      "text": [
+        "Parameter Object は、操作の引数を 1 つ表します。name と in が必須で、in は引数を置く場所です。3.2.0 の in は path・query・querystring・header・cookie の 5 つです (querystring は、URL の ? より後ろの全体を 1 つの値として扱います)。引数は、name と in の組で見分けます。",
+        "in が path のときは required が必須で、値は true でなければなりません (MUST)。ほかの場所では、required の既定は false です。値の形は schema と content のどちらか一方で書き、両方は書きません (MUST)。",
+        "in が header で、name が Accept・Content-Type・Authorization の引数の定めは無視されます。ヘッダーを引数に書くときは、この 3 つを避けます。"
+      ],
+      "sources": [
+        {
+          "label": "OAS 3.2.0 4.12",
+          "url": "https://spec.openapis.org/oas/v3.2.0.html#parameter-object"
+        },
+        {
+          "label": "OAS 3.2.0 4.12.1",
+          "url": "https://spec.openapis.org/oas/v3.2.0.html#parameter-locations"
+        }
+      ]
+    },
+    {
+      "heading": "本文と応答: requestBody と responses",
+      "text": [
+        "requestBody は、要求の本文を Request Body Object で表します。content は必須で、鍵がメディアタイプ、値が Media Type Object です。Media Type Object の schema に、本文の形を書きます。requestBody の required の既定は false です。",
+        "responses は、ステータスコードを鍵にして、返り得る応答を並べます。少なくとも 1 つのコードが要り (MUST)、1 つだけなら成功の応答にするべきです (SHOULD)。すべてのコードを書く必要はありませんが、成功の応答と、分かっている失敗は書くことが期待されています。",
+        "鍵のステータスコードは、JSON と YAML で同じに読めるよう、\"200\" のように文字列で書きます (MUST。YAML では引用符で囲みます)。2XX のように大文字の X で範囲も書けます。default は、個別に書いていないコードの応答をまとめて表します。"
+      ],
+      "sources": [
+        {
+          "label": "OAS 3.2.0 4.13",
+          "url": "https://spec.openapis.org/oas/v3.2.0.html#request-body-object"
+        },
+        {
+          "label": "OAS 3.2.0 4.14",
+          "url": "https://spec.openapis.org/oas/v3.2.0.html#media-type-object"
+        },
+        {
+          "label": "OAS 3.2.0 4.16",
+          "url": "https://spec.openapis.org/oas/v3.2.0.html#responses-object"
+        }
+      ]
+    },
+    {
+      "heading": "スキーマと $ref",
+      "text": [
+        "Schema Object は、入出力のデータの型を定めます。3.2.0 の Schema Object は JSON Schema (Draft 2020-12) の上位集合で、type・properties・required などのキーワードをそのまま使えます。型は null・boolean・object・array・number・string・integer です。",
+        "同じ形を何か所でも使うときは、components の schemas に名前を付けて置き、$ref で参照します。\"$ref\": \"#/components/schemas/Uuid\" の # より後ろは JSON Pointer (JSON の中の場所を / で区切って指す書き方) として読み、同じ文書の components の schemas に置いた Uuid を指します。components に置いただけのものは、外から参照されない限り API に効果はありません。",
+        "$ref は 2 か所に出てきます。Reference Object の $ref と、Schema Object の中の $ref (JSON Schema のキーワード) です。Reference Object に書けるのは $ref・summary・description だけで、ほかに足した欄は無視されます。これが、$ref を持つ Schema Object との違いです。"
+      ],
+      "sources": [
+        {
+          "label": "OAS 3.2.0 4.24",
+          "url": "https://spec.openapis.org/oas/v3.2.0.html#schema-object"
+        },
+        {
+          "label": "OAS 3.2.0 4.24.3",
+          "url": "https://spec.openapis.org/oas/v3.2.0.html#data-types"
+        },
+        {
+          "label": "OAS 3.2.0 4.7",
+          "url": "https://spec.openapis.org/oas/v3.2.0.html#components-object"
+        },
+        {
+          "label": "OAS 3.2.0 4.23",
+          "url": "https://spec.openapis.org/oas/v3.2.0.html#reference-object"
+        },
+        {
+          "label": "OAS 3.2.0 4.1.2.2",
+          "url": "https://spec.openapis.org/oas/v3.2.0.html#relative-references-in-api-description-uris"
+        },
+        {
+          "label": "RFC 6901 3",
+          "url": "https://www.rfc-editor.org/rfc/rfc6901#section-3"
+        }
+      ]
+    },
+    {
+      "heading": "仕様で応答を確かめる",
+      "text": [
+        "仕様のスキーマは、実際の応答が仕様どおりかを確かめるのにも使えます。下の例は、「骨組み」の節で作った openapi.json から Uuid のスキーマを取り出し、httpbin.org の /uuid の応答を、JSON Schema の検証の道具 (Python の jsonschema) に通します。",
+        "応答は required の uuid を持つので合います。uuid の無い {\"id\": 1} は、required に反するので合いません。一方で、uuid が UUID の形でない {\"uuid\": \"not-a-uuid\"} は通ります。format は既定では値を確かめない注記として扱われ、確かめるかどうかは実装によるからです。形を確かめたいときは、使う道具が format をどう扱うかを先に調べます。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "curl -s https://httpbin.org/uuid > body.json\npython3 - <<'PY'\nimport json, jsonschema\ndoc = json.load(open('openapi.json'))\nschema = doc['components']['schemas']['Uuid']\nbody = json.load(open('body.json'))\nprint(body)\njsonschema.validate(body, schema)\nprint('仕様のスキーマに合う')\nfor bad in [{'id': 1}, {'uuid': 'not-a-uuid'}]:\n    try:\n        jsonschema.validate(bad, schema)\n        print(bad, '→ 通った')\n    except jsonschema.ValidationError as e:\n        print(bad, '→ 合わない:', e.message)\nPY"
+      },
+      "output": "{'uuid': '427f81ed-08ea-4c28-a333-8bb8980f46e9'}\n仕様のスキーマに合う\n{'id': 1} → 合わない: 'uuid' is a required property\n{'uuid': 'not-a-uuid'} → 通った",
+      "note": "uuid の値は試すたびに変わります。jsonschema は Python の標準のライブラリではないので、pip install jsonschema などで入れてから試します。「骨組み」の節のコマンドで作った openapi.json がある場所で走らせます。",
+      "sources": [
+        {
+          "label": "OAS 3.2.0 4.24",
+          "url": "https://spec.openapis.org/oas/v3.2.0.html#schema-object"
+        },
+        {
+          "label": "OAS 3.2.0 4.24.3.1",
+          "url": "https://spec.openapis.org/oas/v3.2.0.html#data-type-format"
+        },
+        {
+          "label": "OAS 3.2.0 4.16",
+          "url": "https://spec.openapis.org/oas/v3.2.0.html#responses-object"
+        }
+      ]
+    }
+  ]
+}

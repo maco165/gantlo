@@ -1,0 +1,221 @@
+{
+  "sections": [
+    {
+      "heading": "名前空間とラベル",
+      "text": [
+        "DNS は、ホストの名前を IP アドレスなどの情報に引く仕組みです。名前の空間は木の形をしていて、根 (ルート) から枝分かれします。www.example.com の . で区切った 1 つ 1 つをラベルと呼び、右へ行くほど根に近くなります。",
+        "根のラベルは長さ 0 なので、完全な名前は最後が . で終わります。dig の出力で example.com. と末尾に . が付くのはこのためです。名前の大文字と小文字は区別せずに比べるので、EXAMPLE.COM と example.com は同じ名前です。",
+        "はじめは、すべてのホストの名前とアドレスを 1 つの表で持てました。独立に管理される網が増えて 1 つの表では無理になり、USC/ISI の Paul Mockapetris が DNS を考えました。階層のある名前を、分散した仕組みでアドレスに引けるようにしたのです。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "dig @1.1.1.1 example.com +short"
+      },
+      "output": "172.66.147.243\n104.20.23.154",
+      "note": "@1.1.1.1 は、問い合わせる先の公開の DNS サーバーです。返るアドレスと並び順は、試す日で変わることがあります。",
+      "sources": [
+        {
+          "label": "RFC 1034 3.1",
+          "url": "https://www.rfc-editor.org/rfc/rfc1034#section-3.1"
+        },
+        {
+          "label": "Internet Society「Brief History of the Internet」",
+          "url": "https://www.internetsociety.org/internet/history-internet/brief-history-internet/"
+        },
+        {
+          "label": "BIND 9 の dig",
+          "url": "https://bind9.readthedocs.io/en/latest/manpages.html#dig-dns-lookup-utility"
+        }
+      ]
+    },
+    {
+      "heading": "名前解決の流れ",
+      "text": [
+        "端末の中のスタブリゾルバ (自分では名前解決をやり切らないリゾルバ) は、問い合わせを、再帰の問い合わせを引き受けるサーバーに任せます。このページでは、レッスンと同じく、この任される側をフルリゾルバと呼びます。RFC 9499 は、フルリゾルバの呼び名は RFC できちんと定義されていないと注意していて、再帰リゾルバ (recursive resolver) やフルサービスリゾルバの語を使います。",
+        "キャッシュが空のフルリゾルバは、ルートのサーバーから問い合わせを始めます。ルートは com の、com は example.com のネームサーバーを紹介 (referral) します。紹介をたどった先の権威サーバー (そのゾーンの中身を自分で持つサーバー。ゾーンは、ネームサーバーが受け持つ名前空間のひとまとまりです) が、答えのレコードを返します。",
+        "フルリゾルバは、答えをキャッシュしてから端末に返します。次に同じ名前を聞かれたら、キャッシュから答えます。だから、レコードを書き換えても、すぐには全員に届きません。どれだけ古い答えが残るかは、あとの「TTL とキャッシュ」の節の TTL で決まります。"
+      ],
+      "sources": [
+        {
+          "label": "RFC 1034 5.3.1",
+          "url": "https://www.rfc-editor.org/rfc/rfc1034#section-5.3.1"
+        },
+        {
+          "label": "RFC 1034 5.3.3",
+          "url": "https://www.rfc-editor.org/rfc/rfc1034#section-5.3.3"
+        },
+        {
+          "label": "RFC 9499 4",
+          "url": "https://www.rfc-editor.org/rfc/rfc9499#section-4"
+        },
+        {
+          "label": "RFC 9499 6",
+          "url": "https://www.rfc-editor.org/rfc/rfc9499#section-6"
+        },
+        {
+          "label": "RFC 9499 7",
+          "url": "https://www.rfc-editor.org/rfc/rfc9499#section-7"
+        }
+      ]
+    },
+    {
+      "heading": "レコードの種類",
+      "text": [
+        "名前には、種類の違うレコードが結び付きます。A は IPv4 のアドレス、AAAA は IPv6 のアドレス、NS はそのゾーンの権威を持つネームサーバー、MX はメールの配送先、CNAME は別名に対する正式な名前です。dig は、名前の後ろに種類を書くとその種類を問い合わせ、書かないと A を引きます。",
+        "MX は、優先度の数と配送先のホスト名の組です。数が小さいほど優先されます。下の例の「0 .」は Null MX と呼ばれる書き方で、このドメインはメールを受け取らないことを表します。. はホスト名として正しくないので、ふつうの MX と取り違えることはありません。",
+        "CNAME が答えに入っていると、リゾルバは正式な名前に置き換えて引き直します。だから、別名を引くと、答えには CNAME と、正式な名前のレコードの両方が並ぶことがあります。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "dig @1.1.1.1 example.com AAAA +noall +answer\ndig @1.1.1.1 example.com MX +noall +answer\ndig @1.1.1.1 example.com NS +noall +answer"
+      },
+      "output": "example.com.\t\t260\tIN\tAAAA\t2606:4700:10::ac42:93f3\nexample.com.\t\t260\tIN\tAAAA\t2606:4700:10::6814:179a\nexample.com.\t\t300\tIN\tMX\t0 .\nexample.com.\t\t71327\tIN\tNS\thera.ns.cloudflare.com.\nexample.com.\t\t71327\tIN\tNS\telliott.ns.cloudflare.com.",
+      "note": "2 列目の TTL は、試すたびに変わります。アドレスとネームサーバーの名前も、試す日で変わることがあります。",
+      "sources": [
+        {
+          "label": "RFC 1035 3.2.2",
+          "url": "https://www.rfc-editor.org/rfc/rfc1035#section-3.2.2"
+        },
+        {
+          "label": "RFC 3596 2.1",
+          "url": "https://www.rfc-editor.org/rfc/rfc3596#section-2.1"
+        },
+        {
+          "label": "RFC 1035 3.3.9",
+          "url": "https://www.rfc-editor.org/rfc/rfc1035#section-3.3.9"
+        },
+        {
+          "label": "RFC 7505 3",
+          "url": "https://www.rfc-editor.org/rfc/rfc7505#section-3"
+        },
+        {
+          "label": "RFC 1034 5.3.3",
+          "url": "https://www.rfc-editor.org/rfc/rfc1034#section-5.3.3"
+        },
+        {
+          "label": "RFC 1034 4.3.2",
+          "url": "https://www.rfc-editor.org/rfc/rfc1034#section-4.3.2"
+        },
+        {
+          "label": "BIND 9 の dig",
+          "url": "https://bind9.readthedocs.io/en/latest/manpages.html#dig-dns-lookup-utility"
+        }
+      ]
+    },
+    {
+      "heading": "TTL とキャッシュ",
+      "text": [
+        "レコードの TTL は、そのレコードをキャッシュしてよい秒数の上限です。0 はキャッシュしないことを表します。値は 0 から 2^31-1 までの符号なしの数です。キャッシュする側は、上限を決めて、それより長い TTL を縮めてもかまいません。",
+        "キャッシュの中の TTL は、時間とともに数え下がると考えます。キャッシュから答えるときは、残りの秒数を答えに入れます。だから、キャッシュを持つリゾルバに聞くと、TTL の値が聞くたびに違って見えます。",
+        "TTL を長くすると問い合わせは減りますが、書き換えが届くのに時間がかかります。アドレスを変える予定があるなら、先に TTL を短くしておき、変えたあとで元に戻すと、食い違う時間を短くできます。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "dig @1.1.1.1 example.com A +noall +answer"
+      },
+      "output": "example.com.\t\t201\tIN\tA\t172.66.147.243\nexample.com.\t\t201\tIN\tA\t104.20.23.154",
+      "note": "2 列目の 201 が残りの TTL (秒) です。手元で何度か試すと、問い合わせのたびに大きくなったり小さくなったりと、違う値が出ました。",
+      "sources": [
+        {
+          "label": "RFC 1035 4.1.3",
+          "url": "https://www.rfc-editor.org/rfc/rfc1035#section-4.1.3"
+        },
+        {
+          "label": "RFC 2181 8",
+          "url": "https://www.rfc-editor.org/rfc/rfc2181#section-8"
+        },
+        {
+          "label": "RFC 1035 6.1.3",
+          "url": "https://www.rfc-editor.org/rfc/rfc1035#section-6.1.3"
+        },
+        {
+          "label": "RFC 1034 3.6",
+          "url": "https://www.rfc-editor.org/rfc/rfc1034#section-3.6"
+        }
+      ]
+    },
+    {
+      "heading": "dig の出力の読み方",
+      "text": [
+        "DNS のメッセージは、先頭の Header (見出しの部分) と、問い (QUESTION)・答え (ANSWER)・権威 (AUTHORITY)・付け足し (ADDITIONAL) の 4 つのセクションでできています。dig は、Header の中身を HEADER と flags の行に出します。status は結果の符号 (RCODE) で、誤りが無ければ NOERROR です。",
+        "flags の qr は応答であること、rd は問い合わせで再帰を頼んだこと、ra は答えたサーバーが再帰を引き受けることを表します。aa は、答えたサーバーが問い合わせた名前の権威であることを表します。下の例はフルリゾルバ (1.1.1.1) からの答えで、aa は付いていません。",
+        "答えのセクションの 1 行は 1 つのレコードで、名前・TTL・クラス・種類・中身の順に並びます。IN はインターネットのクラスです。最後の SERVER の行で、どのサーバーに、UDP と TCP のどちらで聞いたかが分かります。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "dig @1.1.1.1 example.com A"
+      },
+      "output": "; <<>> DiG 9.20.24-1ubuntu0.5-Ubuntu <<>> @1.1.1.1 example.com A\n; (1 server found)\n;; global options: +cmd\n;; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 15638\n;; flags: qr rd ra ad; QUERY: 1, ANSWER: 2, AUTHORITY: 0, ADDITIONAL: 1\n\n;; QUESTION SECTION:\n;example.com.\t\t\tIN\tA\n\n;; ANSWER SECTION:\nexample.com.\t\t15\tIN\tA\t172.66.147.243\nexample.com.\t\t15\tIN\tA\t104.20.23.154\n\n;; Query time: 8 msec\n;; SERVER: 1.1.1.1#53(1.1.1.1) (UDP)\n;; WHEN: Fri Dec 04 03:48:15 JST 2026\n;; MSG SIZE  rcvd: 72",
+      "note": "OPT PSEUDOSECTION の 2 行を省いています。flags の ad と、ADDITIONAL の 1 件は、この節では扱いません。id・TTL・Query time・WHEN は、試すたびに変わります。",
+      "sources": [
+        {
+          "label": "RFC 1035 4.1",
+          "url": "https://www.rfc-editor.org/rfc/rfc1035#section-4.1"
+        },
+        {
+          "label": "RFC 1035 4.1.1",
+          "url": "https://www.rfc-editor.org/rfc/rfc1035#section-4.1.1"
+        },
+        {
+          "label": "RFC 1035 5.1",
+          "url": "https://www.rfc-editor.org/rfc/rfc1035#section-5.1"
+        },
+        {
+          "label": "RFC 1035 3.2.4",
+          "url": "https://www.rfc-editor.org/rfc/rfc1035#section-3.2.4"
+        },
+        {
+          "label": "BIND 9 の dig",
+          "url": "https://bind9.readthedocs.io/en/latest/manpages.html#dig-dns-lookup-utility"
+        }
+      ]
+    },
+    {
+      "heading": "名前が無いとき・UDP と TCP",
+      "text": [
+        "問い合わせた名前が存在しないとき、権威サーバーは RCODE 3 (Name Error) を返し、dig は status: NXDOMAIN と出します。名前はあるのに、その種類のレコードが無いときは別の扱いで、status は NOERROR のまま答えが 0 件になります (NODATA と呼びます)。.invalid で終わる名前は、いつも NXDOMAIN になるように予約されています。",
+        "DNS の問い合わせには、サーバーの 53 番を UDP でも TCP でも使えます。ふつうは手軽な UDP で聞きます。UDP の DNS メッセージは 512 バイトまでで (EDNS という拡張を使わないとき。EDNS は、512 バイトより長い UDP の応答を受け取れると伝えます)、長い応答は切り詰めて、Header の TC ビットを立てます。受け取った側は、TC を見たら TCP で聞き直します。だから、汎用の DNS の実装は UDP と TCP の両方に対応しなければなりません (MUST)。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "dig @1.1.1.1 no-such-name.invalid | grep status"
+      },
+      "output": ";; ->>HEADER<<- opcode: QUERY, status: NXDOMAIN, id: 49449",
+      "note": "id は試すたびに変わります。dig は NXDOMAIN の答えも「応答を受け取った」として扱い、終了コード 0 で終わります。",
+      "sources": [
+        {
+          "label": "RFC 1035 4.1.1",
+          "url": "https://www.rfc-editor.org/rfc/rfc1035#section-4.1.1"
+        },
+        {
+          "label": "RFC 9499 3",
+          "url": "https://www.rfc-editor.org/rfc/rfc9499#section-3"
+        },
+        {
+          "label": "RFC 6761 6.4",
+          "url": "https://www.rfc-editor.org/rfc/rfc6761#section-6.4"
+        },
+        {
+          "label": "RFC 1035 4.2",
+          "url": "https://www.rfc-editor.org/rfc/rfc1035#section-4.2"
+        },
+        {
+          "label": "RFC 1035 4.2.1",
+          "url": "https://www.rfc-editor.org/rfc/rfc1035#section-4.2.1"
+        },
+        {
+          "label": "RFC 7766 4",
+          "url": "https://www.rfc-editor.org/rfc/rfc7766#section-4"
+        },
+        {
+          "label": "RFC 7766 5",
+          "url": "https://www.rfc-editor.org/rfc/rfc7766#section-5"
+        },
+        {
+          "label": "BIND 9 の dig",
+          "url": "https://bind9.readthedocs.io/en/latest/manpages.html#dig-dns-lookup-utility"
+        }
+      ]
+    }
+  ]
+}
