@@ -33,7 +33,7 @@
           "url": "https://spec.openapis.org/oas/v3.0.0.html#openapi-object"
         },
         {
-          "label": "OAS 3.1.0 4.1",
+          "label": "OAS 3.1.0 3.1",
           "url": "https://spec.openapis.org/oas/v3.1.0.html#openapi-document"
         }
       ]
@@ -159,6 +159,10 @@
         {
           "label": "OAS 3.2.0 4.1.2.2",
           "url": "https://spec.openapis.org/oas/v3.2.0.html#relative-references-in-api-description-uris"
+        },
+        {
+          "label": "RFC 6901 3",
+          "url": "https://www.rfc-editor.org/rfc/rfc6901#section-3"
         }
       ]
     },
