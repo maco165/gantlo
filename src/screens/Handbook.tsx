@@ -1,7 +1,8 @@
 import { Card } from '@astryxdesign/core/Card';
 import { Link } from '@astryxdesign/core/Link';
 import { Text } from '@astryxdesign/core/Text';
-import { use } from 'react';
+import { use, useMemo } from 'react';
+import SectionRail from '../components/SectionRail';
 import StatusLine from '../components/StatusLine';
 import TermTipArea from '../components/TermTip';
 import { findLessonMeta } from '../content/catalog';
@@ -115,6 +116,8 @@ function Topic({ t }: { t: HandbookTopicMeta }) {
   // 1 ページの中で、各語の最初の 1 回だけをリンクにする (節の順に当てる)
   const link = makeTermLinker(TERM_NAMES);
   const texts = sections.map((s) => s.text.map(link));
+  // 右端のセクションガイドの段 (節と、関係するレッスンと用語)。項目ごとに 1 回だけ作る (作り直すとスクロールの見張りを付け直すため)
+  const rail = useMemo(() => [...sections.map((s, i) => ({ id: `s${i + 1}`, label: s.heading })), { id: 'hb-related-section', label: '関係するレッスンと用語' }], [sections]);
   // 本文の語にカーソル・フォーカス・1 回目のタップで短い意味を出す (吹き出しは 1 ページに 1 つ)
   return (
     <TermTipArea as="div" meanings={MEANINGS} className="page hb">
@@ -136,7 +139,7 @@ function Topic({ t }: { t: HandbookTopicMeta }) {
       {sections.map((s, i) => (
         <Section key={s.heading} s={s} index={i} texts={texts[i]} />
       ))}
-      <section className="hb-section" aria-labelledby="hb-related">
+      <section className="hb-section" id="hb-related-section" aria-labelledby="hb-related">
         <h2 className="hb-section__title" id="hb-related">
           関係するレッスンと用語
         </h2>
@@ -159,6 +162,7 @@ function Topic({ t }: { t: HandbookTopicMeta }) {
           ))}
         </p>
       </section>
+      <SectionRail items={rail} />
     </TermTipArea>
   );
 }

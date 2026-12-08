@@ -2034,3 +2034,116 @@ code {
   color: var(--color-text-secondary);
   white-space: nowrap;
 }
+
+/* 右端のセクションガイド (components/SectionRail.tsx)。節の名前を常に出すので、本文 (.hb は 48rem) の右に置き場がある広い画面だけで出す */
+.rail {
+  display: none;
+}
+
+@media (min-width: 1280px) {
+  .rail {
+    display: block;
+    position: fixed;
+    top: 50%;
+    right: 24px;
+    width: 200px;
+    transform: translateY(-50%);
+    z-index: 5;
+  }
+
+  .rail ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .rail-item {
+    position: relative;
+  }
+
+  .rail-item + .rail-item {
+    padding-top: 14px;
+  }
+
+  /* 次の印までの線。名前が折り返して段が高くなっても届くように、段の側から下へ引く。読み進めた分 (--fill) だけ強調色で塗る */
+  .rail-item:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    top: 19px;
+    bottom: -12px;
+    right: 7px;
+    width: 2px;
+    border-radius: 1px;
+    background: linear-gradient(to bottom, var(--color-accent) calc(var(--fill, 0) * 100%), var(--color-border) calc(var(--fill, 0) * 100%));
+  }
+
+  .rail a {
+    display: flex;
+    align-items: flex-start;
+    justify-content: flex-end;
+    gap: 10px;
+    text-decoration: none;
+    color: var(--color-text-secondary);
+    font-size: 12px;
+    line-height: 16px;
+  }
+
+  .rail a:hover {
+    color: var(--color-text-primary);
+  }
+
+  .rail-mark {
+    flex: none;
+    width: 10px;
+    height: 10px;
+    margin: 3px;
+    border-radius: 50%;
+    border: 2px solid var(--color-border-emphasized);
+    background: var(--color-background-body);
+    box-sizing: border-box;
+    transition: background-color 0.2s, border-color 0.2s, transform 0.2s;
+  }
+
+  .rail-item.is-passed .rail-mark {
+    border-color: var(--color-accent);
+    background: var(--color-accent);
+  }
+
+  .rail a[aria-current] .rail-mark {
+    border-color: var(--color-accent);
+    background: var(--color-background-body);
+    transform: scale(1.4);
+    box-shadow: 0 0 0 3px var(--color-accent-muted);
+  }
+
+  /* 段の名前は印の左に常に出す。長い名前は折り返す */
+  .rail-label {
+    order: -1;
+    padding-top: 0;
+    text-align: right;
+    overflow-wrap: anywhere;
+  }
+
+  .rail a[aria-current] {
+    color: var(--color-text-accent);
+    font-weight: 600;
+  }
+
+  .rail a:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rail-mark {
+    transition: none;
+  }
+}
+
+.hb-section {
+  scroll-margin-top: var(--spacing-4);
+}
