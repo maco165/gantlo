@@ -2102,6 +2102,239 @@
         "test-basics-l31",
         "test-basics-l6"
       ]
+    },
+    {
+      "id": "dependency-injection",
+      "term": "依存性の注入",
+      "aliases": [
+        "DI",
+        "Dependency Injection"
+      ],
+      "description": "オブジェクトが、自分の使う相手をコンストラクタの引数や setter で受け取ると宣言だけしておき、コンテナが Bean を作るときにその相手を渡すやり方です。相手を自分で作ったり探したりしないので、制御の反転 (IoC) の一つの形とされます。",
+      "sources": [
+        {
+          "label": "Spring Framework Dependency Injection",
+          "url": "https://docs.spring.io/spring-framework/reference/core/beans/dependencies/factory-collaborators.html"
+        },
+        {
+          "label": "Spring Framework Introduction to the Spring IoC Container and Beans",
+          "url": "https://docs.spring.io/spring-framework/reference/core/beans/introduction.html"
+        }
+      ],
+      "lessons": [
+        "spring-l2",
+        "tech-history-l1"
+      ]
+    },
+    {
+      "id": "bean",
+      "term": "Bean",
+      "aliases": [
+        "Spring Bean"
+      ],
+      "description": "Spring の IoC コンテナが作り、組み立て、管理するオブジェクトです。アプリの骨組みになる部品を Bean にし、Bean どうしのつながりはコンテナの設定に表れます。",
+      "sources": [
+        {
+          "label": "Spring Framework Introduction to the Spring IoC Container and Beans",
+          "url": "https://docs.spring.io/spring-framework/reference/core/beans/introduction.html"
+        }
+      ],
+      "lessons": [
+        "spring-l1",
+        "spring-l2"
+      ]
+    },
+    {
+      "id": "component-scan",
+      "term": "コンポーネントスキャン",
+      "aliases": [
+        "component scan"
+      ],
+      "description": "クラスパスを調べて、@Component や @Service などの目印の付いたクラスを探し、Bean の定義として自動で登録する仕組みです。探す範囲はパッケージで決まります。",
+      "sources": [
+        {
+          "label": "Spring Framework Automatically Detecting Classes and Registering Bean Definitions",
+          "url": "https://docs.spring.io/spring-framework/reference/core/beans/classpath-scanning.html#beans-scanning-autodetection"
+        },
+        {
+          "label": "Spring Boot Using the @SpringBootApplication Annotation",
+          "url": "https://docs.spring.io/spring-boot/reference/using/using-the-springbootapplication-annotation.html"
+        }
+      ],
+      "lessons": [
+        "spring-l1",
+        "spring-l2"
+      ]
+    },
+    {
+      "id": "auto-configuration",
+      "term": "自動設定",
+      "aliases": [
+        "auto-configuration"
+      ],
+      "description": "足した jar (クラスパス) を手がかりに、Spring Boot がアプリの設定を自動で組み立てる仕組みです。条件の注釈で効く場面を絞り、自分で同じ Bean を定義すると身を引きます。",
+      "sources": [
+        {
+          "label": "Spring Boot Auto-configuration",
+          "url": "https://docs.spring.io/spring-boot/reference/using/auto-configuration.html"
+        }
+      ],
+      "lessons": [
+        "spring-l2",
+        "spring-l4",
+        "tech-history-l2"
+      ]
+    },
+    {
+      "id": "dispatcher-servlet",
+      "term": "DispatcherServlet",
+      "description": "Spring MVC の中心にある Servlet です。要求の処理の共通の流れを持ち、要求と担当の対応づけ・画面の解決・例外の扱いといった実際の仕事は、差し替えのできる部品に任せます (フロントコントローラーの形)。",
+      "sources": [
+        {
+          "label": "Spring Framework DispatcherServlet",
+          "url": "https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-servlet.html"
+        }
+      ],
+      "lessons": [
+        "spring-l3"
+      ]
+    },
+    {
+      "id": "handler-mapping",
+      "term": "HandlerMapping",
+      "description": "DispatcherServlet が使う部品の一つで、要求を、それを処理するハンドラーに対応づけます。@RequestMapping を付けたメソッドを扱う実装は RequestMappingHandlerMapping です。",
+      "sources": [
+        {
+          "label": "Spring Framework Special Bean Types",
+          "url": "https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-servlet/special-bean-types.html"
+        }
+      ],
+      "lessons": [
+        "spring-l3"
+      ]
+    },
+    {
+      "id": "http-message-converter",
+      "term": "HttpMessageConverter",
+      "description": "HTTP の要求と応答の本文を読み書きするための、Spring のインターフェースです。@RequestBody の引数を本文から作るときや、戻り値を JSON などの本文に書くときに使われます。",
+      "sources": [
+        {
+          "label": "Spring Framework HTTP Message Conversion",
+          "url": "https://docs.spring.io/spring-framework/reference/web/webmvc/message-converters.html"
+        },
+        {
+          "label": "Spring Framework @RequestBody",
+          "url": "https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-methods/requestbody.html"
+        }
+      ],
+      "lessons": [
+        "spring-l3"
+      ]
+    },
+    {
+      "id": "transaction",
+      "term": "トランザクション",
+      "aliases": [
+        "transaction"
+      ],
+      "description": "いくつかの操作を、全部が起きるか何も起きないかのどちらかになる 1 つの単位にまとめたものです。結末はコミット (効果を残す) かアボート (効果を何も残さない) のどちらかです。",
+      "sources": [
+        {
+          "label": "Gray 1981 The Transaction Concept",
+          "url": "https://jimgray.azurewebsites.net/papers/thetransactionconcept.pdf"
+        },
+        {
+          "label": "Spring Framework Understanding the Spring Framework Transaction Abstraction",
+          "url": "https://docs.spring.io/spring-framework/reference/data-access/transaction/strategies.html"
+        }
+      ],
+      "lessons": [
+        "spring-l3",
+        "spring-l4",
+        "tech-history-l3"
+      ]
+    },
+    {
+      "id": "rollback",
+      "term": "ロールバック",
+      "aliases": [
+        "rollback"
+      ],
+      "description": "トランザクションの中で行った操作を取り消すことです。Spring の宣言的なトランザクションでは、既定で RuntimeException と Error のときにロールバックし、検査例外ではしません。",
+      "sources": [
+        {
+          "label": "Spring Framework Rolling Back a Declarative Transaction",
+          "url": "https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/rolling-back.html"
+        }
+      ],
+      "lessons": [
+        "spring-l4",
+        "tech-history-l3"
+      ]
+    },
+    {
+      "id": "aop-proxy",
+      "term": "AOP プロキシ",
+      "aliases": [
+        "AOP のプロキシ",
+        "AOP proxy"
+      ],
+      "description": "本物のオブジェクトの代わりに呼ばれ、呼び出しの前後に処理を挟んでから本物へ渡すオブジェクトです。Spring AOP は、JDK の動的プロキシか CGLIB の子クラスでこれを作ります。",
+      "sources": [
+        {
+          "label": "Spring Framework Proxying Mechanisms",
+          "url": "https://docs.spring.io/spring-framework/reference/core/aop/proxying.html"
+        },
+        {
+          "label": "Spring Framework Understanding AOP Proxies",
+          "url": "https://docs.spring.io/spring-framework/reference/core/aop/proxying.html#aop-understanding-aop-proxies"
+        }
+      ],
+      "lessons": [
+        "spring-l2",
+        "spring-l3"
+      ]
+    },
+    {
+      "id": "aop",
+      "term": "AOP",
+      "aliases": [
+        "アスペクト指向プログラミング",
+        "Aspect-Oriented Programming"
+      ],
+      "description": "トランザクションの管理のように、多くのクラスにまたがる関心事を、アスペクトという単位にまとめて書く考え方です。Spring AOP では、処理を挟める点 (join point) はいつもメソッドの実行です。",
+      "sources": [
+        {
+          "label": "Spring Framework AOP Concepts",
+          "url": "https://docs.spring.io/spring-framework/reference/core/aop/introduction-defn.html"
+        }
+      ],
+      "lessons": [
+        "spring-l4",
+        "tech-history-l4"
+      ]
+    },
+    {
+      "id": "self-invocation",
+      "term": "自己呼び出し",
+      "aliases": [
+        "self-invocation"
+      ],
+      "description": "オブジェクトが this を通して、自分の別のメソッドを呼ぶことです。呼び出しがプロキシを通らないので、@Transactional などの advice が働きません。",
+      "sources": [
+        {
+          "label": "Spring Framework Understanding AOP Proxies",
+          "url": "https://docs.spring.io/spring-framework/reference/core/aop/proxying.html#aop-understanding-aop-proxies"
+        },
+        {
+          "label": "Spring Framework Using @Transactional",
+          "url": "https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html"
+        }
+      ],
+      "lessons": [
+        "spring-l4",
+        "tech-history-l4"
+      ]
     }
   ]
 }

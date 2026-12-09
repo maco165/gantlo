@@ -557,6 +557,85 @@
         "port",
         "trust-anchor"
       ]
+    },
+    {
+      "id": "spring-boot-startup",
+      "course": "spring",
+      "title": "Spring Boot の起動の流れ",
+      "summary": "Spring Boot のアプリは、main() の 1 行の呼び出しから立ち上がります。設定の読み込み、コンポーネントスキャン、自動設定、Bean の生成と DI、組み込みの Tomcat の起動までを、Initializr の雛形を docker で動かしながら順にたどります。",
+      "lessons": [
+        "spring-l1",
+        "spring-l2",
+        "tech-history-l1",
+        "tech-history-l2"
+      ],
+      "terms": [
+        "auto-configuration",
+        "bean",
+        "component-scan",
+        "aop",
+        "dispatcher-servlet",
+        "dependency-injection",
+        "port",
+        "http",
+        "404-not-found",
+        "json"
+      ]
+    },
+    {
+      "id": "spring-request-flow",
+      "course": "spring",
+      "title": "Spring MVC のリクエストの 4 段",
+      "summary": "Spring MVC は、届いた要求を DispatcherServlet が受け、担当の Controller に振り分けます。受信・振り分け・業務処理・応答の変換の 4 段を、小さな API を docker で動かし、curl の応答と debug のログで 1 段ずつ確かめます。",
+      "lessons": [
+        "spring-l3"
+      ],
+      "terms": [
+        "http",
+        "method",
+        "get",
+        "post",
+        "json",
+        "dispatcher-servlet",
+        "header",
+        "handler-mapping",
+        "uri",
+        "media-type",
+        "http-message-converter",
+        "curl",
+        "content-type",
+        "415-unsupported-media-type",
+        "accept",
+        "dependency-injection",
+        "aop-proxy",
+        "transaction",
+        "status-code",
+        "201-created",
+        "location"
+      ]
+    },
+    {
+      "id": "spring-transaction-proxy",
+      "course": "spring",
+      "title": "トランザクションとプロキシの落とし穴",
+      "summary": "Spring の @Transactional は、Bean を包むプロキシが呼び出しの周りでトランザクションを動かすことで効きます。同じクラスの中から呼ぶと効かない落とし穴と、例外でロールバックするかの既定の規則を、debug のログで確かめます。",
+      "lessons": [
+        "spring-l4",
+        "tech-history-l3",
+        "tech-history-l4"
+      ],
+      "terms": [
+        "transaction",
+        "rollback",
+        "aop-proxy",
+        "aop",
+        "auto-configuration",
+        "self-invocation",
+        "bean"
+      ],
+      "noTermLinks": [
+        "method"
+      ]
     }
   ]
 }

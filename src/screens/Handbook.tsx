@@ -10,7 +10,7 @@ import { findTopic, loadSections, TOPICS } from '../content/handbook';
 import { TERMS } from '../content/glossary';
 import { groupTopics, HANDBOOK_HOWTO, HANDBOOK_LEAD, type HandbookGroupId, type HandbookSection, type HandbookTopicMeta } from '../lib/handbook';
 import { HANDBOOK_TITLE } from '../lib/pageMeta';
-import { makeTermLinker, termNames, type TermPiece } from '../lib/termLinks';
+import { termNames, topicTermLinker, type TermPiece } from '../lib/termLinks';
 import { COURSES, handbookHref, lessonHref, pageHref } from '../lib/route';
 import { HANDBOOK_OK, NOT_FOUND } from '../lib/status';
 import StatusPage from './StatusPage';
@@ -133,7 +133,7 @@ function Topic({ t }: { t: HandbookTopicMeta }) {
   const sections = use(loadSections(t.id)) ?? [];
   const lessons = t.lessons.map((id) => findLessonMeta(id)).filter((l) => l !== undefined);
   // 1 ページの中で、各語の最初の 1 回だけをリンクにする (節の順に当てる)
-  const link = makeTermLinker(TERM_NAMES);
+  const link = topicTermLinker(TERM_NAMES, t);
   const texts = sections.map((s) => s.text.map(link));
   // 右端のセクションガイドの段 (節と、関係するレッスンと用語)。項目ごとに 1 回だけ作る (作り直すとスクロールの見張りを付け直すため)
   const rail = useMemo(() => [...sections.map((s, i) => ({ id: `s${i + 1}`, label: s.heading })), { id: 'hb-related-section', label: '関係するレッスンと用語' }], [sections]);
