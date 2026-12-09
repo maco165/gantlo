@@ -1,8 +1,13 @@
 // ハンドブックの一覧の分類 (src/lib/handbook.ts の topicGroup・groupTopics) と、書き出す一覧の HTML の分類の見出し
-import { describe, expect, it } from 'vitest';
+import { act, createElement } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { HANDBOOK } from '../src/content/handbook-all';
 import { groupTopics, HANDBOOK_GROUPS, topicGroup } from '../src/lib/handbook';
 import { handbookIndexBody } from '../src/prerender/pages';
+import Handbook from '../src/screens/Handbook';
+
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 describe('ハンドブックの一覧の分類', () => {
   it('規格の項目と本編は本編、テスト設計の 3 コースはテスト設計、セキュリティと Spring はそれぞれ、歴史の 2 コースは歴史', () => {
@@ -46,5 +51,48 @@ describe('ハンドブックの一覧の分類', () => {
     }
     expect(html).not.toMatch(/<h2><a /);
     expect(html).toMatch(/<h3><a /);
+  });
+});
+
+describe('ハンドブックの一覧の画面 (札と見出しの段)', () => {
+  let host: HTMLDivElement;
+  let root: Root;
+  beforeEach(() => {
+    host = document.createElement('div');
+    document.body.appendChild(host);
+    root = createRoot(host);
+  });
+  afterEach(async () => {
+    await act(async () => root.unmount());
+    host.remove();
+  });
+
+  it('初めは「すべて」が押された状態で全分類が出て、h1 → 分類の h2 → 項目の h3 の段になる。分類の札を押すとその分類だけが残る', async () => {
+    await act(async () => root.render(createElement(Handbook, {})));
+    const groups = groupTopics(HANDBOOK);
+    const filters = () => [...host.querySelectorAll<HTMLButtonElement>('.gloss-filter')];
+    const pressed = () => filters().map((b) => b.getAttribute('aria-pressed'));
+    const h2s = () => [...host.querySelectorAll('.hb-group__title')].map((h) => h.id);
+    // 札は「すべて」と分類の数だけ。初めは「すべて」だけが押されている
+    expect(filters()).toHaveLength(groups.length + 1);
+    expect(pressed()).toEqual(['true', ...groups.map(() => 'false')]);
+    expect(h2s()).toEqual(groups.map((g) => `hb-group-${g.id}`));
+    // 見出しの段: h1 は 1 つ、分類は h2、項目のカードは h3 で全項目の数
+    expect(host.querySelectorAll('h1')).toHaveLength(1);
+    expect([...host.querySelectorAll('.hb-group__title')].every((h) => h.tagName === 'H2')).toBe(true);
+    const cards = [...host.querySelectorAll('.hb-card__title')];
+    expect(cards).toHaveLength(HANDBOOK.length);
+    expect(cards.every((h) => h.tagName === 'H3')).toBe(true);
+    // section の aria-labelledby は実在する見出しを指す
+    for (const s of host.querySelectorAll('section.hb-group')) expect(host.querySelector(`#${s.getAttribute('aria-labelledby')}`), s.getAttribute('aria-labelledby')!).not.toBeNull();
+    // 最後の分類の札を押すと、その分類の見出しと項目だけが残り、押した札だけが押された状態になる
+    const last = groups[groups.length - 1];
+    await act(async () => filters()[groups.length].click());
+    expect(h2s()).toEqual([`hb-group-${last.id}`]);
+    expect(host.querySelectorAll('.hb-card__title')).toHaveLength(last.topics.length);
+    expect(pressed()).toEqual(['false', ...groups.map((g) => (g.id === last.id ? 'true' : 'false'))]);
+    // 「すべて」に戻すと全分類が戻る
+    await act(async () => filters()[0].click());
+    expect(h2s()).toEqual(groups.map((g) => `hb-group-${g.id}`));
   });
 });
