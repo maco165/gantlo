@@ -142,7 +142,7 @@
         "text": "git -C laptop branch topic\ncat laptop/.git/refs/heads/topic\nwc -c < laptop/.git/refs/heads/topic"
       },
       "output": "bb572d3b844e3856a64a500199612d1ee73ff4fd\n41",
-      "note": "分散型の節と同じフォルダ (laptop の 1 つ上) で試します。topic は、今のコミット (second) を指すブランチとして作られます。ファイルの中身は、分散型の節の log の bb572d3 で始まるハッシュと同じです。git 2.53.0 の既定の形式のリポジトリで試しました。git pack-refs で 1 つのファイルにまとめた後や、reftable の形式のリポジトリでは、このファイルはありません。 Git 3.0 では、新しいリポジトリの既定を SHA-256 と reftable に変える予定です。",
+      "note": "分散型の節と同じフォルダ (laptop の 1 つ上) で試します。topic は、今のコミット (second) を指すブランチとして作られます。ファイルの中身は、分散型の節の log の bb572d3 で始まるハッシュと同じです。git 2.53.0 の既定の形式のリポジトリで試しました。git pack-refs で 1 つのファイルにまとめた後や、reftable の形式のリポジトリでは、このファイルはありません。Git 3.0 では、新しいリポジトリの既定を SHA-256 と reftable に変える予定です。",
       "sources": [
         {
           "label": "Pro Git 3.1 Branches in a Nutshell",
