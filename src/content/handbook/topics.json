@@ -627,12 +627,14 @@
       "terms": [
         "transaction",
         "rollback",
-        "method",
         "aop-proxy",
         "aop",
         "auto-configuration",
         "self-invocation",
         "bean"
+      ],
+      "noTermLinks": [
+        "method"
       ]
     }
   ]

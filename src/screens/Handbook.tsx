@@ -133,7 +133,7 @@ function Topic({ t }: { t: HandbookTopicMeta }) {
   const sections = use(loadSections(t.id)) ?? [];
   const lessons = t.lessons.map((id) => findLessonMeta(id)).filter((l) => l !== undefined);
   // 1 ページの中で、各語の最初の 1 回だけをリンクにする (節の順に当てる)
-  const link = makeTermLinker(TERM_NAMES);
+  const link = makeTermLinker(TERM_NAMES, t.noTermLinks);
   const texts = sections.map((s) => s.text.map(link));
   // 右端のセクションガイドの段 (節と、関係するレッスンと用語)。項目ごとに 1 回だけ作る (作り直すとスクロールの見張りを付け直すため)
   const rail = useMemo(() => [...sections.map((s, i) => ({ id: `s${i + 1}`, label: s.heading })), { id: 'hb-related-section', label: '関係するレッスンと用語' }], [sections]);

@@ -62,7 +62,7 @@ const FIELDS = {
   option: ['id', 'text', 'why'],
   step: ['text', 'command'],
   code: ['format', 'text'],
-  handbookTopic: ['id', 'standard', 'course', 'title', 'summary', 'lessons', 'terms'],
+  handbookTopic: ['id', 'standard', 'course', 'title', 'summary', 'lessons', 'terms', 'noTermLinks'],
   handbookSection: ['heading', 'text', 'code', 'output', 'note', 'sources'],
   handbookCode: ['language', 'text'],
   handbookSource: ['label', 'url'],
@@ -483,6 +483,13 @@ export function checkHandbook(dir, { lessonIds, termIds, standardIds, courseIds 
     else {
       for (const term of t.terms) if (!termIds.includes(term)) ng(name, id, `terms の ${term} が用語集にありません`);
       if (new Set(t.terms).size !== t.terms.length) ng(name, id, 'terms に同じ語が重なっています');
+    }
+    if (t?.noTermLinks !== undefined) {
+      if (!Array.isArray(t.noTermLinks) || t.noTermLinks.length === 0) ng(name, id, 'noTermLinks は用語集の語の id の配列 (1 つ以上) です');
+      else {
+        for (const term of t.noTermLinks) if (!termIds.includes(term)) ng(name, id, `noTermLinks の ${term} が用語集にありません`);
+        for (const term of t.noTermLinks) if (Array.isArray(t.terms) && t.terms.includes(term)) ng(name, id, `${term} が terms と noTermLinks の両方にあります`);
+      }
     }
     if (Array.isArray(t?.lessons) && new Set(t.lessons).size !== t.lessons.length) ng(name, id, 'lessons に同じレッスンが重なっています');
 

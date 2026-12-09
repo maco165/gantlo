@@ -78,3 +78,24 @@ describe('書き出す HTML のハンドブック', () => {
     expect(html).toMatch(/<a class="hb-term" href="\/gantlo\/glossary\/#term-[a-z0-9-]+" data-term=/);
   });
 });
+
+describe('項目の noTermLinks (同じ書き方で別の意味に使う語をリンクにしない)', () => {
+  it('noTermLinks の語は本文にあってもリンクにせず、ほかの語は今までどおりリンクにする', () => {
+    const link = makeTermLinker(termNames(T), ['port']);
+    expect(links(link('ポートと TLS を使う'))).toEqual([{ text: 'TLS', id: 'tls' }]);
+  });
+
+  it('書き出す HTML で、noTermLinks を持つ項目は、その語へのリンクを本文に持たない (Spring のトランザクションの項目の Java の「メソッド」)', () => {
+    const withSkip = HANDBOOK.filter((t) => t.noTermLinks !== undefined && t.noTermLinks.length > 0);
+    expect(withSkip.map((t) => t.id)).toContain('spring-transaction-proxy');
+    for (const t of withSkip) {
+      const html = handbookTopicBody(t).join('\n');
+      for (const id of t.noTermLinks!) {
+        // 本文にその語の名前は出てくるが、リンクにはならない
+        const names = termNames(TERMS).filter((n) => n.id === id).map((n) => n.name);
+        expect(names.some((n) => t.sections.some((s) => s.text.some((p) => p.includes(n)))), `${t.id} の本文に ${id} の名前がある`).toBe(true);
+        expect(html, `${t.id} は ${id} をリンクにしない`).not.toContain(`data-term="${id}"`);
+      }
+    }
+  });
+});

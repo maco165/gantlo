@@ -66,6 +66,8 @@ export type HandbookTopicMeta = {
   lessons: string[];
   /** 本文に出てくる用語集の語の id (用語集の側にも、このページへのリンクを出す) */
   terms: string[];
+  /** 本文でリンクにしない用語集の語の id (同じ書き方で別の意味に使うとき。例: Java のメソッドと HTTP のメソッド) */
+  noTermLinks?: string[];
 };
 
 /** 本文まで含む項目 (書き出しと画面の本文が使う) */
