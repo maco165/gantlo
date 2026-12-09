@@ -1,9 +1,9 @@
 {
   "sections": [
     {
-      "heading": "使われていない PDP-7 から始まった UNIX",
+      "heading": "あまり使われていない PDP-7 から始まった UNIX",
       "text": [
-        "今のサーバーの多くは、Linux の上でコンテナとして動いています。その土台の考え方は、1969 年に始まった UNIX にさかのぼります。この項目では、UNIX のパイプから始めます。プロセスを閉じ込める chroot と jail、コンテナを経て、コンテナを束ねる Kubernetes までをたどります。",
+        "今のアプリは、Linux の上でコンテナとして動かすこともできます。その土台の考え方は、1969 年に始まった UNIX にさかのぼります。この項目では、UNIX のパイプから始めます。プロセスを閉じ込める chroot と jail、コンテナを経て、コンテナを束ねる Kubernetes までをたどります。",
         "Ritchie の回想によると、Thompson はあまり使われていない PDP-7 という計算機を見つけました。そこに、前から紙の上で設計していたファイルシステムを実装し始めます。ファイルシステムは使う手段が無ければ役に立たないので、プロセスの考え方も足しました。",
         "続いて、ファイルを写す・出す・消す・編集する小さな道具と、簡単なコマンドの解釈役 (シェル) が加わりました。それまでのプログラムは別の大きな計算機で作り、紙テープで PDP-7 に運んでいました。アセンブラが出来上がると、PDP-7 の上で自分自身を作れるようになりました。"
       ],
@@ -50,7 +50,7 @@
         "text": "docker run --rm alpine:3.20 sh -c '\n  mkdir -p /jail/bin /jail/lib\n  cp /bin/busybox /jail/bin/\n  cp /lib/ld-musl-*.so.1 /jail/lib/\n  echo hello > /jail/note.txt\n  echo \"outside: $(ls / | tr \"\\n\" \" \")\"\n  echo \"inside:  $(chroot /jail /bin/busybox ls / | tr \"\\n\" \" \")\"\n  chroot /jail /bin/busybox cat /note.txt\n  chroot /jail /bin/busybox ls /etc'"
       },
       "output": "outside: bin dev etc home jail lib media mnt opt proc root run sbin srv sys tmp usr var \ninside:  bin lib note.txt \nhello\nls: /etc: No such file or directory",
-      "note": "前提は docker です (alpine:3.20 のイメージを取り寄せます)。docker のコンテナの中は root なので chroot を呼べ、--rm で終わるとコンテナごと消えるので、手元のファイルは変わりません。busybox は ls や cat などを 1 つにまとめたプログラムで、Alpine では musl のライブラリ (ld-musl-*.so.1) が要ります。outside はコンテナの根、inside は chroot した後の根の一覧です。最後の行は、chroot の中に /etc が無いことを表すエラーで、標準エラー出力に出ます。",
+      "note": "前提は docker です (alpine:3.20 のイメージを取り寄せます)。docker のコンテナの中は root なので、chroot を呼べます。--rm で終わるとコンテナごと消えるので、手元のファイルは変わりません。busybox は、ls や cat などを 1 つにまとめたプログラムです。Alpine では、musl のライブラリ (ld-musl-*.so.1) も要ります。outside はコンテナの根、inside は chroot した後の根の一覧です。最後の行は、chroot の中に /etc が無いことを表すエラーで、標準エラー出力に出ます。この ls が失敗するので、docker run の終了コードは 1 になります。",
       "sources": [
         {
           "label": "FreeBSD chroot(2)",
@@ -127,6 +127,10 @@
         {
           "label": "Docker What is a container?",
           "url": "https://docs.docker.com/learn/content/what-is-a-container/"
+        },
+        {
+          "label": "Kubernetes Blog Borg: The Predecessor to Kubernetes",
+          "url": "https://kubernetes.io/blog/2015/04/borg-predecessor-to-kubernetes/"
         }
       ]
     },

@@ -2568,7 +2568,7 @@
       "description": "一覧を 1 回の問い合わせで取った後、関連するデータを 1 件ごとに別の SELECT で取りに行き、問い合わせが件数 N に 1 を足した数まで増えることです。JOIN などでまとめて取ると防げます。",
       "sources": [
         {
-          "label": "Hibernate ORM User Guide 12.1 Fetching basics",
+          "label": "Hibernate ORM User Guide 12.1. The basics",
           "url": "https://docs.jboss.org/hibernate/orm/current/userguide/html_single/Hibernate_User_Guide.html#fetching-basics"
         },
         {
@@ -2588,7 +2588,7 @@
         "garbage collection",
         "ガベージコレクター"
       ],
-      "description": "アプリがもう使っていないメモリを見つけ、自動で回収して使い回せるようにする仕組みです。確保と解放を手で対応させる手間とその誤りを無くす代わりに、実行時の負担がかかります。",
+      "description": "アプリがもう使っていないメモリを見つけ、自動で回収して使い回せるようにする仕組みです。確保と解放を手で対応させる手間と、一部の種類の誤りを無くす代わりに、実行時の負担がかかります。",
       "sources": [
         {
           "label": "Java SE 21 GC Tuning Guide 1 Introduction",
@@ -2600,8 +2600,8 @@
         }
       ],
       "lessons": [
-        "tech-history-l17",
-        "tech-history-l15"
+        "tech-history-l15",
+        "tech-history-l17"
       ]
     },
     {
@@ -2669,7 +2669,7 @@
         "container",
         "Linux コンテナ"
       ],
-      "description": "ホストのカーネルを分け合いながら、自分のファイル・プロセス・ネットワークの見え方を隔てて動く、ふつうのプロセスです。メモリや CPU の使用量を数えて制限する単位でもあります。",
+      "description": "ホストのカーネルを分け合いながら、自分のファイル・プロセス・ネットワークの見え方を隔てて動く、ふつうのプロセスです。メモリや CPU の使用量を数えて制限する単位でもあります。Spring の IoC コンテナ (Bean の語) とは別のものです。",
       "sources": [
         {
           "label": "Docker What is a container?",
@@ -2722,6 +2722,10 @@
         {
           "label": "Kubernetes Controllers",
           "url": "https://kubernetes.io/docs/concepts/architecture/controller/"
+        },
+        {
+          "label": "Kubernetes Blog Borg: The Predecessor to Kubernetes",
+          "url": "https://kubernetes.io/blog/2015/04/borg-predecessor-to-kubernetes/"
         }
       ],
       "lessons": [
@@ -2755,7 +2759,7 @@
         "git commit",
         "commit object"
       ],
-      "description": "Git で、その時のファイル全体の写し (スナップショット) を履歴に残すことと、残したものです。コミットのオブジェクトは、写しの木と、作者・メッセージ・親のコミットを指します。",
+      "description": "Git で、ステージに載せたファイル全体の写し (スナップショット) を履歴に残すことと、残したものです。コミットのオブジェクトは写しの木と親のコミットを指し、作者とメッセージを持ちます。トランザクションのコミット (トランザクションの語) とは別の意味です。",
       "sources": [
         {
           "label": "Pro Git 3.1 Branches in a Nutshell",

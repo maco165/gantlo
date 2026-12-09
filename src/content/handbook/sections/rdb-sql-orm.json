@@ -3,7 +3,7 @@
     {
       "heading": "データを表と関係で持つ",
       "text": [
-        "アプリの多くは、データをリレーショナルデータベース (RDB) に置きます。RDB は、データを行と列の表として持ち、表どうしを列の値で結び付けます。この項目では、表と SQL の基本から始めます。続けて、オブジェクトと表を対応づける ORM と、その性能の落とし穴を見ます。",
+        "アプリは、データをリレーショナルデータベース (RDB) に置くことがあります。RDB は、データを行と列の表として持ち、表どうしを列の値で結び付けます。この項目では、表と SQL の基本から始めます。続けて、オブジェクトと表を対応づける ORM と、その性能の落とし穴を見ます。",
         "考え方の元は、E. F. Codd の 1970 年の論文です。論文は、大きなデータを使う人を、データが機械の中でどう並んでいるかを知る必要から守るべきだ、と書き出します。中の表し方が変わっても、端末の利用者やアプリが影響を受けないようにするためです。",
         "当時のデータの仕組みの多くは、木の形のファイルや、それを少し広げた網の形のモデルでした。論文はその足りない点を論じ、n 個の項目の関係 (relation) にもとづくモデルを示しました。表の 1 行が 1 つの関係の組に当たり、利用者は表と列の名前だけでデータを扱えます。"
       ],
@@ -65,7 +65,7 @@
       ],
       "sources": [
         {
-          "label": "Hibernate ORM User Guide 12.1 Fetching basics",
+          "label": "Hibernate ORM User Guide 12.1. The basics",
           "url": "https://docs.jboss.org/hibernate/orm/current/userguide/html_single/Hibernate_User_Guide.html#fetching-basics"
         },
         {
@@ -77,7 +77,7 @@
     {
       "heading": "N+1 問題: 1 件ごとに取りに行く",
       "text": [
-        "関連するデータを別の SELECT で取る取り方は、lazy と組み合わせるとよく問題になります。まず一覧を 1 回の SELECT で取ります。その後、1 件ずつ関連するデータを読むたびに、また SELECT が 1 回送られます。一覧が N 件なら、問い合わせは合わせて N+1 回になります。",
+        "関連するデータを別の SELECT で取る取り方は、eager でも問題になりますが、特に lazy で起きやすくなります。まず一覧を 1 回の SELECT で取ります。その後、1 件ずつ関連するデータを読むたびに、また SELECT が 1 回送られます。一覧が N 件なら、問い合わせは合わせて N+1 回になります。",
         "下の例は、Hibernate そのものではなく、Python で書いた小さな対応づけです。Author のオブジェクトは、books を初めて読んだときに本の表へ取りに行きます (lazy)。著者 100 人の本を数えると、送った SQL は 101 文になりました。同じことを JOIN で 1 回の問い合わせにすると、1 文で済みます。",
         "この形では、一覧の件数が増えるほど、問い合わせの回数も同じだけ増えます。手元のメモリの上では目立ちませんが、取り出し方は性能を大きく左右します。送った SQL の数を数えると、この問題を見つけられます。"
       ],
@@ -89,7 +89,7 @@
       "note": "前提は python3 です。Python 3.14.4 (SQLite 3.46.1) で試しました。set_trace_callback は、SQLite が実際に走らせた文ごとに、渡した関数を呼びます。数え始めは表を作って行を入れた後なので、数えたのは SELECT だけです。2 行目からの 2 つは、送った文の 1 つ目と 2 つ目で、? の場所には値を入れた形で出ます。statements= は、lazy の側が一覧の 1 文と著者ごとの 100 文、join の側が 1 文です。",
       "sources": [
         {
-          "label": "Hibernate ORM User Guide 12.1 Fetching basics",
+          "label": "Hibernate ORM User Guide 12.1. The basics",
           "url": "https://docs.jboss.org/hibernate/orm/current/userguide/html_single/Hibernate_User_Guide.html#fetching-basics"
         },
         {
