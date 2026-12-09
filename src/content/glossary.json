@@ -2115,6 +2115,10 @@
         {
           "label": "Spring Framework Dependency Injection",
           "url": "https://docs.spring.io/spring-framework/reference/core/beans/dependencies/factory-collaborators.html"
+        },
+        {
+          "label": "Spring Framework Introduction to the Spring IoC Container and Beans",
+          "url": "https://docs.spring.io/spring-framework/reference/core/beans/introduction.html"
         }
       ],
       "lessons": [
@@ -2269,10 +2273,10 @@
       ]
     },
     {
-      "id": "proxy",
-      "term": "プロキシ",
+      "id": "aop-proxy",
+      "term": "AOP プロキシ",
       "aliases": [
-        "AOP プロキシ",
+        "AOP のプロキシ",
         "AOP proxy"
       ],
       "description": "本物のオブジェクトの代わりに呼ばれ、呼び出しの前後に処理を挟んでから本物へ渡すオブジェクトです。Spring AOP は、JDK の動的プロキシか CGLIB の子クラスでこれを作ります。",
@@ -2288,8 +2292,7 @@
       ],
       "lessons": [
         "spring-l2",
-        "spring-l4",
-        "tech-history-l4"
+        "spring-l3"
       ]
     },
     {

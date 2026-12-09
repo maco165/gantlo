@@ -607,7 +607,7 @@
         "415-unsupported-media-type",
         "accept",
         "dependency-injection",
-        "proxy",
+        "aop-proxy",
         "transaction",
         "status-code",
         "201-created",
@@ -627,8 +627,9 @@
       "terms": [
         "transaction",
         "rollback",
+        "method",
+        "aop-proxy",
         "aop",
-        "proxy",
         "auto-configuration",
         "self-invocation",
         "bean"

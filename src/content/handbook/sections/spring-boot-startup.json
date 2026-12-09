@@ -9,10 +9,10 @@
       ],
       "code": {
         "language": "bash",
-        "text": "mkdir demo && cd demo\ncurl -s https://start.spring.io/starter.zip -d type=maven-project -d bootVersion=4.2.0 -d javaVersion=21 -d dependencies=web -o demo.zip\nunzip -q demo.zip\ndocker run --rm -v \"$PWD\":/app -w /app eclipse-temurin:21-jdk ./mvnw -q -DskipTests package\ndocker run --rm -p 8080:8080 -v \"$PWD\":/app -w /app eclipse-temurin:21-jdk java -jar target/demo-0.0.1-SNAPSHOT.jar"
+        "text": "mkdir demo && cd demo\ncurl -s https://start.spring.io/starter.zip -d type=maven-project -d bootVersion=4.2.0 -d javaVersion=21 -d dependencies=web -o demo.zip\nunzip -q demo.zip\ndocker run --rm -v \"$PWD\":/app -v \"$HOME/.m2\":/root/.m2 -w /app eclipse-temurin:21-jdk ./mvnw -q -DskipTests package\ndocker run --rm -p 8080:8080 -v \"$PWD\":/app -w /app eclipse-temurin:21-jdk java -jar target/demo-0.0.1-SNAPSHOT.jar"
       },
-      "output": "2026-12-09T02:06:01.763Z  INFO 1 --- [demo] [           main] com.example.demo.DemoApplication         : Starting DemoApplication v0.0.1-SNAPSHOT using Java 21.0.13.1 with PID 1 (/app/target/demo-0.0.1-SNAPSHOT.jar started by root in /app)\n2026-12-09T02:06:01.801Z  INFO 1 --- [demo] [           main] com.example.demo.DemoApplication         : No active profile set, falling back to 1 default profile: \"default\"\n2026-12-09T02:06:06.542Z  INFO 1 --- [demo] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 8080 (http)\n2026-12-09T02:06:06.593Z  INFO 1 --- [demo] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]\n2026-12-09T02:06:06.593Z  INFO 1 --- [demo] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.27]\n2026-12-09T02:06:06.683Z  INFO 1 --- [demo] [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 4228 ms\n2026-12-09T02:06:08.162Z  INFO 1 --- [demo] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8080 (http) with context path '/'\n2026-12-09T02:06:08.310Z  INFO 1 --- [demo] [           main] com.example.demo.DemoApplication         : Started DemoApplication in 8.868 seconds (process running for 11.257)",
-      "note": "前提は docker・curl・unzip です。Spring Boot 4.2.0 と、イメージ eclipse-temurin:21-jdk (Java 21) で試しました。初めて組み立てるときは部品を取り寄せるので、数分かかります。最初の飾り文字 (バナー) は省きました。行の先頭の日時、PID、かかったミリ秒と秒は、試すたびに変わります。[demo] はアプリの名前 (spring.application.name) です。止めるときは Ctrl+C を押します。Linux では、docker の中で作った target/ が root の持ち物になり、消すときに sudo が要ることがあります。",
+      "output": "… com.example.demo.DemoApplication : Starting DemoApplication v0.0.1-SNAPSHOT using Java 21.0.13.1 with PID 1 (/app/target/demo-0.0.1-SNAPSHOT.jar started by root in /app)\n… com.example.demo.DemoApplication : No active profile set, falling back to 1 default profile: \"default\"\n… o.s.boot.tomcat.TomcatWebServer : Tomcat initialized with port 8080 (http)\n… o.apache.catalina.core.StandardService : Starting service [Tomcat]\n… o.apache.catalina.core.StandardEngine : Starting Servlet engine: [Apache Tomcat/11.0.27]\n… b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 4013 ms\n… o.s.boot.tomcat.TomcatWebServer : Tomcat started on port 8080 (http) with context path '/'\n… com.example.demo.DemoApplication : Started DemoApplication in 9.251 seconds (process running for 11.94)",
+      "note": "前提は docker・curl・unzip です。Spring Boot 4.2.0 と、イメージ eclipse-temurin:21-jdk (Java 21) で試しました。-v \"$HOME/.m2\":/root/.m2 は、Maven が取り寄せた部品を手元の ~/.m2 に残す指定です。初めての組み立ては部品を取り寄せるので時間がかかり、2 回目からは速くなります (この機械では 45 秒と 23 秒)。docker の中の root が書くので、~/.m2 の中身と target/ は root の持ち物になり、消すときに sudo が要ることがあります。最初の飾り文字 (バナー) は省きました。行の頭の日時・水準・PID (コンテナの中では 1)・アプリの名前 ([demo])・スレッドの名前は「…」に縮め、ロガーの名前の後ろの空白を詰めました。日時と、かかった秒は試すたびに変わります。止めるときは Ctrl+C を押します。",
       "sources": [
         {
           "label": "Spring Boot SpringApplication",
@@ -39,8 +39,8 @@
         "language": "bash",
         "text": "docker run --rm -p 9000:9000 -v \"$PWD\":/app -w /app eclipse-temurin:21-jdk java -jar target/demo-0.0.1-SNAPSHOT.jar --server.port=9000"
       },
-      "output": "2026-12-09T02:06:46.588Z  INFO 1 --- [demo] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 9000 (http)\n2026-12-09T02:06:49.227Z  INFO 1 --- [demo] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 9000 (http) with context path '/'",
-      "note": "前の節の demo のフォルダで試します。Tomcat の番号が出る 2 行だけを抜きました。-p 9000:9000 は、コンテナの 9000 番を手元の 9000 番につなぐ docker の指定です。日時は試すたびに変わります。",
+      "output": "… o.s.boot.tomcat.TomcatWebServer : Tomcat initialized with port 9000 (http)\n… o.s.boot.tomcat.TomcatWebServer : Tomcat started on port 9000 (http) with context path '/'",
+      "note": "前の節の demo のフォルダで試します。Tomcat の番号が出る 2 行だけを抜きました。行の頭の日時・水準・PID (コンテナの中では 1)・アプリの名前 ([demo])・スレッドの名前は「…」に縮め、ロガーの名前の後ろの空白を詰めました。-p 9000:9000 は、コンテナの 9000 番を手元の 9000 番につなぐ docker の指定です。",
       "sources": [
         {
           "label": "Spring Boot Externalized Configuration",
@@ -91,7 +91,7 @@
       "text": [
         "自動設定は、足した jar を手がかりに、アプリの設定を Spring Boot が自動で組み立てる仕組みです。たとえばクラスパスに HSQLDB があり、データベースの接続の Bean を自分で書いていなければ、メモリの上のデータベースを用意します。使う側が @EnableAutoConfiguration か @SpringBootApplication のどちらか 1 つを付けて、選んで有効にします。",
         "自動設定のクラスは、条件の注釈で効く場面を絞っています。よく使うのは @ConditionalOnClass と @ConditionalOnMissingBean です。前者は決まったクラスがクラスパスにあるときだけ、後者は同じ型の Bean がまだ無いときだけ効きます。@ConditionalOnMissingBean を使う自動設定は、利用者の Bean の定義を登録し終えた後に読み込まれます。そのため、自分で DataSource の Bean を書けば、組み込みのデータベースの自動設定は身を引きます。要らない自動設定は、exclude の属性か spring.autoconfigure.exclude で外せます。",
-        "どの自動設定がなぜ効いたかは、--debug を付けて起動すると分かります。条件の評価の報告 (CONDITIONS EVALUATION REPORT) がコンソールに出て、効いたもの (Positive matches) と効かなかったもの (Negative matches) が、理由と一緒に並びます。下の例では、DispatcherServlet のクラスがクラスパスにあるので、その自動設定が効いています。Gson のクラスは無いので、Gson で変換する設定は効いていません。"
+        "どの自動設定がなぜ効いたかは、--debug を付けて起動すると分かります。コンソールに、条件の評価の報告 (CONDITIONS EVALUATION REPORT) が出ます。報告には、効いたもの (Positive matches) と効かなかったもの (Negative matches) が、理由と一緒に並びます。下の例では、DispatcherServlet のクラスがクラスパスにあるので、その自動設定が効いています。Gson のクラスは無いので、Gson で変換する設定は効いていません。"
       ],
       "code": {
         "language": "bash",
@@ -153,13 +153,13 @@
       "text": [
         "Spring MVC が入ったアプリでは、SpringApplication は Web のための文脈 (ServletWebServerApplicationContext の一種) を作ります。この文脈は、ServletWebServerFactory の Bean を 1 つ探して、自分でサーバーを立ち上げます。その Bean はふつう、自動設定が用意した TomcatServletWebServerFactory です。こうして Tomcat がアプリの中に組み込まれて動きます。",
         "組み込みのサーバーは、既定で 8080 番のポートで HTTP の要求を待ちます。番号は server.port で変えられ、環境変数なら SERVER_PORT とも書けます。0 にすると、空いている番号を選びます。起動のログの Tomcat initialized の行は Tomcat を用意した印で、待ち受けを始めたと読めるのは Tomcat started の行です。",
-        "Web サーバーが整ったことを知らせる WebServerInitializedEvent は、文脈の準備が終わった印の ApplicationStartedEvent より前に出ます。要求を受ける用意ができた印は、さらに後の ApplicationReadyEvent の直後に出ます。下のコマンドは、1 つ目の節で起動したアプリに、別の端末から要求を送ります。担当の Controller がまだ無いので、Spring Boot の既定の誤りの応答が、404 Not Found の状態と JSON の本文で返ります。この実行では、最初の要求のときに DispatcherServlet を初期化するログの行も出ました。"
+        "Web サーバーが整ったことを知らせる WebServerInitializedEvent は、文脈の初期化 (refresh) が終わった後に出る ApplicationStartedEvent より前に出ます。要求を受ける用意ができた印は、さらに後の ApplicationReadyEvent の直後に出ます。下のコマンドは、1 つ目の節で起動したアプリに、別の端末から要求を送ります。担当の Controller がまだ無いので、Spring Boot の既定の誤りの応答が、404 Not Found の状態と JSON の本文で返ります。この実行では、最初の要求のときに DispatcherServlet を初期化するログの行も出ました。"
       ],
       "code": {
         "language": "bash",
         "text": "curl -i http://localhost:8080/"
       },
-      "output": "HTTP/1.1 404\nContent-Type: application/json\nTransfer-Encoding: chunked\nDate: Wed, 09 Dec 2026 02:06:18 GMT\n\n{\"timestamp\":\"2026-12-09T02:06:18.483Z\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/\"}",
+      "output": "HTTP/1.1 404\nContent-Type: application/json\nTransfer-Encoding: chunked\nDate: Wed, 09 Dec 2026 03:26:05 GMT\n\n{\"timestamp\":\"2026-12-09T03:26:05.223Z\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/\"}",
       "note": "1 つ目の節のアプリを動かしたまま試します。この実行では、状態行の 404 の後ろに理由の句 (Not Found) が付きませんでした。Date と timestamp は試す日時で変わります。ブラウザで開くと、同じ中身が HTML の画面 (whitelabel) で返ります。1 つ目の節のアプリを止めていたら、その節の最後の行で起動し直します。試し終えたら、1 つ目の節の端末で Ctrl+C を押して止めます。",
       "sources": [
         {

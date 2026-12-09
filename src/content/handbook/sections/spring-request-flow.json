@@ -33,8 +33,8 @@
         "language": "bash",
         "text": "mkdir demo-web && cd demo-web\ncurl -s https://start.spring.io/starter.zip -d type=maven-project -d bootVersion=4.2.0 -d javaVersion=21 -d dependencies=web -o demo.zip\nunzip -q demo.zip\ncat > src/main/java/com/example/demo/PersonController.java <<'EOF'\npackage com.example.demo;\n\nimport java.net.URI;\nimport org.springframework.http.ResponseEntity;\nimport org.springframework.stereotype.Service;\nimport org.springframework.web.bind.annotation.*;\n\nrecord Person(String name) {}\n\n@Service\nclass PersonService {\n  Person register(Person person) {\n    return person; // 本当はここで保存する\n  }\n}\n\n@RestController\n@RequestMapping(\"/persons\")\npublic class PersonController {\n  private final PersonService service;\n\n  PersonController(PersonService service) {\n    this.service = service;\n  }\n\n  @GetMapping(\"/{id}\")\n  public Person get(@PathVariable long id) {\n    return new Person(\"Ann\");\n  }\n\n  @PostMapping\n  public ResponseEntity<Person> create(@RequestBody Person person) {\n    Person saved = service.register(person);\n    return ResponseEntity.created(URI.create(\"/persons/1\")).body(saved);\n  }\n}\nEOF\ndocker run --rm -v \"$PWD\":/app -w /app eclipse-temurin:21-jdk ./mvnw -q -DskipTests package\ndocker run -d --rm --name demo-web -p 8080:8080 -v \"$PWD\":/app -w /app eclipse-temurin:21-jdk java -jar target/demo-0.0.1-SNAPSHOT.jar --logging.level.web=debug\nsleep 20\ncurl -s http://localhost:8080/persons/1; echo\ndocker logs demo-web 2>&1 | grep -E \"Initializing Servlet|GET \\\"/persons|Mapped to\""
       },
-      "output": "{\"name\":\"Ann\"}\n2026-12-09T02:08:48.143Z  INFO 1 --- [demo] [nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'\n2026-12-09T02:08:48.177Z DEBUG 1 --- [demo] [nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : GET \"/persons/1\", parameters={}\n2026-12-09T02:08:48.217Z DEBUG 1 --- [demo] [nio-8080-exec-1] s.w.s.m.m.a.RequestMappingHandlerMapping : Mapped to com.example.demo.PersonController#get(long)",
-      "note": "前提は docker・curl・unzip です。Spring Boot 4.2.0 と Java 21 (eclipse-temurin:21-jdk) で試しました。docker run -d が出すコンテナの ID の行と、組み立ての時間は省きました。sleep 20 は起動を待つためで、遅い機械では長くします。日時とスレッドの名前 (nio-8080-exec-1 など) は試すたびに変わります。アプリは次の節からも使うので、動かしたままにします。Linux では、docker の中で作った target/ が root の持ち物になります。",
+      "output": "{\"name\":\"Ann\"}\n… o.s.web.servlet.DispatcherServlet : Initializing Servlet 'dispatcherServlet'\n… o.s.web.servlet.DispatcherServlet : GET \"/persons/1\", parameters={}\n… s.w.s.m.m.a.RequestMappingHandlerMapping : Mapped to com.example.demo.PersonController#get(long)",
+      "note": "前提は docker・curl・unzip です。Spring Boot 4.2.0 と Java 21 (eclipse-temurin:21-jdk) で試しました。docker run -d が出すコンテナの ID の行は省きました。行の頭の日時・水準・PID (コンテナの中では 1)・アプリの名前 ([demo])・スレッドの名前は「…」に縮め、ロガーの名前の後ろの空白を詰めました。-v \"$HOME/.m2\":/root/.m2 は、取り寄せた部品を手元に残して 2 回目からの組み立てを速くする指定です。sleep 20 は起動を待つためで、遅い機械では長くします。アプリは次の節からも使うので、動かしたままにします。Linux では、docker の中の root が書いた ~/.m2 の中身と target/ が root の持ち物になります。",
       "sources": [
         {
           "label": "Spring Framework DispatcherServlet",
@@ -59,13 +59,13 @@
       "text": [
         "どのハンドラーに渡すかを決めるのは HandlerMapping です。HandlerMapping は、要求を、前後の処理を挟む interceptor の一覧と一緒に、ハンドラーに対応づけます。主な実装は 2 つです。@RequestMapping を付けたメソッドを扱う RequestMappingHandlerMapping と、URI のパターンとハンドラーの組を明示して登録する SimpleUrlHandlerMapping です。前の節のログの Mapped to の行は、RequestMappingHandlerMapping が見つけた担当を表しています。",
         "@RequestMapping は、URL・HTTP のメソッド・要求のパラメーター・ヘッダー・メディアタイプで要求を絞れます。クラスに付けると共通の道を、メソッドに付けるとその先を表します。例の PersonController では、クラスの /persons とメソッドの /{id} が合わさって、/persons/{id} になります。{id} の部分は、@PathVariable で引数に受け取れます。",
-        "@RequestMapping は、HTTP のメソッドを決めないと、すべてのメソッドに合います。多くの Controller のメソッドは決まった HTTP のメソッドに結び付けるべきなので、@GetMapping・@PostMapping・@PutMapping・@DeleteMapping・@PatchMapping という略記の注釈があります。道は合うのに HTTP のメソッドが合わないと、この実行では 405 が返り、Allow ヘッダーに受け付けるメソッド (GET) が出ました。"
+        "@RequestMapping は、HTTP のメソッドを決めないと、すべてのメソッドに合います。多くの Controller のメソッドは、決まった HTTP のメソッドに結び付けるべきです。そのための略記の注釈が 5 つあります。@GetMapping・@PostMapping・@PutMapping・@DeleteMapping・@PatchMapping です。道は合うのに HTTP のメソッドが合わないと、この実行では 405 が返りました。Allow ヘッダーには GET が出ました。"
       ],
       "code": {
         "language": "bash",
         "text": "curl -s -i -X DELETE http://localhost:8080/persons/1"
       },
-      "output": "HTTP/1.1 405\nAllow: GET\nContent-Type: application/json\nTransfer-Encoding: chunked\nDate: Wed, 09 Dec 2026 02:08:54 GMT\n\n{\"timestamp\":\"2026-12-09T02:08:54.192Z\",\"status\":405,\"error\":\"Method Not Allowed\",\"path\":\"/persons/1\"}",
+      "output": "HTTP/1.1 405\nAllow: GET\nContent-Type: application/json\nTransfer-Encoding: chunked\nDate: Wed, 09 Dec 2026 03:28:04 GMT\n\n{\"timestamp\":\"2026-12-09T03:28:04.130Z\",\"status\":405,\"error\":\"Method Not Allowed\",\"path\":\"/persons/1\"}",
       "note": "前の節のアプリを動かしたまま試します。この実行では、状態行の 405 の後ろに理由の句 (Method Not Allowed) が付きませんでした。Date と timestamp は試す日時で変わります。",
       "sources": [
         {
@@ -86,14 +86,14 @@
       "heading": "業務処理: 本文を引数に変え、Service を呼ぶ",
       "text": [
         "担当が決まると、DispatcherServlet は HandlerAdapter を通して、そのハンドラーを呼びます。HandlerAdapter は、注釈を読み解くといった呼び出し方の細かい違いを、DispatcherServlet から隠す部品です。呼ぶ前に、引数の値を要求から作ります。",
-        "@RequestBody を付けた引数には、要求の本文を読んで変換したオブジェクトが入ります。変換するのは HttpMessageConverter です。Spring MVC は、要求と応答の本文の変換にこのインターフェースを使い、Spring Boot は既定の組み合わせを用意します。JSON は Jackson を使う変換器が受け持ち、既定で application/json を扱います。Spring Boot 4.2.0 では、この変換器が使う Jackson のパッケージ名は tools.jackson です。",
-        "そのため、本文を JSON で送るときは Content-Type: application/json を付けます。下のコマンドのように -d だけで送ると、curl は Content-Type を application/x-www-form-urlencoded にします。この実行では 415 Unsupported Media Type が返り、Accept ヘッダーに受け付ける形が出ました。例の Controller は、変換した Person を PersonService に渡します。PersonService はコンストラクタで受け取っていて、これも DI です。Service に @Transactional を付けると、Controller が受け取るのは Service を包んだプロキシになり、呼び出しの周りでトランザクションが動きます。"
+        "@RequestBody を付けた引数には、要求の本文を読んで変換したオブジェクトが入ります。変換するのは HttpMessageConverter です。Spring MVC は、要求と応答の本文の変換にこのインターフェースを使い、Spring Boot は既定の組み合わせを用意します。JSON は Jackson を使う変換器が受け持ち、既定で application/json を扱います。Spring Boot 4 の既定は Jackson 3 で、この変換器が使う Jackson のパッケージ名は tools.jackson です。",
+        "そのため、本文を JSON で送るときは Content-Type: application/json を付けます。下のコマンドのように -d だけで送ると、curl は Content-Type を application/x-www-form-urlencoded にします。この実行では 415 Unsupported Media Type が返り、Accept ヘッダーに受け付ける形が出ました。例の Controller は、変換した Person を PersonService に渡します。PersonService はコンストラクタで受け取っていて、これも DI です。Service に @Transactional を付けると、Controller が受け取るのは Service を包んだ AOP プロキシになり、呼び出しの周りでトランザクションが動きます。"
       ],
       "code": {
         "language": "bash",
         "text": "curl -s -i -d '{\"name\":\"Ann\"}' http://localhost:8080/persons"
       },
-      "output": "HTTP/1.1 415\nAccept: application/json, application/*+json\nContent-Type: application/json\nTransfer-Encoding: chunked\nDate: Wed, 09 Dec 2026 02:08:54 GMT\n\n{\"timestamp\":\"2026-12-09T02:08:54.322Z\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/persons\"}",
+      "output": "HTTP/1.1 415\nAccept: application/json, application/*+json\nContent-Type: application/json\nTransfer-Encoding: chunked\nDate: Wed, 09 Dec 2026 03:28:04 GMT\n\n{\"timestamp\":\"2026-12-09T03:28:04.344Z\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/persons\"}",
       "note": "前の節のアプリを動かしたまま試します。アプリのログには、Content-Type を受け付けないことを示す HttpMediaTypeNotSupportedException の行が出ます。この実行では、状態行の 415 の後ろに理由の句が付きませんでした。Date と timestamp は試す日時で変わります。",
       "sources": [
         {
@@ -113,6 +113,14 @@
           "url": "https://docs.spring.io/spring-boot/reference/web/servlet.html#web.servlet.spring-mvc.message-converters"
         },
         {
+          "label": "Spring Boot JSON",
+          "url": "https://docs.spring.io/spring-boot/reference/features/json.html"
+        },
+        {
+          "label": "curl man page -d",
+          "url": "https://curl.se/docs/manpage.html#-d"
+        },
+        {
           "label": "Spring Framework Understanding the Declarative Transaction Implementation",
           "url": "https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/tx-decl-explained.html"
         }
@@ -129,7 +137,7 @@
         "language": "bash",
         "text": "curl -s -i --json '{\"name\":\"Ann\"}' http://localhost:8080/persons"
       },
-      "output": "HTTP/1.1 201\nLocation: /persons/1\nContent-Type: application/json\nTransfer-Encoding: chunked\nDate: Wed, 09 Dec 2026 02:08:54 GMT\n\n{\"name\":\"Ann\"}",
+      "output": "HTTP/1.1 201\nLocation: /persons/1\nContent-Type: application/json\nTransfer-Encoding: chunked\nDate: Wed, 09 Dec 2026 03:28:04 GMT\n\n{\"name\":\"Ann\"}",
       "note": "前の節のアプリを動かしたまま試します。この実行では、状態行の 201 の後ろに理由の句が付きませんでした。Location の /persons/1 は、コードに書いた値がそのまま出ています。Date は試す日時で変わります。",
       "sources": [
         {
@@ -161,8 +169,8 @@
         "language": "bash",
         "text": "docker logs demo-web 2>&1 | grep -E 'POST \"/persons\"|Mapped to|Read \"|Writing|Completed' | tail -5\ndocker stop demo-web"
       },
-      "output": "2026-12-09T02:08:54.352Z DEBUG 1 --- [demo] [nio-8080-exec-6] o.s.web.servlet.DispatcherServlet        : POST \"/persons\", parameters={}\n2026-12-09T02:08:54.354Z DEBUG 1 --- [demo] [nio-8080-exec-6] s.w.s.m.m.a.RequestMappingHandlerMapping : Mapped to com.example.demo.PersonController#create(Person)\n2026-12-09T02:08:54.458Z DEBUG 1 --- [demo] [nio-8080-exec-6] m.m.a.RequestResponseBodyMethodProcessor : Read \"application/json;charset=UTF-8\" to [Person[name=Ann]]\n2026-12-09T02:08:54.470Z DEBUG 1 --- [demo] [nio-8080-exec-6] o.s.w.s.m.m.a.HttpEntityMethodProcessor  : Writing [Person[name=Ann]]\n2026-12-09T02:08:54.472Z DEBUG 1 --- [demo] [nio-8080-exec-6] o.s.web.servlet.DispatcherServlet        : Completed 201 CREATED\ndemo-web",
-      "note": "日時とスレッドの名前 (nio-8080-exec-6 など) は試すたびに変わります。ロガーの名前 (s.w.s.m.m.a.RequestMappingHandlerMapping など) は、長いパッケージ名を縮めたものです。最後の demo-web の行は docker stop の出力です。",
+      "output": "… o.s.web.servlet.DispatcherServlet : POST \"/persons\", parameters={}\n… s.w.s.m.m.a.RequestMappingHandlerMapping : Mapped to com.example.demo.PersonController#create(Person)\n… m.m.a.RequestResponseBodyMethodProcessor : Read \"application/json;charset=UTF-8\" to [Person[name=Ann]]\n… o.s.w.s.m.m.a.HttpEntityMethodProcessor : Writing [Person[name=Ann]]\n… o.s.web.servlet.DispatcherServlet : Completed 201 CREATED\ndemo-web",
+      "note": "行の頭の日時・水準・PID (コンテナの中では 1)・アプリの名前 ([demo])・スレッドの名前は「…」に縮め、ロガーの名前の後ろの空白を詰めました。ロガーの名前 (s.w.s.m.m.a.RequestMappingHandlerMapping など) は、長いパッケージ名を縮めたものです。最後の demo-web の行は docker stop の出力です。",
       "sources": [
         {
           "label": "Spring Boot Log Levels",

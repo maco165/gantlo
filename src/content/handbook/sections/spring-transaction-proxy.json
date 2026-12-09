@@ -5,7 +5,7 @@
       "text": [
         "トランザクションは、いくつかのデータの操作を 1 つにまとめた単位です。Gray の論文は、トランザクションを、全部か無しかで起き (原子性)、効果が障害を越えて残り (永続性)、正しい変換である (一貫性) 状態の変換だと定めています。結末はコミットかアボートのどちらか 1 つです。コミットした効果は残り、アボートしたものの効果は 1 つも残りません。Spring では、アボートして取り消すことをロールバックと呼びます。",
         "Spring は、トランザクションの扱いを TransactionManager という戦略にまとめています。ふつうの (リアクティブでない) コードでは PlatformTransactionManager を使い、始める・コミットする・ロールバックするの 3 つの操作を持ちます。JDBC・JPA・JTA など下の仕組みが違っても、設定を変えるだけで同じ形で扱えます。",
-        "Spring の利用者の多くは、宣言的なトランザクション管理を選びます。アプリのコードへの影響がいちばん小さいからです。@Transactional を付けた処理の呼び出しが 1 つのトランザクションになり、コミットやロールバックのコードを自分で書かずに済みます。EJB の CMT と同じく、個々の処理の単位まで指定できます。"
+        "Spring の利用者の多くは、宣言的なトランザクション管理を選びます。アプリのコードへの影響がいちばん小さいからです。@Transactional を付けたメソッドの呼び出しが 1 つのトランザクションになり、コミットやロールバックのコードを自分で書かずに済みます。EJB の CMT と同じく、個々のメソッドの単位まで指定できます。"
       ],
       "sources": [
         {
@@ -25,16 +25,15 @@
     {
       "heading": "@Transactional はプロキシで効く",
       "text": [
-        "@Transactional は、それだけでは何もしない目印 (メタデータ) です。実際にトランザクションを動かすのは、Spring が実行時に作る AOP のプロキシです。プロキシは TransactionInterceptor と TransactionManager を使い、呼び出しの前にトランザクションを始め、終わったらコミットかロールバックをします。",
-        "AOP (アスペクト指向プログラミング) は、トランザクションの管理のように多くのクラスにまたがる関心事を、1 か所にまとめて書く考え方です。Spring AOP で処理を挟める点 (join point) は、いつも各メソッドの実行です。そこで行う処理を advice と呼び、Spring は advice を、呼び出しを囲む interceptor の鎖として持ちます。",
-        "プロキシの作り方は 2 つです。対象がインターフェースを 1 つ以上実装していれば JDK の動的プロキシを使い、そうでなければ CGLIB で対象のクラスの子クラスを実行時に作ります。ただし Spring Boot の自動設定は、既定で CGLIB のプロキシを使うように Spring AOP を設定します。下の実行でも、注入された OrderService の正体は、OrderService$$SpringCGLIB$$0 という子クラスでした。子クラスで上書きして処理を挟むので、final のクラスは包めず、final や private の処理には advice を挟めません。"
+        "@Transactional は、それだけでは何もしない目印 (メタデータ) です。実際にトランザクションを動かすのは、Spring が実行時に作る AOP プロキシです。プロキシは TransactionInterceptor と TransactionManager を使い、呼び出しの前にトランザクションを始め、終わったらコミットかロールバックをします。",
+        "AOP (アスペクト指向プログラミング) は、トランザクションの管理のように多くのクラスにまたがる関心事を、1 か所にまとめて書く考え方です。Spring AOP で処理を挟める点 (join point) は、いつもメソッドの実行です。そこで行う処理を advice と呼び、Spring は advice を、呼び出しを囲む interceptor の鎖として持ちます。",
+        "プロキシの作り方は 2 つです。対象がインターフェースを 1 つ以上実装していれば JDK の動的プロキシを使い、そうでなければ CGLIB で対象のクラスの子クラスを実行時に作ります。ただし Spring Boot の自動設定は、既定で CGLIB のプロキシを使うように Spring AOP を設定します。次の節で走らせると、注入された OrderService の正体が OrderService$$SpringCGLIB$$0 という子クラスだと分かります。子クラスで上書きして処理を挟むので、final のクラスは包めず、final や private のメソッドには advice を挟めません。"
       ],
       "code": {
         "language": "bash",
-        "text": "mkdir demo-tx && cd demo-tx\ncurl -s https://start.spring.io/starter.zip -d type=maven-project -d bootVersion=4.2.0 -d javaVersion=21 -d dependencies=jdbc,h2 -o demo.zip\nunzip -q demo.zip\necho 'CREATE TABLE orders (id INT AUTO_INCREMENT PRIMARY KEY, item VARCHAR(50));' > src/main/resources/schema.sql\necho 'logging.level.org.springframework.jdbc.support.JdbcTransactionManager=debug' >> src/main/resources/application.properties\ncat > src/main/java/com/example/demo/OrderService.java <<'EOF'\npackage com.example.demo;\n\nimport org.springframework.boot.CommandLineRunner;\nimport org.springframework.jdbc.core.simple.JdbcClient;\nimport org.springframework.stereotype.Component;\nimport org.springframework.stereotype.Service;\nimport org.springframework.transaction.annotation.Transactional;\nimport org.springframework.transaction.support.TransactionSynchronizationManager;\n\n@Service\npublic class OrderService {\n  private final JdbcClient jdbc;\n\n  OrderService(JdbcClient jdbc) {\n    this.jdbc = jdbc;\n  }\n\n  @Transactional\n  public void place(String item) {\n    boolean tx = TransactionSynchronizationManager.isActualTransactionActive();\n    System.out.println(\"place(\" + item + \") tx=\" + tx);\n    jdbc.sql(\"INSERT INTO orders (item) VALUES (?)\").param(item).update();\n  }\n\n  public void placeAll(String... items) {\n    for (String item : items) {\n      place(item); // this.place(item) と同じ。プロキシを通らない\n    }\n  }\n\n  @Transactional\n  public void placeThenFail(String item, Exception e) throws Exception {\n    jdbc.sql(\"INSERT INTO orders (item) VALUES (?)\").param(item).update();\n    throw e;\n  }\n\n  public long count() {\n    return jdbc.sql(\"SELECT COUNT(*) FROM orders\").query(Long.class).single();\n  }\n}\n\n@Component\nclass Runner implements CommandLineRunner {\n  private final OrderService orders;\n\n  Runner(OrderService orders) {\n    this.orders = orders;\n  }\n\n  @Override\n  public void run(String... args) {\n    System.out.println(\"class=\" + orders.getClass().getName());\n    orders.place(\"apple\");\n    orders.placeAll(\"banana\", \"cherry\");\n    try {\n      orders.placeThenFail(\"durian\", new IllegalStateException(\"unchecked\"));\n    } catch (Exception e) {\n      System.out.println(\"caught \" + e.getMessage() + \" count=\" + orders.count());\n    }\n    try {\n      orders.placeThenFail(\"elder\", new Exception(\"checked\"));\n    } catch (Exception e) {\n      System.out.println(\"caught \" + e.getMessage() + \" count=\" + orders.count());\n    }\n  }\n}\nEOF\ndocker run --rm -v \"$PWD\":/app -w /app eclipse-temurin:21-jdk ./mvnw -q -DskipTests package\ndocker run --rm -v \"$PWD\":/app -w /app eclipse-temurin:21-jdk java -jar target/demo-0.0.1-SNAPSHOT.jar > run.log\ngrep -E '^class=' run.log"
+        "text": "mkdir demo-tx && cd demo-tx\ncurl -s https://start.spring.io/starter.zip -d type=maven-project -d bootVersion=4.2.0 -d javaVersion=21 -d dependencies=jdbc,h2 -o demo.zip\nunzip -q demo.zip\necho 'CREATE TABLE orders (id INT AUTO_INCREMENT PRIMARY KEY, item VARCHAR(50));' > src/main/resources/schema.sql\necho 'logging.level.org.springframework.jdbc.support.JdbcTransactionManager=debug' >> src/main/resources/application.properties\ncat > src/main/java/com/example/demo/OrderService.java <<'EOF'\npackage com.example.demo;\n\nimport org.springframework.jdbc.core.simple.JdbcClient;\nimport org.springframework.stereotype.Service;\nimport org.springframework.transaction.annotation.Transactional;\nimport org.springframework.transaction.support.TransactionSynchronizationManager;\n\n@Service\npublic class OrderService {\n  private final JdbcClient jdbc;\n\n  OrderService(JdbcClient jdbc) { this.jdbc = jdbc; }\n\n  @Transactional\n  public void place(String item) {\n    System.out.println(\"place(\" + item + \") tx=\" + TransactionSynchronizationManager.isActualTransactionActive());\n    jdbc.sql(\"INSERT INTO orders (item) VALUES (?)\").param(item).update();\n  }\n\n  public void placeAll(String... items) {\n    for (String item : items) place(item); // this.place(item) と同じ。プロキシを通らない\n  }\n\n  @Transactional\n  public void placeThenFail(String item, Exception e) throws Exception {\n    jdbc.sql(\"INSERT INTO orders (item) VALUES (?)\").param(item).update();\n    throw e;\n  }\n\n  public long count() {\n    return jdbc.sql(\"SELECT COUNT(*) FROM orders\").query(Long.class).single();\n  }\n}\nEOF"
       },
-      "output": "class=com.example.demo.OrderService$$SpringCGLIB$$0",
-      "note": "前提は docker・curl・unzip です。Spring Boot 4.2.0 (依存は jdbc と h2) と Java 21 (eclipse-temurin:21-jdk) で試しました。schema.sql は、起動のときにメモリの上の H2 に表を作ります。JdbcClient は Spring Boot の自動設定が用意します。アプリは Runner の処理を終えると止まります。ログは run.log に残し、次の節からは grep で読みます。子クラスの名前の付け方は、版で変わることがあります。Linux では、docker の中で作った target/ が root の持ち物になります。",
+      "note": "前提は docker・curl・unzip です。Spring Boot 4.2.0 (依存は jdbc と h2) と Java 21 (eclipse-temurin:21-jdk) で試しました。schema.sql は、起動のときにメモリの上の H2 に表を作ります。JdbcClient は Spring Boot の自動設定が用意します。アプリは Runner の run を終えると止まります。この節のコマンドは雛形とファイルを作るだけで、組み立てて走らせるのは次の節です。子クラスの名前の付け方は、版で変わることがあります。Linux では、docker の中の root が書いた ~/.m2 の中身と target/ が root の持ち物になります。",
       "sources": [
         {
           "label": "Spring Framework Using @Transactional",
@@ -69,16 +68,16 @@
     {
       "heading": "落とし穴: 自己呼び出しでは効かない",
       "text": [
-        "呼び出し側が持っているのは、プロキシへの参照です。そのため外からの呼び出しはプロキシを通り、プロキシが関係する advice を動かしてから本体へ渡します。ところが本体に届いた後で、本体が this を通して自分の別の処理を呼ぶと、その呼び出しはプロキシを通りません。この自己呼び出しでは、advice が動く機会がありません。",
-        "既定のプロキシの方式では、外からプロキシを通って来た呼び出しだけが横取りされます。そのため自己呼び出しの先は、@Transactional が付いていてもトランザクションになりません。例の placeAll は注釈の無い処理で、中から place を呼んでいます。Runner から直接呼んだ place(\"apple\") は tx=true でしたが、placeAll を通した banana と cherry は tx=false でした。それでも 2 件の INSERT は表に入りました。トランザクションの外で書いたので、後でまとめて取り消すことはできません。",
+        "呼び出し側が持っているのは、プロキシへの参照です。そのため外からの呼び出しはプロキシを通り、プロキシが関係する advice を動かしてから本体へ渡します。ところが本体に届いた後で、本体が this を通して自分の別のメソッドを呼ぶと、その呼び出しはプロキシを通りません。この自己呼び出しでは、advice が動く機会がありません。",
+        "既定のプロキシの方式では、外からプロキシを通って来た呼び出しだけが横取りされます。そのため自己呼び出しの先は、@Transactional が付いていてもトランザクションになりません。例の placeAll は注釈の無いメソッドで、中から place を呼んでいます。Runner から直接呼んだ place(\"apple\") は tx=true でしたが、placeAll を通した banana と cherry は tx=false でした。それでも 2 件の INSERT は表に入りました。トランザクションの外で書いたので、後でまとめて取り消すことはできません。",
         "いちばんの直し方は、自己呼び出しが起きない形に組み替えることです。たとえば placeAll を別の Bean に移し、その Bean から OrderService (プロキシ) の place を呼びます。自分自身の参照を注入し、それを通して呼ぶ方法もあります。AopContext.currentProxy() を使う方法は、コードを Spring AOP に強く結び付けるので、公式文書も最後の手段としています。プロキシを使わない AspectJ の方式 (mode の属性) なら自己呼び出しも包めますが、仕組みが大きく変わります。"
       ],
       "code": {
         "language": "bash",
-        "text": "grep -E '^place' run.log"
+        "text": "cat > src/main/java/com/example/demo/Runner.java <<'EOF'\npackage com.example.demo;\n\nimport org.springframework.boot.CommandLineRunner;\nimport org.springframework.stereotype.Component;\n\n@Component\nclass Runner implements CommandLineRunner {\n  private final OrderService orders;\n\n  Runner(OrderService orders) { this.orders = orders; }\n\n  @Override\n  public void run(String... args) {\n    System.out.println(\"class=\" + orders.getClass().getName());\n    orders.place(\"apple\");\n    orders.placeAll(\"banana\", \"cherry\");\n    for (Exception e : new Exception[] { new IllegalStateException(\"unchecked\"), new Exception(\"checked\") }) {\n      try { orders.placeThenFail(e.getMessage(), e); }\n      catch (Exception x) { System.out.println(\"caught \" + x.getMessage() + \" count=\" + orders.count()); }\n    }\n  }\n}\nEOF\ndocker run --rm -v \"$PWD\":/app -v \"$HOME/.m2\":/root/.m2 -w /app eclipse-temurin:21-jdk ./mvnw -q -DskipTests package\ndocker run --rm -v \"$PWD\":/app -w /app eclipse-temurin:21-jdk java -jar target/demo-0.0.1-SNAPSHOT.jar > run.log\ngrep -E '^class=|^place' run.log"
       },
-      "output": "place(apple) tx=true\nplace(banana) tx=false\nplace(cherry) tx=false",
-      "note": "前の節の demo-tx のフォルダで試します。tx= の値は TransactionSynchronizationManager.isActualTransactionActive() の結果で、今のスレッドに本当のトランザクションが結び付いているかを表します。",
+      "output": "class=com.example.demo.OrderService$$SpringCGLIB$$0\nplace(apple) tx=true\nplace(banana) tx=false\nplace(cherry) tx=false",
+      "note": "前の節の demo-tx のフォルダで試します。Runner.java を足して組み立て、ログを run.log に残します。次の節からは run.log を grep で読みます。-v \"$HOME/.m2\":/root/.m2 は、取り寄せた部品を手元に残して 2 回目からの組み立てを速くする指定です。class= は注入された OrderService の正体です。tx= の値は TransactionSynchronizationManager.isActualTransactionActive() の結果で、今のスレッドに本当のトランザクションが結び付いているかを表します。",
       "sources": [
         {
           "label": "Spring Framework Understanding AOP Proxies",
@@ -97,16 +96,16 @@
     {
       "heading": "例外とロールバックの既定の規則",
       "text": [
-        "宣言的なトランザクションで処理を取り消させる勧めの方法は、トランザクションの中で例外を投げることです。例外が呼び出しの外へ抜けると、Spring がそれを受け止め、ロールバックの印を付けるかを決めます。",
-        "既定でロールバックするのは、RuntimeException とその子 (検査されない例外) と、Error のときだけです。検査例外 (RuntimeException の子でない Exception) では、ロールバックせずにコミットします。EJB の決まりに合わせた既定です。下の実行でも、IllegalStateException を投げた durian は取り消されて件数が 3 のままでした。Exception を投げた elder はコミットされて、4 になりました。",
-        "既定を変えるには、@Transactional の rollbackFor・noRollbackFor などの属性で、ロールバックの規則を書きます。たとえば rollbackFor = Exception.class とすれば、検査例外でもロールバックします。Spring Framework 6.2 からは、@EnableTransactionManagement(rollbackOn = ALL_EXCEPTIONS) で、どの例外でもロールバックする既定に切り替えられます。公式文書は、検査例外でコミットさせたい事情が無ければ、こちらへ切り替えることを勧めています。"
+        "宣言的なトランザクションで操作を取り消させる勧めの方法は、トランザクションの中で例外を投げることです。例外が呼び出しの外へ抜けると、Spring がそれを受け止め、ロールバックの印を付けるかを決めます。",
+        "既定でロールバックするのは、RuntimeException とその子 (検査されない例外) と、Error のときだけです。検査例外 (RuntimeException の子でない Exception) では、ロールバックせずにコミットします。EJB の決まりに合わせた既定です。下の実行でも、IllegalStateException を投げた unchecked の行は取り消されて、件数が 3 のままでした。Exception を投げた checked の行はコミットされて、4 になりました。",
+        "既定を変えるには、@Transactional の rollbackFor・noRollbackFor などの属性で、ロールバックの規則を書きます。たとえば rollbackFor = Exception.class とすれば、検査例外でもロールバックします。Spring Framework 6.2 からは、既定そのものも切り替えられます。@EnableTransactionManagement(rollbackOn = ALL_EXCEPTIONS) とすると、どの例外でもロールバックします。公式文書は、検査例外でコミットさせたい事情が無ければ、こちらへ切り替えることを勧めています。"
       ],
       "code": {
         "language": "bash",
         "text": "grep -E '^caught' run.log"
       },
       "output": "caught unchecked count=3\ncaught checked count=4",
-      "note": "前の節の demo-tx のフォルダで試します。count= は、例外を受け止めた直後の orders の表の行数です。apple・banana・cherry の 3 行に、コミットされた elder が足されて 4 行になります。",
+      "note": "前の節の demo-tx のフォルダで試します。count= は、例外を受け止めた直後の orders の表の行数です。apple・banana・cherry の 3 行に、コミットされた checked の行が足されて 4 行になります。",
       "sources": [
         {
           "label": "Spring Framework Rolling Back a Declarative Transaction",
@@ -126,15 +125,15 @@
       "heading": "debug のログでトランザクションを確かめる",
       "text": [
         "トランザクションが本当に始まったかは、トランザクションマネージャーのログで確かめられます。Spring Boot では、logging.level.<ロガーの名前>=debug の形で、ロガーごとに水準を上げられます。例では application.properties に、JdbcTransactionManager のロガーを debug にする 1 行を足しました。",
-        "Creating new transaction の行は、新しいトランザクションを始めた印です。名前は、包まれたクラスの完全な名前と、呼ばれた処理の名前を . でつないだもので、自分では変えられません。続く PROPAGATION_REQUIRED,ISOLATION_DEFAULT は、@Transactional の既定の設定です。PROPAGATION_REQUIRED は、外にトランザクションがあればそれに加わり、無ければ新しく始める伝わり方です。終わりには、Initiating transaction commit か rollback の行が出ます。",
+        "Creating new transaction の行は、新しいトランザクションを始めた印です。名前は、包まれたクラスの完全な名前と、メソッドの名前を . でつないだもので、自分では変えられません。続く PROPAGATION_REQUIRED,ISOLATION_DEFAULT は、@Transactional の既定の設定です。PROPAGATION_REQUIRED は、外にトランザクションがあればそれに加わり、無ければ新しく始める伝わり方です。終わりには、Initiating transaction commit か rollback の行が出ます。",
         "自己呼び出しの落とし穴は、このログで見つけやすくなります。place(banana) と place(cherry) の前には、Creating new transaction の行がありません。@Transactional を付けたのにこの行が出ていなければ、呼び出しがプロキシを通っていないと疑います。"
       ],
       "code": {
         "language": "bash",
         "text": "grep -E 'Creating new|Initiating|^place|^caught' run.log"
       },
-      "output": "2026-12-09T02:10:20.123Z DEBUG 1 --- [demo] [           main] o.s.jdbc.support.JdbcTransactionManager  : Creating new transaction with name [com.example.demo.OrderService.place]: PROPAGATION_REQUIRED,ISOLATION_DEFAULT\nplace(apple) tx=true\n2026-12-09T02:10:20.407Z DEBUG 1 --- [demo] [           main] o.s.jdbc.support.JdbcTransactionManager  : Initiating transaction commit\nplace(banana) tx=false\nplace(cherry) tx=false\n2026-12-09T02:10:20.434Z DEBUG 1 --- [demo] [           main] o.s.jdbc.support.JdbcTransactionManager  : Creating new transaction with name [com.example.demo.OrderService.placeThenFail]: PROPAGATION_REQUIRED,ISOLATION_DEFAULT\n2026-12-09T02:10:20.458Z DEBUG 1 --- [demo] [           main] o.s.jdbc.support.JdbcTransactionManager  : Initiating transaction rollback\ncaught unchecked count=3\n2026-12-09T02:10:20.551Z DEBUG 1 --- [demo] [           main] o.s.jdbc.support.JdbcTransactionManager  : Creating new transaction with name [com.example.demo.OrderService.placeThenFail]: PROPAGATION_REQUIRED,ISOLATION_DEFAULT\n2026-12-09T02:10:20.557Z DEBUG 1 --- [demo] [           main] o.s.jdbc.support.JdbcTransactionManager  : Initiating transaction commit\ncaught checked count=4",
-      "note": "前の節の demo-tx のフォルダで試します。日時は試すたびに変わります。ロガーの名前は o.s.jdbc.support.JdbcTransactionManager と縮めて出ます。JdbcTransactionManager は、この例 (JDBC と H2、Spring Boot 4.2.0) で使われたトランザクションマネージャーです。JPA などを使うと別のクラスになり、ロガーの名前も変わります。",
+      "output": "… o.s.jdbc.support.JdbcTransactionManager : Creating new transaction with name [com.example.demo.OrderService.place]: PROPAGATION_REQUIRED,ISOLATION_DEFAULT\nplace(apple) tx=true\n… o.s.jdbc.support.JdbcTransactionManager : Initiating transaction commit\nplace(banana) tx=false\nplace(cherry) tx=false\n… o.s.jdbc.support.JdbcTransactionManager : Creating new transaction with name [com.example.demo.OrderService.placeThenFail]: PROPAGATION_REQUIRED,ISOLATION_DEFAULT\n… o.s.jdbc.support.JdbcTransactionManager : Initiating transaction rollback\ncaught unchecked count=3\n… o.s.jdbc.support.JdbcTransactionManager : Creating new transaction with name [com.example.demo.OrderService.placeThenFail]: PROPAGATION_REQUIRED,ISOLATION_DEFAULT\n… o.s.jdbc.support.JdbcTransactionManager : Initiating transaction commit\ncaught checked count=4",
+      "note": "前の節の demo-tx のフォルダで試します。行の頭の日時・水準・PID (コンテナの中では 1)・アプリの名前 ([demo])・スレッドの名前は「…」に縮め、ロガーの名前の後ろの空白を詰めました。ロガーの名前は o.s.jdbc.support.JdbcTransactionManager と縮めて出ます。JdbcTransactionManager は、この例 (JDBC と H2、Spring Boot 4.2.0) で使われたトランザクションマネージャーです。JPA などを使うと別のクラスになり、ロガーの名前も変わります。",
       "sources": [
         {
           "label": "Spring Boot Log Levels",
@@ -157,9 +156,9 @@
     {
       "heading": "プロキシを通る形で書き、確かめる",
       "text": [
-        "@Transactional は、ふつう public の処理に付けます。Spring Framework 6.0 からは、クラスを元にしたプロキシ (CGLIB) なら、protected やパッケージの中だけで見える処理にも効きます。インターフェースを元にしたプロキシでは、public で、そのインターフェースにある処理でなければなりません。どちらのプロキシでも、横取りされるのは外からプロキシを通った呼び出しだけです。",
-        "Spring のチームは、注釈をインターフェースではなく、具体的なクラスの処理に付けることを勧めています。Java の注釈はインターフェースから受け継がれないので、AspectJ の方式では見落とされるからです。また、プロキシは出来上がってから働くので、初期化の処理 (@PostConstruct など) では @Transactional を当てにしません。",
-        "@Transactional のトランザクションは、ふつう今のスレッドに結び付き、そのスレッドの中のデータの操作すべてに及びます。処理の中で新しく始めたスレッドには伝わりません。うまく効かないときは、呼び出しがプロキシを通っているか、例外の種類がロールバックの対象か、同じスレッドで動いているかを、debug のログで順に確かめます。"
+        "@Transactional は、ふつう public のメソッドに付けます。Spring Framework 6.0 からは、クラスを元にしたプロキシ (CGLIB) なら、protected やパッケージの中だけで見えるメソッドにも効きます。インターフェースを元にしたプロキシでは、public で、そのインターフェースにあるメソッドでなければなりません。どちらのプロキシでも、横取りされるのは外からプロキシを通った呼び出しだけです。",
+        "Spring のチームは、注釈をインターフェースではなく、具体的なクラスのメソッドに付けることを勧めています。Java の注釈はインターフェースから受け継がれないので、AspectJ の方式では見落とされるからです。また、プロキシは出来上がってから働くので、初期化のメソッド (@PostConstruct など) では @Transactional を当てにしません。",
+        "@Transactional のトランザクションは、ふつう今のスレッドに結び付き、そのスレッドの中のデータの操作すべてに及びます。メソッドの中で新しく始めたスレッドには伝わりません。うまく効かないときは、呼び出しがプロキシを通っているか、例外の種類がロールバックの対象か、同じスレッドで動いているかを、debug のログで順に確かめます。"
       ],
       "sources": [
         {
