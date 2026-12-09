@@ -1884,6 +1884,21 @@ code {
   flex-direction: column;
   gap: var(--spacing-3);
 }
+.hb-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-3);
+}
+.hb-group__title {
+  margin: var(--spacing-2) 0 0;
+  font-size: var(--text-heading-3-size);
+  font-weight: var(--text-heading-3-weight);
+}
+.hb-group__count {
+  font-family: var(--font-family-code);
+  font-size: var(--text-body-size);
+  color: var(--color-text-secondary);
+}
 .hb-card {
   display: flex;
   flex-direction: column;

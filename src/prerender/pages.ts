@@ -3,7 +3,7 @@
 // 画面の JS には入らない (src/main.tsx からは読まない)。
 import { SORTED } from '../content/glossary';
 import { HANDBOOK } from '../content/handbook-all';
-import { HANDBOOK_HOWTO, HANDBOOK_LEAD, topicSources, topicsForLesson, topicsForTerm, type HandbookTopic } from '../lib/handbook';
+import { groupTopics, HANDBOOK_HOWTO, HANDBOOK_LEAD, topicSources, topicsForLesson, topicsForTerm, type HandbookTopic } from '../lib/handbook';
 import { LESSONS, findLesson } from '../content/index';
 import type { Lesson } from '../content/types';
 import type { GlossaryTerm } from '../lib/glossary';
@@ -190,7 +190,11 @@ export function handbookIndexBody(topics: readonly HandbookTopic[] = HANDBOOK): 
   return [
     `<p>${esc(HANDBOOK_LEAD)}</p>`,
     `<p>${esc(HANDBOOK_HOWTO)}</p>`,
-    ...topics.flatMap((t) => [`<h2>${a(handbookHref(t.id), t.title)}</h2>`, `<p>${esc(t.summary)}</p>`, `<ol>${t.sections.map((s, i) => `<li>${a(`${handbookHref(t.id)}#s${i + 1}`, s.heading)}</li>`).join('')}</ol>`]),
+    // 画面と同じ分類ごとに、分類の見出し (h2) の下に項目 (h3) を置く
+    ...groupTopics(topics).flatMap((g) => [
+      `<h2>${esc(g.title)}</h2>`,
+      ...g.topics.flatMap((t) => [`<h3>${a(handbookHref(t.id), t.title)}</h3>`, `<p>${esc(t.summary)}</p>`, `<ol>${t.sections.map((s, i) => `<li>${a(`${handbookHref(t.id)}#s${i + 1}`, s.heading)}</li>`).join('')}</ol>`]),
+    ]),
   ];
 }
 

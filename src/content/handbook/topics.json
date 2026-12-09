@@ -9,7 +9,8 @@
         "main-w1-l1",
         "main-w1-l3",
         "main-w1-l5",
-        "tech-history-l6"
+        "tech-history-l6",
+        "tech-history-l9"
       ],
       "terms": [
         "http",
@@ -46,9 +47,26 @@
       "summary": "テストは、欠陥を見つけて品質を評価する活動です。例は図書館の貸出システムです。エラー・欠陥・故障の違いと 5 つのテストレベルを見ます。続けて、静的テスト、直したあとの 2 つのテスト、テストケースを作る流れをたどります。",
       "lessons": [
         "test-basics-l1",
+        "test-basics-l7",
+        "test-basics-l12",
+        "test-basics-l13",
+        "test-basics-l14",
+        "test-basics-l15",
         "test-basics-l2",
+        "test-basics-l8",
+        "test-basics-l16",
+        "test-basics-l17",
+        "test-basics-l18",
         "test-basics-l3",
-        "test-basics-l4"
+        "test-basics-l9",
+        "test-basics-l19",
+        "test-basics-l20",
+        "test-basics-l4",
+        "test-basics-l10",
+        "test-basics-l21",
+        "test-basics-l22",
+        "test-basics-l23",
+        "test-basics-l24"
       ],
       "terms": [
         "defect",
@@ -82,7 +100,14 @@
       "summary": "入力の値を同じ扱いのまとまりに分ける同値分割法と、まとまりの端を狙う境界値分析を使います。例は映画館の座席予約の欄です。パーティションの分け方、境界値の挙げ方、2 値と 3 値の数え方、カバレッジの求め方まで順に追います。",
       "lessons": [
         "test-techniques-l1",
-        "test-techniques-l2"
+        "test-techniques-l6",
+        "test-techniques-l7",
+        "test-techniques-l13",
+        "test-techniques-l2",
+        "test-techniques-l8",
+        "test-techniques-l9",
+        "test-techniques-l14",
+        "test-techniques-l18"
       ],
       "terms": [
         "equivalence-partitioning",
@@ -98,8 +123,16 @@
       "summary": "条件の組み合わせを表にするデシジョンテーブルと、状態の移り方をたどる状態遷移テストを使います。組み合わせを減らすペアワイズテストも扱います。図書館・音楽プレーヤー・アプリの設定を例に、表の書き方とカバレッジの数え方を追います。",
       "lessons": [
         "test-techniques-l3",
+        "test-techniques-l10",
+        "test-techniques-l15",
+        "test-techniques-l19",
         "test-techniques-l4",
-        "test-techniques-l5"
+        "test-techniques-l11",
+        "test-techniques-l16",
+        "test-techniques-l20",
+        "test-techniques-l5",
+        "test-techniques-l12",
+        "test-techniques-l17"
       ],
       "terms": [
         "decision-table-testing",
@@ -118,9 +151,20 @@
       "summary": "仕様を読んで、テストで確かめる観点を漏れなく挙げる手順です。例は会議室の予約システムです。単体・結合・システム・受け入れの各テストで何を見るかと、技法の当て方を追います。あいまいな受け入れ基準の直し方も扱います。",
       "lessons": [
         "test-practice-l1",
+        "test-practice-l5",
+        "test-practice-l6",
         "test-practice-l2",
+        "test-practice-l7",
         "test-practice-l3",
-        "test-practice-l4"
+        "test-practice-l8",
+        "test-practice-l9",
+        "test-practice-l4",
+        "test-practice-l10",
+        "test-practice-l11",
+        "test-practice-l12",
+        "test-practice-l13",
+        "test-practice-l14",
+        "test-practice-l15"
       ],
       "terms": [
         "test-condition",
