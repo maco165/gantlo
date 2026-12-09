@@ -1,0 +1,162 @@
+{
+  "sections": [
+    {
+      "heading": "版の管理は、後で前の形を呼び戻すため",
+      "text": [
+        "バージョン管理は、ファイルの変更を時間に沿って記録し、後で特定の版を呼び戻せるようにする仕組みです。前の状態へ戻す、変更を比べる、誰がいつ問題を持ち込んだかを調べる、といったことができます。この項目では、道具の形の移り変わりをたどり、Git がデータをどう持つかを手元で確かめます。",
+        "いちばん手軽なやり方は、ファイルを日付の付いたフォルダに写しておくことです。けれども、今どのフォルダにいるかを忘れて、違うファイルに書いたり上書きしたりしやすく、誤りが起きやすいやり方です。",
+        "そこで、手元の簡単なデータベースに変更を記録する、ローカルのバージョン管理の道具が作られました。広く使われた RCS は、ファイルの差分の組を特別な形でディスクに残します。差分を足し合わせて、どの時点のファイルの形でも作り直せます。"
+      ],
+      "sources": [
+        {
+          "label": "Pro Git 1.1 About Version Control",
+          "url": "https://git-scm.com/book/en/v2/Getting-Started-About-Version-Control"
+        }
+      ]
+    },
+    {
+      "heading": "集中型: 1 台のサーバーが全部の版を持つ",
+      "text": [
+        "次に困ったのは、別の機械の開発者と一緒に作業することでした。そのために、集中型のバージョン管理が生まれました。CVS・Subversion・Perforce などでは、1 台のサーバーが全部の版のファイルを持ちます。各自はそこからファイルを取り出します。",
+        "集中型には良い点が多くあります。誰が何をしているかを皆がある程度知ることができ、管理者は誰に何を許すかを細かく決められます。手元ごとのデータベースを面倒みるより、1 か所の管理の方がずっと楽です。",
+        "一方で、サーバーが 1 か所の弱点になります。サーバーが 1 時間止まれば、その間は誰も一緒に作業できず、版を残すこともできません。データベースのディスクが壊れ、控えも無ければ、各自の手元にある写しを除いて、履歴の全部を失います。"
+      ],
+      "sources": [
+        {
+          "label": "Pro Git 1.1 About Version Control",
+          "url": "https://git-scm.com/book/en/v2/Getting-Started-About-Version-Control"
+        }
+      ]
+    },
+    {
+      "heading": "Git は差分ではなく写しの流れで持つ",
+      "text": [
+        "CVS や Subversion などの多くの道具は、ファイルごとの変更の並びとしてデータを持ちます。Git は違います。Git はデータを、小さなファイルシステムの写し (スナップショット) の流れとして考えます。",
+        "コミットするたびに、Git はその時のすべてのファイルの姿を写し、その写しへの参照を残します。変わっていないファイルは、もう一度は残さず、前に残した同じファイルへのつながりだけを持ちます。コミットのオブジェクトは、写しの根の木 (tree) と親のコミットを指し、作者・コミットした人・メッセージを中身として持ちます。",
+        "下の例では、a.txt と b.txt で 1 回目のコミットをします。続けて a.txt だけを直し、2 回目のコミットをします。2 つのコミットの木を並べると、a.txt は別の中身 (blob) を指します。変えていない b.txt は、同じ blob を指したままです。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "mkdir -p vcs-demo && cd vcs-demo\ngit init -q -b main\necho 'hello' > a.txt\necho 'world' > b.txt\ngit add a.txt b.txt\nGIT_AUTHOR_DATE=2026-01-01T00:00:00Z GIT_COMMITTER_DATE=2026-01-01T00:00:00Z \\\n  git -c user.name=demo -c user.email=demo@example.com commit -q -m first\necho 'hello again' > a.txt\nGIT_AUTHOR_DATE=2026-01-01T00:00:00Z GIT_COMMITTER_DATE=2026-01-01T00:00:00Z \\\n  git -c user.name=demo -c user.email=demo@example.com commit -q -am second\ngit cat-file -p HEAD\necho '--- first'; git ls-tree HEAD~1\necho '--- second'; git ls-tree HEAD"
+      },
+      "output": "tree 85cc2f78edebff3aef597e53226ae21a815ad2d9\nparent 19af56a22359bebb240ccfe3aa35a030d1b1076a\nauthor demo <demo@example.com> 1767225600 +0000\ncommitter demo <demo@example.com> 1767225600 +0000\n\nsecond\n--- first\n100644 blob ce013625030ba8dba906f756967f9e9ca394464a\ta.txt\n100644 blob cc628ccd10742baea8241c5924df992b5c019f71\tb.txt\n--- second\n100644 blob 13ab7f7412573d479aa8b41ce1e29a9f9f2a62d5\ta.txt\n100644 blob cc628ccd10742baea8241c5924df992b5c019f71\tb.txt",
+      "note": "前提は git です。git 2.53.0 で試しました。git -c user.name=… と GIT_AUTHOR_DATE=… は、作者と日時をそのコマンドの間だけ決めた値にして、コミットのハッシュを同じにするための指定です。シェルには残りません (メールの宛先は試し用の example.com)。省くと、tree と blob の値は同じですが、commit と parent の値は変わります。author は書いた人、committer はコミットを作った人の行で、名前・メール・1970 年からの秒・時差が並びます。git cat-file -p HEAD は今のコミットの中身を、git ls-tree はコミットの根の木の中身を出します。HEAD~1 は 1 つ前のコミットです。1767225600 は 2026-01-01T00:00:00Z を秒で表した値です。",
+      "sources": [
+        {
+          "label": "Pro Git 1.3 What is Git?",
+          "url": "https://git-scm.com/book/en/v2/Getting-Started-What-is-Git%3F"
+        },
+        {
+          "label": "Pro Git 3.1 Branches in a Nutshell",
+          "url": "https://git-scm.com/book/en/v2/Git-Branching-Branches-in-a-Nutshell"
+        },
+        {
+          "label": "Pro Git 10.2 Git Objects",
+          "url": "https://git-scm.com/book/en/v2/Git-Internals-Git-Objects"
+        }
+      ]
+    },
+    {
+      "heading": "手元の 3 つの場所: 作業ツリー・ステージ・Git のディレクトリ",
+      "text": [
+        "Git のファイルは、3 つの状態のどれかにあります。変更したがまだコミットしていない modified と、次のコミットに入れると印を付けた staged です。3 つ目は、手元のデータベースに安全に残した committed です。",
+        "この 3 つの状態に合わせて、Git の計画には 3 つの場所があります。作業ツリーは、ある版を 1 つ取り出して、ディスクに置いたものです。ステージ (index とも呼ぶ) は、次のコミットに入れるものを記録したファイルです。Git のディレクトリは、計画の情報と物のデータベースを置く場所で、クローンのときに写されるのはここです。",
+        "ふだんは、まず作業ツリーでファイルを直します。次のコミットに入れたい変更だけを git add でステージに載せ、git commit でステージの写しを残します。下の例では、b.txt をステージに載せ、a.txt は直しただけで止めています。git status --short の 2 文字は、左がステージ、右が作業ツリーの状態です。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "echo 'world!' > b.txt\ngit add b.txt\necho 'hello again!' > a.txt\ngit status --short"
+      },
+      "output": " M a.txt\nM  b.txt",
+      "note": "前の節の vcs-demo のフォルダで試します。M は変更があることを表し、左の欄はステージ、右の欄は作業ツリーの状態です。a.txt は右だけに M があり、直したがステージに載せていないことを、b.txt は左に M があり、ステージに載せたことを表します。ここでの変更はコミットしないので、次の節で写す履歴には入りません。",
+      "sources": [
+        {
+          "label": "Pro Git 1.3 What is Git?",
+          "url": "https://git-scm.com/book/en/v2/Getting-Started-What-is-Git%3F"
+        },
+        {
+          "label": "git-status Short Format",
+          "url": "https://git-scm.com/docs/git-status#_short_format"
+        }
+      ]
+    },
+    {
+      "heading": "分散型: どの写しも全部の履歴を持つ",
+      "text": [
+        "分散型のバージョン管理 (Git・Mercurial など) では、手元に取るのは最新の写しだけではありません。履歴を全部含んだリポジトリを、まるごと写します。そのため、どの写し (クローン) も、全部のデータの控えになります。",
+        "サーバーが壊れても、手元のどれかのリポジトリを写し戻せば元に戻せます。履歴が手元のディスクにあるので、履歴を見る・前の版と比べるといった多くの操作は、ネットワークの無いところでもすぐに終わります。手元の写しへのコミットも、つながらない場所でできます。",
+        "下の例では、ここまでの vcs-demo を laptop という名前で写し、元のリポジトリを別の名前に移します。元が無くなっても、laptop の中だけで 2 つのコミットの履歴を読めます。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "cd ..\ngit clone -q vcs-demo laptop\nmv vcs-demo vcs-demo.away\ngit -C laptop log --oneline\ngit -C laptop status -sb | head -n 1"
+      },
+      "output": "bb572d3 second\n19af56a first\n## main...origin/main",
+      "note": "前の節の vcs-demo のフォルダで試します (最初の cd .. で、その 1 つ上へ移ります)。git -C laptop は、laptop のフォルダの中で git を動かす指定です。log --oneline の 7 文字は、コミットのハッシュの頭です。## main...origin/main は、laptop の main が、写し元の main を追っていることを表します。写し元は vcs-demo.away に移ったので、そこへ取りに行く操作 (git fetch など) は失敗します。",
+      "sources": [
+        {
+          "label": "Pro Git 1.1 About Version Control",
+          "url": "https://git-scm.com/book/en/v2/Getting-Started-About-Version-Control"
+        },
+        {
+          "label": "Pro Git 1.3 What is Git?",
+          "url": "https://git-scm.com/book/en/v2/Getting-Started-What-is-Git%3F"
+        }
+      ]
+    },
+    {
+      "heading": "中身のチェックサムで指し、気づかずには変えられない",
+      "text": [
+        "Git は、何かを残す前にチェックサムを計算し、その値で指します。既定の仕組みは SHA-1 のハッシュで、16 進数の 40 文字です。SHA-256 (64 文字) のリポジトリも作れます。Git のデータベースは、ファイルの名前ではなく、中身のハッシュの値で物をしまいます。",
+        "そのため、ファイルやディレクトリの中身を、Git に気づかれずに変えることはできません。転送の途中でデータが欠けたり、ファイルが壊れたりしても、Git は気づけます。写しの流れの節の出力で、変えていない b.txt が同じ値を指していたのも、中身が同じだからです。",
+        "Git の操作のほとんどは、データベースにデータを足すだけです。一度コミットした写しは、失うのがとても難しくなります。ただし、まだコミットしていない変更は、ほかの道具と同じく失ったり崩したりすることがあります。"
+      ],
+      "sources": [
+        {
+          "label": "Pro Git 1.3 What is Git?",
+          "url": "https://git-scm.com/book/en/v2/Getting-Started-What-is-Git%3F"
+        },
+        {
+          "label": "Pro Git 10.2 Git Objects",
+          "url": "https://git-scm.com/book/en/v2/Git-Internals-Git-Objects"
+        },
+        {
+          "label": "git-init --object-format",
+          "url": "https://git-scm.com/docs/git-init"
+        },
+        {
+          "label": "Git BreakingChanges Git 3.0",
+          "url": "https://git-scm.com/docs/BreakingChanges#_git_3_0"
+        }
+      ]
+    },
+    {
+      "heading": "ブランチは小さなファイル 1 つ",
+      "text": [
+        "写しの流れとしてデータを持つことは、ブランチの軽さにもつながります。Git のブランチは、コミットの 1 つを指すポインタにすぎません。新しくコミットすると、今いるブランチが新しいコミットへ進みます。",
+        "ブランチの実体は、指すコミットのハッシュを書いた小さなファイルです。SHA-1 のリポジトリなら、40 文字と改行の 41 バイトを書くだけなので、作るのも消すのもすぐ終わります。今どのブランチにいるかは、HEAD という特別なポインタが表します。",
+        "古い道具の多くは、ブランチを作るときにソースのフォルダを丸ごと写しました。大きな計画では、数秒から数分かかることもありました。Git ではいつも一瞬で済むので、1 日に何度もブランチを作って合わせる流れが勧められます。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "git -C laptop branch topic\ncat laptop/.git/refs/heads/topic\nwc -c < laptop/.git/refs/heads/topic"
+      },
+      "output": "bb572d3b844e3856a64a500199612d1ee73ff4fd\n41",
+      "note": "分散型の節と同じフォルダ (laptop の 1 つ上) で試します。topic は、今のコミット (second) を指すブランチとして作られます。ファイルの中身は、分散型の節の log の bb572d3 で始まるハッシュと同じです。git 2.53.0 の既定の形式のリポジトリで試しました。git pack-refs で 1 つのファイルにまとめた後や、reftable の形式のリポジトリでは、このファイルはありません。Git 3.0 では、新しいリポジトリの既定を SHA-256 と reftable に変える予定です。",
+      "sources": [
+        {
+          "label": "Pro Git 3.1 Branches in a Nutshell",
+          "url": "https://git-scm.com/book/en/v2/Git-Branching-Branches-in-a-Nutshell"
+        },
+        {
+          "label": "git-pack-refs",
+          "url": "https://git-scm.com/docs/git-pack-refs"
+        },
+        {
+          "label": "Git BreakingChanges Git 3.0",
+          "url": "https://git-scm.com/docs/BreakingChanges#_git_3_0"
+        }
+      ]
+    }
+  ]
+}

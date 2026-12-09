@@ -1,0 +1,164 @@
+{
+  "sections": [
+    {
+      "heading": "言語は、そのときの困りごとから生まれる",
+      "text": [
+        "プログラミング言語は、作った人たちのそのときの困りごとを解くために設計されます。設計の狙いを知ると、言語ごとの決まりの理由が読めます。この項目では、C・Python・Go の狙いを公式の文書でたどります。続けて、Java の JVM が持つ GC (ガベージコレクション) を、手元のログで確かめます。",
+        "C は 1970 年代の初めに、生まれたばかりの Unix を作るための言語として考えられました。祖先の BCPL と親の B は型の無い言語で、扱う値は機械の 1 語に当たる 1 種類だけでした。",
+        "ところが新しく入った PDP-11 は、バイト単位で番地を振る機械でした。1 語に文字を詰めて扱うやり方は不便になり、1 語に入らない浮動小数点の数も、B のやり方では扱えません。そこで C は、文字や整数などを区別する型の仕組みを育てました。1973 年の初めに今の C の要点がそろい、その夏に Unix のカーネルを C で書き直せるまでになりました。"
+      ],
+      "sources": [
+        {
+          "label": "Ritchie The Development of the C Language",
+          "url": "https://www.nokia.com/bell-labs/about/dennis-m-ritchie/chist.html"
+        }
+      ]
+    },
+    {
+      "heading": "Python の狙い: すぐ試せて、広げられる",
+      "text": [
+        "Python の FAQ は、Python をインタプリタで動く、対話的なオブジェクト指向の言語だと紹介しています。モジュール・例外・動的な型・高水準のデータ型・クラスを持ち、C や C++ で機能を足せます。",
+        "作者の Guido van Rossum は、研究所で ABC という言語の実装に関わっていました。字下げで文をまとめる書き方は、ABC から受け継いだものです。一方で ABC は機能を広げられず、それが大きな不満でした。",
+        "そのころ彼は、Amoeba という分散 OS の管理に、C や Bourne シェルより良い道具を求めていました。そこで 1989 年の年末に、Amoeba のシステムコールを呼べて広げやすい言語として、Python を作り始めます。下の例では、同じ変数に違う型の値を入れ直せること (動的な型) と、型の合わない演算が例外になることを見ます。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "python3 - <<'EOF'\nx = 42\nprint(type(x).__name__)\nx = \"forty-two\"\nprint(type(x).__name__)\ntry:\n    x + 1\nexcept TypeError as e:\n    print(\"TypeError:\", e)\nEOF"
+      },
+      "output": "int\nstr\nTypeError: can only concatenate str (not \"int\") to str",
+      "note": "Python 3.14.4 で試しました。例外の文言は、版で変わることがあります。",
+      "sources": [
+        {
+          "label": "Python FAQ What is Python?",
+          "url": "https://docs.python.org/3/faq/general.html#what-is-python"
+        },
+        {
+          "label": "Python FAQ Why was Python created in the first place?",
+          "url": "https://docs.python.org/3/faq/general.html#why-was-python-created-in-the-first-place"
+        }
+      ]
+    },
+    {
+      "heading": "Go の狙い: 並行処理と自動のメモリ管理",
+      "text": [
+        "Go が生まれた 2007 年、マルチコアの CPU が当たり前になりつつありました。ところが多くの言語は、それを効率よく安全に使う助けをほとんど持っていませんでした。Go の FAQ は、言語が並行処理を正面から支えるべきだと考えた、と書いています。",
+        "大きな並行のプログラムで資源を扱いやすくするには、GC か、安全な自動のメモリ管理が要るとも考えました。C のように確保したメモリを手で解放する言語では、物の寿命の管理に手間がかかり、厄介な誤りの元にもなります。物をスレッドの間で受け渡すと、安全に解放できる時を見極めるのはさらに難しくなります。",
+        "Go はこの問題を GC だけで解く道を選びました。今の実装は印を付けて掃く方式 (mark-and-sweep) です。マルチプロセッサの機械では、プログラムと並んで別のコアで動きます。FAQ によると、止まる時間は大きなヒープでも 1 ミリ秒を切ることが多くなりました。"
+      ],
+      "sources": [
+        {
+          "label": "Go FAQ What is the purpose of the project?",
+          "url": "https://go.dev/doc/faq#What_is_the_purpose_of_the_project"
+        },
+        {
+          "label": "Go FAQ Why do garbage collection? Won't it be too expensive?",
+          "url": "https://go.dev/doc/faq#garbage_collection"
+        }
+      ]
+    },
+    {
+      "heading": "JVM は class ファイルだけを知る",
+      "text": [
+        "JVM (Java 仮想マシン) は、命令の組を持ち、実行中にメモリの領域を扱う、抽象的な計算機です。JVM は Java の言語を知らず、class ファイルという決まった形式だけを知っています。そのため、正しい class ファイルにできる言語なら、Java でなくても JVM の上で動かせます。",
+        "Java のプログラムは、物を作るときにメモリを確保しますが、解放の命令は書きません。使い終わったメモリは、JVM の中の GC が回収します。GC は OS からメモリを受け取り、返し、アプリに配り、まだ使われている部分を見分け、使われていない部分を取り戻します。",
+        "多くの物はすぐに使われなくなる、という経験則があります。そこで HotSpot の多くの GC は、ヒープを若い世代と古い世代に分けます。若い世代だけを集める回収は、生き残る物が少ないので速く終わります。生き残った物は古い世代へ移り、ヒープ全体を集める回収はもっと時間がかかります。"
+      ],
+      "sources": [
+        {
+          "label": "JVMS (Java SE 8) 1.2 The Java Virtual Machine",
+          "url": "https://docs.oracle.com/javase/specs/jvms/se8/html/jvms-1.html#jvms-1.2"
+        },
+        {
+          "label": "Java SE 21 GC Tuning Guide 1 Introduction to Garbage Collection Tuning",
+          "url": "https://docs.oracle.com/en/java/javase/21/gctuning/introduction-garbage-collection-tuning.html"
+        },
+        {
+          "label": "Java SE 21 GC Tuning Guide 3 Garbage Collector Implementation",
+          "url": "https://docs.oracle.com/en/java/javase/21/gctuning/garbage-collector-implementation1.html"
+        }
+      ]
+    },
+    {
+      "heading": "止まる時間と処理量の引き換え",
+      "text": [
+        "GC の良し悪しは、主に 2 つの物差しで測ります。1 つは処理量 (throughput) で、長い時間のうち GC に使わなかった時間の割合です。もう 1 つは止まる時間 (pause time) で、GC がアプリを止めてメモリを取り戻している長さです。",
+        "2 つは引き換えの関係にあります。止まる時間の目標を短くすると、GC はヒープの大きさなどを変えて、目標を守ろうとします。すると回収の回数が増え、全体の処理量が落ちることがあります。逆に若い世代をとても大きくすると、処理量は上がりますが、1 回に止まる時間は延びます。",
+        "Parallel GC は処理量を重んじる GC で、多くのスレッドで回収を速めます。G1 は重い仕事の一部をアプリと並んで行い、止まる時間の目標を高い確率で守ります。JEP 248 は、止まる時間を抑える方が一般に大事だとして、JDK 9 で、server の構成の既定の GC を G1 にしました。下の例は、同じ小さなプログラムを 2 つの GC で走らせ、ログの Pause の行を数えます。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "mkdir -p gc-demo && cd gc-demo\ncat > Churn.java <<'EOF'\nimport java.util.ArrayList;\nimport java.util.List;\n\npublic class Churn {\n  public static void main(String[] args) {\n    List<byte[]> keep = new ArrayList<>();\n    for (int i = 0; i < 200_000; i++) {\n      byte[] b = new byte[10_000];   // ほとんどはすぐ使われなくなる\n      if (i % 100 == 0) keep.add(b); // 100 個に 1 個だけ残す\n    }\n    System.out.println(\"kept=\" + keep.size());\n  }\n}\nEOF\nfor gc in UseParallelGC UseG1GC; do\n  docker run --rm -v \"$PWD\":/w -w /w eclipse-temurin:21-jdk \\\n    java -XX:+$gc -Xmx1g -Xlog:gc Churn.java > $gc.log\n  grep -m1 'Using' $gc.log\n  grep 'Pause Young' $gc.log | tail -n 2\n  grep 'Pause' $gc.log | awk '{ms=$NF+0; n++; sum+=ms; if (ms>max) max=ms} END {printf \"pauses=%d total=%.1fms max=%.1fms\\n\", n, sum, max}'\ndone"
+      },
+      "output": "[0.052s][info][gc] Using Parallel\n[4.999s][info][gc] GC(11) Pause Young (Allocation Failure) 345M->19M(411M) 4.854ms\n[5.108s][info][gc] GC(12) Pause Young (Allocation Failure) 348M->23M(409M) 7.247ms\npauses=13 total=190.1ms max=30.2ms\n[0.012s][info][gc] Using G1\n[4.175s][info][gc] GC(11) Pause Young (Normal) (G1 Evacuation Pause) 305M->21M(504M) 20.493ms\n[4.320s][info][gc] GC(12) Pause Young (Normal) (G1 Evacuation Pause) 306M->24M(504M) 29.089ms\npauses=13 total=323.1ms max=39.0ms",
+      "note": "前提は docker です。eclipse-temurin:21-jdk (OpenJDK 21.0.13.1) で試しました。機械は CPU 4 つ・メモリ 7 GB です。java Churn.java は、1 つのソースのファイルをメモリの中で翻訳して走らせる形で、class ファイルを書き出しません。-Xmx1g はヒープの上限を 1 GB にする指定です。Pause Young の行は、若い世代の回収で止まった 1 回です。矢印の前後が回収の前と後の使用量、括弧の中がヒープの大きさ、最後が止まった時間です。pauses= は Pause の行の数、total= はその合計、max= は最長です。この小さな例では、G1 の方が短く止まるとは限りません (この回は合計も最長も G1 の方が長くなりました)。数値は試すたびに大きく変わります。",
+      "sources": [
+        {
+          "label": "Java SE 21 GC Tuning Guide 3 Garbage Collector Implementation",
+          "url": "https://docs.oracle.com/en/java/javase/21/gctuning/garbage-collector-implementation1.html"
+        },
+        {
+          "label": "Java SE 21 GC Tuning Guide 2 Ergonomics",
+          "url": "https://docs.oracle.com/en/java/javase/21/gctuning/ergonomics1.html"
+        },
+        {
+          "label": "Java SE 21 GC Tuning Guide 5 Available Collectors",
+          "url": "https://docs.oracle.com/en/java/javase/21/gctuning/available-collectors.html"
+        },
+        {
+          "label": "JEP 248 Make G1 the Default Garbage Collector",
+          "url": "https://openjdk.org/jeps/248"
+        }
+      ]
+    },
+    {
+      "heading": "ZGC: 止まる段を根の走査だけにする",
+      "text": [
+        "ZGC は、JDK 11 に実験として入った、止まる時間の短さを狙う GC です (JEP 333)。目標の 1 つに、止まる時間が 10 ミリ秒を超えないことを掲げました。JDK 15 で実験の扱いを外れ、本番で使える機能になりました (JEP 377)。",
+        "ZGC は、アプリと並んで動き、ヒープを領域に分けて扱い、物を詰め直す GC です。アプリを止める段は、根 (root) の走査だけに限られます。そのため、止まる時間はヒープや生きている物の量が増えても延びません。",
+        "物を動かしている最中も、アプリは動き続けます。これを支えるのが、色付きのポインタと読み込みの壁 (load barrier) です。参照を読むたびに、壁がポインタに付いた印を調べます。物が移っていれば、それに気づいて処理をしてから使わせます。代わりに処理量は少し落ちる、と GC の手引きは書いています。下のログでも、止まる段は短く、印付けの大部分は Concurrent の段で動いています。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "docker run --rm -v \"$PWD\":/w -w /w eclipse-temurin:21-jdk \\\n  java -XX:+UseZGC -Xmx1g -Xlog:gc,gc+phases Churn.java > zgc.log\ngrep -m1 'Using' zgc.log\ngrep -E 'GC\\(1\\) (Pause|Concurrent Mark [0-9]|Garbage)' zgc.log\ngrep 'Pause' zgc.log | awk '{ms=$NF+0; n++; sum+=ms; if (ms>max) max=ms} END {printf \"pauses=%d total=%.3fms max=%.3fms\\n\", n, sum, max}'"
+      },
+      "output": "[0.069s][info][gc] Using The Z Garbage Collector\n[2.352s][info][gc,phases] GC(1) Pause Mark Start 0.012ms\n[2.387s][info][gc,phases] GC(1) Concurrent Mark 35.216ms\n[2.387s][info][gc,phases] GC(1) Pause Mark End 0.018ms\n[2.397s][info][gc,phases] GC(1) Pause Relocate Start 0.015ms\n[2.408s][info][gc       ] GC(1) Garbage Collection (Warmup) 232M(23%)->90M(9%)\npauses=22 total=0.335ms max=0.022ms",
+      "note": "前の節の gc-demo のフォルダで試します。gc+phases は、回収の段ごとの行を出す指定です。GC(1) は 2 回目の回収です。Pause で始まる 3 つの段がアプリを止めた段で、Concurrent Mark はアプリと並んで動いた印付けの段です。Warmup は、起動の直後に回収を始めた理由です。JDK 21 では、-XX:+UseZGC だけだと世代に分けない ZGC が動きます。-XX:+ZGenerational を足すと、世代に分ける ZGC が動きます。JDK 23 からは世代に分ける方が既定です (JEP 474)。時間の値は試すたびに変わります。",
+      "sources": [
+        {
+          "label": "JEP 333 ZGC: A Scalable Low-Latency Garbage Collector (Experimental)",
+          "url": "https://openjdk.org/jeps/333"
+        },
+        {
+          "label": "JEP 377 ZGC: A Scalable Low-Latency Garbage Collector (Production)",
+          "url": "https://openjdk.org/jeps/377"
+        },
+        {
+          "label": "JEP 474 ZGC: Generational Mode by Default",
+          "url": "https://openjdk.org/jeps/474"
+        },
+        {
+          "label": "Java SE 21 GC Tuning Guide 5 Available Collectors",
+          "url": "https://docs.oracle.com/en/java/javase/21/gctuning/available-collectors.html"
+        }
+      ]
+    },
+    {
+      "heading": "GC を選ぶ前に、まず測る",
+      "text": [
+        "GC の手引きは、止まる時間に厳しい求めが無ければ、まず JVM に GC を選ばせて走らせることを勧めています。JDK 21 は、CPU が 2 つ以上でメモリが 1792 MB 以上の機械では G1 を選びます。そうでなければ、1 本のスレッドで回収する Serial GC を選びます。",
+        "足りなければ、まずヒープの大きさを見直します。それでも目標に届かないときの目安は次のとおりです。最大の処理量が大事で、1 秒以上止まってもよければ、VM に選ばせるか Parallel GC を使います。応答の速さが処理量より大事なら G1 を、応答の速さが特に大事なら ZGC を使います。",
+        "ただしこれは出発点にすぎません。性能は、ヒープの大きさ・生きている物の量・CPU の数と速さで変わります。止まる時間と処理量の節の例のように、思ったとおりの差が出ないこともよくあります。自分のアプリで -Xlog:gc のログを取り、止まる時間と処理量の両方を見てから決めます。"
+      ],
+      "sources": [
+        {
+          "label": "Java SE 21 GC Tuning Guide 5 Available Collectors",
+          "url": "https://docs.oracle.com/en/java/javase/21/gctuning/available-collectors.html"
+        },
+        {
+          "label": "Java SE 21 GC Tuning Guide 2 Ergonomics",
+          "url": "https://docs.oracle.com/en/java/javase/21/gctuning/ergonomics1.html"
+        }
+      ]
+    }
+  ]
+}
