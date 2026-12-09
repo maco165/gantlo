@@ -1,0 +1,153 @@
+{
+  "sections": [
+    {
+      "heading": "Royce の論文: 分析とコーディングの 2 段から",
+      "text": [
+        "開発の進め方は、大きなソフトウェアを、日程と費用の中で確かに作るための段取りです。ここでは Winston W. Royce の論文から読みます。題は「Managing the Development of Large Software Systems」です。1970 年 8 月の IEEE WESCON の論文集に載り、元は TRW が出したものです。",
+        "Royce は、宇宙機の飛行計画や指令、飛行後の分析のソフトウェアを作った経験から書いています。",
+        "論文の Figure 1 は、分析とコーディングの 2 段だけの図です。規模によらず共通の段はこの 2 つで、小さく、内部で使うプログラムならこれで足ります。",
+        "ただし、大きなシステムをこの 2 段だけで作る計画は、失敗が決まっていると Royce は言います。Figure 2 は、前に 2 段の要求の分析を置き、間にプログラムの設計を、後ろにテストを足した形です。並びは、システムの要求、ソフトウェアの要求、分析、プログラムの設計、コーディング、テスト、運用の 7 段です。"
+      ],
+      "sources": [
+        {
+          "label": "Royce「Managing the Development of Large Software Systems」(1970)",
+          "url": "https://web.archive.org/web/20170110144214/http://www-scf.usc.edu/~csci201/lectures/Lecture11/royce1970.pdf"
+        }
+      ]
+    },
+    {
+      "heading": "Figure 3 と Figure 4: 行き来はどこまで届くか",
+      "text": [
+        "Figure 3 は、各段が前後の隣の段と行き来し、遠い段とはめったに行き来しない形を描きます。こうすれば、設計が進むほど、変更の範囲を扱える大きさに収められると Royce は書きます。要求の分析のあとは、困ったときに戻れる固い基準がいつもある、という考えです。",
+        "Royce はこの考えを信じるとしつつ、そのままの形は危うく、失敗を招くと書きます。Figure 4 は、設計のやり直しが隣の段に収まらない様子を描いています。",
+        "原因はテストの段にあります。時間・記憶容量・入出力の受け渡しを、分析でなく実際に体験するのは、最後のテストが初めてです。そこで外の制約を満たさないと、設計を大きくやり直すことになります。日程や費用は、最大で 100% 超えうるとしています。",
+        "一方で Royce は、この基本の形は健全だとも書きます。そのうえで、危うさの多くを取り除くために、5 つの手当てを足しました。"
+      ],
+      "sources": [
+        {
+          "label": "Royce「Managing the Development of Large Software Systems」(1970)",
+          "url": "https://web.archive.org/web/20170110144214/http://www-scf.usc.edu/~csci201/lectures/Lecture11/royce1970.pdf"
+        }
+      ]
+    },
+    {
+      "heading": "Royce が足した 5 つの手当て",
+      "text": [
+        "1 つ目は、プログラムの設計を先にすることです。ソフトウェアの要求の段と分析の段の間に、仮の設計の段を入れます。設計する人が記憶容量や時間の制約を先に決め、分析する人に示します。",
+        "2 つ目は、設計を文書にすることです。文書の量の問いに、Royce は「かなり多く」と答えます。5 百万ドルの機械なら、仕様は 30 ページで足りると見積もりました。同じ額のソフトウェアには、千ページ台の仕様が要るとしています。",
+        "3 つ目は、2 回作ることです。初めて作るものなら、渡す版を、大事な部分については実は 2 版目にします。全体の工程を小さな時間の規模で先に通します。30 か月の仕事なら、10 か月ほどを試作に当てる例を挙げています。",
+        "4 つ目は、テストを計画し、管理し、見張ることです。作った人と別の専門家に試させます。分析とコードは、書いた人と別の人が目で確かめます。どの論理の道も、少なくとも 1 回は数で確かめます。",
+        "5 つ目は、顧客を巻き込むことです。要求を決めてから運用までを開発する側に任せきりにすると、問題を招くとしています。要求の定義のあとの 3 つの時点で、顧客が正式に関わるよう勧めました。"
+      ],
+      "sources": [
+        {
+          "label": "Royce「Managing the Development of Large Software Systems」(1970)",
+          "url": "https://web.archive.org/web/20170110144214/http://www-scf.usc.edu/~csci201/lectures/Lecture11/royce1970.pdf"
+        }
+      ]
+    },
+    {
+      "heading": "「ウォーターフォール」という呼び名との違い",
+      "text": [
+        "段を上から順に並べた開発の進め方は、のちにウォーターフォールと呼ばれることがあります。Royce の論文は段を並べた図を描きますが、本文に waterfall という語は一度も出てきません。",
+        "Figure 2 の図だけを取り出すと、段が上から下へ一方向に並んで見えます。しかし論文が勧めるのは、その形に、段の間の行き来と 5 つの手当てを足したものです。行き来は隣の段に収まらず、Figure 10 には、テストから設計へ、設計から要求へ戻る矢印もあります。2 回作ることも、顧客を途中で巻き込むことも含みます。",
+        "呼び名だけで中身を決めず、原典の図と文を分けて読みます。どの図が何を描いているかを確かめると、のちの呼び名と原典の主張の違いが見えてきます。",
+        "顧客を巻き込む手当ては、のちのアジャイルソフトウェア開発宣言の「契約交渉よりも顧客との協調を」と向きが近い考えです。"
+      ],
+      "sources": [
+        {
+          "label": "Royce「Managing the Development of Large Software Systems」(1970)",
+          "url": "https://web.archive.org/web/20170110144214/http://www-scf.usc.edu/~csci201/lectures/Lecture11/royce1970.pdf"
+        },
+        {
+          "label": "Manifesto for Agile Software Development",
+          "url": "https://agilemanifesto.org/"
+        }
+      ]
+    },
+    {
+      "heading": "アジャイルソフトウェア開発宣言",
+      "text": [
+        "2001 年 2 月 11〜13 日、Utah の Snowbird のスキー場に 17 人が集まりました。Extreme Programming・SCRUM・DSDM などの代表です。文書が主導する重い開発のやり方に代わるものが要る、と考える人たちでした。",
+        "前の年の春には、Kent Beck が Oregon の Rogue River Lodge で集まりを開いていました。当時こうした方法は「Light」と呼ばれましたが、この呼び名を好む人はいませんでした。Snowbird に集まった人たちは、自分たちを Agile Alliance と名乗りました。",
+        "宣言は 4 つの価値を、左の項目を右の項目より重んじる形で並べます。プロセスやツールより個人と対話を、包括的なドキュメントより動くソフトウェアを重んじます。契約交渉より顧客との協調を、計画に従うことより変化への対応を重んじます。",
+        "宣言は、右の項目にも価値があると認めたうえで、左をより重んじると断っています。経緯のページも、モデルも文書も計画も使うと書きます。要らないのは、手入れされず読まれない何百ページもの文書だ、という立場です。"
+      ],
+      "sources": [
+        {
+          "label": "Manifesto for Agile Software Development",
+          "url": "https://agilemanifesto.org/"
+        },
+        {
+          "label": "History: The Agile Manifesto",
+          "url": "https://agilemanifesto.org/history.html"
+        }
+      ]
+    },
+    {
+      "heading": "スクラムガイド: イベント・作成物・約束",
+      "text": [
+        "スクラムガイドは、Ken Schwaber と Jeff Sutherland が書いたスクラムの定義です。2 人は 1995 年の OOPSLA で、スクラムを初めて共同で発表しました。2020 年版はスクラムを「lightweight framework」と呼びます。複雑な問題に適応しながら価値を生むための枠組みです。",
+        "スクラムの土台は、経験主義とリーン思考です。経験主義は、知識は経験から来て、見たことに基づいて決めるという考えです。リーン思考は、ムダを減らして本質に集中する考えです。ムダをなくす考えは、次の節で見るトヨタが方式の土台に置くものでもあります。3 本の柱は、透明性・検査・適応です。",
+        "スプリントは 1 か月以内の決まった長さのイベントで、ほかのイベントをすべて入れる器です。中には 4 つの正式なイベントがあります。仕事を決めるスプリントプランニングと、毎日 15 分のデイリースクラムです。成果を見るスプリントレビューと、やり方を見直すスプリントレトロスペクティブです。",
+        "1 か月のスプリントでの上限は、スプリントプランニングが 8 時間です。スプリントレビューは 4 時間、スプリントレトロスペクティブは 3 時間です。短いスプリントでは、ふつうもっと短くなります。",
+        "作成物は 3 つで、それぞれに約束 (commitment) が 1 つ付きます。プロダクトバックログは、製品をよくするのに要るものを順に並べた一覧で、目指す姿のプロダクトゴールが付きます。スプリントバックログには、そのスプリントのただ 1 つの目的のスプリントゴールが付きます。インクリメントは、プロダクトゴールへの具体的な一歩です。これには、品質の基準を満たした状態を書いた完了の定義が付きます。",
+        "スクラムチームは開発者・プロダクトオーナー・スクラムマスターの 3 つの責任から成り、ふつう 10 人以下です。プロダクトオーナーは委員会ではなく 1 人です。ガイドは、スクラムの一部だけを使うことはできても、その結果はスクラムではないと書いています。"
+      ],
+      "sources": [
+        {
+          "label": "Scrum Guide (2020) Scrum Definition",
+          "url": "https://scrumguides.org/scrum-guide.html#scrum-definition"
+        },
+        {
+          "label": "Scrum Guide (2020) Scrum Theory",
+          "url": "https://scrumguides.org/scrum-guide.html#scrum-theory"
+        },
+        {
+          "label": "Scrum Guide (2020) Scrum Events",
+          "url": "https://scrumguides.org/scrum-guide.html#scrum-events"
+        },
+        {
+          "label": "Scrum Guide (2020) Scrum Artifacts",
+          "url": "https://scrumguides.org/scrum-guide.html#scrum-artifacts"
+        },
+        {
+          "label": "Scrum Guide (2020) Scrum Team",
+          "url": "https://scrumguides.org/scrum-guide.html#scrum-team"
+        },
+        {
+          "label": "Scrum Guide (2020) Scrum Guide History",
+          "url": "https://scrumguides.org/scrum-guide.html#scrum-guide-history"
+        },
+        {
+          "label": "Scrum Guide (2020) End Note",
+          "url": "https://scrumguides.org/scrum-guide.html#end-note"
+        },
+        {
+          "label": "トヨタ「Toyota Production System」",
+          "url": "https://global.toyota/en/company/vision-and-philosophy/production-system/"
+        }
+      ]
+    },
+    {
+      "heading": "トヨタのかんばん: 後の工程が取りに行く",
+      "text": [
+        "ここからはソフトウェアを離れ、ムダをなくす工夫を重ねた製造の現場を見ます。トヨタの 75 年史によると、生産の量が増えるにつれて、生産の管理が急ぐ課題になりました。1954 年に入れたのが、スーパーマーケット方式です。",
+        "それまで機械工場では、部品 1 つに伝票を 1 枚付け、運搬係が組立の工場へ運んでいました。後の工程が要るかどうかに関係なく届くので、組立の工場は部品置き場のようでした。月の初めは部品がそろわず、組めるのは計画の半分ほどです。月末に部品がそろうと、同じ人数でコンベヤーを速めて追い上げていました。",
+        "まず機械加工を整えました。工程の標準化、部品ごとの標準作業票、毎日の点検と予防保全、ムダ・ムラ・ムリをなくすことです。そのうえで、業界誌に載った Lockheed の航空機工場の報告から着想を得ました。後の工程を「お客」、前の工程を「スーパーマーケット」と見立て、後の工程が要る部品を取りに行く形にしました。",
+        "生産の指示票として、品名・品番・数量を示すカードや板の「かんばん」を足し、かんばん方式になりました。さらに、要る物を、要るときに、要る量だけ作るジャスト・イン・タイムへ発展し、仕入れ先にも広がりました。",
+        "トヨタは今、自働化とジャスト・イン・タイムを、トヨタ生産方式の 2 本の柱としています。方式の考え方は、ムダを徹底してなくすことに立っています。"
+      ],
+      "sources": [
+        {
+          "label": "トヨタ 75 年史「Supermarket Method」",
+          "url": "https://www.toyota-global.com/company/history_of_toyota/75years/text/taking_on_the_automotive_business/chapter2/section7/item4.html"
+        },
+        {
+          "label": "トヨタ「Toyota Production System」",
+          "url": "https://global.toyota/en/company/vision-and-philosophy/production-system/"
+        }
+      ]
+    }
+  ]
+}
