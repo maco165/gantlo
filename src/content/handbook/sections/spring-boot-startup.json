@@ -1,0 +1,196 @@
+{
+  "sections": [
+    {
+      "heading": "起動は main() の 1 行から始まる",
+      "text": [
+        "Spring Boot のアプリは、ふつうの Java のプログラムと同じく main() から起動します。main() の中で SpringApplication.run を呼ぶと、そこから設定の読み込み、部品の登録、サーバーの起動までが順に進みます。公式文書も、多くの場合はこの静的な run に任せればよいと書いています。",
+        "main() を持つクラスには @SpringBootApplication を付けます。これは 3 つの注釈を 1 つにまとめたものです。@EnableAutoConfiguration は自動設定を有効にします。@ComponentScan は、このクラスのパッケージから部品を探す仕組みを有効にします。@SpringBootConfiguration は、Bean を足したり、別の設定のクラスを取り込んだりできるようにします。どれも必須ではなく、まとめた注釈の代わりに個別の注釈を付けてもかまいません。",
+        "起動のログを上から読むと、この流れが見えます。Starting の行で始まり、Tomcat を用意して開始する行を経て、Started の行で起動が終わります。下のコマンドは、Spring Initializr から Web の雛形を取り、手元に Java を入れずに docker の中で組み立てて動かします。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "mkdir demo && cd demo\ncurl -s https://start.spring.io/starter.zip -d type=maven-project -d bootVersion=4.2.0 -d javaVersion=21 -d dependencies=web -o demo.zip\nunzip -q demo.zip\ndocker run --rm -v \"$PWD\":/app -w /app eclipse-temurin:21-jdk ./mvnw -q -DskipTests package\ndocker run --rm -p 8080:8080 -v \"$PWD\":/app -w /app eclipse-temurin:21-jdk java -jar target/demo-0.0.1-SNAPSHOT.jar"
+      },
+      "output": "2026-12-09T02:06:01.763Z  INFO 1 --- [demo] [           main] com.example.demo.DemoApplication         : Starting DemoApplication v0.0.1-SNAPSHOT using Java 21.0.13.1 with PID 1 (/app/target/demo-0.0.1-SNAPSHOT.jar started by root in /app)\n2026-12-09T02:06:01.801Z  INFO 1 --- [demo] [           main] com.example.demo.DemoApplication         : No active profile set, falling back to 1 default profile: \"default\"\n2026-12-09T02:06:06.542Z  INFO 1 --- [demo] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 8080 (http)\n2026-12-09T02:06:06.593Z  INFO 1 --- [demo] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]\n2026-12-09T02:06:06.593Z  INFO 1 --- [demo] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.27]\n2026-12-09T02:06:06.683Z  INFO 1 --- [demo] [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 4228 ms\n2026-12-09T02:06:08.162Z  INFO 1 --- [demo] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8080 (http) with context path '/'\n2026-12-09T02:06:08.310Z  INFO 1 --- [demo] [           main] com.example.demo.DemoApplication         : Started DemoApplication in 8.868 seconds (process running for 11.257)",
+      "note": "前提は docker・curl・unzip です。Spring Boot 4.2.0 と、イメージ eclipse-temurin:21-jdk (Java 21) で試しました。初めて組み立てるときは部品を取り寄せるので、数分かかります。最初の飾り文字 (バナー) は省きました。行の先頭の日時、PID、かかったミリ秒と秒は、試すたびに変わります。[demo] はアプリの名前 (spring.application.name) です。止めるときは Ctrl+C を押します。Linux では、docker の中で作った target/ が root の持ち物になり、消すときに sudo が要ることがあります。",
+      "sources": [
+        {
+          "label": "Spring Boot SpringApplication",
+          "url": "https://docs.spring.io/spring-boot/reference/features/spring-application.html"
+        },
+        {
+          "label": "Spring Boot Using the @SpringBootApplication Annotation",
+          "url": "https://docs.spring.io/spring-boot/reference/using/using-the-springbootapplication-annotation.html"
+        },
+        {
+          "label": "Spring Boot Logging: Log Format",
+          "url": "https://docs.spring.io/spring-boot/reference/features/logging.html#features.logging.log-format"
+        }
+      ]
+    },
+    {
+      "heading": "設定は決まった順に集まり、後のものが勝つ",
+      "text": [
+        "設定の値は、いくつもの出どころから集まります。jar の中の application.properties、jar の外に置いたファイル、OS の環境変数、Java のシステムプロパティ、コマンドラインの引数などです。集まった値は、Environment という 1 つの窓口から引けます。Bean に入れるときは、@Value で直接入れるか、@ConfigurationProperties で構造を持つオブジェクトに結び付けます。",
+        "出どころには決まった順があり、後に考える出どころの値が、前の値を上書きします。application.properties のような設定のファイルは、コマンドラインの引数より前に考えます。そのため、同じ名前の値はコマンドラインの引数が勝ちます。-- で始まる引数 (--server.port=9000 など) は、Spring が設定の値に変えて Environment に足します。",
+        "application.properties を探す場所にも順があります。クラスパスの根、クラスパスの /config、起動したときの今のディレクトリ、そこの config/ と、その直下の子ディレクトリです。後の場所ほど勝つので、jar を作り直さずに、外に置いたファイルで値を変えられます。下のコマンドは、前の節で作った jar を、待ち受けの番号だけ変えて起動します。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "docker run --rm -p 9000:9000 -v \"$PWD\":/app -w /app eclipse-temurin:21-jdk java -jar target/demo-0.0.1-SNAPSHOT.jar --server.port=9000"
+      },
+      "output": "2026-12-09T02:06:46.588Z  INFO 1 --- [demo] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 9000 (http)\n2026-12-09T02:06:49.227Z  INFO 1 --- [demo] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 9000 (http) with context path '/'",
+      "note": "前の節の demo のフォルダで試します。Tomcat の番号が出る 2 行だけを抜きました。-p 9000:9000 は、コンテナの 9000 番を手元の 9000 番につなぐ docker の指定です。日時は試すたびに変わります。",
+      "sources": [
+        {
+          "label": "Spring Boot Externalized Configuration",
+          "url": "https://docs.spring.io/spring-boot/reference/features/external-config.html"
+        },
+        {
+          "label": "Spring Boot Accessing Command Line Properties",
+          "url": "https://docs.spring.io/spring-boot/reference/features/external-config.html#features.external-config.command-line-args"
+        },
+        {
+          "label": "Spring Boot External Application Properties",
+          "url": "https://docs.spring.io/spring-boot/reference/features/external-config.html#features.external-config.files"
+        }
+      ]
+    },
+    {
+      "heading": "コンポーネントスキャンで部品を見つける",
+      "text": [
+        "Spring は、アプリの骨組みになる部品を Bean として管理します。Bean は、Spring の IoC コンテナが作り、組み立て、管理するオブジェクトです。どのクラスを Bean にするかを 1 つずつ書かずに済ませる仕組みが、コンポーネントスキャンです。",
+        "コンポーネントスキャンは、クラスパスを調べて目印の付いたクラスを探し、Bean の定義として登録します。目印の基本は @Component です。@Repository・@Service・@Controller は @Component を役割ごとに細かくしたもので、データの出し入れ・業務の処理・画面や API の受け口に使います。どれもスキャンで見つかります。役割に合う目印を付けると、道具で扱いやすくなり、AOP で処理を挟む先 (pointcut) にもしやすくなります。",
+        "探す範囲はパッケージで決まります。@SpringBootApplication の付いたクラスのパッケージが、探す範囲の根になります。そのため公式文書は、main() のクラスを、ほかのクラスより上の根のパッケージに置くことを勧めています。根の外にあるクラス (com.example.app に main() のクラスを置いたときの com.example.other のクラスなど) は、設定を足さないと見つかりません。package を書かない default パッケージは、すべての jar のクラスを読むことになるので避けます。"
+      ],
+      "sources": [
+        {
+          "label": "Spring Framework Introduction to the Spring IoC Container and Beans",
+          "url": "https://docs.spring.io/spring-framework/reference/core/beans/introduction.html"
+        },
+        {
+          "label": "Spring Framework @Component and Further Stereotype Annotations",
+          "url": "https://docs.spring.io/spring-framework/reference/core/beans/classpath-scanning.html#beans-stereotype-annotations"
+        },
+        {
+          "label": "Spring Framework Automatically Detecting Classes and Registering Bean Definitions",
+          "url": "https://docs.spring.io/spring-framework/reference/core/beans/classpath-scanning.html#beans-scanning-autodetection"
+        },
+        {
+          "label": "Spring Boot Locating the Main Application Class",
+          "url": "https://docs.spring.io/spring-boot/reference/using/structuring-your-code.html#using.structuring-your-code.locating-the-main-class"
+        },
+        {
+          "label": "Spring Boot Using the “default” Package",
+          "url": "https://docs.spring.io/spring-boot/reference/using/structuring-your-code.html#using.structuring-your-code.using-the-default-package"
+        }
+      ]
+    },
+    {
+      "heading": "自動設定はクラスパスを見て、足りない部品を組む",
+      "text": [
+        "自動設定は、足した jar を手がかりに、アプリの設定を Spring Boot が自動で組み立てる仕組みです。たとえばクラスパスに HSQLDB があり、データベースの接続の Bean を自分で書いていなければ、メモリの上のデータベースを用意します。使う側が @EnableAutoConfiguration か @SpringBootApplication のどちらか 1 つを付けて、選んで有効にします。",
+        "自動設定のクラスは、条件の注釈で効く場面を絞っています。よく使うのは @ConditionalOnClass と @ConditionalOnMissingBean です。前者は決まったクラスがクラスパスにあるときだけ、後者は同じ型の Bean がまだ無いときだけ効きます。@ConditionalOnMissingBean を使う自動設定は、利用者の Bean の定義を登録し終えた後に読み込まれます。そのため、自分で DataSource の Bean を書けば、組み込みのデータベースの自動設定は身を引きます。要らない自動設定は、exclude の属性か spring.autoconfigure.exclude で外せます。",
+        "どの自動設定がなぜ効いたかは、--debug を付けて起動すると分かります。条件の評価の報告 (CONDITIONS EVALUATION REPORT) がコンソールに出て、効いたもの (Positive matches) と効かなかったもの (Negative matches) が、理由と一緒に並びます。下の例では、DispatcherServlet のクラスがクラスパスにあるので、その自動設定が効いています。Gson のクラスは無いので、Gson で変換する設定は効いていません。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "docker run --rm -v \"$PWD\":/app -w /app eclipse-temurin:21-jdk java -jar target/demo-0.0.1-SNAPSHOT.jar --debug"
+      },
+      "output": "============================\nCONDITIONS EVALUATION REPORT\n============================\n\nPositive matches:\n-----------------\n\n   DispatcherServletAutoConfiguration matched:\n      - @ConditionalOnClass found required class 'org.springframework.web.servlet.DispatcherServlet' (OnClassCondition)\n      - found 'session' scope (OnWebApplicationCondition)\n\n   TomcatServletWebServerAutoConfiguration matched:\n      - @ConditionalOnClass found required classes 'jakarta.servlet.ServletRequest', 'org.apache.catalina.startup.Tomcat', 'org.apache.coyote.UpgradeProtocol', 'org.springframework.boot.tomcat.servlet.TomcatServletWebServerFactory' (OnClassCondition)\n      - found 'session' scope (OnWebApplicationCondition)\n\nNegative matches:\n-----------------\n\n   AopAutoConfiguration.AspectJAutoProxyingConfiguration:\n      Did not match:\n         - @ConditionalOnClass did not find required class 'org.aspectj.weaver.Advice' (OnClassCondition)\n\n   DispatcherServletAutoConfiguration.DispatcherServletConfiguration#multipartResolver:\n      Did not match:\n         - @ConditionalOnBean (types: org.springframework.web.multipart.MultipartResolver; SearchStrategy: all) did not find any beans of type org.springframework.web.multipart.MultipartResolver (OnBeanCondition)\n\n   GsonHttpMessageConvertersConfiguration:\n      Did not match:\n         - @ConditionalOnClass did not find required class 'com.google.gson.Gson' (OnClassCondition)",
+      "note": "1 つ目の節の demo のフォルダで試します。報告はとても長いので、見出しと 5 つの項目だけを抜きました。Positive matches と Negative matches の下には、ほかの項目が数十個ずつ並びます。--debug を付けると、報告のほかにも DEBUG のログが出ます。自動設定のクラスの名前やパッケージは、Spring Boot の版で変わります (ここでは 4.2.0)。止めるときは Ctrl+C を押します。",
+      "sources": [
+        {
+          "label": "Spring Boot Auto-configuration",
+          "url": "https://docs.spring.io/spring-boot/reference/using/auto-configuration.html"
+        },
+        {
+          "label": "Spring Boot Gradually Replacing Auto-configuration",
+          "url": "https://docs.spring.io/spring-boot/reference/using/auto-configuration.html#using.auto-configuration.replacing"
+        },
+        {
+          "label": "Spring Boot Disabling Specific Auto-configuration Classes",
+          "url": "https://docs.spring.io/spring-boot/reference/using/auto-configuration.html#using.auto-configuration.disabling-specific"
+        },
+        {
+          "label": "Spring Boot Understanding Auto-configured Beans",
+          "url": "https://docs.spring.io/spring-boot/reference/features/developing-auto-configuration.html#features.developing-auto-configuration.understanding-auto-configured-beans"
+        },
+        {
+          "label": "Spring Boot Bean Conditions",
+          "url": "https://docs.spring.io/spring-boot/reference/features/developing-auto-configuration.html#features.developing-auto-configuration.condition-annotations.bean-conditions"
+        }
+      ]
+    },
+    {
+      "heading": "Bean を作り、依存を注入する",
+      "text": [
+        "部品の定義が集まると、コンテナが Bean を作ります。シングルトンの Bean は、既定では起動の初期化の中で、前もってまとめて作られます。設定や環境の誤りを、何時間も後ではなく、起動のときにすぐ見つけられるからです。1 つの Bean を作ると、それが頼る Bean も次々に作られます。",
+        "Bean を作るときに、コンテナは依存性の注入 (DI) を行います。DI では、オブジェクトは自分が要る相手を、コンストラクタの引数や setter で受け取ると宣言するだけです。相手を自分で new したり、探しに行ったりしません。相手を用意する仕事がオブジェクトからコンテナへ逆向きに移るので、制御の反転 (IoC) とも呼ばれます。相手をインターフェースで受け取れば、テストでは差し替えの部品を渡せます。",
+        "注入の主な形は、コンストラクタで受け取る形と、setter で受け取る形の 2 つです。Spring のチームは、コンストラクタでの注入を勧めています。部品を不変にでき、必須の依存が null のまま使われないからです。setter は、無くても動く任意の依存に向きます。Spring Boot の文書も、コンストラクタでの注入と、コンポーネントスキャンで Bean を見つける形を勧めています。コンストラクタが 1 つなら、注釈は要りません。2 つ以上あるときは、使わせたいものに @Autowired を付けます。"
+      ],
+      "sources": [
+        {
+          "label": "Spring Framework Dependency Injection",
+          "url": "https://docs.spring.io/spring-framework/reference/core/beans/dependencies/factory-collaborators.html"
+        },
+        {
+          "label": "Spring Framework Dependency Resolution Process",
+          "url": "https://docs.spring.io/spring-framework/reference/core/beans/dependencies/factory-collaborators.html#beans-dependency-resolution"
+        },
+        {
+          "label": "Spring Framework Lazy-initialized Beans",
+          "url": "https://docs.spring.io/spring-framework/reference/core/beans/dependencies/factory-lazy-init.html"
+        },
+        {
+          "label": "Spring Boot Spring Beans and Dependency Injection",
+          "url": "https://docs.spring.io/spring-boot/reference/using/spring-beans-and-dependency-injection.html"
+        }
+      ]
+    },
+    {
+      "heading": "組み込みの Tomcat が待ち受けを始める",
+      "text": [
+        "Spring MVC が入ったアプリでは、SpringApplication は Web のための文脈 (ServletWebServerApplicationContext の一種) を作ります。この文脈は、ServletWebServerFactory の Bean を 1 つ探して、自分でサーバーを立ち上げます。その Bean はふつう、自動設定が用意した TomcatServletWebServerFactory です。こうして Tomcat がアプリの中に組み込まれて動きます。",
+        "組み込みのサーバーは、既定で 8080 番のポートで HTTP の要求を待ちます。番号は server.port で変えられ、環境変数なら SERVER_PORT とも書けます。0 にすると、空いている番号を選びます。起動のログの Tomcat initialized の行は Tomcat を用意した印で、待ち受けを始めたと読めるのは Tomcat started の行です。",
+        "Web サーバーが整ったことを知らせる WebServerInitializedEvent は、文脈の準備が終わった印の ApplicationStartedEvent より前に出ます。要求を受ける用意ができた印は、さらに後の ApplicationReadyEvent の直後に出ます。下のコマンドは、1 つ目の節で起動したアプリに、別の端末から要求を送ります。担当の Controller がまだ無いので、Spring Boot の既定の誤りの応答が、404 Not Found の状態と JSON の本文で返ります。この実行では、最初の要求のときに DispatcherServlet を初期化するログの行も出ました。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "curl -i http://localhost:8080/"
+      },
+      "output": "HTTP/1.1 404\nContent-Type: application/json\nTransfer-Encoding: chunked\nDate: Wed, 09 Dec 2026 02:06:18 GMT\n\n{\"timestamp\":\"2026-12-09T02:06:18.483Z\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/\"}",
+      "note": "1 つ目の節のアプリを動かしたまま試します。この実行では、状態行の 404 の後ろに理由の句 (Not Found) が付きませんでした。Date と timestamp は試す日時で変わります。ブラウザで開くと、同じ中身が HTML の画面 (whitelabel) で返ります。1 つ目の節のアプリを止めていたら、その節の最後の行で起動し直します。試し終えたら、1 つ目の節の端末で Ctrl+C を押して止めます。",
+      "sources": [
+        {
+          "label": "Spring Boot Web Environment",
+          "url": "https://docs.spring.io/spring-boot/reference/features/spring-application.html#features.spring-application.web-environment"
+        },
+        {
+          "label": "Spring Boot The ServletWebServerApplicationContext",
+          "url": "https://docs.spring.io/spring-boot/reference/web/servlet.html#web.servlet.embedded-container.application-context"
+        },
+        {
+          "label": "Spring Boot Embedded Servlet Container Support",
+          "url": "https://docs.spring.io/spring-boot/reference/web/servlet.html#web.servlet.embedded-container"
+        },
+        {
+          "label": "Spring Boot Change the HTTP Port",
+          "url": "https://docs.spring.io/spring-boot/how-to/webserver.html#howto.webserver.change-port"
+        },
+        {
+          "label": "Spring Boot Use a Random Unassigned HTTP Port",
+          "url": "https://docs.spring.io/spring-boot/how-to/webserver.html#howto.webserver.use-random-port"
+        },
+        {
+          "label": "Spring Boot Application Events and Listeners",
+          "url": "https://docs.spring.io/spring-boot/reference/features/spring-application.html#features.spring-application.application-events-and-listeners"
+        },
+        {
+          "label": "Spring Boot Error Handling",
+          "url": "https://docs.spring.io/spring-boot/reference/web/servlet.html#web.servlet.spring-mvc.error-handling"
+        }
+      ]
+    }
+  ]
+}

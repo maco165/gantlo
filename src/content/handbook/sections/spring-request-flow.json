@@ -1,0 +1,186 @@
+{
+  "sections": [
+    {
+      "heading": "4 段の全体像: 中心の 1 つが振り分ける",
+      "text": [
+        "Spring MVC は、Spring Framework の中の、Servlet の上で動く Web の部分です。HTTP の要求を受けて、応答を返すまでを受け持ちます。要求のメソッド (GET や POST) とパスで担当を選び、JSON などの本文を読み書きします。",
+        "Spring MVC は、フロントコントローラーという形で作られています。中心にある 1 つの Servlet、DispatcherServlet が、要求の処理の共通の流れを持ちます。実際の仕事は、差し替えのできる部品に任せます。どの部品に任せるかは、Spring の設定から探します。",
+        "この項目では、1 件の要求を 4 段に分けて見ます。1 段目は受信で、組み込みのサーバーが受けた要求が DispatcherServlet に届きます。2 段目は振り分けで、担当の Controller のメソッドを探します。3 段目は業務処理で、本文を引数のオブジェクトに変えて Controller を呼び、Controller が Service を呼びます。4 段目は応答の変換で、戻り値を JSON にして、ステータスとヘッダーと一緒に返します。"
+      ],
+      "sources": [
+        {
+          "label": "Spring Framework DispatcherServlet",
+          "url": "https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-servlet.html"
+        },
+        {
+          "label": "Spring Framework Special Bean Types",
+          "url": "https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-servlet/special-bean-types.html"
+        },
+        {
+          "label": "Spring Boot The “Spring Web MVC Framework”",
+          "url": "https://docs.spring.io/spring-boot/reference/web/servlet.html#web.servlet.spring-mvc"
+        }
+      ]
+    },
+    {
+      "heading": "受信: 組み込みのサーバーから DispatcherServlet へ",
+      "text": [
+        "Spring Boot のアプリでは、Tomcat などのサーバーがアプリの中に組み込まれています。サーバーが受けた要求は、Servlet の決まりに沿って Servlet に渡されます。Spring MVC で受け取る Servlet が DispatcherServlet です。もともと DispatcherServlet は、Java のコードや web.xml で登録します。Spring Boot は、Spring の設定から自分と組み込みのサーバーを立ち上げ、設定の中で見つけた Servlet をサーバーに登録します。",
+        "DispatcherServlet は要求を受けると、まず Web の文脈 (WebApplicationContext) を要求に結び付けます。次に、要求に合うハンドラーを探します。ハンドラーは、要求を実際に処理するものです。注釈を付けた Controller では、@RequestMapping などを付けた Controller のメソッドがハンドラーになります。",
+        "下のコマンドで、小さな API を作って動かします。PersonController は /persons の下の道を受け持ちます。--logging.level.web=debug は、Spring Boot が前もって用意した web というロガーの組を、まとめて DEBUG にする指定です。ログには、最初の要求で DispatcherServlet が初期化されたことと、GET の要求がどのメソッドに割り当てられたかが出ます。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "mkdir demo-web && cd demo-web\ncurl -s https://start.spring.io/starter.zip -d type=maven-project -d bootVersion=4.2.0 -d javaVersion=21 -d dependencies=web -o demo.zip\nunzip -q demo.zip\ncat > src/main/java/com/example/demo/PersonController.java <<'EOF'\npackage com.example.demo;\n\nimport java.net.URI;\nimport org.springframework.http.ResponseEntity;\nimport org.springframework.stereotype.Service;\nimport org.springframework.web.bind.annotation.*;\n\nrecord Person(String name) {}\n\n@Service\nclass PersonService {\n  Person register(Person person) {\n    return person; // 本当はここで保存する\n  }\n}\n\n@RestController\n@RequestMapping(\"/persons\")\npublic class PersonController {\n  private final PersonService service;\n\n  PersonController(PersonService service) {\n    this.service = service;\n  }\n\n  @GetMapping(\"/{id}\")\n  public Person get(@PathVariable long id) {\n    return new Person(\"Ann\");\n  }\n\n  @PostMapping\n  public ResponseEntity<Person> create(@RequestBody Person person) {\n    Person saved = service.register(person);\n    return ResponseEntity.created(URI.create(\"/persons/1\")).body(saved);\n  }\n}\nEOF\ndocker run --rm -v \"$PWD\":/app -w /app eclipse-temurin:21-jdk ./mvnw -q -DskipTests package\ndocker run -d --rm --name demo-web -p 8080:8080 -v \"$PWD\":/app -w /app eclipse-temurin:21-jdk java -jar target/demo-0.0.1-SNAPSHOT.jar --logging.level.web=debug\nsleep 20\ncurl -s http://localhost:8080/persons/1; echo\ndocker logs demo-web 2>&1 | grep -E \"Initializing Servlet|GET \\\"/persons|Mapped to\""
+      },
+      "output": "{\"name\":\"Ann\"}\n2026-12-09T02:08:48.143Z  INFO 1 --- [demo] [nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'\n2026-12-09T02:08:48.177Z DEBUG 1 --- [demo] [nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : GET \"/persons/1\", parameters={}\n2026-12-09T02:08:48.217Z DEBUG 1 --- [demo] [nio-8080-exec-1] s.w.s.m.m.a.RequestMappingHandlerMapping : Mapped to com.example.demo.PersonController#get(long)",
+      "note": "前提は docker・curl・unzip です。Spring Boot 4.2.0 と Java 21 (eclipse-temurin:21-jdk) で試しました。docker run -d が出すコンテナの ID の行と、組み立ての時間は省きました。sleep 20 は起動を待つためで、遅い機械では長くします。日時とスレッドの名前 (nio-8080-exec-1 など) は試すたびに変わります。アプリは次の節からも使うので、動かしたままにします。Linux では、docker の中で作った target/ が root の持ち物になります。",
+      "sources": [
+        {
+          "label": "Spring Framework DispatcherServlet",
+          "url": "https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-servlet.html"
+        },
+        {
+          "label": "Spring Framework Processing",
+          "url": "https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-servlet/sequence.html"
+        },
+        {
+          "label": "Spring Framework Special Bean Types",
+          "url": "https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-servlet/special-bean-types.html"
+        },
+        {
+          "label": "Spring Boot Log Groups",
+          "url": "https://docs.spring.io/spring-boot/reference/features/logging.html#features.logging.log-groups"
+        }
+      ]
+    },
+    {
+      "heading": "振り分け: @RequestMapping で担当のメソッドを探す",
+      "text": [
+        "どのハンドラーに渡すかを決めるのは HandlerMapping です。HandlerMapping は、要求を、前後の処理を挟む interceptor の一覧と一緒に、ハンドラーに対応づけます。主な実装は 2 つです。@RequestMapping を付けたメソッドを扱う RequestMappingHandlerMapping と、URI のパターンとハンドラーの組を明示して登録する SimpleUrlHandlerMapping です。前の節のログの Mapped to の行は、RequestMappingHandlerMapping が見つけた担当を表しています。",
+        "@RequestMapping は、URL・HTTP のメソッド・要求のパラメーター・ヘッダー・メディアタイプで要求を絞れます。クラスに付けると共通の道を、メソッドに付けるとその先を表します。例の PersonController では、クラスの /persons とメソッドの /{id} が合わさって、/persons/{id} になります。{id} の部分は、@PathVariable で引数に受け取れます。",
+        "@RequestMapping は、HTTP のメソッドを決めないと、すべてのメソッドに合います。多くの Controller のメソッドは決まった HTTP のメソッドに結び付けるべきなので、@GetMapping・@PostMapping・@PutMapping・@DeleteMapping・@PatchMapping という略記の注釈があります。道は合うのに HTTP のメソッドが合わないと、この実行では 405 が返り、Allow ヘッダーに受け付けるメソッド (GET) が出ました。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "curl -s -i -X DELETE http://localhost:8080/persons/1"
+      },
+      "output": "HTTP/1.1 405\nAllow: GET\nContent-Type: application/json\nTransfer-Encoding: chunked\nDate: Wed, 09 Dec 2026 02:08:54 GMT\n\n{\"timestamp\":\"2026-12-09T02:08:54.192Z\",\"status\":405,\"error\":\"Method Not Allowed\",\"path\":\"/persons/1\"}",
+      "note": "前の節のアプリを動かしたまま試します。この実行では、状態行の 405 の後ろに理由の句 (Method Not Allowed) が付きませんでした。Date と timestamp は試す日時で変わります。",
+      "sources": [
+        {
+          "label": "Spring Framework Special Bean Types",
+          "url": "https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-servlet/special-bean-types.html"
+        },
+        {
+          "label": "Spring Framework @RequestMapping",
+          "url": "https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-requestmapping.html#mvc-ann-requestmapping-annotation"
+        },
+        {
+          "label": "Spring Framework URI patterns",
+          "url": "https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-requestmapping.html#mvc-ann-requestmapping-uri-templates"
+        }
+      ]
+    },
+    {
+      "heading": "業務処理: 本文を引数に変え、Service を呼ぶ",
+      "text": [
+        "担当が決まると、DispatcherServlet は HandlerAdapter を通して、そのハンドラーを呼びます。HandlerAdapter は、注釈を読み解くといった呼び出し方の細かい違いを、DispatcherServlet から隠す部品です。呼ぶ前に、引数の値を要求から作ります。",
+        "@RequestBody を付けた引数には、要求の本文を読んで変換したオブジェクトが入ります。変換するのは HttpMessageConverter です。Spring MVC は、要求と応答の本文の変換にこのインターフェースを使い、Spring Boot は既定の組み合わせを用意します。JSON は Jackson を使う変換器が受け持ち、既定で application/json を扱います。Spring Boot 4.2.0 では、この変換器が使う Jackson のパッケージ名は tools.jackson です。",
+        "そのため、本文を JSON で送るときは Content-Type: application/json を付けます。下のコマンドのように -d だけで送ると、curl は Content-Type を application/x-www-form-urlencoded にします。この実行では 415 Unsupported Media Type が返り、Accept ヘッダーに受け付ける形が出ました。例の Controller は、変換した Person を PersonService に渡します。PersonService はコンストラクタで受け取っていて、これも DI です。Service に @Transactional を付けると、Controller が受け取るのは Service を包んだプロキシになり、呼び出しの周りでトランザクションが動きます。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "curl -s -i -d '{\"name\":\"Ann\"}' http://localhost:8080/persons"
+      },
+      "output": "HTTP/1.1 415\nAccept: application/json, application/*+json\nContent-Type: application/json\nTransfer-Encoding: chunked\nDate: Wed, 09 Dec 2026 02:08:54 GMT\n\n{\"timestamp\":\"2026-12-09T02:08:54.322Z\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/persons\"}",
+      "note": "前の節のアプリを動かしたまま試します。アプリのログには、Content-Type を受け付けないことを示す HttpMediaTypeNotSupportedException の行が出ます。この実行では、状態行の 415 の後ろに理由の句が付きませんでした。Date と timestamp は試す日時で変わります。",
+      "sources": [
+        {
+          "label": "Spring Framework Special Bean Types",
+          "url": "https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-servlet/special-bean-types.html"
+        },
+        {
+          "label": "Spring Framework @RequestBody",
+          "url": "https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-methods/requestbody.html"
+        },
+        {
+          "label": "Spring Framework HTTP Message Conversion",
+          "url": "https://docs.spring.io/spring-framework/reference/web/webmvc/message-converters.html"
+        },
+        {
+          "label": "Spring Boot HttpMessageConverters",
+          "url": "https://docs.spring.io/spring-boot/reference/web/servlet.html#web.servlet.spring-mvc.message-converters"
+        },
+        {
+          "label": "Spring Framework Understanding the Declarative Transaction Implementation",
+          "url": "https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/tx-decl-explained.html"
+        }
+      ]
+    },
+    {
+      "heading": "応答の変換: 戻り値を JSON にし、ステータスを決める",
+      "text": [
+        "@RestController は、@Controller と @ResponseBody をまとめた注釈です。クラスに付けると、どのメソッドも @ResponseBody を受け継ぎます。戻り値を HTML のひな形で画面にせず、そのまま応答の本文に書きます。本文に書くときも HttpMessageConverter が働き、Person のオブジェクトが JSON になります。",
+        "本文だけでなく、ステータスコードやヘッダーも決めたいときは、ResponseEntity を返します。ResponseEntity は、@ResponseBody にステータスとヘッダーを足したものです。例の create は、ResponseEntity.created に、作ったものを指す URI を渡しています。こうすると 201 Created の応答に Location ヘッダーが付き、本文には PersonService から戻った Person が入ります。",
+        "下のコマンドは、curl の --json で本文を送ります。--json は、本文をそのまま送り、Content-Type と Accept を application/json にする 3 つのオプションの略記です。curl 7.82.0 から使えます。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "curl -s -i --json '{\"name\":\"Ann\"}' http://localhost:8080/persons"
+      },
+      "output": "HTTP/1.1 201\nLocation: /persons/1\nContent-Type: application/json\nTransfer-Encoding: chunked\nDate: Wed, 09 Dec 2026 02:08:54 GMT\n\n{\"name\":\"Ann\"}",
+      "note": "前の節のアプリを動かしたまま試します。この実行では、状態行の 201 の後ろに理由の句が付きませんでした。Location の /persons/1 は、コードに書いた値がそのまま出ています。Date は試す日時で変わります。",
+      "sources": [
+        {
+          "label": "Spring Framework Declaration",
+          "url": "https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann.html"
+        },
+        {
+          "label": "Spring Framework @ResponseBody",
+          "url": "https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-methods/responsebody.html"
+        },
+        {
+          "label": "Spring Framework ResponseEntity",
+          "url": "https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-methods/responseentity.html"
+        },
+        {
+          "label": "curl man page --json",
+          "url": "https://curl.se/docs/manpage.html#--json"
+        }
+      ]
+    },
+    {
+      "heading": "ログで 4 段をたどる",
+      "text": [
+        "Spring Boot では、logging.level.<ロガーの名前>=<水準> の形で、ロガーごとの水準を設定の値から変えられます。web は Spring Boot が前もって用意したロガーの組で、org.springframework.web や org.springframework.http などをまとめています。2 つ目の節では、この組を起動の引数で DEBUG にしました。",
+        "POST の要求のログを上から読むと、4 段がそのまま並びます。DispatcherServlet の POST \"/persons\" の行が受信、Mapped to の行が振り分けです。Read の行は本文の JSON を引数の Person に変えたところで、業務処理の入口です。Writing の行は戻り値を JSON にして書いたところで、Completed 201 CREATED の行が応答の終わりです。",
+        "うまく動かないときも、このログで止まった段が分かります。前の節の 415 のときは、Mapped to の行の後に、Content-Type を受け付けない例外の行が出ていました。振り分けで止まったのか、本文の変換で止まったのかを、ログの行で見分けられます。試し終えたら docker stop でアプリを止めます。--rm を付けて起動したので、止めるとコンテナも消えます。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "docker logs demo-web 2>&1 | grep -E 'POST \"/persons\"|Mapped to|Read \"|Writing|Completed' | tail -5\ndocker stop demo-web"
+      },
+      "output": "2026-12-09T02:08:54.352Z DEBUG 1 --- [demo] [nio-8080-exec-6] o.s.web.servlet.DispatcherServlet        : POST \"/persons\", parameters={}\n2026-12-09T02:08:54.354Z DEBUG 1 --- [demo] [nio-8080-exec-6] s.w.s.m.m.a.RequestMappingHandlerMapping : Mapped to com.example.demo.PersonController#create(Person)\n2026-12-09T02:08:54.458Z DEBUG 1 --- [demo] [nio-8080-exec-6] m.m.a.RequestResponseBodyMethodProcessor : Read \"application/json;charset=UTF-8\" to [Person[name=Ann]]\n2026-12-09T02:08:54.470Z DEBUG 1 --- [demo] [nio-8080-exec-6] o.s.w.s.m.m.a.HttpEntityMethodProcessor  : Writing [Person[name=Ann]]\n2026-12-09T02:08:54.472Z DEBUG 1 --- [demo] [nio-8080-exec-6] o.s.web.servlet.DispatcherServlet        : Completed 201 CREATED\ndemo-web",
+      "note": "日時とスレッドの名前 (nio-8080-exec-6 など) は試すたびに変わります。ロガーの名前 (s.w.s.m.m.a.RequestMappingHandlerMapping など) は、長いパッケージ名を縮めたものです。最後の demo-web の行は docker stop の出力です。",
+      "sources": [
+        {
+          "label": "Spring Boot Log Levels",
+          "url": "https://docs.spring.io/spring-boot/reference/features/logging.html#features.logging.log-levels"
+        },
+        {
+          "label": "Spring Boot Log Groups",
+          "url": "https://docs.spring.io/spring-boot/reference/features/logging.html#features.logging.log-groups"
+        },
+        {
+          "label": "Spring Boot Log Format",
+          "url": "https://docs.spring.io/spring-boot/reference/features/logging.html#features.logging.log-format"
+        },
+        {
+          "label": "Spring Framework Processing",
+          "url": "https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-servlet/sequence.html"
+        }
+      ]
+    }
+  ]
+}
