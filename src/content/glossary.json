@@ -2335,6 +2335,189 @@
         "spring-l4",
         "tech-history-l4"
       ]
+    },
+    {
+      "id": "gantt-chart",
+      "term": "ガントチャート",
+      "aliases": [
+        "Gantt chart",
+        "Gantt の図"
+      ],
+      "description": "横の線の等しい幅で等しい時間を表し、計画した仕事とやった仕事を同じ場所に重ねて比べる図です。Henry Gantt が 1917 年からの米陸軍の兵器局の仕事で作り込みました。",
+      "sources": [
+        {
+          "label": "Wallace Clark『The Gantt Chart』(1922) 序文・第 1 章",
+          "url": "https://archive.org/details/cu31924004570853"
+        }
+      ],
+      "lessons": [
+        "mgmt-history-l2"
+      ]
+    },
+    {
+      "id": "cpm",
+      "term": "CPM",
+      "aliases": [
+        "Critical-Path Method"
+      ],
+      "description": "作業を矢印の図にし、作業ごとの最早と最遅の始まりと終わりを求めて日程を組む方法です。1956〜1957 年に DuPont と Remington Rand UNIVAC の Kelley と Walker が作りました。",
+      "sources": [
+        {
+          "label": "Kelley・Walker「Critical-Path Planning and Scheduling」(1959)",
+          "url": "https://mosaicprojects.com.au/PDF/PM-History_Critical_Path_Planning_&_Scheduling_Kelley_and_Walker_1959.pdf"
+        }
+      ],
+      "lessons": [
+        "mgmt-history-l3",
+        "mgmt-history-l2"
+      ]
+    },
+    {
+      "id": "critical-path",
+      "term": "クリティカルパス",
+      "aliases": [
+        "critical path",
+        "critical-path"
+      ],
+      "description": "余裕が 0 の作業を、始めから終わりまでつないだ道です。この道の上の作業が遅れると、全体の終わりも同じだけ遅れます。",
+      "sources": [
+        {
+          "label": "Kelley・Walker「Critical-Path Planning and Scheduling」(1959)",
+          "url": "https://mosaicprojects.com.au/PDF/PM-History_Critical_Path_Planning_&_Scheduling_Kelley_and_Walker_1959.pdf"
+        }
+      ],
+      "lessons": [
+        "mgmt-history-l3"
+      ]
+    },
+    {
+      "id": "total-float",
+      "term": "総余裕",
+      "aliases": [
+        "トータルフロート",
+        "total float"
+      ],
+      "description": "全体の終わりを遅らせずに、作業を遅らせてよい日数です。最遅開始から最早開始を引いて求めます。",
+      "sources": [
+        {
+          "label": "Kelley・Walker「Critical-Path Planning and Scheduling」(1959)",
+          "url": "https://mosaicprojects.com.au/PDF/PM-History_Critical_Path_Planning_&_Scheduling_Kelley_and_Walker_1959.pdf"
+        }
+      ],
+      "lessons": [
+        "mgmt-history-l3"
+      ]
+    },
+    {
+      "id": "pert",
+      "term": "PERT",
+      "aliases": [
+        "Program Evaluation Research Task",
+        "Program Evaluation and Review Technique"
+      ],
+      "description": "1958 年に米海軍の特別計画局で始まった計画の評価と管理の方法です。作業の時間を楽観・最可能・悲観の 3 つで見積もり、期待値と分散を求めます。",
+      "sources": [
+        {
+          "label": "PERT Summary Report, Phase 1 (1958 年 7 月)",
+          "url": "https://archive.org/details/DTIC_AD0735902"
+        }
+      ],
+      "lessons": [
+        "mgmt-history-l3",
+        "mgmt-history-l2"
+      ]
+    },
+    {
+      "id": "waterfall",
+      "term": "ウォーターフォール",
+      "aliases": [
+        "waterfall"
+      ],
+      "description": "要求から運用までの段を順に並べて進める、開発の進め方の呼び名です。原典として引かれる Royce の 1970 年の論文には、この語は出てきません。",
+      "sources": [
+        {
+          "label": "Royce「Managing the Development of Large Software Systems」(1970)",
+          "url": "https://web.archive.org/web/20170110144214/http://www-scf.usc.edu/~csci201/lectures/Lecture11/royce1970.pdf"
+        }
+      ],
+      "lessons": [
+        "mgmt-history-l4"
+      ]
+    },
+    {
+      "id": "kanban",
+      "term": "かんばん",
+      "aliases": [
+        "kanban",
+        "かんばん方式"
+      ],
+      "description": "品名・品番・数量を示すカードや板で、生産を指示する仕組みです。トヨタが 1954 年に入れたスーパーマーケット方式に足され、かんばん方式になりました。",
+      "sources": [
+        {
+          "label": "トヨタ 75 年史「Supermarket Method」",
+          "url": "https://www.toyota-global.com/company/history_of_toyota/75years/text/taking_on_the_automotive_business/chapter2/section7/item4.html"
+        }
+      ],
+      "lessons": [
+        "mgmt-history-l5"
+      ]
+    },
+    {
+      "id": "agile-manifesto",
+      "term": "アジャイルソフトウェア開発宣言",
+      "aliases": [
+        "Manifesto for Agile Software Development",
+        "アジャイル宣言"
+      ],
+      "description": "2001 年 2 月に Utah の Snowbird で 17 人がまとめた宣言です。4 つの価値を、右の項目にも価値を認めつつ左をより重んじる形で並べます。",
+      "sources": [
+        {
+          "label": "Manifesto for Agile Software Development",
+          "url": "https://agilemanifesto.org/"
+        },
+        {
+          "label": "History: The Agile Manifesto",
+          "url": "https://agilemanifesto.org/history.html"
+        }
+      ],
+      "lessons": [
+        "mgmt-history-l6",
+        "mgmt-history-l4"
+      ]
+    },
+    {
+      "id": "scrum",
+      "term": "スクラム",
+      "aliases": [
+        "Scrum"
+      ],
+      "description": "複雑な問題に適応しながら価値を生むための、軽量のフレームワークです。経験主義とリーン思考を土台にし、定義は Scrum Guide にあります。",
+      "sources": [
+        {
+          "label": "Scrum Guide (2020) Scrum Definition",
+          "url": "https://scrumguides.org/scrum-guide.html#scrum-definition"
+        }
+      ],
+      "lessons": [
+        "mgmt-history-l6"
+      ]
+    },
+    {
+      "id": "sprint",
+      "term": "スプリント",
+      "aliases": [
+        "Sprint"
+      ],
+      "description": "スクラムの、1 か月以内の決まった長さのイベントです。スプリントプランニングなどほかのイベントをすべて入れる器です。",
+      "sources": [
+        {
+          "label": "Scrum Guide (2020) The Sprint",
+          "url": "https://scrumguides.org/scrum-guide.html#the-sprint"
+        }
+      ],
+      "lessons": [
+        "mgmt-history-l6"
+      ]
     }
   ]
 }

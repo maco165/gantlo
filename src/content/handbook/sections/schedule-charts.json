@@ -1,0 +1,128 @@
+{
+  "sections": [
+    {
+      "heading": "ハーモノグラム: 共同作業の段取りを図にする",
+      "text": [
+        "計画の図は、多くの人や機械が関わる仕事を、どの順でいつ進めるか、目で見て決めるための道具です。早い例の 1 つが、ポーランドの技師 Karol Adamiecki (1866〜1933) の図の方法です。",
+        "Adamiecki は 1891 年に技師になり、故郷の製鉄所の圧延の部門で働きました。1899〜1905 年は南ロシアの圧延工場にいました。そこで、生産の現場で組織がうまく働かない原因を調べています。",
+        "1903 年 2 月、Adamiecki は講演「共同作業の組織の原則について」を行いました。Warsaw 工科大学の図書館の紹介によると、Taylor の著作の刊行より 1 か月足らず早い発表でした。",
+        "その後も研究を続け、共同作業の計画と管理に使う図の方法を作りました。名前は「harmonogram」です。結果は 1908 年に Warsaw の技術者協会で発表しました。翌 1909 年には、雑誌 Przegląd Techniczny の 17〜20 号に記事として載せています。題は「圧延工場での共同作業を図で組み立てる方法」です。",
+        "国際会議では、1924 年の Praha、1927 年の Roma、1929 年の Paris で発表しました。紹介文は、最も知られたのは「仕事の調和の理論」の作者としてだ、と書いています。"
+      ],
+      "sources": [
+        {
+          "label": "Warsaw 工科大学 図書館「Sylwetki Profesorów」Karol Adamiecki",
+          "url": "https://bcpw.bg.pw.edu.pl/Content/815/download"
+        }
+      ]
+    },
+    {
+      "heading": "Gantt の図が生まれた場",
+      "text": [
+        "Henry L. Gantt は、工場に管理の方法を入れる相談役の技師でした。1917 年、米陸軍の兵器局の長が、Gantt を生産の相談役に迎えます。初めは Frankford の工廠で、参戦の直後からは Washington の兵器局で働きました。",
+        "兵器や弾薬の注文の数は、数百から数百万に跳ね上がっていました。タイプした表では、その量も、作るのに要る時間も伝わりません。ふつうのグラフは時間を強く見せられず、1 枚に 1 項目しか載りませんでした。",
+        "そこで Gantt は、約束と実績を比べる図の描き方に力を注ぎました。Wallace Clark の本『The Gantt Chart』(1922) の序文は、こう書きます。この図は、過去を残す静的な記録ではありません。扱うのは今と先で、過去は先への影響の分だけ関わります。",
+        "1918 年には、陸軍の工廠や海軍の航空機の生産、Emergency Fleet などの政府の仕事で使われました。Gantt は図の特許も著作権も取らず、求める人には誰にでも見本を渡しました。1919 年 11 月 23 日に亡くなっています。"
+      ],
+      "sources": [
+        {
+          "label": "Wallace Clark『The Gantt Chart』(1922) 序文・第 1 章",
+          "url": "https://archive.org/details/cu31924004570853"
+        }
+      ]
+    },
+    {
+      "heading": "ガントチャートの読み方",
+      "text": [
+        "Clark は、ガントチャートがほかのどの図とも違う点を挙げます。計画した仕事とやった仕事を、同じ場所に、互いの関係と時間との関係で並べて見せることです。",
+        "横の 1 本の線の上で、等しい幅の区切りは等しい時間を表します。同じ幅に、予定した仕事の量とやった仕事の量を重ねます。量は日ごとに違ってよく、幅は時間で決まるので、遅れが目で見えます。",
+        "月曜に 80 個の予定で 60 個できたら、月曜の枠の 75% まで細い線を引きます。火曜は 120 個の予定で 150 個できたので 125% です。枠いっぱいの線に、25% 分の線を足します。2 日の累計は予定 200 個に対して 210 個で、これを太い線で比べます。",
+        "Clark は図を 3 つの組に分けます。人と機械の記録の図は、使われなかった時間とその理由を示します。レイアウトの図は仕事の割り付けを、負荷の図は控えている仕事の量を示します。進捗の図は、計画と実績を比べます。",
+        "今の道具の Mermaid でも、gantt の図を書けます。作業の名前のあとにコロンを置き、ID・始まり・長さをコンマで区切ります。始まりに after と前の作業の ID を書くと、その作業の終わりから始まります。作業どうしのつながりを計算で扱ったのが、次の節の CPM です。"
+      ],
+      "sources": [
+        {
+          "label": "Wallace Clark『The Gantt Chart』(1922) 序文・第 1 章",
+          "url": "https://archive.org/details/cu31924004570853"
+        },
+        {
+          "label": "Mermaid: Gantt diagrams",
+          "url": "https://mermaid.js.org/syntax/gantt.html"
+        }
+      ]
+    },
+    {
+      "heading": "CPM: 計画と日程を分け、矢印で描く",
+      "text": [
+        "CPM (Critical-Path Method) は、大きな工事の計画と日程を組むための方法です。書いたのは James E. Kelley と Morgan R. Walker です。1959 年の東部合同計算機会議の論文集に載りました。",
+        "論文は、それまでのやり方の弱さを挙げます。部署ごとにほぼ別々に細かい計画を立て、日程は過去の経験からの大まかな見積もりで作っていました。根には、人の頭だけでは複雑さを扱いきれないことがあります。",
+        "DuPont の技術の管理の部門は、1956 年の終わりに、計算機で工事を管理する調査を始めました。Kelley は Remington Rand UNIVAC から手伝いに来ました。Walker は DuPont の側の代表です。最初の結果は 1957 年 9 月に公式に実演されています。",
+        "最初の一歩は、計画と日程を分けることでした。計画は、どの作業をどの順で行うかを決めることで、技術と順序だけを見ます。日程は、計画と費用から時刻表を作ることです。",
+        "計画は矢印の図にします。1 つの作業を 1 本の矢印で表し、矢印が出会う点を event と呼びます。作業ごとに、最早開始と最早終了、最遅開始と最遅終了を求めます。",
+        "使える時間 (最遅終了 − 最早開始) が作業の長さと等しい作業を、論文は critical と呼びます。その遅れは、そのまま全体の遅れになります。始めから終わりまでつながった critical な作業の道が、クリティカルパスです。使える時間が長さを超える作業は floater で、論文は総余裕 (Total Float) などの測り方を挙げます。"
+      ],
+      "sources": [
+        {
+          "label": "Kelley・Walker「Critical-Path Planning and Scheduling」(1959)",
+          "url": "https://mosaicprojects.com.au/PDF/PM-History_Critical_Path_Planning_&_Scheduling_Kelley_and_Walker_1959.pdf"
+        }
+      ]
+    },
+    {
+      "heading": "最早・最遅・余裕を手で求める",
+      "text": [
+        "小さな例で手を動かします。部署の Web ページを作り直す、6 つの作業です。A 設計 (3 日) を最初に行います。B 画面 (5 日)・C API (4 日)・E 説明文 (2 日) は、A が終わってから始めます。D 結合の試験 (3 日) は B と C のあと、F 公開 (1 日) は D と E のあとです。",
+        "まず前から、最早開始 (ES) と最早終了 (EF) を求めます。A は 0 日目に始まり、3 日目に終わります。B・C・E は 3 日目に始まり、8・7・5 日目に終わります。D は B と C の遅いほうを待ち、8 日目に始まって 11 日目に終わります。F は 11 日目に始まり 12 日目に終わるので、全体は 12 日です。",
+        "次に、終わりの 12 日目から後ろへ、最遅終了 (LF) と最遅開始 (LS) を求めます。F は 11 日目までに始めます。D は 11 日目までに終えるので、8 日目までに始めます。E も 11 日目までに終えればよく、9 日目までに始めれば間に合います。B は 3 日目、C は 4 日目までに始めます。A は、この中で最も早い 3 日目までに終えます。",
+        "総余裕は LS − ES です。A・B・D・F は 0 日、C は 1 日、E は 6 日です。余裕が 0 の作業をつなぐ A → B → D → F が、クリティカルパスです。B が 1 日遅れれば全体も 1 日遅れます。E は 6 日遅れても、全体は 12 日のままです。",
+        "全体を縮めたいなら、B か D を短くする手を考えます。C や E を急がせても、全体は早く終わりません。"
+      ],
+      "sources": [
+        {
+          "label": "Kelley・Walker「Critical-Path Planning and Scheduling」(1959)",
+          "url": "https://mosaicprojects.com.au/PDF/PM-History_Critical_Path_Planning_&_Scheduling_Kelley_and_Walker_1959.pdf"
+        }
+      ]
+    },
+    {
+      "heading": "python3 でクリティカルパスを求める",
+      "text": [
+        "同じ計算をプログラムで確かめます。作業は、前の作業が先に来る順に並べます。前から最早開始と最早終了を、後ろから最遅終了と最遅開始を求めます。",
+        "出力の総余裕は、手で求めた値と同じです。この例では、余裕が 0 の作業が 1 本の道になります。そこで、余裕が 0 の作業を並べてクリティカルパスとしました。道が枝分かれする大きな図では、つながりもたどる必要があります。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "cat > cpm.py <<'EOF'\ntasks = {  # 名前: (日数, 前に終わっている必要がある作業)\n    \"A\": (3, []),\n    \"B\": (5, [\"A\"]),\n    \"C\": (4, [\"A\"]),\n    \"D\": (3, [\"B\", \"C\"]),\n    \"E\": (2, [\"A\"]),\n    \"F\": (1, [\"D\", \"E\"]),\n}\nes, ef = {}, {}\nfor t, (d, pre) in tasks.items():  # 前の作業が先に並んでいる\n    es[t] = max((ef[p] for p in pre), default=0)\n    ef[t] = es[t] + d\nend = max(ef.values())\nlf, ls = {}, {}\nfor t in reversed(list(tasks)):\n    nxt = [n for n, (_, pre) in tasks.items() if t in pre]\n    lf[t] = min((ls[n] for n in nxt), default=end)\n    ls[t] = lf[t] - tasks[t][0]\nprint(\"作業 ES EF LS LF 総余裕\")\nfor t in tasks:\n    print(f\"{t}    {es[t]:2} {ef[t]:2} {ls[t]:2} {lf[t]:2} {ls[t] - es[t]:2}\")\nprint(\"全体:\", end, \"日\")\nprint(\"クリティカルパス:\", \" → \".join(t for t in tasks if ls[t] == es[t]))\nEOF\npython3 cpm.py"
+      },
+      "output": "作業 ES EF LS LF 総余裕\nA     0  3  0  3  0\nB     3  8  3  8  0\nC     3  7  4  8  1\nD     8 11  8 11  0\nE     3  5  9 11  6\nF    11 12 11 12  0\n全体: 12 日\nクリティカルパス: A → B → D → F",
+      "note": "ES・EF・LS・LF は、0 日目を始まりとした日の数です。cpm.py は今いるディレクトリに作られます。",
+      "sources": [
+        {
+          "label": "Kelley・Walker「Critical-Path Planning and Scheduling」(1959)",
+          "url": "https://mosaicprojects.com.au/PDF/PM-History_Critical_Path_Planning_&_Scheduling_Kelley_and_Walker_1959.pdf"
+        }
+      ]
+    },
+    {
+      "heading": "PERT: 3 つの見積もりで不確かさを扱う",
+      "text": [
+        "PERT は、米海軍の特別計画局の計画を、統計と数学の方法で計画し、評価し、管理するために始まりました。対象は艦隊弾道ミサイル (FBM) の計画です。1958 年 1 月 27 日に始まりました。局と Booz, Allen & Hamilton と Lockheed の人で組んでいます。第 1 段の報告書では、Program Evaluation Research Task の略です。",
+        "各作業の時間は、担当の技術者から、楽観・最可能・悲観の 3 つで聞きます。報告書は、研究開発では達成を約束できる日を決めにくいと書いています。",
+        "報告書は、時間の分布の山は 1 つで、その頂が最可能の時間だと考えます。期待値は (a + 4m + b) ÷ 6 で求めます。最可能の値をそのまま使わないのは、作業は見込みより長引くことが多いからです。標準偏差は、幅の 6 分の 1 の (b − a) ÷ 6 とします。",
+        "例です。a = 2、m = 8、b = 20 (週) なら、期待値は (2 + 32 + 20) ÷ 6 = 9 週です。標準偏差は (20 − 2) ÷ 6 = 3 週で、分散は 9 です。分散が大きいほど、終わる時期の不確かさが大きいと読みます。",
+        "報告書は、event の最早と最遅の時刻の差を余裕 (slack) と呼びます。余裕が 0 の event をつないだ道を「the critical path」と呼びます。その上の遅れは、最後の event の遅れになります。",
+        "Kelley と Walker の論文も、PERT を並行した取り組みとして紹介しています。そこでは Program Evaluation and Review Technique の略です。期待値だけで計算すると event の時刻が早いほうへ偏る、と注文も付けています。"
+      ],
+      "sources": [
+        {
+          "label": "PERT Summary Report, Phase 1 (1958 年 7 月)",
+          "url": "https://archive.org/details/DTIC_AD0735902"
+        },
+        {
+          "label": "Kelley・Walker「Critical-Path Planning and Scheduling」(1959)",
+          "url": "https://mosaicprojects.com.au/PDF/PM-History_Critical_Path_Planning_&_Scheduling_Kelley_and_Walker_1959.pdf"
+        }
+      ]
+    }
+  ]
+}
