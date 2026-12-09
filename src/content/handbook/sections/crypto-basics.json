@@ -17,14 +17,14 @@
       "text": [
         "共通鍵暗号は、暗号化と復号という対の操作に、同じ鍵を使う方式です。今よく使われる例が AES です。AES は 128 ビットのブロックごとにデータを暗号化し、鍵の長さは 128・192・256 ビットから選びます。AES-256 の 256 は鍵の長さです。",
         "同じ強さの公開鍵暗号より計算が少なくて済むので、大きなデータを暗号化するのに向いています。弱いところは鍵の配り方です。Alice が Bob に暗号文を送るなら、Bob も同じ鍵を持っていなければなりません。その鍵を、盗まれずに相手へ渡す手間と危険が残ります。",
-        "下の例は、合言葉から鍵を作って AES で暗号化し、同じ合言葉で復号します。合言葉を変えると復号に失敗します。鍵を作るときには、毎回ちがう乱数 (ソルト) を混ぜ、暗号文の中に入れておきます。だから、同じ文と同じ合言葉でも、暗号文は毎回ちがいます。"
+        "下の例は、合言葉から鍵を作って AES で暗号化し、同じ合言葉で復号します。合言葉を変えると、ほとんどの場合は復号に失敗します。ただ、数百回に 1 回ほどは失敗せず、でたらめな文が出てきます。この方式では、合言葉の誤りや書き換えを確実には見抜けません。だから、実際のデータは認証付きの暗号 (AEAD) で守ります。鍵を作るときには、毎回ちがう乱数 (ソルト) を混ぜ、暗号文の中に入れておきます。だから、同じ文と同じ合言葉でも、暗号文は毎回ちがいます。"
       ],
       "code": {
         "language": "bash",
         "text": "printf 'meet at 10' | openssl enc -aes-256-cbc -pbkdf2 -pass pass:lab-only -base64 -out c.txt && cat c.txt\nopenssl enc -d -aes-256-cbc -pbkdf2 -pass pass:lab-only -base64 -in c.txt; echo\nopenssl enc -d -aes-256-cbc -pbkdf2 -pass pass:wrong -base64 -in c.txt 2>&1 | head -1"
       },
       "output": "U2FsdGVkX197qv6FFBTKluw8HHGqs0atGxd/JSfGjWQ=\nmeet at 10\nbad decrypt",
-      "note": "1 行目の暗号文は、ソルトが毎回変わるので、試すたびにちがう値になります。合言葉をコマンドに書くのは練習のためだけです。openssl enc は GCM のような認証付きの暗号 (AEAD) に対応していないので、実際のデータを守るのには使いません。",
+      "note": "1 行目の暗号文は、ソルトが毎回変わるので、試すたびにちがう値になります。合言葉をコマンドに書くのは練習のためだけです。GCM は、AES で暗号化と改ざんの検出を一度に行う使い方 (AEAD の一つ) です。openssl enc はこうした AEAD に対応していないので、実際のデータを守るのには使いません。手元で、ちがう合言葉を 4,000 通り試すと (速くするため -iter 1 にして)、22 回は誤りにならずにでたらめが出ました。",
       "sources": [
         { "label": "RFC 4949 4 (symmetric cryptography・hybrid encryption)", "url": "https://www.rfc-editor.org/rfc/rfc4949#section-4" },
         { "label": "NIST FIPS 197 (AES)", "url": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.197-upd1.pdf" },
@@ -37,17 +37,18 @@
         "公開鍵暗号は、公開鍵と秘密鍵という対の鍵を使う方式です。暗号化と復号のような対の操作の、片方に一方の鍵を、もう片方に対のもう一方の鍵を使います。秘密鍵は持ち主だけが持ちます。公開鍵は、誰に見せてもかまいません。",
         "Alice が Bob にだけ読める形でデータを送るときは、Bob の公開鍵で暗号化します。復号できるのは、対になる秘密鍵を持つ Bob だけです。共通鍵暗号とちがい、前もって秘密を分け合う必要がありません。これが鍵の配り方の手間を軽くします。",
         "同じ仕組みで、ほかに 2 つのことができます。1 つは署名です。Alice が自分の秘密鍵で署名し、Bob が Alice の公開鍵で確かめます。もう 1 つは鍵の合意です。2 人がそれぞれの公開鍵を交換し、自分の秘密鍵と相手の公開鍵から、同じ共通の鍵を計算します。",
-        "公開鍵暗号は、同じ強さの共通鍵暗号より多くの計算が要ります。下の例でも、RSA で暗号化できるのは短いデータだけです。そのため実際の通信では、公開鍵暗号で鍵を決め、データ本体は共通鍵暗号で守ります。"
+        "公開鍵暗号は、同じ強さの共通鍵暗号より多くの計算が要ります。下の例でも、RSA で一度に暗号化できるのは、鍵の長さで決まる短いデータだけです。そのため実際の通信では、公開鍵暗号で鍵を決め、データ本体は共通鍵暗号で守ります。"
       ],
       "code": {
         "language": "bash",
         "text": "openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out bob.key 2>/dev/null && openssl pkey -in bob.key -pubout -out bob.pub\nprintf 'hi bob' | openssl pkeyutl -encrypt -pubin -inkey bob.pub -pkeyopt rsa_padding_mode:oaep -out c.bin && wc -c < c.bin\nopenssl pkeyutl -decrypt -inkey bob.key -pkeyopt rsa_padding_mode:oaep -in c.bin; echo"
       },
       "output": "256\nhi bob",
-      "note": "1 行目で、Bob の秘密鍵 bob.key と公開鍵 bob.pub を作ります。6 バイトの文が、2048 ビットの鍵では 256 バイトの暗号文になります。暗号化には公開鍵 (-pubin)、復号には秘密鍵を使っています。OAEP は、RSA で暗号化するときの安全な詰め方 (パディング) です。",
+      "note": "1 行目で、Bob の秘密鍵 bob.key と公開鍵 bob.pub を作ります。6 バイトの文が、2048 ビットの鍵では 256 バイトの暗号文になります。暗号化には公開鍵 (-pubin)、復号には秘密鍵を使っています。OAEP は、RSA で暗号化するときの安全な詰め方 (パディング) です。2048 ビットの鍵と OpenSSL の OAEP の既定 (ハッシュは SHA-1) では、一度に暗号化できるのは 214 バイトまでです。手元で試すと、215 バイトでは data too large for key size の誤りになりました。",
       "sources": [
         { "label": "RFC 4949 4 (asymmetric cryptography・hybrid encryption)", "url": "https://www.rfc-editor.org/rfc/rfc4949#section-4" },
         { "label": "RFC 8017 7.1", "url": "https://www.rfc-editor.org/rfc/rfc8017#section-7.1" },
+        { "label": "RFC 8017 7.1.1", "url": "https://www.rfc-editor.org/rfc/rfc8017#section-7.1.1" },
         { "label": "openssl-pkeyutl", "url": "https://docs.openssl.org/3.5/man1/openssl-pkeyutl/" }
       ]
     },
@@ -95,7 +96,7 @@
       "text": [
         "https の通信を守る TLS 1.3 は、ここまでの部品を役割ごとに使い分けます。まずハンドシェイクで、クライアントとサーバーが鍵の材料を交換し、楕円曲線の Diffie-Hellman などで共通の秘密を計算します。公開鍵暗号の鍵の合意です。",
         "次に、サーバーは証明書を送り、CertificateVerify で、それまでのハンドシェイクに秘密鍵で署名します。クライアントは、証明書の公開鍵でその署名を確かめます。こうして、相手がその証明書の秘密鍵を持っていると分かります。",
-        "共通の秘密からは、HKDF という手順で通信用の鍵を取り出します。HKDF は HMAC、つまりハッシュ関数で作られています。そのあとのデータは、取り出した鍵を使い、AEAD という共通鍵暗号で守ります。AEAD は、暗号化と改ざんの検出を一度に行う方式です。",
+        "共通の秘密からは、HKDF という手順で通信用の鍵を取り出します。HKDF は HMAC で作られ、HMAC はハッシュ関数で作られています。そのあとのデータは、取り出した鍵を使い、AEAD という共通鍵暗号で守ります。AEAD は、暗号化と改ざんの検出を一度に行う方式です。",
         "遅い公開鍵暗号は、鍵を決めることと相手を確かめることにだけ使います。量の多いデータは、速い共通鍵暗号が受け持ちます。証明書の連鎖をどう検証するかなど、TLS の詳しい流れは「TLS 1.3 の接続と証明書の検証」の項目で扱います。"
       ],
       "sources": [

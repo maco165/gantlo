@@ -19,7 +19,7 @@
       "text": [
         "セッション ID は、推測されてはいけません。OWASP は、少なくとも 64 ビットのエントロピー (予測できなさ) を持たせ、暗号に使える乱数の生成器で作るよう求めています。16 進で書くなら、すべて乱数で 16 文字以上です。一部が決まった値だと、そのぶん予測できなさが減ります。",
         "セッション ID は、ふつう Cookie で運びます。サーバーは Set-Cookie ヘッダーで Cookie を渡し、ブラウザーはそのあとの要求の Cookie ヘッダーで送り返します。このとき、属性でセッション ID を守ります。Secure を付けると、ブラウザーは https の接続のときだけ Cookie を送ります。HttpOnly を付けると、スクリプトから Cookie を読めなくなり、XSS で盗まれにくくなります。SameSite は、別のサイトから出た要求に Cookie を付けるかを決めます。",
-        "フレームワークに備わったセッション管理を使えば、ID の作り方はふつう心配いりません。自分で乱数の値を作るときは、下の例のように、暗号に使える乱数を返す道具を選びます。"
+        "OWASP は、自分で一から作らず、フレームワークに備わったセッション管理を使うよう勧めています。ただし、それにも過去に弱さが見つかっています。最新の版を使い、既定の設定を見直すことは要ります。自分で乱数の値を作るときは、下の例のように、暗号に使える乱数を返す道具を選びます。"
       ],
       "code": {
         "language": "bash",
@@ -30,6 +30,7 @@
       "sources": [
         { "label": "OWASP Session Management Cheat Sheet (Session ID Entropy)", "url": "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html#session-id-entropy" },
         { "label": "OWASP Session Management Cheat Sheet (Session ID Length)", "url": "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html#session-id-length" },
+        { "label": "OWASP Session Management Cheat Sheet (Built-in Implementations)", "url": "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html#built-in-session-management-implementations" },
         { "label": "OWASP Session Management Cheat Sheet (Cookies)", "url": "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html#cookies" },
         { "label": "RFC 6265 3", "url": "https://www.rfc-editor.org/rfc/rfc6265#section-3" },
         { "label": "RFC 6265 4.1.2.5", "url": "https://www.rfc-editor.org/rfc/rfc6265#section-4.1.2.5" },
@@ -41,7 +42,7 @@
     {
       "heading": "ログインの後に ID を替え、終わりを決める",
       "text": [
-        "サイトを開いた時点で発行したセッション ID を、ログインに成功した後もそのまま使い続けると、セッション ID の固定化 (セッションフィクセーション) が起きます。攻撃する人が、自分の知っている ID を前もって利用者のブラウザーに仕込めれば、利用者がログインした後のセッションに、その ID で入れてしまいます。",
+        "サイトを開いた時点で、セッション ID を発行するアプリがあります。その ID をログインの後もそのまま使い続けると、セッション ID の固定化 (セッションフィクセーション) が起きます。攻撃する人が、自分の知っている ID を前もって利用者のブラウザーに仕込めれば、利用者がログインした後のセッションに、その ID で入れてしまいます。",
         "対策は、権限が変わるたびにセッション ID を作り直すことです。一番大事なのはログインのときで、匿名の状態から、ログインした状態に変わります。パスワードの変更や、管理者の役割への切り替えのときも同じです。古い ID は捨て、二度と受け付けません。",
         "セッションには終わりも要ります。しばらく操作が無ければ切る (アイドルタイムアウト) のと、操作があっても決めた時間で切る (絶対タイムアウト) の両方を、サーバー側で行います。ログアウトのボタンを押したら、サーバー側でもセッションを無効にします。ブラウザーの Cookie を消すだけでは、盗まれた ID がまだ使えてしまうからです。"
       ],
@@ -55,7 +56,7 @@
     {
       "heading": "パスワードの総当たりを防ぐ",
       "text": [
-        "ログインの画面は、自動で大量に試される攻撃の的になります。1 つのアカウントに辞書の候補を次々に試す総当たり、ほかのサイトから漏れた ID とパスワードの組を試すクレデンシャルスタッフィング、弱いパスワード 1 つを多くのアカウントに試すパスワードスプレーなどです。何回間違えても同じ速さで受け付けるアプリは、これらを止められません。",
+        "ログインの画面は、自動で大量に試される攻撃の的になります。代表は 3 つです。総当たりは、1 つのアカウントに辞書の候補を次々に試します。クレデンシャルスタッフィングは、ほかのサイトから漏れた ID とパスワードの組を試します。パスワードスプレーは、弱いパスワード 1 つを多くのアカウントに試します。何回間違えても同じ速さで受け付けるアプリは、これらを止められません。",
         "よく使われる対策が、アカウントのロックです。決めた時間の中で決めた回数を間違えたら、しばらくログインを受け付けません。数えるのは、送り元の IP アドレスごとではなく、アカウントごとにします。たくさんの IP アドレスから試されても数えられるようにするためです。ただし、他人のアカウントをわざとロックさせる嫌がらせにも気を付けます。",
         "一番効くのは、多要素認証です。パスワードが漏れていても、それだけではログインできなくなります。ほかに、既定のパスワードのまま出荷しないこと、よく使われるパスワードや漏れたことのあるパスワードを登録させないことも、A07 の防ぎ方に挙がっています。"
       ],
@@ -92,7 +93,7 @@
       "heading": "既知の脆弱性と依存の部品",
       "text": [
         "アプリは、自分で書いたコードだけでなく、たくさんの部品 (ライブラリー) でできています。package.json に自分で書いた直接の依存のほかに、その部品がさらに使う部品 (推移的な依存) も入ってきます。OWASP Top 10:2025 は、こうした部品の管理の失敗を A03 (ソフトウェアのサプライチェーンの失敗) としています。使う部品の版を、推移的な依存まで含めて把握していないことが、その 1 つです。",
-        "有名な例が、2021 年の Log4Shell (CVE-2021-44228) です。Java のログの部品 Log4j の log4j-core では、ログに書く文字列を攻撃する人が操れると、JNDI の機能を通して LDAP サーバーなどから読み込んだコードを実行されてしまいました。こうした部品は、自分で書いた直接の依存ではなく、推移的な依存として入っていることもあります。最初に直した版 2.15.0 の修正は一部の設定で足りず、続けて別の CVE と直した版が出ています。",
+        "有名な例が、2021 年の Log4Shell (CVE-2021-44228) です。Java のログの部品 Log4j の log4j-core で見つかりました。ログに書く文字列を攻撃する人が操れると、JNDI (Java で外の名前やディレクトリを引く仕組み) を通して、コードを読み込まされます。読み込み先は LDAP (ディレクトリのサーバーと話す規約) のサーバーなどで、そのコードを実行されてしまいました。こうした部品は、自分で書いた直接の依存ではなく、推移的な依存として入っていることもあります。最初に直した版 2.15.0 の修正は一部の設定で足りず、続けて別の CVE と直した版が出ています。",
         "提供元から直った版が出ているときは、まず試験の環境で依存の版を上げ、自動のテストで機能が動くかを確かめてから本番に出します。どの部品がどの経路で入ったかは、npm なら npm ls で木の形に見られます。下の例では、rolldown を package.json に書いていなくても、vite を通して入っていることが分かります。npm audit を使うと、既知の脆弱性を持つ版が入っていないかを調べられます。"
       ],
       "code": {
@@ -104,6 +105,7 @@
       "sources": [
         { "label": "OWASP Top 10:2025 A03 Software Supply Chain Failures", "url": "https://owasp.org/Top10/2025/A03_2025-Software_Supply_Chain_Failures/" },
         { "label": "Apache Log4j Security (CVE-2021-44228)", "url": "https://logging.apache.org/log4j/2.x/security.html#CVE-2021-44228" },
+        { "label": "Apache Log4j Security (CVE-2021-45046)", "url": "https://logging.apache.org/log4j/2.x/security.html#CVE-2021-45046" },
         { "label": "OWASP Vulnerable Dependency Management Cheat Sheet (Case 1)", "url": "https://cheatsheetseries.owasp.org/cheatsheets/Vulnerable_Dependency_Management_Cheat_Sheet.html#case-1" },
         { "label": "npm ls", "url": "https://docs.npmjs.com/cli/v10/commands/npm-ls" },
         { "label": "npm audit", "url": "https://docs.npmjs.com/cli/v10/commands/npm-audit" }
@@ -114,18 +116,19 @@
       "text": [
         "攻撃と対策を手で確かめたいときは、学ぶためにわざと安全でなく作られたアプリを、自分の端末で動かします。OWASP Juice Shop や WebGoat がその例です。WebGoat の README は、動かしている間は機械がとても攻撃されやすくなると警告しています。だから WebGoat は、既定で localhost だけで待ち受けます。",
         "どこから届くかは、どのアドレスで待ち受けるかで決まります。127.0.0.1 で待ち受けるサーバーには、同じ機械からしか届きません。docker でポートを公開する -p は、ホストの IP を何も付けなければ、すべてのアドレス (0.0.0.0) で公開し、外からも届くことがあります。-p 127.0.0.1:3000:3000 のように、ホストの IP を前に書いて手元に絞ります。",
-        "下の例では、Python の簡単な Web サーバーを 127.0.0.1 だけで立て、ss で待ち受けのアドレスを確かめます。Local Address の列が 127.0.0.1:8766 なので、同じ機械からしか届きません。https の練習には、パスワードの保存・署名・証明書の項目で作ったような、自分の CA の証明書を使います。その CA を信頼の起点として渡した相手だけが、証明書を信頼します。"
+        "Docker の 28.0.0 より前の版では、127.0.0.1 に絞っても、同じネットワーク (同じスイッチにつながる機械など) から届くことがあります。docker version で版を確かめます。下の例では、Python の簡単な Web サーバーを 127.0.0.1 だけで立て、ss で待ち受けのアドレスを確かめます。Local Address の列が 127.0.0.1:8766 なので、同じ機械からしか届きません。https の練習には、パスワードの保存・署名・証明書の項目で作ったような、自分の CA の証明書を使います。その CA を信頼の起点として渡した相手だけが、証明書を信頼します。"
       ],
       "code": {
         "language": "bash",
-        "text": "python3 -m http.server 8766 --bind 127.0.0.1 >/dev/null 2>&1 &\nsleep 1; ss -ltn 'sport = :8766'; kill %1"
+        "text": "python3 -m http.server 8766 --bind 127.0.0.1 >/dev/null 2>&1 &\nsleep 1; ss -ltn 'sport = :8766'; kill $!"
       },
       "output": "State  Recv-Q Send-Q Local Address:Port Peer Address:Port\nLISTEN 0      5          127.0.0.1:8766      0.0.0.0:*",
-      "note": "-l は待ち受け中のソケット、-t は TCP、-n はポートをサービスの名前に直さず番号で出すことを表します。'sport = :8766' で、そのポートの行だけに絞っています。最後の kill %1 で、立てたサーバーを止めます。",
+      "note": "-l は待ち受け中のソケット、-t は TCP、-n はポートをサービスの名前に直さず番号で出すことを表します。'sport = :8766' で、そのポートの行だけに絞っています。最後の kill $! で、直前に裏で立てたサーバーを止めます。",
       "sources": [
         { "label": "WebGoat README", "url": "https://github.com/WebGoat/WebGoat" },
         { "label": "OWASP Juice Shop README", "url": "https://github.com/juice-shop/juice-shop" },
         { "label": "Docker Port publishing", "url": "https://docs.docker.com/engine/network/port-publishing/" },
+        { "label": "Docker Port publishing (Publishing ports)", "url": "https://docs.docker.com/engine/network/port-publishing/#publishing-ports" },
         { "label": "Docker Port publishing (default bind address)", "url": "https://docs.docker.com/engine/network/port-publishing/#setting-the-default-bind-address-for-containers" },
         { "label": "ss(8)", "url": "https://man7.org/linux/man-pages/man8/ss.8.html" },
         { "label": "Python http.server", "url": "https://docs.python.org/3/library/http.server.html" },

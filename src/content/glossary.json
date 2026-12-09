@@ -1656,7 +1656,7 @@
         "暗号学的ハッシュ関数",
         "hash function"
       ],
-      "description": "長さの決まらない入力から、決まった長さの値 (ダイジェスト) を作る関数です。暗号に使うものは、値から入力を求められず、入力が少しでも変わると別の値になります。SHA-256 が代表です。",
+      "description": "長さの決まらない入力から、決まった長さの値 (ダイジェスト) を作る関数です。暗号に使うものは、値から入力を求められず、入力が少しでも変わると、非常に高い確率で別の値になります。SHA-256 が代表です。",
       "sources": [
         {
           "label": "NIST FIPS 180-4 1",
@@ -1705,15 +1705,15 @@
       "aliases": [
         "salt"
       ],
-      "description": "パスワードごとに作る一意の乱数で、ハッシュの計算に混ぜる値です。同じパスワードでも値が変わるので、まとめて破ることや、計算済みの表を使うことを防ぎます。",
+      "description": "計算に混ぜて結果を変える乱数の値です。ある計算の結果が漏れても、ほかの計算に使い回せなくします。パスワードのハッシュでは利用者ごとに変え、まとめて破ることや計算済みの表を使うことを防ぎます。",
       "sources": [
-        {
-          "label": "OWASP Password Storage Cheat Sheet (Salting)",
-          "url": "https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html#salting"
-        },
         {
           "label": "RFC 4949 4",
           "url": "https://www.rfc-editor.org/rfc/rfc4949#section-4"
+        },
+        {
+          "label": "OWASP Password Storage Cheat Sheet (Salting)",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html#salting"
         }
       ],
       "lessons": [
@@ -1891,7 +1891,7 @@
         "Insecure Direct Object Reference",
         "安全でない直接オブジェクト参照"
       ],
-      "description": "URL や引数の ID を書き換えるだけで、ほかの人のデータに触れられてしまう脆弱性です。データごとに持ち主を確かめる確認が抜けていることが原因です。",
+      "description": "URL や引数の ID を書き換えるだけで、ほかの人のデータに触れられてしまう脆弱性です。データごとに、その人が触れてよいかを確かめる確認が抜けていることが原因です。",
       "sources": [
         {
           "label": "OWASP IDOR Prevention Cheat Sheet",
