@@ -8,7 +8,7 @@ import { LESSONS, findLesson } from '../content/index';
 import type { Lesson } from '../content/types';
 import type { GlossaryTerm } from '../lib/glossary';
 import { documentTitle, HANDBOOK_TITLE, lessonDocumentTitle, PAGE_TITLES } from '../lib/pageMeta';
-import { makeTermLinker, termNames } from '../lib/termLinks';
+import { termNames, topicTermLinker } from '../lib/termLinks';
 import { BASE, COURSES, courseHref, handbookHref, homeHref, lessonHref, pageHref, parseRoute, type PageName } from '../lib/route';
 import { COURSE_EMPTY, COURSE_LEADS, LESSON_LIST_HEADING } from '../lib/courses';
 import { ABOUT_ISSUE, ABOUT_LEAD, ABOUT_NOTES, ABOUT_SOURCE, LICENSE_NAME } from '../lib/about';
@@ -205,7 +205,7 @@ export function handbookTopicBody(t: HandbookTopic, lessons: readonly Lesson[] =
   const courseTitle = (id: string) => COURSES.find((c) => c.id === id)?.title ?? id;
   const termName = (id: string) => terms.find((x) => x.id === id)?.term ?? id;
   // 画面と同じく、本文の用語集の語を、各語の最初の 1 回だけ用語集へのリンクにする
-  const link = makeTermLinker(termNames(terms), t.noTermLinks);
+  const link = topicTermLinker(termNames(terms), t);
   const prose = (p: string) => link(p).map((x) => (typeof x === 'string' ? esc(x) : `<a class="hb-term" href="${esc(`${pageHref('glossary')}#term-${x.id}`)}" data-term="${esc(x.id)}">${esc(x.text)}</a>`)).join('');
   return [
     `<p>${esc(t.summary)}</p>`,

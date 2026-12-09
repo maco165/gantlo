@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { HANDBOOK } from '../src/content/handbook-all';
 import { TERMS } from '../src/content/glossary';
-import { makeTermLinker, termNames, type TermPiece } from '../src/lib/termLinks';
+import { makeTermLinker, termNames, topicTermLinker, type TermPiece } from '../src/lib/termLinks';
 import { handbookTopicBody } from '../src/prerender/pages';
 
 const T = [
@@ -97,5 +97,16 @@ describe('項目の noTermLinks (同じ書き方で別の意味に使う語を�
         expect(html, `${t.id} は ${id} をリンクにしない`).not.toContain(`data-term="${id}"`);
       }
     }
+  });
+});
+
+describe('topicTermLinker (項目 1 つ分の当て方。画面と書き出しが同じものを使う)', () => {
+  it('項目の noTermLinks をそのまま skip に渡し、無い項目は今までどおり全部の語を当てる', () => {
+    const names = termNames(T);
+    expect(links(topicTermLinker(names, { noTermLinks: ['port'] })('ポートと TLS を使う'))).toEqual([{ text: 'TLS', id: 'tls' }]);
+    expect(links(topicTermLinker(names, {})('ポートと TLS を使う'))).toEqual([
+      { text: 'ポート', id: 'port' },
+      { text: 'TLS', id: 'tls' },
+    ]);
   });
 });

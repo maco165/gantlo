@@ -407,6 +407,11 @@ describe('check-content のハンドブック', { timeout: 30_000 }, () => {
       ['知らないレッスン', (t) => t.topics[0].lessons.push('no-such'), /問題データにありません/],
       ['知らない用語', (t) => t.topics[0].terms.push('no-such'), /用語集にありません/],
       ['用語が重なる', (t) => t.topics[0].terms.push(t.topics[0].terms[0]), /同じ語が重なっています/],
+      ['noTermLinks に知らない語', (t) => (t.topics[0].noTermLinks = ['no-such']), /noTermLinks の no-such が用語集にありません/],
+      ['noTermLinks が空', (t) => (t.topics[0].noTermLinks = []), /noTermLinks は用語集の語の id の配列/],
+      ['noTermLinks が配列でない', (t) => (t.topics[0].noTermLinks = 'method'), /noTermLinks は用語集の語の id の配列/],
+      ['noTermLinks と terms の重なり', (t) => (t.topics[0].noTermLinks = [t.topics[0].terms[0]]), /terms と noTermLinks の両方にあります/],
+      ['noTermLinks の中の重なり', (t) => { const id = t.topics[0].terms.pop(); t.topics[0].noTermLinks = [id, id]; }, /noTermLinks に同じ語が重なっています/],
       ['本文のファイルが無い', (t) => (t.topics[0].id = 'other'), /本文のファイルがありません/],
     ];
     for (const [name, fn, re] of cases) {

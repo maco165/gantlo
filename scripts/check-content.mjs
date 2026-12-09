@@ -489,6 +489,7 @@ export function checkHandbook(dir, { lessonIds, termIds, standardIds, courseIds 
       else {
         for (const term of t.noTermLinks) if (!termIds.includes(term)) ng(name, id, `noTermLinks の ${term} が用語集にありません`);
         for (const term of t.noTermLinks) if (Array.isArray(t.terms) && t.terms.includes(term)) ng(name, id, `${term} が terms と noTermLinks の両方にあります`);
+        if (new Set(t.noTermLinks).size !== t.noTermLinks.length) ng(name, id, 'noTermLinks に同じ語が重なっています');
       }
     }
     if (Array.isArray(t?.lessons) && new Set(t.lessons).size !== t.lessons.length) ng(name, id, 'lessons に同じレッスンが重なっています');

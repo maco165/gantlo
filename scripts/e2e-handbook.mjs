@@ -80,6 +80,8 @@ export async function runHandbook(browser, { base, check, noHorizontalOverflow }
       const noSource = await page.evaluate(() => [...document.querySelectorAll('section.hb-section[id^="s"]')].filter((s) => !s.querySelector('a[target="_blank"][href^="https://"]')).map((s) => s.id));
       check(noSource.length === 0, `${tag} ${t.id}: どの節にも出典の外部リンクがある ${noSource.join(',')}`);
       await noHorizontalOverflow(page, width, `${tag} ${t.id}`);
+      // noTermLinks の語 (同じ書き方で別の意味に使う語) は、画面の本文でもリンクにしない
+      for (const skip of t.noTermLinks ?? []) check((await page.locator(`a.hb-term[data-term="${skip}"]`).count()) === 0, `${tag} ${t.id}: ${skip} は本文でリンクにしない (noTermLinks)`);
 
       // 3. 用語集へ
       // 一覧の先頭の語では移ったか分からないので、最後の語で見る

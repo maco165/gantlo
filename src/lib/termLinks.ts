@@ -31,6 +31,9 @@ export function termNames(terms: readonly Pick<GlossaryTerm, 'id' | 'term' | 'al
   return [...out].map(([name, id]) => ({ name, id })).sort((a, b) => b.name.length - a.name.length);
 }
 
+/** ハンドブックの項目 1 つの本文に当てる関数。項目の noTermLinks の語はリンクにしない (画面と書き出しが同じものを使う) */
+export const topicTermLinker = (names: readonly { name: string; id: string }[], topic: { noTermLinks?: readonly string[] }) => makeTermLinker(names, topic.noTermLinks ?? []);
+
 /**
  * 1 ページの中で、それぞれの語の最初の 1 回だけをリンクにする関数を作る (同じ語のリンクが何度も並ぶと読みにくい)。
  * 本文を描く順に呼ぶ。skip の語は最初から済みにする (リンクにしない)
