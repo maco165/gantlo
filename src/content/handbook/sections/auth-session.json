@@ -1,0 +1,136 @@
+{
+  "sections": [
+    {
+      "heading": "認証・セッション・アクセス制御の役目",
+      "text": [
+        "ログインのあるアプリは、3 つの部品で利用者を守ります。認証は「あなたは誰か」を確かめることです。セッション管理は、確かめた結果を、そのあとの要求に結び付け続けることです。アクセス制御は「その人がそれをしてよいか」を決めることです。",
+        "HTTP はステートレスで、要求と応答の 1 往復ずつが独立しています。だから、ログインの後もサーバーが利用者を覚えておくには、セッション ID を発行し、ブラウザーに毎回送ってもらいます。ログインの後のセッション ID は、しばらくの間、パスワードなどアプリで一番強い認証の方法と同じ重みを持ちます。盗まれれば、相手は本人になりすませます。",
+        "OWASP Top 10:2025 では、偽の利用者を正規の利用者と認めさせてしまう弱さを、認証の失敗 (A07) としています。利用者が、決められた権限の外で動けてしまうことは、アクセス制御の破れ (A01) です。2 つは別の問題なので、原因を書くときに分けて考えます。",
+        "このページの例も、自分の端末だけで動く練習です。ほかの人のアプリで、ID を書き換えたりログインを試したりしてはいけません。"
+      ],
+      "sources": [
+        { "label": "OWASP Session Management Cheat Sheet (Introduction)", "url": "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html#introduction" },
+        { "label": "OWASP Top 10:2025 A07 Authentication Failures", "url": "https://owasp.org/Top10/2025/A07_2025-Authentication_Failures/" },
+        { "label": "OWASP Top 10:2025 A01 Broken Access Control", "url": "https://owasp.org/Top10/2025/A01_2025-Broken_Access_Control/" }
+      ]
+    },
+    {
+      "heading": "セッション ID の作り方と、Cookie の属性",
+      "text": [
+        "セッション ID は、推測されてはいけません。OWASP は、少なくとも 64 ビットのエントロピー (予測できなさ) を持たせ、暗号に使える乱数の生成器で作るよう求めています。16 進で書くなら、すべて乱数で 16 文字以上です。一部が決まった値だと、そのぶん予測できなさが減ります。",
+        "セッション ID は、ふつう Cookie で運びます。サーバーは Set-Cookie ヘッダーで Cookie を渡し、ブラウザーはそのあとの要求の Cookie ヘッダーで送り返します。このとき、属性でセッション ID を守ります。Secure を付けると、ブラウザーは https の接続のときだけ Cookie を送ります。HttpOnly を付けると、スクリプトから Cookie を読めなくなり、XSS で盗まれにくくなります。SameSite は、別のサイトから出た要求に Cookie を付けるかを決めます。",
+        "フレームワークに備わったセッション管理を使えば、ID の作り方はふつう心配いりません。自分で乱数の値を作るときは、下の例のように、暗号に使える乱数を返す道具を選びます。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "python3 -c 'import secrets; sid = secrets.token_hex(16); print(sid, len(sid) * 4, \"bits\")'"
+      },
+      "output": "e308e711714149fdd46d26e71a7cc666 128 bits",
+      "note": "secrets.token_hex(16) は、16 バイト (128 ビット) の乱数を 32 文字の 16 進で返します。値は試すたびに変わります。random モジュールは暗号のために作られていないので、こうした値には使いません。",
+      "sources": [
+        { "label": "OWASP Session Management Cheat Sheet (Session ID Entropy)", "url": "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html#session-id-entropy" },
+        { "label": "OWASP Session Management Cheat Sheet (Session ID Length)", "url": "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html#session-id-length" },
+        { "label": "OWASP Session Management Cheat Sheet (Cookies)", "url": "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html#cookies" },
+        { "label": "RFC 6265 3", "url": "https://www.rfc-editor.org/rfc/rfc6265#section-3" },
+        { "label": "RFC 6265 4.1.2.5", "url": "https://www.rfc-editor.org/rfc/rfc6265#section-4.1.2.5" },
+        { "label": "RFC 6265 4.1.2.6", "url": "https://www.rfc-editor.org/rfc/rfc6265#section-4.1.2.6" },
+        { "label": "MDN Set-Cookie (SameSite)", "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Set-Cookie#samesitesamesite-value" },
+        { "label": "Python secrets.token_hex", "url": "https://docs.python.org/3/library/secrets.html#secrets.token_hex" }
+      ]
+    },
+    {
+      "heading": "ログインの後に ID を替え、終わりを決める",
+      "text": [
+        "サイトを開いた時点で発行したセッション ID を、ログインに成功した後もそのまま使い続けると、セッション ID の固定化 (セッションフィクセーション) が起きます。攻撃する人が、自分の知っている ID を前もって利用者のブラウザーに仕込めれば、利用者がログインした後のセッションに、その ID で入れてしまいます。",
+        "対策は、権限が変わるたびにセッション ID を作り直すことです。一番大事なのはログインのときで、匿名の状態から、ログインした状態に変わります。パスワードの変更や、管理者の役割への切り替えのときも同じです。古い ID は捨て、二度と受け付けません。",
+        "セッションには終わりも要ります。しばらく操作が無ければ切る (アイドルタイムアウト) のと、操作があっても決めた時間で切る (絶対タイムアウト) の両方を、サーバー側で行います。ログアウトのボタンを押したら、サーバー側でもセッションを無効にします。ブラウザーの Cookie を消すだけでは、盗まれた ID がまだ使えてしまうからです。"
+      ],
+      "sources": [
+        { "label": "OWASP Session Management Cheat Sheet (Renew the Session ID)", "url": "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html#renew-the-session-id-after-any-privilege-level-change" },
+        { "label": "OWASP Session Management Cheat Sheet (Automatic Session Expiration)", "url": "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html#automatic-session-expiration" },
+        { "label": "OWASP Session Management Cheat Sheet (Logout Button)", "url": "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html#logout-button" },
+        { "label": "IPA 安全なウェブサイトの作り方 セッション管理の不備", "url": "https://www.ipa.go.jp/security/vuln/websecurity/session-management.html" }
+      ]
+    },
+    {
+      "heading": "パスワードの総当たりを防ぐ",
+      "text": [
+        "ログインの画面は、自動で大量に試される攻撃の的になります。1 つのアカウントに辞書の候補を次々に試す総当たり、ほかのサイトから漏れた ID とパスワードの組を試すクレデンシャルスタッフィング、弱いパスワード 1 つを多くのアカウントに試すパスワードスプレーなどです。何回間違えても同じ速さで受け付けるアプリは、これらを止められません。",
+        "よく使われる対策が、アカウントのロックです。決めた時間の中で決めた回数を間違えたら、しばらくログインを受け付けません。数えるのは、送り元の IP アドレスごとではなく、アカウントごとにします。たくさんの IP アドレスから試されても数えられるようにするためです。ただし、他人のアカウントをわざとロックさせる嫌がらせにも気を付けます。",
+        "一番効くのは、多要素認証です。パスワードが漏れていても、それだけではログインできなくなります。ほかに、既定のパスワードのまま出荷しないこと、よく使われるパスワードや漏れたことのあるパスワードを登録させないことも、A07 の防ぎ方に挙がっています。"
+      ],
+      "sources": [
+        { "label": "OWASP Authentication Cheat Sheet (Protect Against Automated Attacks)", "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html#protect-against-automated-attacks" },
+        { "label": "OWASP Authentication Cheat Sheet (Account Lockout)", "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html#account-lockout" },
+        { "label": "OWASP Authentication Cheat Sheet (Multi-Factor Authentication)", "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html#multi-factor-authentication" },
+        { "label": "OWASP Top 10:2025 A07 Authentication Failures", "url": "https://owasp.org/Top10/2025/A07_2025-Authentication_Failures/" }
+      ]
+    },
+    {
+      "heading": "アクセス制御と IDOR",
+      "text": [
+        "IDOR (安全でない直接のオブジェクト参照) は、URL や引数の ID を書き換えるだけで、ほかの人のデータを見たり変えたりできてしまう弱さです。材料は 3 つです。注文や文書のようなデータ、それを指す ID、そして「この人はそれに触れてよいか」の確認の抜けです。A01 のアクセス制御の破れの代表的な例です。",
+        "たとえば /orders/2 で注文を返す API が、ID だけでデータベースを引いていると、ログインした誰でも ID を変えて他人の注文を読めます。ID を推測しにくい乱数にしても、根は直りません。ID が何かの拍子に漏れれば、同じことが起きるからです。",
+        "対策は、サーバー側で、データごとに持ち主を確かめることです。一番分かりやすいのは、今ログインしている利用者のデータの中からだけ探すことです。下の例では、注文 2 は bob のものです。alice として ID だけで引くと見えてしまいますが、持ち主も条件に入れると何も返りません。画面のボタンを隠すような、クライアント側の確認には頼りません。簡単に回り道されるからです。",
+        "直ったかを確かめるときは、自分のラボに利用者 A と B を作り、それぞれのデータを用意します。A でログインし、B のデータの ID を指定して、読む・変える・消すのどれもが拒まれるかを確かめます。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "python3 - <<'EOF'\nimport sqlite3\ndb = sqlite3.connect(\":memory:\")\ndb.execute(\"CREATE TABLE orders (id INTEGER, owner TEXT, item TEXT)\")\ndb.executemany(\"INSERT INTO orders VALUES (?, ?, ?)\", [(1, \"alice\", \"本\"), (2, \"bob\", \"傘\")])\nme, order_id = \"alice\", 2\nprint(\"id だけ:\", db.execute(\"SELECT item FROM orders WHERE id = ?\", (order_id,)).fetchall())\nprint(\"持ち主も:\", db.execute(\"SELECT item FROM orders WHERE id = ? AND owner = ?\", (order_id, me)).fetchall())\nEOF"
+      },
+      "output": "id だけ: [('傘',)]\n持ち主も: []",
+      "note": "me はログイン中の利用者で、本物のアプリではセッションから取ります。要求の中の値 (URL や隠し項目) から取ってはいけません。表はメモリーの中にだけ作ります。",
+      "sources": [
+        { "label": "OWASP IDOR Prevention Cheat Sheet (Introduction)", "url": "https://cheatsheetseries.owasp.org/cheatsheets/Insecure_Direct_Object_Reference_Prevention_Cheat_Sheet.html#introduction" },
+        { "label": "OWASP IDOR Prevention Cheat Sheet (Mitigation)", "url": "https://cheatsheetseries.owasp.org/cheatsheets/Insecure_Direct_Object_Reference_Prevention_Cheat_Sheet.html#mitigation" },
+        { "label": "OWASP IDOR Prevention Cheat Sheet (Verifying access controls)", "url": "https://cheatsheetseries.owasp.org/cheatsheets/Insecure_Direct_Object_Reference_Prevention_Cheat_Sheet.html#verifying-access-controls" },
+        { "label": "OWASP Authorization Cheat Sheet (Right Location)", "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html#verify-that-authorization-checks-are-performed-in-the-right-location" },
+        { "label": "OWASP Top 10:2025 A01 Broken Access Control", "url": "https://owasp.org/Top10/2025/A01_2025-Broken_Access_Control/" }
+      ]
+    },
+    {
+      "heading": "既知の脆弱性と依存の部品",
+      "text": [
+        "アプリは、自分で書いたコードだけでなく、たくさんの部品 (ライブラリー) でできています。package.json に自分で書いた直接の依存のほかに、その部品がさらに使う部品 (推移的な依存) も入ってきます。OWASP Top 10:2025 は、こうした部品の管理の失敗を A03 (ソフトウェアのサプライチェーンの失敗) としています。使う部品の版を、推移的な依存まで含めて把握していないことが、その 1 つです。",
+        "有名な例が、2021 年の Log4Shell (CVE-2021-44228) です。Java のログの部品 Log4j の log4j-core では、ログに書く文字列を攻撃する人が操れると、JNDI の機能を通して LDAP サーバーなどから読み込んだコードを実行されてしまいました。こうした部品は、自分で書いた直接の依存ではなく、推移的な依存として入っていることもあります。最初に直した版 2.15.0 の修正は一部の設定で足りず、続けて別の CVE と直した版が出ています。",
+        "提供元から直った版が出ているときは、まず試験の環境で依存の版を上げ、自動のテストで機能が動くかを確かめてから本番に出します。どの部品がどの経路で入ったかは、npm なら npm ls で木の形に見られます。下の例では、rolldown を package.json に書いていなくても、vite を通して入っていることが分かります。npm audit を使うと、既知の脆弱性を持つ版が入っていないかを調べられます。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "npm ls rolldown"
+      },
+      "output": "gantlo@0.1.0 /path/to/gantlo\n└─┬ vite@8.3.5\n  └── rolldown@1.2.19",
+      "note": "gantlo の作業コピーで試した出力です。1 行目の手元のパスは /path/to/gantlo に書き換えました。版は、依存を上げると変わります。",
+      "sources": [
+        { "label": "OWASP Top 10:2025 A03 Software Supply Chain Failures", "url": "https://owasp.org/Top10/2025/A03_2025-Software_Supply_Chain_Failures/" },
+        { "label": "Apache Log4j Security (CVE-2021-44228)", "url": "https://logging.apache.org/log4j/2.x/security.html#CVE-2021-44228" },
+        { "label": "OWASP Vulnerable Dependency Management Cheat Sheet (Case 1)", "url": "https://cheatsheetseries.owasp.org/cheatsheets/Vulnerable_Dependency_Management_Cheat_Sheet.html#case-1" },
+        { "label": "npm ls", "url": "https://docs.npmjs.com/cli/v10/commands/npm-ls" },
+        { "label": "npm audit", "url": "https://docs.npmjs.com/cli/v10/commands/npm-audit" }
+      ]
+    },
+    {
+      "heading": "練習は、外から届かないラボの中で",
+      "text": [
+        "攻撃と対策を手で確かめたいときは、学ぶためにわざと安全でなく作られたアプリを、自分の端末で動かします。OWASP Juice Shop や WebGoat がその例です。WebGoat の README は、動かしている間は機械がとても攻撃されやすくなると警告しています。だから WebGoat は、既定で localhost だけで待ち受けます。",
+        "どこから届くかは、どのアドレスで待ち受けるかで決まります。127.0.0.1 で待ち受けるサーバーには、同じ機械からしか届きません。docker でポートを公開する -p は、ホストの IP を何も付けなければ、すべてのアドレス (0.0.0.0) で公開し、外からも届くことがあります。-p 127.0.0.1:3000:3000 のように、ホストの IP を前に書いて手元に絞ります。",
+        "下の例では、Python の簡単な Web サーバーを 127.0.0.1 だけで立て、ss で待ち受けのアドレスを確かめます。Local Address の列が 127.0.0.1:8766 なので、同じ機械からしか届きません。https の練習には、パスワードの保存・署名・証明書の項目で作ったような、自分の CA の証明書を使います。その CA を信頼の起点として渡した相手だけが、証明書を信頼します。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "python3 -m http.server 8766 --bind 127.0.0.1 >/dev/null 2>&1 &\nsleep 1; ss -ltn 'sport = :8766'; kill %1"
+      },
+      "output": "State  Recv-Q Send-Q Local Address:Port Peer Address:Port\nLISTEN 0      5          127.0.0.1:8766      0.0.0.0:*",
+      "note": "-l は待ち受け中のソケット、-t は TCP、-n はポートをサービスの名前に直さず番号で出すことを表します。'sport = :8766' で、そのポートの行だけに絞っています。最後の kill %1 で、立てたサーバーを止めます。",
+      "sources": [
+        { "label": "WebGoat README", "url": "https://github.com/WebGoat/WebGoat" },
+        { "label": "OWASP Juice Shop README", "url": "https://github.com/juice-shop/juice-shop" },
+        { "label": "Docker Port publishing", "url": "https://docs.docker.com/engine/network/port-publishing/" },
+        { "label": "Docker Port publishing (default bind address)", "url": "https://docs.docker.com/engine/network/port-publishing/#setting-the-default-bind-address-for-containers" },
+        { "label": "ss(8)", "url": "https://man7.org/linux/man-pages/man8/ss.8.html" },
+        { "label": "Python http.server", "url": "https://docs.python.org/3/library/http.server.html" },
+        { "label": "RFC 5280 6.1", "url": "https://www.rfc-editor.org/rfc/rfc5280#section-6.1" }
+      ]
+    }
+  ]
+}
