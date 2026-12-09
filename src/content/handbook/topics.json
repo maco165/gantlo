@@ -641,7 +641,7 @@
       "id": "schedule-charts",
       "course": "mgmt-history",
       "title": "計画の図の歴史: ガントチャートと PERT",
-      "summary": "共同作業の段取りを図にする工夫は、Adamiecki のハーモノグラム、Gantt の図、1950 年代の CPM と PERT と続きます。原典で生まれた場と描き方をたどり、クリティカルパスと余裕を小さな例で求めます。",
+      "summary": "共同作業の段取りを図にする工夫は、Adamiecki のハーモノグラム、Gantt の図、1950 年代の CPM と PERT と続きます。原典で使われた場と描き方をたどり、クリティカルパスと余裕を小さな例で求めます。",
       "lessons": [
         "mgmt-history-l1",
         "mgmt-history-l2",
