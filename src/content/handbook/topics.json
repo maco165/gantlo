@@ -641,7 +641,7 @@
       "id": "schedule-charts",
       "course": "mgmt-history",
       "title": "計画の図の歴史: ガントチャートと PERT",
-      "summary": "共同作業の段取りを図にする工夫は、Adamiecki のハーモノグラム、Gantt の図、1950 年代の CPM と PERT へと進みました。原典で生まれた場と描き方をたどり、クリティカルパスと余裕を小さな例で求めます。",
+      "summary": "共同作業の段取りを図にする工夫は、Adamiecki のハーモノグラム、Gantt の図、1950 年代の CPM と PERT と続きます。原典で生まれた場と描き方をたどり、クリティカルパスと余裕を小さな例で求めます。",
       "lessons": [
         "mgmt-history-l1",
         "mgmt-history-l2",
@@ -659,7 +659,7 @@
       "id": "dev-process-history",
       "course": "mgmt-history",
       "title": "開発の進め方の歴史: Royce からスクラムへ",
-      "summary": "大きなソフトウェアの作り方は、Royce の 1970 年の論文、トヨタのかんばん、アジャイルソフトウェア開発宣言とスクラムへと移りました。原典の図と言葉を読み、のちの呼び名との違いを確かめます。",
+      "summary": "大きなソフトウェアの作り方を、Royce の 1970 年の論文、アジャイルソフトウェア開発宣言とスクラムでたどります。スクラムが土台に挙げるリーン思考とつながる、1954 年のトヨタのかんばんも読みます。",
       "lessons": [
         "mgmt-history-l4",
         "mgmt-history-l5",
@@ -668,9 +668,9 @@
       "terms": [
         "waterfall",
         "agile-manifesto",
-        "kanban",
         "scrum",
-        "sprint"
+        "sprint",
+        "kanban"
       ]
     }
   ]

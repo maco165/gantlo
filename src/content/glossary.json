@@ -2360,7 +2360,7 @@
       "aliases": [
         "Critical-Path Method"
       ],
-      "description": "作業を矢印の図にし、作業ごとの最早と最遅の始まりと終わりを求めて日程を組む方法です。1956〜1957 年に DuPont と Remington Rand UNIVAC の Kelley と Walker が作りました。",
+      "description": "作業を矢印の図にし、作業ごとの最早と最遅の始まりと終わりを求めて日程を組む方法です。Remington Rand UNIVAC の Kelley と DuPont の Walker が作りました。",
       "sources": [
         {
           "label": "Kelley・Walker「Critical-Path Planning and Scheduling」(1959)",
@@ -2433,7 +2433,7 @@
       "aliases": [
         "waterfall"
       ],
-      "description": "要求から運用までの段を順に並べて進める開発の進め方を指す呼び名です。段を並べた図を描いた Royce の 1970 年の論文には、この語は出てきません。",
+      "description": "段を上から順に並べた開発の進め方を、のちにこう呼ぶことがあります。段を並べた図 (Figure 2) を描いた Royce の 1970 年の論文には、この語は出てきません。",
       "sources": [
         {
           "label": "Royce「Managing the Development of Large Software Systems」(1970)",
