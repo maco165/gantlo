@@ -163,7 +163,8 @@
         "regression-testing",
         "test-pyramid",
         "acceptance-criteria",
-        "exploratory-testing"
+        "exploratory-testing",
+        "container"
       ]
     },
     {
@@ -532,7 +533,8 @@
         "cookie",
         "post",
         "method",
-        "get"
+        "get",
+        "sql"
       ]
     },
     {
@@ -580,6 +582,9 @@
         "http",
         "404-not-found",
         "json"
+      ],
+      "noTermLinks": [
+        "container"
       ]
     },
     {
@@ -611,7 +616,8 @@
         "transaction",
         "status-code",
         "201-created",
-        "location"
+        "location",
+        "container"
       ]
     },
     {
@@ -634,7 +640,72 @@
         "bean"
       ],
       "noTermLinks": [
-        "method"
+        "method",
+        "git-commit"
+      ]
+    },
+    {
+      "id": "language-and-jvm",
+      "course": "tech-history",
+      "title": "言語の設計の狙いと JVM の GC",
+      "summary": "C・Python・Go の設計の狙いを公式の文書でたどり、Java の JVM が持つ GC を docker の中で動かします。止まる時間と処理量の引き換えを、Parallel GC・G1・ZGC のログで読みます。",
+      "lessons": [
+        "tech-history-l15",
+        "tech-history-l17"
+      ],
+      "terms": [
+        "garbage-collection",
+        "jvm"
+      ]
+    },
+    {
+      "id": "rdb-sql-orm",
+      "course": "tech-history",
+      "title": "RDB・SQL・ORM とデータの取り方",
+      "summary": "表と関係でデータを持つ RDB と SQL の JOIN を、Python の sqlite3 で試します。オブジェクトと表を対応づける ORM の、eager と lazy、静的と動的な取り方と、N+1 問題を見ます。",
+      "lessons": [
+        "tech-history-l16"
+      ],
+      "terms": [
+        "sql",
+        "orm",
+        "n-plus-one"
+      ]
+    },
+    {
+      "id": "unix-to-containers",
+      "course": "tech-history",
+      "title": "UNIX からコンテナと Kubernetes へ",
+      "summary": "UNIX のパイプとフィルタから、プロセスを閉じ込める chroot と jail、資源を数える単位としてのコンテナ、コンテナを束ねる Kubernetes までを、docker の中で試しながらたどります。",
+      "lessons": [
+        "tech-history-l18",
+        "tech-history-l19"
+      ],
+      "terms": [
+        "pipe",
+        "chroot",
+        "container",
+        "cgroup",
+        "kubernetes",
+        "dns",
+        "tcp-ip",
+        "git-commit"
+      ]
+    },
+    {
+      "id": "git-version-control",
+      "course": "tech-history",
+      "title": "版の管理と Git のスナップショット",
+      "summary": "ローカル・集中型・分散型のバージョン管理の違いと、Git がデータを差分ではなく写しの流れとして持つことを、手元の git で確かめます。チェックサムとブランチの軽さも見ます。",
+      "lessons": [
+        "tech-history-l20"
+      ],
+      "terms": [
+        "distributed-version-control",
+        "git-commit"
+      ],
+      "noTermLinks": [
+        "head"
       ]
     },
     {

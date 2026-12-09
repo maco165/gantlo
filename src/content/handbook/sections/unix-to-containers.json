@@ -1,0 +1,160 @@
+{
+  "sections": [
+    {
+      "heading": "使われていない PDP-7 から始まった UNIX",
+      "text": [
+        "今のサーバーの多くは、Linux の上でコンテナとして動いています。その土台の考え方は、1969 年に始まった UNIX にさかのぼります。この項目では、UNIX のパイプから始めます。プロセスを閉じ込める chroot と jail、コンテナを経て、コンテナを束ねる Kubernetes までをたどります。",
+        "Ritchie の回想によると、Thompson はあまり使われていない PDP-7 という計算機を見つけました。そこに、前から紙の上で設計していたファイルシステムを実装し始めます。ファイルシステムは使う手段が無ければ役に立たないので、プロセスの考え方も足しました。",
+        "続いて、ファイルを写す・出す・消す・編集する小さな道具と、簡単なコマンドの解釈役 (シェル) が加わりました。それまでのプログラムは別の大きな計算機で作り、紙テープで PDP-7 に運んでいました。アセンブラが出来上がると、PDP-7 の上で自分自身を作れるようになりました。"
+      ],
+      "sources": [
+        {
+          "label": "Ritchie The Evolution of the Unix Time-sharing System",
+          "url": "https://www.nokia.com/bell-labs/about/dennis-m-ritchie/hist.html"
+        }
+      ]
+    },
+    {
+      "heading": "パイプとフィルタ: 小さな道具をつなぐ",
+      "text": [
+        "パイプは、前のコマンドの出力を、次のコマンドの入力へそのまま流すつなぎです。考え方そのものは新しくなく、コルーチンの一つの形だと Ritchie は書いています。M. D. McIlroy は以前から、コマンドを演算子のようにつなぐべきだと唱えていました。パイプは 1972 年に、その強い勧めで入りました。",
+        "パイプは熱心に迎えられ、パイプの途中で使う道具を指すフィルタという言葉がまもなく生まれました。それまで sort や pr は、ファイルの名前を渡して使うものでした。パイプの途中で使えるように、名前が無ければ標準入力を読むよう、多くのコマンドが直されました。",
+        "最初は > の記号でつなぐ書き方でしたが、数か月で、今の | の 1 文字でつなぐ書き方に置き換わりました。下の例では、tr で 1 語ずつの行にし、sort で並べ、uniq -c で同じ語を数えます。最後に、もう一度 sort で多い順に並べます。Ritchie は、パイプラインの見事さを、ふだん単独で使うのと同じコマンドで組めるところにあると書いています。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "printf 'the cat sat on the mat\\nthe dog sat on the log\\n' \\\n  | tr ' ' '\\n' | sort | uniq -c | sort -k1,1nr -k2 | head -n 3"
+      },
+      "output": "      4 the\n      2 on\n      2 sat",
+      "note": "uniq -c は、隣り合う同じ行をまとめ、数を前に付けます。そのため、先に sort で同じ語を隣に集めます。sort -k1,1nr -k2 は、1 つ目の欄 (数) の大きい順、同じ数なら 2 つ目の欄 (語) の順に並べる指定です。数の後ろの空白の幅は、uniq の実装で変わることがあります。Ubuntu の GNU coreutils と、Alpine の BusyBox で同じ結果でした。",
+      "sources": [
+        {
+          "label": "Ritchie The Evolution of the Unix Time-sharing System (Pipes)",
+          "url": "https://www.nokia.com/bell-labs/about/dennis-m-ritchie/hist.html#pipes"
+        },
+        {
+          "label": "Linux man-pages pipe(7)",
+          "url": "https://man7.org/linux/man-pages/man7/pipe.7.html"
+        }
+      ]
+    },
+    {
+      "heading": "chroot: プロセスの見る根を変える",
+      "text": [
+        "1 台の機械で、互いに見せたくない仕事を動かしたいことがあります。そのための古い仕組みが chroot です。FreeBSD のマニュアルによると、chroot() は Version 7 AT&T UNIX で現れたシステムコールです。",
+        "chroot() は、プロセスの根のディレクトリを、指定したディレクトリに変えます。それからは、/ で始まるパスがその場所から探されます。外のファイルは、/ から名前でたどれなくなります。ただし、今いるディレクトリは変わりません。使えるのは、ふつう特権を持つ利用者だけです。",
+        "下の例は、手元の機械を変えないように、docker のコンテナの中で試します。/jail に busybox と、それが要るライブラリだけを置き、chroot で根を /jail に変えます。中から / を見ると、置いた 3 つしか見えず、/etc は存在しません。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "docker run --rm alpine:3.20 sh -c '\n  mkdir -p /jail/bin /jail/lib\n  cp /bin/busybox /jail/bin/\n  cp /lib/ld-musl-*.so.1 /jail/lib/\n  echo hello > /jail/note.txt\n  echo \"outside: $(ls / | tr \"\\n\" \" \")\"\n  echo \"inside:  $(chroot /jail /bin/busybox ls / | tr \"\\n\" \" \")\"\n  chroot /jail /bin/busybox cat /note.txt\n  chroot /jail /bin/busybox ls /etc'"
+      },
+      "output": "outside: bin dev etc home jail lib media mnt opt proc root run sbin srv sys tmp usr var \ninside:  bin lib note.txt \nhello\nls: /etc: No such file or directory",
+      "note": "前提は docker です (alpine:3.20 のイメージを取り寄せます)。docker のコンテナの中は root なので chroot を呼べ、--rm で終わるとコンテナごと消えるので、手元のファイルは変わりません。busybox は ls や cat などを 1 つにまとめたプログラムで、Alpine では musl のライブラリ (ld-musl-*.so.1) が要ります。outside はコンテナの根、inside は chroot した後の根の一覧です。最後の行は、chroot の中に /etc が無いことを表すエラーで、標準エラー出力に出ます。",
+      "sources": [
+        {
+          "label": "FreeBSD chroot(2)",
+          "url": "https://man.freebsd.org/cgi/man.cgi?query=chroot&sektion=2"
+        }
+      ]
+    },
+    {
+      "heading": "jail: 根に加えて名前とアドレスも分ける",
+      "text": [
+        "chroot が変えるのは、ファイルの見え方だけです。FreeBSD は 4.0 で、もっと広く閉じ込める jail を加えました。jail は、牢屋 (prison) とも呼ばれます。",
+        "jail を作るときは、いくつかの値を決めます。path は jail の根になるディレクトリで、jail の中のコマンドはここから動きます。host.hostname は jail のホスト名です。ip4.addr に IPv4 のアドレスを並べると、jail はそのアドレスだけを使えるように制限されます。",
+        "つまり jail は、ファイルの根に加えて、名前やネットワークの見え方まで jail ごとに分けます。マウントの情報も既定では絞られ、jail の根のあるマウントのことしか調べられません。jail を作る jail(2) は、呼んだプロセスをその jail に閉じ込めます。"
+      ],
+      "sources": [
+        {
+          "label": "FreeBSD jail(8)",
+          "url": "https://man.freebsd.org/cgi/man.cgi?query=jail&sektion=8"
+        },
+        {
+          "label": "FreeBSD jail(2)",
+          "url": "https://man.freebsd.org/cgi/man.cgi?query=jail&sektion=2"
+        }
+      ]
+    },
+    {
+      "heading": "コンテナ: 隔てて、資源を数える単位",
+      "text": [
+        "2000 年代の初め、ハードウェアは速く安くなり、アプリは複雑になりました。ソフトをハードウェアから一段離して扱う求めが強まります。2006 年に Google の Rohit Seth は、メールでコンテナを説明しました。メモリやタスクなどの資源の使用量を、仕事ごとに数えて課す構造です。",
+        "Linux では、この単位を 2 つの仕組みで作ります。1 つは名前空間 (namespace) で、ホスト全体の資源を包み、中のプロセスに自分専用の写しがあるように見せます。もう 1 つは cgroup で、プロセスをグループにまとめ、メモリや CPU の使用量を数えたり制限したりします。",
+        "Docker の文書によると、docker run はコンテナごとに名前空間と cgroup を作ります。コンテナは自分のファイル・プロセス・ホスト名を持つように見えますが、実はふつうのプロセスで、ホストのカーネルを分け合います。カーネルごと起動する仮想マシンより速く始まる代わりに、隔ての強さは仮想マシンに劣ります。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "docker run --rm --hostname box --memory 64m alpine:3.20 \\\n  sh -c 'hostname; ps; cat /sys/fs/cgroup/memory.max'"
+      },
+      "output": "box\nPID   USER     TIME  COMMAND\n    1 root      0:00 sh -c hostname; ps; cat /sys/fs/cgroup/memory.max\n    7 root      0:00 ps\n67108864",
+      "note": "前提は docker です。Docker 29.1.3 (cgroup v2) で試しました。--hostname box はコンテナのホスト名、--memory 64m はメモリの上限の指定です。ps には、コンテナの中のプロセスしか出ず、最初のプロセスが PID 1 になります。ps の PID の数は試すたびに変わることがあります。memory.max は cgroup v2 のメモリの上限の値で、64 MB (64 × 1024 × 1024 バイト) です。cgroup v1 の機械では、このファイルはありません。",
+      "sources": [
+        {
+          "label": "Kubernetes Blog 10 Years of Kubernetes",
+          "url": "https://kubernetes.io/blog/2024/06/06/10-years-of-kubernetes/"
+        },
+        {
+          "label": "Linux man-pages namespaces(7)",
+          "url": "https://man7.org/linux/man-pages/man7/namespaces.7.html"
+        },
+        {
+          "label": "Linux man-pages cgroups(7)",
+          "url": "https://man7.org/linux/man-pages/man7/cgroups.7.html"
+        },
+        {
+          "label": "Docker Engine security Kernel namespaces",
+          "url": "https://docs.docker.com/engine/security/#kernel-namespaces"
+        },
+        {
+          "label": "Docker What is a container?",
+          "url": "https://docs.docker.com/learn/content/what-is-a-container/"
+        }
+      ]
+    },
+    {
+      "heading": "Docker が広げ、規模の問題が残った",
+      "text": [
+        "コンテナの部品は Linux に前からありましたが、使いこなすのは簡単ではありませんでした。2013 年 3 月、Solomon Hykes は PyCon の 5 分の発表で Docker を紹介しました。Docker は Linux のコンテナを、それまでより多くの人が使えるほど使いやすくしました。",
+        "Docker の文書は、コンテナの良さを、アプリをそれが要るものと一緒に包み、どの機械でも同じように動かせることだと説明しています。開発者の手元・テストの機械・本番で、言語やライブラリの版の違いに悩まずに済みます。",
+        "一方で、多くのコンテナを多くの機械の上でどう動かし続けるか、という規模の問題が残りました。Google は 2000 年代の半ばから、社内の Borg という仕組みでコンテナを大規模に動かしていました。Borg を知る技術者たちは、開かれたコンテナのまとめ役が要ると考え、2013 年の秋に新しい計画を始めます。"
+      ],
+      "sources": [
+        {
+          "label": "Kubernetes Blog 10 Years of Kubernetes",
+          "url": "https://kubernetes.io/blog/2024/06/06/10-years-of-kubernetes/"
+        },
+        {
+          "label": "Docker What is a container?",
+          "url": "https://docs.docker.com/learn/content/what-is-a-container/"
+        }
+      ]
+    },
+    {
+      "heading": "Kubernetes: 望む状態に近づけ続ける",
+      "text": [
+        "その計画が Kubernetes です。最初のコミットは 2014 年 6 月 6 日に GitHub に push されました。1.0 は 2015 年 7 月 21 日に出ました。Kubernetes は、コンテナで動く仕事とサービスを管理する、開かれた基盤です。",
+        "本番では、コンテナが止まれば別のコンテナを起動し、止まらずに動かし続ける必要があります。Kubernetes は、止まったコンテナを起動し直し、負荷を分け、各コンテナが要る CPU とメモリに合わせて機械に配置します。コンテナは DNS の名前や IP アドレスで外に見せられます。",
+        "使う人は、コンテナがどうあってほしいか (望む状態) を宣言します。コントローラーは、部屋の温度を設定に近づけるサーモスタットのような制御の輪です。クラスタの今の状態を見て、望む状態に近づける変更を続けます。Kubernetes の文書も、宣言的な設定と自動化を支える基盤だと紹介しています。"
+      ],
+      "sources": [
+        {
+          "label": "Kubernetes Blog 10 Years of Kubernetes",
+          "url": "https://kubernetes.io/blog/2024/06/06/10-years-of-kubernetes/"
+        },
+        {
+          "label": "Kubernetes Overview",
+          "url": "https://kubernetes.io/docs/concepts/overview/"
+        },
+        {
+          "label": "Kubernetes Controllers",
+          "url": "https://kubernetes.io/docs/concepts/architecture/controller/"
+        },
+        {
+          "label": "Kubernetes Blog Borg: The Predecessor to Kubernetes",
+          "url": "https://kubernetes.io/blog/2015/04/borg-predecessor-to-kubernetes/"
+        }
+      ]
+    }
+  ]
+}
