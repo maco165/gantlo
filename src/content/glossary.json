@@ -2346,7 +2346,7 @@
       "description": "横の線の等しい幅で等しい時間を表し、計画した仕事とやった仕事を同じ場所に重ねて比べる図です。Henry Gantt が 1917 年からの米陸軍の兵器局の仕事で作り込みました。",
       "sources": [
         {
-          "label": "Wallace Clark『The Gantt Chart』(1922) 序文・第 1 章",
+          "label": "Wallace Clark『The Gantt Chart』(1922)",
           "url": "https://archive.org/details/cu31924004570853"
         }
       ],
@@ -2418,7 +2418,7 @@
       "description": "1958 年に米海軍の特別計画局で始まった計画の評価と管理の方法です。作業の時間を楽観・最可能・悲観の 3 つで見積もり、期待値と分散を求めます。",
       "sources": [
         {
-          "label": "PERT Summary Report, Phase 1 (1958 年 7 月)",
+          "label": "PERT (Program Evaluation Research Task) 第 1 段の報告書 (1958 年 7 月)",
           "url": "https://archive.org/details/DTIC_AD0735902"
         }
       ],
@@ -2433,7 +2433,7 @@
       "aliases": [
         "waterfall"
       ],
-      "description": "要求から運用までの段を順に並べて進める、開発の進め方の呼び名です。原典として引かれる Royce の 1970 年の論文には、この語は出てきません。",
+      "description": "要求から運用までの段を順に並べて進める開発の進め方を指す呼び名です。段を並べた図を描いた Royce の 1970 年の論文には、この語は出てきません。",
       "sources": [
         {
           "label": "Royce「Managing the Development of Large Software Systems」(1970)",
