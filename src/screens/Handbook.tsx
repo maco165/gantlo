@@ -1,14 +1,14 @@
 import { Card } from '@astryxdesign/core/Card';
 import { Link } from '@astryxdesign/core/Link';
 import { Text } from '@astryxdesign/core/Text';
-import { use, useMemo } from 'react';
+import { use, useMemo, useState } from 'react';
 import SectionRail from '../components/SectionRail';
 import StatusLine from '../components/StatusLine';
 import TermTipArea from '../components/TermTip';
 import { findLessonMeta } from '../content/catalog';
 import { findTopic, loadSections, TOPICS } from '../content/handbook';
 import { TERMS } from '../content/glossary';
-import { HANDBOOK_HOWTO, HANDBOOK_LEAD, type HandbookSection, type HandbookTopicMeta } from '../lib/handbook';
+import { groupTopics, HANDBOOK_HOWTO, HANDBOOK_LEAD, type HandbookGroupId, type HandbookSection, type HandbookTopicMeta } from '../lib/handbook';
 import { HANDBOOK_TITLE } from '../lib/pageMeta';
 import { makeTermLinker, termNames, type TermPiece } from '../lib/termLinks';
 import { COURSES, handbookHref, lessonHref, pageHref } from '../lib/route';
@@ -39,28 +39,47 @@ function Prose({ pieces }: { pieces: TermPiece[] }) {
   );
 }
 
-/** 一覧 (/gantlo/handbook/)。項目ごとに題・要約・節の数 */
+const GROUPS = groupTopics(TOPICS);
+
+/** 一覧 (/gantlo/handbook/)。分類 (本編・テスト設計など) ごとに項目の題と要約。分類の札で絞れる */
 function Index() {
+  const [filter, setFilter] = useState<'all' | HandbookGroupId>('all');
+  const shown = filter === 'all' ? GROUPS : GROUPS.filter((g) => g.id === filter);
+  const filters = [{ id: 'all' as const, label: 'すべて', count: TOPICS.length }, ...GROUPS.map((g) => ({ id: g.id, label: g.title, count: g.topics.length }))];
   return (
     <div className="page hb">
       <h1 className="page__title">{HANDBOOK_TITLE}</h1>
       <StatusLine status={HANDBOOK_OK} request="GET /handbook" />
       <Text type="body">{HANDBOOK_LEAD}</Text>
       <Text type="supporting">{HANDBOOK_HOWTO}</Text>
-      <ul className="hb-list">
-        {TOPICS.map((t) => (
-          <li key={t.id}>
-            <Card padding={4}>
-              <article className="hb-card" aria-labelledby={`hb-${t.id}`}>
-                <h2 className="hb-card__title" id={`hb-${t.id}`}>
-                  <Link href={handbookHref(t.id)}>{t.title}</Link>
-                </h2>
-                <Text type="supporting">{t.summary}</Text>
-              </article>
-            </Card>
-          </li>
+      <div role="group" aria-label="分類で絞る" className="gloss-filters">
+        {filters.map((f) => (
+          <button key={f.id} type="button" className="gloss-filter" aria-pressed={filter === f.id} onClick={() => setFilter(f.id)}>
+            {f.label} <span className="gloss-filter__count">{f.count}</span>
+          </button>
         ))}
-      </ul>
+      </div>
+      {shown.map((g) => (
+        <section key={g.id} className="hb-group" aria-labelledby={`hb-group-${g.id}`}>
+          <h2 className="hb-group__title" id={`hb-group-${g.id}`}>
+            {g.title} <span className="hb-group__count">{g.topics.length}</span>
+          </h2>
+          <ul className="hb-list">
+            {g.topics.map((t) => (
+              <li key={t.id}>
+                <Card padding={4}>
+                  <article className="hb-card" aria-labelledby={`hb-${t.id}`}>
+                    <h3 className="hb-card__title" id={`hb-${t.id}`}>
+                      <Link href={handbookHref(t.id)}>{t.title}</Link>
+                    </h3>
+                    <Text type="supporting">{t.summary}</Text>
+                  </article>
+                </Card>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
     </div>
   );
 }

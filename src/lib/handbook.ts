@@ -11,6 +11,30 @@ export const HANDBOOK_LEAD =
 export const HANDBOOK_HOWTO =
   '各節は、説明・試すコマンド・出力の例・出典の順に並びます (テスト設計の項目は、説明と出典だけです)。コマンドは手元の端末にそのまま貼って試せます。送り先は example.com・httpbin.org など、試しに使うための公開のサーバーだけです。出力の日付やヘッダーの並びは、試す日と経路で変わります。';
 
+/** 一覧の分類。項目の standard か course から決める (並びはこの順) */
+export const HANDBOOK_GROUPS = [
+  { id: 'main', title: 'API と HTTP (本編)' },
+  { id: 'test', title: 'テスト設計' },
+  { id: 'security', title: 'セキュリティ' },
+  { id: 'spring', title: 'Spring' },
+  { id: 'history', title: '歴史' },
+] as const;
+
+export type HandbookGroupId = (typeof HANDBOOK_GROUPS)[number]['id'];
+
+/** 項目の分類。規格の項目と本編のコースは本編、テスト設計の 3 コースはテスト設計、歴史の 2 コースは歴史 */
+export function topicGroup(t: Pick<HandbookTopicMeta, 'standard' | 'course'>): HandbookGroupId {
+  if (t.standard !== undefined || t.course === undefined || t.course === 'main') return 'main';
+  if (t.course.startsWith('test-')) return 'test';
+  if (t.course === 'security' || t.course === 'spring') return t.course;
+  return 'history';
+}
+
+/** 分類ごとの項目 (項目の無い分類は除く。分類の中の並びは目録の順) */
+export function groupTopics<T extends HandbookTopicMeta>(topics: readonly T[]): { id: HandbookGroupId; title: string; topics: T[] }[] {
+  return HANDBOOK_GROUPS.map((g) => ({ id: g.id, title: g.title, topics: topics.filter((t) => topicGroup(t) === g.id) })).filter((g) => g.topics.length > 0);
+}
+
 export type HandbookSource = { label: string; url: string };
 
 export type HandbookSection = {
