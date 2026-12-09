@@ -44,7 +44,7 @@
       "id": "test-basics-overview",
       "course": "test-basics",
       "title": "テストの基本の考え方",
-      "summary": "テストは、欠陥を見つけて品質を評価する活動です。例は図書館の貸出システムです。エラー・欠陥・故障の違い、7 つの原則、活動と役割、テストレベルとテストタイプを見ます。続けて、開発の進め方とテスト、直したあとのテスト、テストケースを作る流れをたどります。",
+      "summary": "テストは、欠陥を見つけて品質を評価する活動です。例は図書館の貸出システムです。エラー・欠陥・故障の違い、7 つの原則、活動と役割、テストレベルとテストタイプを見ます。続けて、直したあとのテスト、開発の進め方とテスト、テストケースを作る流れをたどります。",
       "lessons": [
         "test-basics-l1",
         "test-basics-l7",
@@ -245,6 +245,7 @@
         "test-plan",
         "statement-coverage",
         "branch-coverage",
+        "static-testing",
         "exploratory-testing",
         "error-guessing"
       ]
@@ -270,7 +271,9 @@
         "test-practice-l13",
         "test-practice-l14",
         "test-practice-l15",
-        "test-basics-l24"
+        "test-basics-l24",
+        "test-basics-l4",
+        "test-basics-l10"
       ],
       "terms": [
         "test-condition",
