@@ -1,0 +1,103 @@
+{
+  "sections": [
+    {
+      "heading": "値のはずのものが、構文として読まれる",
+      "text": [
+        "Web アプリへの攻撃の多くは、同じ形をしています。外から来た値が、どこかで命令の一部として読まれてしまうのです。OWASP は、アプリ自身が作っていない値を「信頼できないデータ」と呼びます。フォームの入力や URL の引数のほか、利用者が前に保存したデータや、ほかのサービスの応答も含みます。",
+        "SQL インジェクションでは、信頼できないデータが、データベースに送る SQL の構文の一部になります。XSS では、そうしたデータが、ブラウザーでコードとして扱われる形でページに入ります。どちらも、値として扱うはずのものが、構文として解釈されています。OWASP Top 10:2025 は、これらをまとめてインジェクション (A05) と呼びます。一番の防ぎ方は、データを命令や問い合わせから切り離すことです。",
+        "原因を書き残すときは、「どの入力が」「どこで」「何として解釈されたか」の 3 点で書くと、直す場所がはっきりします。CSRF は少しちがう形の攻撃で、最後の節で見ます。",
+        "このページのコマンドは、自分の端末の中だけで動く練習です。攻撃の手口を、他人のサイトや公開のサーバーに向けて試してはいけません。無断の診断は、不正アクセス禁止法などの法律に触れることがあります。"
+      ],
+      "sources": [
+        { "label": "OWASP XSS Prevention Cheat Sheet (XSS Defense Philosophy)", "url": "https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html#xss-defense-philosophy" },
+        { "label": "OWASP SQL Injection Prevention Cheat Sheet (Introduction)", "url": "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html#introduction" },
+        { "label": "OWASP Top 10:2025 A05 Injection", "url": "https://owasp.org/Top10/2025/A05_2025-Injection/" },
+        { "label": "不正アクセス行為の禁止等に関する法律 (e-Gov 法令検索)", "url": "https://laws.e-gov.go.jp/law/411AC0000000128" }
+      ]
+    },
+    {
+      "heading": "SQL インジェクションとプレースホルダ",
+      "text": [
+        "SQL インジェクションは、入力を文字列の連結で SQL に埋め込むと起きます。たとえば名前で検索するとき、入力の中に引用符 ' があると、SQL の文字列がそこで閉じます。後ろに続く OR '1'='1 は、条件として読まれてしまいます。その結果、ほかの人のデータまで返したり、場合によっては書き換えや削除までされたりします。",
+        "根を断つ対策は、プレースホルダ (パラメーター化した問い合わせ) です。SQL の形を先に決め、値はデータベースの API を通して後から渡します。値はあくまで値として扱われるので、引用符が入っていても SQL の形は変わりません。入力を手でエスケープして自分で連結するやり方は、方言ごとに規則がちがって間違えやすいので、やめるよう OWASP は強く求めています。",
+        "下の例は、Python に付いている sqlite3 で、メモリーの中にだけ表を作って比べます。連結した SQL では、存在しない名前なのに全員が返ります。プレースホルダ (?) では、nobody' OR '1'='1 という名前の人を探すだけなので、何も返りません。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "python3 - <<'EOF'\nimport sqlite3\ndb = sqlite3.connect(\":memory:\")\ndb.execute(\"CREATE TABLE users (name TEXT, secret TEXT)\")\ndb.executemany(\"INSERT INTO users VALUES (?, ?)\", [(\"alice\", \"a-123\"), (\"bob\", \"b-456\")])\nname = \"nobody' OR '1'='1\"\nsql = \"SELECT name FROM users WHERE name = '\" + name + \"'\"\nprint(\"組み立てた SQL:\", sql)\nprint(\"連結:\", db.execute(sql).fetchall())\nprint(\"プレースホルダ:\", db.execute(\"SELECT name FROM users WHERE name = ?\", (name,)).fetchall())\nEOF"
+      },
+      "output": "組み立てた SQL: SELECT name FROM users WHERE name = 'nobody' OR '1'='1'\n連結: [('alice',), ('bob',)]\nプレースホルダ: []",
+      "note": "表はメモリーの中 (:memory:) にだけ作るので、終わると消えます。ファイルもネットワークも使いません。",
+      "sources": [
+        { "label": "OWASP SQL Injection Prevention Cheat Sheet (Primary Defenses)", "url": "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html#primary-defenses" },
+        { "label": "OWASP SQL Injection Prevention Cheat Sheet (Manually escaping)", "url": "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html#manually-escaping-strongly-discouraged" },
+        { "label": "Python sqlite3 (How to use placeholders)", "url": "https://docs.python.org/3/library/sqlite3.html#how-to-use-placeholders-to-bind-values-in-sql-queries" },
+        { "label": "IPA 安全なウェブサイトの作り方 SQL インジェクション", "url": "https://www.ipa.go.jp/security/vuln/websecurity/sql.html" }
+      ]
+    },
+    {
+      "heading": "列の名前は許可リストで、被害は権限で減らす",
+      "text": [
+        "プレースホルダが表すのは値だけです。表の名前や列の名前、並べ替えの向き (ASC と DESC) は、プレースホルダにできません。並べ替えの列を利用者に選ばせるときは、受け取った文字列をそのまま SQL に足してはいけません。",
+        "こういう構造の部分は、アプリが持つ決まった候補に対応させます。たとえば「名前順」なら name、「日付順」なら created_at というように、許可リストの中から選び、それ以外の値は拒みます。SQL に入るのはアプリが書いた文字列だけになるので、入力が構文になることはありません。",
+        "根を断つ対策に加えて、被害を小さくする層も重ねます。アプリが使うデータベースのアカウントには、要る権限だけを与えます。読むだけの画面なら、読む権限だけにします。入力の形を確かめること (入力の検証) も役に立ちますが、プレースホルダの代わりにはなりません。検証を通った値でも、連結すれば安全ではないからです。"
+      ],
+      "sources": [
+        { "label": "OWASP SQL Injection Prevention Cheat Sheet (Allow-List Input Validation)", "url": "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html#allow-list-input-validation" },
+        { "label": "OWASP SQL Injection Prevention Cheat Sheet (Least Privilege)", "url": "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html#least-privilege" },
+        { "label": "OWASP SQL Injection Prevention Cheat Sheet (Input Validation)", "url": "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html#input-validation" }
+      ]
+    },
+    {
+      "heading": "XSS と出力のエスケープ",
+      "text": [
+        "XSS (クロスサイトスクリプティング) は、信頼できないデータが、ブラウザーでコードとして扱われる形でページに入ることです。たとえば掲示板のコメントにタグが含まれていて、それをそのまま HTML に出すと、ほかの人のブラウザーでスクリプトが動きます。なりすましや、画面に出た情報の盗み出しにつながります。",
+        "根を断つ対策は、出す場所に合わせたエスケープ (出力のエンコード) です。HTML の本文に値を出すなら、< > & \" ' を、&lt; &gt; &amp; &quot; &#x27; のような文字の参照に置き換えます。こうすると、ブラウザーは値を文字として表示し、タグとしては読みません。属性・JavaScript・URL・CSS の中では、規則がそれぞれちがいます。",
+        "大事なのは、漏れなく行うことです。99 か所を守っても、1 か所が抜けていれば XSS は起きます。だから、出すときに自動でエスケープするテンプレートやフレームワークを使い、どの値が危ないかを一つずつ判断しないで済むようにします。ただし、React の dangerouslySetInnerHTML のように、エスケープを外す抜け道もあります。そこを使うと、また XSS が起き得ます。",
+        "下の例は、Python の html.escape で、タグを含む文字列を HTML の本文に出せる形に変えます。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "python3 -c 'import html; print(html.escape(\"<script>alert(1)</script>\"))'\npython3 -c 'import html; print(html.escape(\"<b onclick=\\\"x()\\\">Tom & Jerry</b>\"))'"
+      },
+      "output": "&lt;script&gt;alert(1)&lt;/script&gt;\n&lt;b onclick=&quot;x()&quot;&gt;Tom &amp; Jerry&lt;/b&gt;",
+      "note": "html.escape は、既定 (quote=True) で \" と ' も置き換えます。これは HTML の本文と、引用符で囲んだ属性の値に出すときのためのものです。JavaScript の中や URL に出すときは、別のエンコードが要ります。",
+      "sources": [
+        { "label": "OWASP XSS Prevention Cheat Sheet (Output Encoding for HTML Contexts)", "url": "https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html#output-encoding-for-html-contexts" },
+        { "label": "OWASP XSS Prevention Cheat Sheet (Framework Security)", "url": "https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html#framework-security" },
+        { "label": "Python html.escape", "url": "https://docs.python.org/3/library/html.html#html.escape" },
+        { "label": "IPA 安全なウェブサイトの作り方 クロスサイト・スクリプティング", "url": "https://www.ipa.go.jp/security/vuln/websecurity/cross-site-scripting.html" }
+      ]
+    },
+    {
+      "heading": "XSS の被害を減らす追加の層",
+      "text": [
+        "利用者に HTML を書かせたい場合もあります。たとえば、文字を太くできる編集画面です。このときエスケープすると、書いた装飾が出なくなります。そういう場所では、保守されている HTML のサニタイザー (危ない部分を取り除く道具) を使います。OWASP は DOMPurify を挙げています。",
+        "OWASP は、出力のエスケープとサニタイズを主な対策とし、ほかの手段は追加の層として扱います。Content Security Policy (CSP) は、ページが読み込んでよいスクリプトなどを許可リストで縛る仕組みです。設定を誤りやすいので、主な対策にはしません。",
+        "Cookie の HttpOnly 属性は、スクリプトから Cookie を読めなくします。XSS が起きても、セッションの Cookie を盗まれにくくなります。ただし、スクリプトが動くこと自体は止めず、原因も直しません。WAF (Web アプリの前に置く防御の装置) も、すべての XSS を止められるわけではありません。どの層も、エスケープの代わりにはならないのです。"
+      ],
+      "sources": [
+        { "label": "OWASP XSS Prevention Cheat Sheet (HTML Sanitization)", "url": "https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html#html-sanitization" },
+        { "label": "OWASP XSS Prevention Cheat Sheet (Other Controls)", "url": "https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html#other-controls" },
+        { "label": "RFC 6265 4.1.2.6", "url": "https://www.rfc-editor.org/rfc/rfc6265#section-4.1.2.6" }
+      ]
+    },
+    {
+      "heading": "CSRF: ブラウザーが自動で付ける Cookie を悪用する",
+      "text": [
+        "CSRF (クロスサイトリクエストフォージェリ) は、ログイン中の利用者のブラウザーに、本人の意図しない要求を送らせる攻撃です。利用者が罠のページを開くと、そのページのフォームが、正規のサイトの送金の処理へ要求を送ります。",
+        "この攻撃は、ブラウザーが Cookie を自動で付けることから起きます。Cookie に SameSite を付けていなければ、ブラウザーは宛先のサイト向けの Cookie を、どのページから出た要求にも付けます。Chromium 系のブラウザーは、SameSite の無い Cookie を Lax として扱いますが、ほかのブラウザーはそうとは限りません。セッションの Cookie が付いているので、サーバーから見ると、正規の画面からの要求と見分けが付きません。こうして、送金やパスワードの変更のように、状態を変える処理を、本人の権限で実行させられます。",
+        "根を断つ対策は、CSRF トークンです。サーバーは、推測できない乱数のトークンをセッションごとに作り、正規のフォームの隠し項目などに入れて渡します。状態を変える要求を受けたら、届いたトークンがセッションの値と合うかを確かめ、合わなければ拒みます。罠のページはこのトークンを知らないので、正しい要求を作れません。まず、使っているフレームワークの備えを使います。Spring Security は、POST などの安全でないメソッドの要求を、既定で CSRF から守ります。",
+        "Cookie の SameSite 属性は、別のサイトから出た要求に Cookie を付けるかを決めます。Strict は付けず、Lax は、リンクをたどるような安全なメソッドの移動のときだけ付けます。ただし、GET で状態を変える処理があると Lax では防げないなど、抜け道があります。OWASP は、SameSite を追加の層とし、トークンと組み合わせるよう勧めています。状態を変える処理を GET で受けないことも大切です。"
+      ],
+      "sources": [
+        { "label": "OWASP CSRF Prevention Cheat Sheet (Introduction)", "url": "https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html#introduction" },
+        { "label": "OWASP CSRF Prevention Cheat Sheet (Synchronizer Token Pattern)", "url": "https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html#synchronizer-token-pattern" },
+        { "label": "OWASP CSRF Prevention Cheat Sheet (SameSite)", "url": "https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html#samesite-cookie-attribute" },
+        { "label": "OWASP CSRF Prevention Cheat Sheet (Limitations of SameSite)", "url": "https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html#limitations-of-samesite" },
+        { "label": "Spring Security CSRF", "url": "https://docs.spring.io/spring-security/reference/servlet/exploits/csrf.html" },
+        { "label": "IPA 安全なウェブサイトの作り方 CSRF", "url": "https://www.ipa.go.jp/security/vuln/websecurity/csrf.html" }
+      ]
+    }
+  ]
+}

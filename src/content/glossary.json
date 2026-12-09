@@ -1608,6 +1608,299 @@
       "lessons": [
         "test-basics-l4"
       ]
+    },
+    {
+      "id": "symmetric-key-cryptography",
+      "term": "共通鍵暗号",
+      "aliases": [
+        "symmetric cryptography"
+      ],
+      "description": "暗号化と復号に同じ鍵を使う暗号の方式です。AES が代表で、計算が軽く大きなデータに向きますが、同じ鍵を相手へ安全に渡す手間が残ります。",
+      "sources": [
+        {
+          "label": "RFC 4949 4",
+          "url": "https://www.rfc-editor.org/rfc/rfc4949#section-4"
+        },
+        {
+          "label": "NIST FIPS 197",
+          "url": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.197-upd1.pdf"
+        }
+      ],
+      "lessons": [
+        "security-l1"
+      ]
+    },
+    {
+      "id": "public-key-cryptography",
+      "term": "公開鍵暗号",
+      "aliases": [
+        "非対称暗号",
+        "asymmetric cryptography",
+        "public-key cryptography"
+      ],
+      "description": "公開鍵と秘密鍵という対の鍵を使い分ける暗号の方式です。相手の公開鍵で暗号化すると、対の秘密鍵を持つ相手だけが復号できます。署名や鍵の合意にも使います。",
+      "sources": [
+        {
+          "label": "RFC 4949 4",
+          "url": "https://www.rfc-editor.org/rfc/rfc4949#section-4"
+        }
+      ],
+      "lessons": [
+        "security-l1"
+      ]
+    },
+    {
+      "id": "hash-function",
+      "term": "ハッシュ関数",
+      "aliases": [
+        "暗号学的ハッシュ関数",
+        "hash function"
+      ],
+      "description": "長さの決まらない入力から、決まった長さの値 (ダイジェスト) を作る関数です。暗号に使うものは、値から入力を求められず、入力が少しでも変わると、非常に高い確率で別の値になります。SHA-256 が代表です。",
+      "sources": [
+        {
+          "label": "NIST FIPS 180-4 1",
+          "url": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.180-4.pdf"
+        },
+        {
+          "label": "RFC 4949 4",
+          "url": "https://www.rfc-editor.org/rfc/rfc4949#section-4"
+        }
+      ],
+      "lessons": [
+        "security-l1",
+        "security-l2",
+        "main-w4-l4"
+      ]
+    },
+    {
+      "id": "hmac",
+      "term": "HMAC",
+      "aliases": [
+        "Keyed-Hashing for Message Authentication"
+      ],
+      "description": "ハッシュ関数と共通の秘密の鍵から、メッセージ認証コード (MAC) を作る方式です。鍵を知らない人は、書き換えたデータに合う値を作れません。JWT の HS256 も HMAC を使います。",
+      "sources": [
+        {
+          "label": "RFC 2104 1",
+          "url": "https://www.rfc-editor.org/rfc/rfc2104#section-1"
+        },
+        {
+          "label": "RFC 2104 2",
+          "url": "https://www.rfc-editor.org/rfc/rfc2104#section-2"
+        },
+        {
+          "label": "RFC 7518 3.2",
+          "url": "https://www.rfc-editor.org/rfc/rfc7518#section-3.2"
+        }
+      ],
+      "lessons": [
+        "main-w4-l4",
+        "main-w4-l5"
+      ]
+    },
+    {
+      "id": "salt",
+      "term": "ソルト",
+      "aliases": [
+        "salt"
+      ],
+      "description": "計算に混ぜて結果を変える乱数の値です。ある計算の結果が漏れても、ほかの計算に使い回せなくします。パスワードのハッシュでは利用者ごとに変え、まとめて破ることや計算済みの表を使うことを防ぎます。",
+      "sources": [
+        {
+          "label": "RFC 4949 4",
+          "url": "https://www.rfc-editor.org/rfc/rfc4949#section-4"
+        },
+        {
+          "label": "OWASP Password Storage Cheat Sheet (Salting)",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html#salting"
+        }
+      ],
+      "lessons": [
+        "security-l2"
+      ]
+    },
+    {
+      "id": "digital-signature",
+      "term": "デジタル署名",
+      "aliases": [
+        "digital signature"
+      ],
+      "description": "データに付ける値で、署名した人と、データが変わっていないことを確かめられます。秘密鍵で作り、対になる公開鍵で確かめます。",
+      "sources": [
+        {
+          "label": "NIST FIPS 186-5",
+          "url": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.186-5.pdf"
+        },
+        {
+          "label": "RFC 4949 4",
+          "url": "https://www.rfc-editor.org/rfc/rfc4949#section-4"
+        }
+      ],
+      "lessons": [
+        "security-l2"
+      ]
+    },
+    {
+      "id": "public-key-certificate",
+      "term": "公開鍵証明書",
+      "aliases": [
+        "X.509 証明書",
+        "X.509",
+        "サーバー証明書",
+        "public-key certificate"
+      ],
+      "description": "公開鍵と持ち主の名前を結び付け、認証局 (CA) が署名したデータです。有効期間を持ちます。https では X.509 の形式のサーバー証明書を使います。",
+      "sources": [
+        {
+          "label": "RFC 5280 3.1",
+          "url": "https://www.rfc-editor.org/rfc/rfc5280#section-3.1"
+        },
+        {
+          "label": "RFC 4949 4",
+          "url": "https://www.rfc-editor.org/rfc/rfc4949#section-4"
+        }
+      ],
+      "lessons": [
+        "security-l2",
+        "security-l5",
+        "security-l1"
+      ]
+    },
+    {
+      "id": "trust-anchor",
+      "term": "信頼の起点",
+      "aliases": [
+        "トラストアンカー",
+        "trust anchor"
+      ],
+      "description": "証明書の検証を始める、あらかじめ信頼している点です。ふつうは信頼する CA の証明書や公開鍵で、そこから対象の証明書まで鎖をたどって確かめます。",
+      "sources": [
+        {
+          "label": "RFC 5280 6.1",
+          "url": "https://www.rfc-editor.org/rfc/rfc5280#section-6.1"
+        },
+        {
+          "label": "RFC 4949 4",
+          "url": "https://www.rfc-editor.org/rfc/rfc4949#section-4"
+        }
+      ],
+      "lessons": [
+        "security-l2",
+        "security-l5"
+      ]
+    },
+    {
+      "id": "sql-injection",
+      "term": "SQL インジェクション",
+      "aliases": [
+        "SQLi",
+        "SQL injection"
+      ],
+      "description": "信頼できないデータが SQL の構文の一部になり、問い合わせの意味が変わってしまう脆弱性です。プレースホルダで値を後から渡すことが、根を断つ対策です。",
+      "sources": [
+        {
+          "label": "OWASP SQL Injection Prevention Cheat Sheet",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html#introduction"
+        }
+      ],
+      "lessons": [
+        "security-l3",
+        "security-l4"
+      ]
+    },
+    {
+      "id": "xss",
+      "term": "XSS",
+      "aliases": [
+        "クロスサイトスクリプティング",
+        "Cross-Site Scripting"
+      ],
+      "description": "信頼できないデータが、ブラウザーでコードとして扱われる形でページに入る脆弱性です。出す場所に合わせたエスケープが、根を断つ対策です。",
+      "sources": [
+        {
+          "label": "OWASP XSS Prevention Cheat Sheet",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html#xss-defense-philosophy"
+        }
+      ],
+      "lessons": [
+        "security-l3"
+      ]
+    },
+    {
+      "id": "csrf",
+      "term": "CSRF",
+      "aliases": [
+        "クロスサイトリクエストフォージェリ",
+        "Cross-Site Request Forgery"
+      ],
+      "description": "ログイン中の利用者のブラウザーに、本人の意図しない要求を送らせる攻撃です。ブラウザーが Cookie を自動で付けることを悪用します。CSRF トークンで防ぎます。",
+      "sources": [
+        {
+          "label": "OWASP CSRF Prevention Cheat Sheet",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html#introduction"
+        }
+      ],
+      "lessons": [
+        "security-l3",
+        "main-w4-l2"
+      ]
+    },
+    {
+      "id": "cookie",
+      "term": "Cookie",
+      "aliases": [
+        "クッキー",
+        "HTTP Cookie"
+      ],
+      "description": "サーバーが Set-Cookie ヘッダーで渡し、ブラウザーが以後の要求の Cookie ヘッダーで送り返す、小さな状態の情報です。セッション ID を運ぶのによく使います。",
+      "sources": [
+        {
+          "label": "RFC 6265 3",
+          "url": "https://www.rfc-editor.org/rfc/rfc6265#section-3"
+        }
+      ],
+      "lessons": [
+        "security-l3",
+        "security-l4",
+        "tech-history-l9"
+      ]
+    },
+    {
+      "id": "session-id",
+      "term": "セッション ID",
+      "aliases": [
+        "セッション識別子",
+        "session ID"
+      ],
+      "description": "ログインの後の要求を、同じ利用者に結び付けるための値です。盗まれるとなりすましに使えるので、推測できない乱数で作り、ログインのときに作り直します。",
+      "sources": [
+        {
+          "label": "OWASP Session Management Cheat Sheet",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html#session-id-properties"
+        }
+      ],
+      "lessons": [
+        "security-l4"
+      ]
+    },
+    {
+      "id": "idor",
+      "term": "IDOR",
+      "aliases": [
+        "Insecure Direct Object Reference",
+        "安全でない直接オブジェクト参照"
+      ],
+      "description": "URL や引数の ID を書き換えるだけで、ほかの人のデータに触れられてしまう脆弱性です。データごとに、その人が触れてよいかを確かめる確認が抜けていることが原因です。",
+      "sources": [
+        {
+          "label": "OWASP IDOR Prevention Cheat Sheet",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/Insecure_Direct_Object_Reference_Prevention_Cheat_Sheet.html#introduction"
+        }
+      ],
+      "lessons": [
+        "security-l4"
+      ]
     }
   ]
 }

@@ -277,7 +277,8 @@
         "tcp-ip",
         "tls-handshake",
         "http",
-        "curl"
+        "curl",
+        "trust-anchor"
       ]
     },
     {
@@ -366,7 +367,86 @@
         "query",
         "jwt",
         "claim",
-        "json"
+        "json",
+        "csrf",
+        "hmac"
+      ]
+    },
+    {
+      "id": "crypto-basics",
+      "course": "security",
+      "title": "暗号の基本 (共通鍵・公開鍵・ハッシュ)",
+      "summary": "暗号の 3 つの部品、共通鍵暗号・公開鍵暗号・ハッシュ関数を、openssl と sha256sum で手元で動かします。鍵の持ち方のちがい、ダイジェストの性質、HMAC を見て、TLS がそれらをどう組み合わせるかをたどります。",
+      "lessons": [
+        "security-l1"
+      ],
+      "terms": [
+        "symmetric-key-cryptography",
+        "public-key-cryptography",
+        "hash-function",
+        "tls",
+        "salt",
+        "hmac",
+        "tls-handshake"
+      ]
+    },
+    {
+      "id": "password-signature",
+      "course": "security",
+      "title": "パスワードの保存・署名・証明書",
+      "summary": "パスワードは暗号化せず、ソルトとワークファクターを持つハッシュで保存します。続けて、秘密鍵で作り公開鍵で確かめるデジタル署名と、公開鍵と持ち主を結ぶ証明書を、手元の CA で発行して検証します。",
+      "lessons": [
+        "security-l2"
+      ],
+      "terms": [
+        "hash-function",
+        "salt",
+        "digital-signature",
+        "public-key-certificate",
+        "trust-anchor",
+        "tls"
+      ]
+    },
+    {
+      "id": "web-attacks",
+      "course": "security",
+      "title": "SQL インジェクション・XSS・CSRF",
+      "summary": "値のはずの入力が構文として読まれる SQL インジェクションと XSS、ブラウザーが自動で付ける Cookie を悪用する CSRF の原因と対策を見ます。プレースホルダとエスケープの効き目は、手元の Python で比べます。",
+      "lessons": [
+        "security-l3"
+      ],
+      "terms": [
+        "uri",
+        "sql-injection",
+        "xss",
+        "csrf",
+        "cookie",
+        "post",
+        "method",
+        "get"
+      ]
+    },
+    {
+      "id": "auth-session",
+      "course": "security",
+      "title": "認証とセッション・IDOR・既知の脆弱性",
+      "summary": "ログインの後のセッション ID の作り方と守り方、総当たりへの備え、持ち主を確かめないことで起きる IDOR、依存の部品の既知の脆弱性を見ます。最後に、練習用のアプリを外から届かない形で動かす方法を確かめます。",
+      "lessons": [
+        "security-l4",
+        "security-l5"
+      ],
+      "terms": [
+        "http",
+        "stateless",
+        "session-id",
+        "cookie",
+        "header",
+        "xss",
+        "tcp-ip",
+        "idor",
+        "uri",
+        "port",
+        "trust-anchor"
       ]
     }
   ]
