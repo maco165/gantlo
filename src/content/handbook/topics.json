@@ -56,12 +56,7 @@
         "test-basics-l8",
         "test-basics-l16",
         "test-basics-l17",
-        "test-basics-l18",
-        "test-basics-l4",
-        "test-basics-l10",
-        "test-basics-l21",
-        "test-basics-l22",
-        "test-basics-l23"
+        "test-basics-l18"
       ],
       "terms": [
         "defect",
@@ -80,10 +75,10 @@
         "acceptance-test",
         "black-box-testing",
         "white-box-testing",
+        "confirmation-testing",
         "regression-testing",
         "acceptance-criteria",
         "test-basis",
-        "confirmation-testing",
         "test-condition",
         "error-guessing",
         "exploratory-testing",
@@ -153,7 +148,9 @@
       "lessons": [
         "test-basics-l6",
         "test-basics-l30",
-        "test-basics-l31"
+        "test-basics-l31",
+        "test-basics-l11",
+        "test-basics-l29"
       ],
       "terms": [
         "defect",
@@ -224,10 +221,15 @@
       "id": "choosing-techniques",
       "course": "test-techniques",
       "title": "テスト技法の選び方",
-      "summary": "仕様のどこに誤りが入りやすいかを読み、合うテスト技法を選びます。例はコワーキングスペースの精算機です。技法の 3 つの分け方、仕様の手がかりからの選び方、技法を組み合わせた件数の数え方、リスクに合うカバレッジの基準を追います。",
+      "summary": "仕様のどこに誤りが入りやすいかを読み、合うテスト技法を選びます。例はコワーキングスペースの精算機です。技法の分け方と選び方、組み合わせた件数の数え方、カバレッジの基準、ホワイトボックスと経験ベースの技法の中身を追います。",
       "lessons": [
         "test-techniques-l21",
-        "test-techniques-l22"
+        "test-techniques-l22",
+        "test-basics-l4",
+        "test-basics-l10",
+        "test-basics-l21",
+        "test-basics-l22",
+        "test-basics-l23"
       ],
       "terms": [
         "black-box-testing",
@@ -241,6 +243,8 @@
         "pairwise-testing",
         "coverage",
         "test-plan",
+        "statement-coverage",
+        "branch-coverage",
         "exploratory-testing",
         "error-guessing"
       ]
