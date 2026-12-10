@@ -1,0 +1,1518 @@
+{
+  "lessons": [
+    {
+      "id": "architecture-software-l1",
+      "title": "品質特性と決定の記録",
+      "course": "architecture",
+      "intro": {
+        "goals": [
+          "設計で何を大事にするかを品質の言葉で話せる",
+          "設計の決定を、理由と一緒に残す",
+          "決定を変えたときの記録の扱いを選ぶ"
+        ],
+        "body": [
+          "アーキテクチャの良し悪しは、動くかどうかだけでは決まりません。速さ・壊れにくさ・安全さのような、品質の面から比べます。",
+          "品質の面は、ぶつかることがあります。何を優先し、何をあきらめたのかが、設計の決定です。",
+          "決定の理由は、時間がたつと忘れられます。あとから来た人は、理由が分からないと、黙って従うか、黙って変えるしかありません。",
+          "そこで、ADR (Architecture Decision Record) という残し方が広まりました。中身と形は、問題で確かめます。"
+        ],
+        "figure": {
+          "kind": "table",
+          "caption": "品質特性の例 (ISO/IEC 25010。arc42 のまとめ)",
+          "items": [
+            {
+              "label": "性能効率性",
+              "note": "使う資源に対して、どれだけの性能が出るか"
+            },
+            {
+              "label": "信頼性",
+              "note": "決めた条件と期間のあいだ、決めた働きを続けるか"
+            },
+            {
+              "label": "セキュリティ",
+              "note": "情報とデータを守り、権限に合った人だけに見せるか"
+            },
+            {
+              "label": "互換性",
+              "note": "ほかの製品と情報をやり取りし、同じ環境で働けるか"
+            }
+          ]
+        },
+        "sources": [
+          "https://martinfowler.com/architecture/",
+          "https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions",
+          "https://quality.arc42.org/standards/iso-25010"
+        ]
+      },
+      "questions": [
+        {
+          "id": "architecture-software-l1-q1",
+          "kind": "choice",
+          "prompt": "Martin Fowler のガイドで、Ralph Johnson がたどり着いた、アーキテクチャの言い表し方はどれですか。",
+          "choices": [
+            {
+              "id": "a",
+              "text": "何であれ、重要なもの"
+            },
+            {
+              "id": "b",
+              "text": "プログラムのいちばん上の階層を描いた図",
+              "why": "Johnson は、何が最上位や基本かを客観的に決める方法は無い、と言いました。"
+            },
+            {
+              "id": "c",
+              "text": "プロジェクトの初めに決めること全部",
+              "why": "Johnson は、初めに決めることというより、初めに正しく決められたらよかったと願うことに近い、と言いました。"
+            },
+            {
+              "id": "d",
+              "text": "採用したフレームワークの一覧",
+              "why": "技術の名前の一覧だとは言っていません。"
+            }
+          ],
+          "answer": "a",
+          "explanation": "Johnson の結論は「アーキテクチャとは、何であれ重要なもの」でした。Fowler は、何が重要かを見きわめ、それを良い状態に保つことに力を使う、という意味に読んでいます。",
+          "sources": [
+            "https://martinfowler.com/architecture/"
+          ]
+        },
+        {
+          "id": "architecture-software-l1-q2",
+          "kind": "choice",
+          "prompt": "Nygard の ADR は、どのような文書ですか。",
+          "choices": [
+            {
+              "id": "a",
+              "text": "重要な決定を 1 つずつ、背景と結果を添えて書く短い文書"
+            },
+            {
+              "id": "b",
+              "text": "会議の発言をすべて書き写した議事録",
+              "why": "ADR は 1 つの決定を 1〜2 ページで書きます。発言の記録ではありません。"
+            },
+            {
+              "id": "c",
+              "text": "システム全体を 1 冊にまとめた設計書",
+              "why": "ADR は、大きな文書の代わりに、小さな文書を積み重ねるやり方です。"
+            },
+            {
+              "id": "d",
+              "text": "起きた障害の原因と対策の報告書",
+              "why": "ADR が残すのは、構造・依存・インターフェースなどに効く設計の決定です。"
+            }
+          ],
+          "answer": "a",
+          "explanation": "ADR は、構造・非機能の特性・依存・インターフェース・作り方に効く決定を 1 つ取り上げ、背景にある力と、それに応えた決定を書きます。長さは 1〜2 ページです。",
+          "sources": [
+            "https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions"
+          ]
+        },
+        {
+          "id": "architecture-software-l1-q3",
+          "kind": "choice",
+          "prompt": "前に採用した決定を、新しい ADR で覆しました。古い ADR はどうしますか。",
+          "choices": [
+            {
+              "id": "a",
+              "text": "残したまま、置き換えられた印を付ける"
+            },
+            {
+              "id": "b",
+              "text": "消して、番号を詰める",
+              "why": "番号は連番で、使い回しません。"
+            },
+            {
+              "id": "c",
+              "text": "中身を新しい決定に書き換える",
+              "why": "前はそう決めていた、という事実も後の人に役立つので、書き換えません。"
+            },
+            {
+              "id": "d",
+              "text": "別の場所に移し、一覧から外す",
+              "why": "Nygard は、古いものもそのまま手元に置くとしています。"
+            }
+          ],
+          "answer": "a",
+          "explanation": "古い ADR は残し、superseded (置き換え済み) の印を付けて、新しい ADR を指します。今は違っても、そう決めていたことを知る意味があるためです。",
+          "sources": [
+            "https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions"
+          ]
+        },
+        {
+          "id": "architecture-software-l1-q4",
+          "kind": "choice",
+          "prompt": "ADR の「結果」(Consequences) の節には、何を書きますか。",
+          "choices": [
+            {
+              "id": "a",
+              "text": "良いものも悪いものも、決定のあとに起きること全部"
+            },
+            {
+              "id": "b",
+              "text": "決定の良い点だけ",
+              "why": "良い結果だけでなく、悪い結果と、どちらでもない結果も書きます。"
+            },
+            {
+              "id": "c",
+              "text": "決定の前の、技術や組織の事情",
+              "why": "それは「背景」(Context) の節に書きます。"
+            },
+            {
+              "id": "d",
+              "text": "「私たちは〜する」という決定の文",
+              "why": "それは「決定」(Decision) の節に書きます。"
+            }
+          ],
+          "answer": "a",
+          "explanation": "結果の節には、決定を当てはめたあとの状況を書きます。良い結果だけを選ばず、悪い結果と中立の結果もすべて挙げます。",
+          "sources": [
+            "https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions"
+          ]
+        },
+        {
+          "id": "architecture-software-l1-q5",
+          "kind": "choice",
+          "prompt": "ISO/IEC 25010 で「保守する人が、製品を効果的・効率的に変更できる度合い」を表す品質特性はどれですか。",
+          "choices": [
+            {
+              "id": "a",
+              "text": "保守性 (Maintainability)"
+            },
+            {
+              "id": "b",
+              "text": "信頼性 (Reliability)",
+              "why": "信頼性は、決めた条件と期間で、決めた働きをする度合いです。"
+            },
+            {
+              "id": "c",
+              "text": "互換性 (Compatibility)",
+              "why": "互換性は、ほかの製品と情報をやり取りし、環境を分け合える度合いです。"
+            },
+            {
+              "id": "d",
+              "text": "性能効率性 (Performance Efficiency)",
+              "why": "性能効率性は、使う資源に対する性能です。"
+            }
+          ],
+          "answer": "a",
+          "explanation": "変更のしやすさは保守性です。モジュール性・再利用性・解析のしやすさ・修正のしやすさが、その下に並びます。",
+          "sources": [
+            "https://quality.arc42.org/standards/iso-25010"
+          ]
+        },
+        {
+          "id": "architecture-software-l1-q6",
+          "kind": "choice",
+          "prompt": "ISO/IEC 25010 の新しい版で、規模の変化に合わせられる性質 (Scalability) は、どの品質特性の下にありますか。",
+          "choices": [
+            {
+              "id": "a",
+              "text": "柔軟性 (Flexibility)"
+            },
+            {
+              "id": "b",
+              "text": "機能適合性 (Functional Suitability)",
+              "why": "機能適合性の下にあるのは、機能の完全さ・正しさ・適切さです。"
+            },
+            {
+              "id": "c",
+              "text": "性能効率性 (Performance Efficiency)",
+              "why": "性能効率性の下にあるのは、時間・資源の使い方・容量です。"
+            },
+            {
+              "id": "d",
+              "text": "信頼性 (Reliability)",
+              "why": "信頼性の下にあるのは、故障の少なさ・可用性・耐障害性・回復のしやすさです。"
+            }
+          ],
+          "answer": "a",
+          "explanation": "Scalability は柔軟性 (前の版の移植性) の下にあります。柔軟性は、使う環境の変化に合わせられる度合いです。",
+          "sources": [
+            "https://quality.arc42.org/standards/iso-25010"
+          ]
+        },
+        {
+          "id": "architecture-software-l1-q7",
+          "kind": "order",
+          "prompt": "Nygard の ADR の形で、節が出てくる順に並べてください。",
+          "items": [
+            {
+              "id": "i1",
+              "text": "題 (Title)"
+            },
+            {
+              "id": "i2",
+              "text": "背景 (Context)"
+            },
+            {
+              "id": "i3",
+              "text": "決定 (Decision)"
+            },
+            {
+              "id": "i4",
+              "text": "状態 (Status)"
+            },
+            {
+              "id": "i5",
+              "text": "結果 (Consequences)"
+            }
+          ],
+          "answer": [
+            "i1",
+            "i2",
+            "i3",
+            "i4",
+            "i5"
+          ],
+          "explanation": "Nygard の記事は、題・背景・決定・状態・結果の順に節を説明しています。背景では事実だけを中立に書き、決定は「私たちは〜する」と能動の文で書きます。",
+          "sources": [
+            "https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "architecture-software-l2",
+      "title": "層に分ける",
+      "course": "architecture",
+      "intro": {
+        "goals": [
+          "責務ごとにプログラムを分けて考える",
+          "論理の分け方と物理の分け方を区別する",
+          "層の間の呼び方の決まりを選ぶ"
+        ],
+        "body": [
+          "大きなプログラムは、役割ごとのまとまりに分けると、扱いやすくなります。よく使われるのが、上下に重ねる「層」です。",
+          "層を重ねると、上の層が下の層を使う、という向きが決まります。どこまで下を呼んでよいかにも、流儀があります。",
+          "似た言葉に「ティア」(tier) があります。日本語ではどちらも「層」と訳されることがありますが、設計の話では分けて使います。",
+          "層を増やせば良いわけではありません。分けた分だけ、間をつなぐ手間がかかります。分ける前に、何のために分けるのかを言えるようにしておきます。"
+        ],
+        "figure": {
+          "kind": "flow",
+          "caption": "上の層が下の層を使う (Fowler)",
+          "items": [
+            {
+              "label": "利用者に近い層",
+              "note": "要求を受け、結果を見せる"
+            },
+            {
+              "label": "中ほどの層",
+              "note": "上から頼まれた仕事を進める"
+            },
+            {
+              "label": "いちばん下の層",
+              "note": "保管庫やほかのサービスとやり取りする"
+            }
+          ]
+        },
+        "sources": [
+          "https://martinfowler.com/bliki/PresentationDomainDataLayering.html",
+          "https://learn.microsoft.com/en-us/azure/architecture/guide/architecture-styles/n-tier"
+        ]
+      },
+      "questions": [
+        {
+          "id": "architecture-software-l2-q1",
+          "kind": "choice",
+          "prompt": "Fowler が、情報を多く扱うプログラムの分け方としてよく使うと書いている 3 つの層はどれですか。",
+          "choices": [
+            {
+              "id": "a",
+              "text": "表示・ドメイン・データ"
+            },
+            {
+              "id": "b",
+              "text": "モデル・ビュー・コントローラー",
+              "why": "これは画面まわりの作りの型です。"
+            },
+            {
+              "id": "c",
+              "text": "開発・検証・本番",
+              "why": "これは動かす環境の分け方です。"
+            },
+            {
+              "id": "d",
+              "text": "認証・認可・監査",
+              "why": "これはセキュリティの働きの分け方です。"
+            }
+          ],
+          "answer": "a",
+          "explanation": "Fowler は、表示 (UI)・ドメインの論理 (業務の論理)・データの出し入れの 3 つに分ける形を挙げ、自分もよく使うと書いています。",
+          "sources": [
+            "https://martinfowler.com/bliki/PresentationDomainDataLayering.html",
+            "https://martinfowler.com/eaaDev/uiArchs.html"
+          ]
+        },
+        {
+          "id": "architecture-software-l2-q2",
+          "kind": "choice",
+          "prompt": "注文の合計金額の計算や、入力の値が業務の決まりに合うかの確認は、3 つの層のうちどこに置きますか。",
+          "choices": [
+            {
+              "id": "a",
+              "text": "ドメインの層"
+            },
+            {
+              "id": "b",
+              "text": "表示の層",
+              "why": "表示の層は、HTTP の要求を受けたり HTML を描いたりします。"
+            },
+            {
+              "id": "c",
+              "text": "データの層",
+              "why": "データの層は、データベースやほかのサービスとの出し入れを受け持ちます。"
+            },
+            {
+              "id": "d",
+              "text": "どの層にも置かず、すべての層に書く",
+              "why": "同じ決まりを何か所にも書くと、直すときに食い違います。"
+            }
+          ],
+          "answer": "a",
+          "explanation": "Fowler は、検証と計算を業務の論理の層に置いています。ここに集めると、画面を通さずにテストしやすくなります。",
+          "sources": [
+            "https://martinfowler.com/bliki/PresentationDomainDataLayering.html"
+          ]
+        },
+        {
+          "id": "architecture-software-l2-q3",
+          "kind": "choice",
+          "prompt": "Fowler が、3 つの層に分けるいちばんの利点だと書いているのはどれですか。",
+          "choices": [
+            {
+              "id": "a",
+              "text": "一度に考える範囲が狭くなる"
+            },
+            {
+              "id": "b",
+              "text": "データベースを取り替えられる",
+              "why": "よく聞く理由ですが、実際に取り替えた話はめったに聞かない、と書いています。"
+            },
+            {
+              "id": "c",
+              "text": "プログラムの動きが速くなる",
+              "why": "速さは理由に挙げていません。"
+            },
+            {
+              "id": "d",
+              "text": "書くコードの量が減る",
+              "why": "量が減るとは書いていません。"
+            }
+          ],
+          "answer": "a",
+          "explanation": "Fowler にとっていちばんの利点は、3 つの話題をほぼ別々に考えられ、注意を向ける範囲が狭まることです。差し替えとテストのしやすさも利点ですが、それが無くても分けると書いています。",
+          "sources": [
+            "https://martinfowler.com/bliki/PresentationDomainDataLayering.html"
+          ]
+        },
+        {
+          "id": "architecture-software-l2-q4",
+          "kind": "choice",
+          "prompt": "「閉じた層」(closed layer) の作りでは、ある層はどの層を呼べますか。",
+          "choices": [
+            {
+              "id": "a",
+              "text": "すぐ下の層だけ"
+            },
+            {
+              "id": "b",
+              "text": "下にある層ならどれでも",
+              "why": "それは「開いた層」(open layer) です。"
+            },
+            {
+              "id": "c",
+              "text": "すぐ上の層だけ",
+              "why": "層は、上から下へ呼びます。"
+            },
+            {
+              "id": "d",
+              "text": "上下のどの層でも",
+              "why": "向きの決まりが無くなり、層に分けた意味が薄れます。"
+            }
+          ],
+          "answer": "a",
+          "explanation": "閉じた層では、すぐ下の層だけを呼べます。層の間の依存が減ります。開いた層では、下のどの層でも呼べます。",
+          "sources": [
+            "https://learn.microsoft.com/en-us/azure/architecture/guide/architecture-styles/n-tier"
+          ]
+        },
+        {
+          "id": "architecture-software-l2-q5",
+          "kind": "choice",
+          "prompt": "Azure の文書での、層 (layer) とティア (tier) の違いはどれですか。",
+          "choices": [
+            {
+              "id": "a",
+              "text": "層は責務の論理的な分け方、ティアは物理的に別の機械で動く分け方"
+            },
+            {
+              "id": "b",
+              "text": "層は物理的な分け方、ティアは論理的な分け方",
+              "why": "逆です。"
+            },
+            {
+              "id": "c",
+              "text": "どちらも同じ意味で、呼び方が違うだけ",
+              "why": "文書は 2 つを分けて説明しています。いくつかの層を 1 つのティアに載せることもできます。"
+            },
+            {
+              "id": "d",
+              "text": "層は画面の側だけ、ティアはサーバーの側だけを指す",
+              "why": "どちらも、画面の側とサーバーの側の両方に使います。"
+            }
+          ],
+          "answer": "a",
+          "explanation": "層は責務を分け、依存を扱うためのものです。ティアは物理的に分かれ、別の機械で動きます。層ごとにティアを分けてもよいですが、必須ではありません。",
+          "sources": [
+            "https://learn.microsoft.com/en-us/azure/architecture/guide/architecture-styles/n-tier"
+          ]
+        },
+        {
+          "id": "architecture-software-l2-q6",
+          "kind": "choice",
+          "prompt": "ティアを物理的に分けると、どうなりますか。",
+          "choices": [
+            {
+              "id": "a",
+              "text": "拡張性と壊れにくさは上がるが、通信の遅れが増える"
+            },
+            {
+              "id": "b",
+              "text": "遅れが減るが、拡張しにくくなる",
+              "why": "逆です。ネットワークを通る分だけ遅れが増えます。"
+            },
+            {
+              "id": "c",
+              "text": "拡張性も遅れも変わらない",
+              "why": "別の機械に分けるので、どちらも変わります。"
+            },
+            {
+              "id": "d",
+              "text": "ティアごとに同じプログラムを置くことになる",
+              "why": "ティアは役割の違うものに分けます。"
+            }
+          ],
+          "answer": "a",
+          "explanation": "別々の機械に分けると、それぞれを増やしたり、1 つの故障を閉じ込めたりしやすくなります。その代わり、ネットワークの通信が増えて遅れます。",
+          "sources": [
+            "https://learn.microsoft.com/en-us/azure/architecture/guide/architecture-styles/n-tier"
+          ]
+        },
+        {
+          "id": "architecture-software-l2-q7",
+          "kind": "choice",
+          "prompt": "閉じた層の作りで起きやすい困りごとはどれですか。",
+          "choices": [
+            {
+              "id": "a",
+              "text": "要求を次へ渡すだけの層があると、無駄な通信が増える"
+            },
+            {
+              "id": "b",
+              "text": "どの層も互いに依存し合ってしまう",
+              "why": "閉じた層は、層の間の依存を減らす作りです。"
+            },
+            {
+              "id": "c",
+              "text": "下の層から上の層を呼ばないと動かない",
+              "why": "閉じた層でも、上から下へ呼びます。"
+            },
+            {
+              "id": "d",
+              "text": "層を 3 つより多く作れない",
+              "why": "数の上限はありません。"
+            }
+          ],
+          "answer": "a",
+          "explanation": "閉じた層では、1 段ずつ通らないといけません。中の層が右から左へ渡すだけだと、その分の通信が無駄になります。",
+          "sources": [
+            "https://learn.microsoft.com/en-us/azure/architecture/guide/architecture-styles/n-tier"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "architecture-software-l3",
+      "title": "依存の向きをそろえる",
+      "course": "architecture",
+      "intro": {
+        "goals": [
+          "業務の決まりを外の技術から切り離す",
+          "ソースコードの依存の向きを見分ける",
+          "呼び出しの向きと依存の向きを分けて考える"
+        ],
+        "body": [
+          "画面やデータベースのような技術は、業務の決まりよりも早く変わります。決まりが技術に縛られていると、技術を替えるたびに決まりまで直すことになります。",
+          "そこで、業務の決まりを中心に置き、技術を外側に追いやる作り方が考えられました。",
+          "ヘキサゴナルアーキテクチャと、クリーンアーキテクチャが代表です。名前と図は違いますが、狙いはよく似ています。技術を、あとから取り替えられるようにすることです。",
+          "どちらの図でも、線がどちらを向いているかに注目してください。"
+        ],
+        "figure": {
+          "kind": "table",
+          "caption": "この 2 つの作りで使う言葉 (Cockburn・Martin)",
+          "items": [
+            {
+              "label": "ポート",
+              "note": "アプリケーションが、外とやり取りする口"
+            },
+            {
+              "label": "アダプター",
+              "note": "ポートと外の技術のあいだに立つもの"
+            },
+            {
+              "label": "内側",
+              "note": "方針を書くところ"
+            },
+            {
+              "label": "外側",
+              "note": "仕組みを書くところ"
+            }
+          ]
+        },
+        "sources": [
+          "https://alistair.cockburn.us/hexagonal-architecture/",
+          "https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html"
+        ]
+      },
+      "questions": [
+        {
+          "id": "architecture-software-l3-q1",
+          "kind": "choice",
+          "prompt": "ヘキサゴナルアーキテクチャの狙いはどれですか。",
+          "choices": [
+            {
+              "id": "a",
+              "text": "人からもテストからも同じように動かせ、本番の装置やデータベースと切り離して作れる"
+            },
+            {
+              "id": "b",
+              "text": "プログラムを必ず 6 つの部品に分ける",
+              "why": "6 という数に意味はありません。"
+            },
+            {
+              "id": "c",
+              "text": "画面とデータベースを直接つなぎ、間のコードを無くす",
+              "why": "逆で、あいだにアプリケーションの中心を置きます。"
+            },
+            {
+              "id": "d",
+              "text": "データベースへの問い合わせを速くする",
+              "why": "速さを狙う型ではありません。"
+            }
+          ],
+          "answer": "a",
+          "explanation": "Cockburn は、利用者・プログラム・自動テスト・バッチのどれからも同じように動かせ、実行時の装置やデータベースから離して開発・テストできることを、狙いに挙げています。",
+          "sources": [
+            "https://alistair.cockburn.us/hexagonal-architecture/"
+          ]
+        },
+        {
+          "id": "architecture-software-l3-q2",
+          "kind": "choice",
+          "prompt": "ヘキサゴナルアーキテクチャのアダプターは、何をしますか。",
+          "choices": [
+            {
+              "id": "a",
+              "text": "外の技術に固有の信号と、アプリケーションが分かる呼び出しを変換する"
+            },
+            {
+              "id": "b",
+              "text": "業務の計算と検証をすべて引き受ける",
+              "why": "業務の決まりは中心のアプリケーションに置きます。"
+            },
+            {
+              "id": "c",
+              "text": "アプリケーションの起動と停止を監視する",
+              "why": "監視の役目ではありません。"
+            },
+            {
+              "id": "d",
+              "text": "複数のサーバーに要求を振り分ける",
+              "why": "それは負荷分散です。"
+            }
+          ],
+          "answer": "a",
+          "explanation": "外から届いた出来事を、アダプターがアプリケーションの使える呼び出しに変えます。外へ送るときも、相手の技術に合う信号に変えます。アプリケーションは、相手が何かを知りません。",
+          "sources": [
+            "https://alistair.cockburn.us/hexagonal-architecture/"
+          ]
+        },
+        {
+          "id": "architecture-software-l3-q3",
+          "kind": "choice",
+          "prompt": "テストのときだけ、本物のデータベースの代わりにメモリーの中の偽物を使います。ヘキサゴナルアーキテクチャでは、どう実現しますか。",
+          "choices": [
+            {
+              "id": "a",
+              "text": "同じポートにつながる、別のアダプターに替える"
+            },
+            {
+              "id": "b",
+              "text": "アプリケーションの中心に、テスト用の分岐を書く",
+              "why": "中心は、相手が本物か偽物かを知らないままにします。"
+            },
+            {
+              "id": "c",
+              "text": "データベースの表の形を、テストに合わせて変える",
+              "why": "本物のデータベースを使わないので、表は関係ありません。"
+            },
+            {
+              "id": "d",
+              "text": "テスト用に、業務の決まりを書き写した別のプログラムを作る",
+              "why": "決まりが 2 か所に分かれ、食い違いのもとになります。"
+            }
+          ],
+          "answer": "a",
+          "explanation": "1 つのポートに、いくつものアダプターが合います。データベースの口には、本物につなぐアダプターも、メモリーの中の偽物のアダプターも付けられます。",
+          "sources": [
+            "https://alistair.cockburn.us/hexagonal-architecture/"
+          ]
+        },
+        {
+          "id": "architecture-software-l3-q4",
+          "kind": "choice",
+          "prompt": "クリーンアーキテクチャの「依存のルール」はどれですか。",
+          "choices": [
+            {
+              "id": "a",
+              "text": "ソースコードの依存は、内側にだけ向ける"
+            },
+            {
+              "id": "b",
+              "text": "ソースコードの依存は、外側にだけ向ける",
+              "why": "逆です。内側は、外側の何も知りません。"
+            },
+            {
+              "id": "c",
+              "text": "隣どうしの輪は、互いに依存してよい",
+              "why": "内側が外側に依存することは、隣でも許しません。"
+            },
+            {
+              "id": "d",
+              "text": "どの輪も、データベースにだけ依存してよい",
+              "why": "データベースは、いちばん外側に置く細部です。"
+            }
+          ],
+          "answer": "a",
+          "explanation": "内側の輪のコードは、外側の輪で宣言された名前を書いてはいけません。関数・クラス・変数も、外側で使うデータの形式も同じです。",
+          "sources": [
+            "https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html"
+          ]
+        },
+        {
+          "id": "architecture-software-l3-q5",
+          "kind": "order",
+          "prompt": "クリーンアーキテクチャの 4 つの輪を、内側から外側へ並べてください。",
+          "items": [
+            {
+              "id": "i1",
+              "text": "エンティティ"
+            },
+            {
+              "id": "i2",
+              "text": "ユースケース"
+            },
+            {
+              "id": "i3",
+              "text": "インターフェースアダプター"
+            },
+            {
+              "id": "i4",
+              "text": "フレームワークとドライバー"
+            }
+          ],
+          "answer": [
+            "i1",
+            "i2",
+            "i3",
+            "i4"
+          ],
+          "explanation": "内側から、企業全体の決まり (エンティティ)、アプリケーションに固有の決まり (ユースケース)、形式を変えるアダプター、Web やデータベースなどの細部の順です。Martin は、輪は 4 つと決まってはいないが、依存のルールは常に当てはまる、と書いています。",
+          "sources": [
+            "https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html"
+          ]
+        },
+        {
+          "id": "architecture-software-l3-q6",
+          "kind": "choice",
+          "prompt": "ユースケースが、外側にあるプレゼンターを呼びたいとき、依存のルールを守るにはどうしますか。",
+          "choices": [
+            {
+              "id": "a",
+              "text": "内側にインターフェースを置き、外側のプレゼンターがそれを実装する"
+            },
+            {
+              "id": "b",
+              "text": "ユースケースの中で、プレゼンターのクラスを直接作る",
+              "why": "内側のコードが、外側の名前を書くことになります。"
+            },
+            {
+              "id": "c",
+              "text": "プレゼンターを、ユースケースと同じ輪に移す",
+              "why": "画面の都合が、内側に入り込みます。"
+            },
+            {
+              "id": "d",
+              "text": "ユースケースからの呼び出しをあきらめる",
+              "why": "呼び出しの向きと依存の向きは、逆にできます。"
+            }
+          ],
+          "answer": "a",
+          "explanation": "依存性逆転の原則を使います。処理の流れは内側から外側へ進みますが、ソースコードの依存は、外側から内側のインターフェースへ向きます。",
+          "sources": [
+            "https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html"
+          ]
+        },
+        {
+          "id": "architecture-software-l3-q7",
+          "kind": "choice",
+          "prompt": "クリーンアーキテクチャで、輪の境界を越えて渡すデータの形はどれがよいですか。",
+          "choices": [
+            {
+              "id": "a",
+              "text": "内側に都合のよい、単純なデータの構造"
+            },
+            {
+              "id": "b",
+              "text": "データベースの行を表す、フレームワークの型そのもの",
+              "why": "内側が、外側の型を知ることになります。"
+            },
+            {
+              "id": "c",
+              "text": "エンティティのオブジェクトそのもの",
+              "why": "Martin は、エンティティやデータベースの行をそのまま渡すのは「ずる」だとしています。"
+            },
+            {
+              "id": "d",
+              "text": "画面の部品のオブジェクト",
+              "why": "画面は外側の細部です。"
+            }
+          ],
+          "answer": "a",
+          "explanation": "境界を越えるのは、切り離された単純なデータの構造です。形は、いつも内側に都合のよいものにします。",
+          "sources": [
+            "https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "architecture-software-l4",
+      "title": "ドメイン駆動設計",
+      "course": "architecture",
+      "intro": {
+        "goals": [
+          "業務の言葉とコードの言葉をそろえる",
+          "大きな業務を、意味の通る範囲に分ける",
+          "業務のものごとを、性質で見分ける"
+        ],
+        "body": [
+          "ドメイン駆動設計 (DDD) は、ソフトウェアが扱う業務 (ドメイン) のモデルをもとに設計する考え方です。Eric Evans の本で広まりました。",
+          "業務に詳しい人と開発者が、別の言葉で話していると、モデルはずれていきます。",
+          "大きな会社では、同じ単語が、部門によって少しずつ違う意味になることもあります。",
+          "そこで DDD は、言葉のそろえ方と、モデルの分け方に、名前の付いた型を用意しました。モデルの中のものごとにも、性質で分けた呼び名があります。"
+        ],
+        "figure": {
+          "kind": "flow",
+          "caption": "業務からコードまでの道のり (Fowler)",
+          "items": [
+            {
+              "label": "業務に詳しい人の話",
+              "note": "何を、どんな決まりで扱っているか"
+            },
+            {
+              "label": "ドメインモデル",
+              "note": "話し合って作る、業務の模型"
+            },
+            {
+              "label": "コード",
+              "note": "モデルをもとに作り、分かったことをモデルに戻す"
+            }
+          ]
+        },
+        "sources": [
+          "https://martinfowler.com/bliki/UbiquitousLanguage.html",
+          "https://martinfowler.com/bliki/BoundedContext.html",
+          "https://martinfowler.com/bliki/EvansClassification.html",
+          "https://martinfowler.com/bliki/DDD_Aggregate.html"
+        ]
+      },
+      "questions": [
+        {
+          "id": "architecture-software-l4-q1",
+          "kind": "choice",
+          "prompt": "DDD の「ユビキタス言語」とは何ですか。",
+          "choices": [
+            {
+              "id": "a",
+              "text": "開発者と利用者が共に使う、モデルに基づく厳密な言葉"
+            },
+            {
+              "id": "b",
+              "text": "どの環境でも動くプログラミング言語",
+              "why": "プログラミング言語のことではありません。"
+            },
+            {
+              "id": "c",
+              "text": "開発者だけが使う、設計の略語の一覧",
+              "why": "業務の専門家との会話でも使います。"
+            },
+            {
+              "id": "d",
+              "text": "システムの画面を翻訳するための辞書",
+              "why": "翻訳のためのものではありません。"
+            }
+          ],
+          "answer": "a",
+          "explanation": "ユビキタス言語は、開発者と利用者のあいだで育てる、共通の厳密な言葉です。ソフトウェアはあいまいさに弱いので、ドメインモデルに基づく厳密さが要ります。理解が進めば、言葉もモデルも変えていきます。",
+          "sources": [
+            "https://martinfowler.com/bliki/UbiquitousLanguage.html"
+          ]
+        },
+        {
+          "id": "architecture-software-l4-q2",
+          "kind": "choice",
+          "prompt": "DDD の「境界づけられたコンテキスト」(Bounded Context) は、何のためにありますか。",
+          "choices": [
+            {
+              "id": "a",
+              "text": "大きなモデルを分け、それぞれの中で矛盾なく保つため"
+            },
+            {
+              "id": "b",
+              "text": "利用者ごとに、見える画面を制限するため",
+              "why": "権限の話ではありません。"
+            },
+            {
+              "id": "c",
+              "text": "会社全体で 1 つの統一モデルを作るため",
+              "why": "大きなシステムの完全な統一は、現実的でも割に合うものでもない、というのが DDD の見方です。"
+            },
+            {
+              "id": "d",
+              "text": "サーバーの置き場所を地域で分けるため",
+              "why": "配置の話ではありません。"
+            }
+          ],
+          "answer": "a",
+          "explanation": "大きな業務を 1 つのモデルで表すのは難しいので、いくつかのコンテキストに分け、互いの関係をはっきりさせます。モデルは、1 つのコンテキストの中で統一します。",
+          "sources": [
+            "https://martinfowler.com/bliki/BoundedContext.html"
+          ]
+        },
+        {
+          "id": "architecture-software-l4-q3",
+          "kind": "choice",
+          "prompt": "電力会社で「メーター」という語が、部門によって「回線と場所のつなぎ」「回線と顧客のつなぎ」「機械そのもの」と違う意味でした。DDD ではどう扱いますか。",
+          "choices": [
+            {
+              "id": "a",
+              "text": "コンテキストごとに別のモデルを持ち、つなぐところで対応を付ける"
+            },
+            {
+              "id": "b",
+              "text": "多数決で意味を 1 つに決め、全部門に守らせる",
+              "why": "大きな組織で言葉を 1 つにそろえるのは、現実的でないと考えます。"
+            },
+            {
+              "id": "c",
+              "text": "3 つの意味を全部持つ、大きなクラスを 1 つ作る",
+              "why": "1 つのモデルの中に、矛盾を抱え込みます。"
+            },
+            {
+              "id": "d",
+              "text": "「メーター」という語を使わないようにする",
+              "why": "業務の専門家の言葉から離れてしまいます。"
+            }
+          ],
+          "answer": "a",
+          "explanation": "同じ語の意味のずれ (多義語) は、人の会話なら流せても、コンピューターでは流せません。コンテキストごとに別のモデルを持ってよく、統合するところで対応付けます。",
+          "sources": [
+            "https://martinfowler.com/bliki/BoundedContext.html"
+          ]
+        },
+        {
+          "id": "architecture-software-l4-q4",
+          "kind": "choice",
+          "prompt": "Evans の分類で「時間がたっても、表し方が変わっても、同じものとして追える」オブジェクトはどれですか。",
+          "choices": [
+            {
+              "id": "a",
+              "text": "エンティティ"
+            },
+            {
+              "id": "b",
+              "text": "値オブジェクト",
+              "why": "値オブジェクトは、属性の組み合わせだけに意味があります。"
+            },
+            {
+              "id": "c",
+              "text": "サービス",
+              "why": "サービスは、ドメインの中の独立した操作です。"
+            },
+            {
+              "id": "d",
+              "text": "ファクトリー",
+              "why": "Evans の分類を紹介する Fowler の記事では、サービスの例に入っています。"
+            }
+          ],
+          "answer": "a",
+          "explanation": "エンティティは、時間や表し方をまたいで続く同一性を持ちます。顧客や船が例です。",
+          "sources": [
+            "https://martinfowler.com/bliki/EvansClassification.html"
+          ]
+        },
+        {
+          "id": "architecture-software-l4-q5",
+          "kind": "choice",
+          "prompt": "値オブジェクト 2 つを「等しい」と見なすのは、どんなときですか。",
+          "choices": [
+            {
+              "id": "a",
+              "text": "属性の値が、すべて同じとき"
+            },
+            {
+              "id": "b",
+              "text": "メモリーの上で、同じ場所にあるとき",
+              "why": "場所が違っても、値が同じなら等しいと見なします。"
+            },
+            {
+              "id": "c",
+              "text": "同じ識別番号を持つとき",
+              "why": "識別番号で見分けるのは、エンティティです。"
+            },
+            {
+              "id": "d",
+              "text": "同じ日に作られたとき",
+              "why": "作られた時は関係ありません。"
+            }
+          ],
+          "answer": "a",
+          "explanation": "値オブジェクトは、属性の組み合わせだけに意味があります。すべての属性の値が同じなら、等しいと見なします。日付や金額が例です。",
+          "sources": [
+            "https://martinfowler.com/bliki/EvansClassification.html"
+          ]
+        },
+        {
+          "id": "architecture-software-l4-q6",
+          "kind": "choice",
+          "prompt": "注文と、その明細を 1 つの集約にしました。集約の外からは、どう参照しますか。",
+          "choices": [
+            {
+              "id": "a",
+              "text": "集約ルートである注文だけを参照する"
+            },
+            {
+              "id": "b",
+              "text": "明細を、それぞれ直接参照する",
+              "why": "ルートを通さないと、集約全体の整合性を保てません。"
+            },
+            {
+              "id": "c",
+              "text": "注文と明細のどちらでも、自由に参照する",
+              "why": "外からの参照は、ルートだけにします。"
+            },
+            {
+              "id": "d",
+              "text": "データベースの表を直接参照する",
+              "why": "集約は、まるごと読み書きします。"
+            }
+          ],
+          "answer": "a",
+          "explanation": "集約の外からの参照は、集約ルートにだけ向けます。ルートが、集約全体の整合性を守ります。トランザクションも、集約の境界をまたがないようにします。",
+          "sources": [
+            "https://martinfowler.com/bliki/DDD_Aggregate.html"
+          ]
+        },
+        {
+          "id": "architecture-software-l4-q7",
+          "kind": "choice",
+          "prompt": "Fowler が「貧血ドメインモデル」と呼ぶのは、どんな状態ですか。",
+          "choices": [
+            {
+              "id": "a",
+              "text": "オブジェクトに振る舞いがほとんど無く、値を出し入れするだけ"
+            },
+            {
+              "id": "b",
+              "text": "オブジェクトの数が少なすぎる",
+              "why": "数の問題ではありません。"
+            },
+            {
+              "id": "c",
+              "text": "オブジェクトどうしの関係が、まったく無い",
+              "why": "関係は豊かに見えるのが、かえって特徴です。"
+            },
+            {
+              "id": "d",
+              "text": "データベースの性能が足りない",
+              "why": "データベースの性能の話ではありません。"
+            }
+          ],
+          "answer": "a",
+          "explanation": "見かけは本物のドメインモデルですが、オブジェクトは getter と setter の袋で、業務の論理はサービスの側に集まっています。データと処理を一緒にするという、オブジェクト指向の考えに反する、と Fowler は書いています。",
+          "sources": [
+            "https://martinfowler.com/bliki/AnemicDomainModel.html"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "architecture-software-l5",
+      "title": "モノリスとマイクロサービス",
+      "course": "architecture",
+      "intro": {
+        "goals": [
+          "サービスを分ける得と損を比べられる",
+          "どこから始めるかを、理由をつけて選ぶ",
+          "組織と設計の関係を読む"
+        ],
+        "body": [
+          "1 つのプログラムとして作って動かすものを、モノリスと呼びます。これを、ネットワークでつながる小さなサービスの組にするのが、マイクロサービスです。",
+          "分ければ良くなるとは限りません。Fowler は、分けたサービスを扱う手間を「割増料金」にたとえています。",
+          "どこに境界を引くか、どの順で移るか、誰が受け持つか。分け方の良し悪しは、技術だけでなく、チームの形にも左右されます。",
+          "この話題は意見が分かれます。ここでは Fowler と Lewis の記事に沿って整理します。"
+        ],
+        "figure": {
+          "kind": "table",
+          "caption": "分ける前と後 (Fowler)",
+          "items": [
+            {
+              "label": "モノリス",
+              "note": "1 つのプロセスの中の呼び出しでつながる"
+            },
+            {
+              "label": "マイクロサービス",
+              "note": "それぞれのプロセスが、HTTP などの軽い仕組みでつながる"
+            }
+          ]
+        },
+        "sources": [
+          "https://martinfowler.com/articles/microservices.html",
+          "https://martinfowler.com/articles/microservice-trade-offs.html",
+          "https://martinfowler.com/bliki/MonolithFirst.html"
+        ]
+      },
+      "questions": [
+        {
+          "id": "architecture-software-l5-q1",
+          "kind": "choice",
+          "prompt": "Lewis と Fowler の説明で、マイクロサービスの特徴に当たるのはどれですか。",
+          "choices": [
+            {
+              "id": "a",
+              "text": "業務の能力ごとに作り、それぞれを単独で配備できる"
+            },
+            {
+              "id": "b",
+              "text": "画面・業務の論理・データベースの担当ごとに分ける",
+              "why": "技術の層で分けると、簡単な変更でも複数のチームにまたがります。"
+            },
+            {
+              "id": "c",
+              "text": "すべてのサービスが、1 つのデータベースと言語を共有する",
+              "why": "サービスごとに、違う言語や保管の技術を使えます。"
+            },
+            {
+              "id": "d",
+              "text": "中央の大きな連携の仕組みに、業務の論理を集める",
+              "why": "賢いのは端のサービスで、つなぐ管は単純にします。"
+            }
+          ],
+          "answer": "a",
+          "explanation": "小さなサービスの組として作り、それぞれが自分のプロセスで動き、業務の能力を中心にまとまり、自動で単独に配備できます。",
+          "sources": [
+            "https://martinfowler.com/articles/microservices.html"
+          ]
+        },
+        {
+          "id": "architecture-software-l5-q2",
+          "kind": "choice",
+          "prompt": "Fowler が、マイクロサービスの代償として挙げている 3 つはどれですか。",
+          "choices": [
+            {
+              "id": "a",
+              "text": "分散の難しさ・結果整合性・運用の複雑さ"
+            },
+            {
+              "id": "b",
+              "text": "強いモジュールの境界・単独の配備・技術の多様さ",
+              "why": "これは、得られるものとして挙げている 3 つです。"
+            },
+            {
+              "id": "c",
+              "text": "言語の統一・データベースの共有・手作業の配備",
+              "why": "どれも、マイクロサービスの特徴とは逆です。"
+            },
+            {
+              "id": "d",
+              "text": "開発者の減少・テストの廃止・文書の増加",
+              "why": "Fowler は挙げていません。"
+            }
+          ],
+          "answer": "a",
+          "explanation": "離れた呼び出しは遅く、失敗もします (分散)。強い整合性を保つのが難しくなります (結果整合性)。たくさんのサービスを何度も配備する運用の力も要ります。",
+          "sources": [
+            "https://martinfowler.com/articles/microservice-trade-offs.html"
+          ]
+        },
+        {
+          "id": "architecture-software-l5-q3",
+          "kind": "choice",
+          "prompt": "Fowler が「まずモノリスから」と勧める理由の 1 つはどれですか。",
+          "choices": [
+            {
+              "id": "a",
+              "text": "良い境界は初めには分かりにくく、モノリスのほうが引き直しやすいから"
+            },
+            {
+              "id": "b",
+              "text": "モノリスのほうが、いつまでも速く動くから",
+              "why": "速さは理由に挙げていません。"
+            },
+            {
+              "id": "c",
+              "text": "マイクロサービスは、あとから取り入れられないから",
+              "why": "モノリスから分けていく道を勧めています。"
+            },
+            {
+              "id": "d",
+              "text": "モノリスなら、境界を考えなくてよいから",
+              "why": "モノリスの中を、境界に気を配って作るやり方も挙げています。"
+            }
+          ],
+          "answer": "a",
+          "explanation": "経験のある設計者でも、初めから境界を正しく引くのは難しいものです。サービスをまたいだ直しは、モノリスの中の直しよりずっと大変です。早く作って確かめたい時期に、割増料金を払わずに済むことも理由です。",
+          "sources": [
+            "https://martinfowler.com/bliki/MonolithFirst.html"
+          ]
+        },
+        {
+          "id": "architecture-software-l5-q4",
+          "kind": "choice",
+          "prompt": "古い基幹システムを新しくします。「ストラングラーフィグ」のやり方はどれですか。",
+          "choices": [
+            {
+              "id": "a",
+              "text": "新しい部分を少しずつ足し、古いほうの働きを順に移していく"
+            },
+            {
+              "id": "b",
+              "text": "新しいシステムを全部作り終えてから、一晩で切り替える",
+              "why": "一度に置き換えるやり方は、たいてい失敗すると Fowler は書いています。"
+            },
+            {
+              "id": "c",
+              "text": "古いシステムを凍結し、二度と触らない",
+              "why": "働きを移していくのが狙いです。"
+            },
+            {
+              "id": "d",
+              "text": "古いシステムの画面だけを、新しい色に塗り替える",
+              "why": "見た目だけでは、古い働きは残ったままです。"
+            }
+          ],
+          "answer": "a",
+          "explanation": "宿主の木に絡んで育ち、やがて自立する植物になぞらえた名前です。古いシステムの上に新しい部分を足し、働きを少しずつ移します。",
+          "sources": [
+            "https://martinfowler.com/bliki/StranglerFigApplication.html"
+          ]
+        },
+        {
+          "id": "architecture-software-l5-q5",
+          "kind": "choice",
+          "prompt": "コンウェイの法則が言っていることはどれですか。",
+          "choices": [
+            {
+              "id": "a",
+              "text": "組織が作る設計は、その組織のコミュニケーションの構造を写したものになる"
+            },
+            {
+              "id": "b",
+              "text": "人を足すほど、遅れた開発はさらに遅れる",
+              "why": "これはブルックスの法則です。"
+            },
+            {
+              "id": "c",
+              "text": "部品の数は、2 年ごとに倍になる",
+              "why": "半導体の集積の話で、組織の話ではありません。"
+            },
+            {
+              "id": "d",
+              "text": "小さなサービスほど、必ず信頼性が高い",
+              "why": "法則の中身と関係ありません。"
+            }
+          ],
+          "answer": "a",
+          "explanation": "たとえば画面・サーバー・データベースの担当でチームを分けると、設計もその 3 つの層に分かれがちです。望む設計に合わせて、先に組織を変えるやり方を「逆コンウェイ戦略」と呼びます。",
+          "sources": [
+            "https://martinfowler.com/bliki/ConwaysLaw.html"
+          ]
+        },
+        {
+          "id": "architecture-software-l5-q6",
+          "kind": "choice",
+          "prompt": "「サービスごとにデータベースを持つ」型で、注文サービスが顧客サービスのデータを使いたいとき、どうしますか。",
+          "choices": [
+            {
+              "id": "a",
+              "text": "顧客サービスの API を通して受け取る"
+            },
+            {
+              "id": "b",
+              "text": "顧客サービスの表を、直接 SQL で読む",
+              "why": "データは、そのサービスだけのものにします。"
+            },
+            {
+              "id": "c",
+              "text": "2 つのサービスの表を、1 つのデータベースに戻す",
+              "why": "結び付きが強くなり、別々に開発・配備しにくくなります。"
+            },
+            {
+              "id": "d",
+              "text": "2 つのサービスをまたぐトランザクションを張る",
+              "why": "サービスのトランザクションは、自分のデータベースだけで完結させます。"
+            }
+          ],
+          "answer": "a",
+          "explanation": "サービスのデータは外から隠し、API だけから使えるようにします。こうすると結び付きが弱くなり、別々に開発・配備・拡張できます。",
+          "sources": [
+            "https://microservices.io/patterns/data/database-per-service.html"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "architecture-software-l6",
+      "title": "イベントとデータの整合性",
+      "course": "architecture",
+      "intro": {
+        "goals": [
+          "出来事でシステムをつなぐ形を見分ける",
+          "サービスをまたぐ処理のやり直しを考える",
+          "読む側と書く側のモデルを分けて考える"
+        ],
+        "body": [
+          "サービスを分けると、1 つのデータベースのトランザクションでは、処理全体を囲めなくなります。",
+          "そこで、起きたことを「イベント」として知らせ合い、あとから整合させる作りが使われます。",
+          "一口にイベントと言っても、使い方はいくつもあります。Fowler は、混ぜて話すと混乱すると書いています。",
+          "便利な反面、全体の流れがコードから見えにくくなる弱みもあります。動いているシステムを見張って、初めて流れが分かることもあります。"
+        ],
+        "figure": {
+          "kind": "flow",
+          "caption": "1 つの注文が、いくつものサービスをまたぐ例",
+          "items": [
+            {
+              "label": "注文サービス",
+              "note": "注文を受け付ける"
+            },
+            {
+              "label": "顧客サービス",
+              "note": "使える金額の枠を確かめる"
+            },
+            {
+              "label": "注文サービス",
+              "note": "注文を認めるか、断るかを決める"
+            }
+          ]
+        },
+        "sources": [
+          "https://martinfowler.com/articles/201701-event-driven.html",
+          "https://martinfowler.com/bliki/CQRS.html",
+          "https://microservices.io/patterns/data/saga.html",
+          "https://microservices.io/patterns/data/transactional-outbox.html"
+        ]
+      },
+      "questions": [
+        {
+          "id": "architecture-software-l6-q1",
+          "kind": "choice",
+          "prompt": "CQRS は、何を分ける型ですか。",
+          "choices": [
+            {
+              "id": "a",
+              "text": "情報を更新するモデルと、読むモデル"
+            },
+            {
+              "id": "b",
+              "text": "開発の環境と、本番の環境",
+              "why": "環境の分け方ではありません。"
+            },
+            {
+              "id": "c",
+              "text": "暗号の鍵と、データ",
+              "why": "暗号の話ではありません。"
+            },
+            {
+              "id": "d",
+              "text": "速いサーバーと、遅いサーバー",
+              "why": "サーバーの速さで分けるのではありません。"
+            }
+          ],
+          "answer": "a",
+          "explanation": "CQRS は Command Query Responsibility Segregation の略です。更新と読み出しに、別のモデルを使います。Fowler は、多くのシステムでは危うい複雑さを足すだけだと注意し、使うなら一部にとどめるよう勧めています。",
+          "sources": [
+            "https://martinfowler.com/bliki/CQRS.html"
+          ]
+        },
+        {
+          "id": "architecture-software-l6-q2",
+          "kind": "choice",
+          "prompt": "イベントソーシングの考え方はどれですか。",
+          "choices": [
+            {
+              "id": "a",
+              "text": "状態の変化をすべてイベントとして記録し、そこから今の状態を作り直せるようにする"
+            },
+            {
+              "id": "b",
+              "text": "最新の状態だけを保存し、過去は消す",
+              "why": "変化の記録こそが、いちばんの拠り所になります。"
+            },
+            {
+              "id": "c",
+              "text": "イベントを必ず非同期で処理する",
+              "why": "非同期である必要はありません。手元の git のコミットは同期です。"
+            },
+            {
+              "id": "d",
+              "text": "利用者の操作を、画面の録画として残す",
+              "why": "残すのは、システムの状態の変化です。"
+            }
+          ],
+          "answer": "a",
+          "explanation": "状態が変わるたびにイベントとして記録し、いつでも処理し直して状態を作れるようにします。バージョン管理システムが、よい例です。過去のある時点の状態を作れることや、監査に強いことが利点です。",
+          "sources": [
+            "https://martinfowler.com/articles/201701-event-driven.html"
+          ]
+        },
+        {
+          "id": "architecture-software-l6-q3",
+          "kind": "choice",
+          "prompt": "顧客の住所が変わったとき、新しい住所もイベントに載せ、受け手が顧客システムに問い合わせずに済むようにしました。Fowler の分類では何ですか。",
+          "choices": [
+            {
+              "id": "a",
+              "text": "イベントで状態を運ぶ形 (Event-Carried State Transfer)"
+            },
+            {
+              "id": "b",
+              "text": "イベント通知 (Event Notification)",
+              "why": "通知は、変わったことだけを知らせ、細かいことは元のシステムに問い合わせます。"
+            },
+            {
+              "id": "c",
+              "text": "イベントソーシング (Event Sourcing)",
+              "why": "変化の記録から状態を作り直す形です。"
+            },
+            {
+              "id": "d",
+              "text": "CQRS",
+              "why": "更新と読み出しのモデルを分ける型です。"
+            }
+          ],
+          "answer": "a",
+          "explanation": "受け手がデータの写しを持つので、元のシステムが止まっていても動けて、遅れも減ります。代わりに、データの写しが増え、受け手が状態を保つ手間がかかります。",
+          "sources": [
+            "https://martinfowler.com/articles/201701-event-driven.html"
+          ]
+        },
+        {
+          "id": "architecture-software-l6-q4",
+          "kind": "choice",
+          "prompt": "Saga の途中で、業務の決まりに反して 1 つの手順が失敗しました。済んだ手順はどうしますか。",
+          "choices": [
+            {
+              "id": "a",
+              "text": "補償トランザクションで、済んだ変更を打ち消す"
+            },
+            {
+              "id": "b",
+              "text": "全体を囲む 1 つのトランザクションを、巻き戻す",
+              "why": "Saga は、それぞれのデータベースの中のトランザクションの連なりなので、まとめて巻き戻せません。"
+            },
+            {
+              "id": "c",
+              "text": "済んだ手順はそのままにし、利用者に知らせない",
+              "why": "すべて終わるか、済んだ分が取り消されるかのどちらかにします。"
+            },
+            {
+              "id": "d",
+              "text": "すべてのサービスのデータベースを、前日の控えに戻す",
+              "why": "ほかの取引まで失われます。"
+            }
+          ],
+          "answer": "a",
+          "explanation": "Saga は、ローカルトランザクションの連なりです。途中で失敗したら、済んだ手順の変更を、補償トランザクションで取り消します。",
+          "sources": [
+            "https://microservices.io/patterns/data/saga.html"
+          ]
+        },
+        {
+          "id": "architecture-software-l6-q5",
+          "kind": "choice",
+          "prompt": "Saga の「オーケストレーション」は、どう進めるやり方ですか。",
+          "choices": [
+            {
+              "id": "a",
+              "text": "指揮役が、参加するサービスに、次に行う処理を指示する"
+            },
+            {
+              "id": "b",
+              "text": "各サービスがイベントを出し、それを受けたサービスが次を進める",
+              "why": "これは「コレオグラフィ」です。"
+            },
+            {
+              "id": "c",
+              "text": "すべてのサービスが、同じデータベースに同時に書く",
+              "why": "サービスごとのデータベースを前提にした型です。"
+            },
+            {
+              "id": "d",
+              "text": "利用者が、画面で 1 つずつ手順を確認する",
+              "why": "人の操作の話ではありません。"
+            }
+          ],
+          "answer": "a",
+          "explanation": "Saga の進め方は 2 つあります。オーケストレーションでは、指揮役が指示を出します。コレオグラフィでは、イベントを受けたサービスが、次の処理を始めます。",
+          "sources": [
+            "https://microservices.io/patterns/data/saga.html"
+          ]
+        },
+        {
+          "id": "architecture-software-l6-q6",
+          "kind": "order",
+          "prompt": "トランザクショナルアウトボックスの流れを、順に並べてください。",
+          "items": [
+            {
+              "id": "i1",
+              "text": "注文の更新と、送りたいメッセージの保存を、同じトランザクションで行う"
+            },
+            {
+              "id": "i2",
+              "text": "トランザクションを確定する"
+            },
+            {
+              "id": "i3",
+              "text": "中継役が、保存されたメッセージを読み、メッセージブローカーへ送る"
+            },
+            {
+              "id": "i4",
+              "text": "受け手が、処理済みの番号かを確かめてから処理する"
+            }
+          ],
+          "answer": [
+            "i1",
+            "i2",
+            "i3",
+            "i4"
+          ],
+          "explanation": "データベースの更新とメッセージの送信を、2 相コミットなしでそろえる型です。中継役は、送った直後に止まると、同じメッセージをもう一度送ることがあります。そのため受け手は、処理済みの番号を覚えるなどして、冪等にしておきます。",
+          "sources": [
+            "https://microservices.io/patterns/data/transactional-outbox.html"
+          ]
+        }
+      ]
+    }
+  ]
+}

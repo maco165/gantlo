@@ -149,21 +149,21 @@ const checkbox = (course: string) => host.querySelector(`.plan__item[data-course
 describe('計画の画面 (R-17・R-18)', () => {
   it('計画が無ければ既定の順で組み始め、上下のボタンで帯の順が入れ替わる', async () => {
     await act(async () => root.render(createElement(PlanProbe)));
-    expect(ganttOrder()).toEqual(['main', 'spring', 'tech-history', 'mgmt-history', 'security', 'test-basics', 'test-techniques', 'test-practice']);
+    expect(ganttOrder()).toEqual(['main', 'spring', 'tech-history', 'mgmt-history', 'security', 'test-basics', 'test-techniques', 'test-practice', 'architecture']);
     await act(async () => button('本編 4 週 を下へ').click());
-    expect(ganttOrder()).toEqual(['spring', 'main', 'tech-history', 'mgmt-history', 'security', 'test-basics', 'test-techniques', 'test-practice']);
+    expect(ganttOrder()).toEqual(['spring', 'main', 'tech-history', 'mgmt-history', 'security', 'test-basics', 'test-techniques', 'test-practice', 'architecture']);
     // 押したボタンに手元が残り、続けて押せる
     expect(document.activeElement).toBe(button('本編 4 週 を下へ'));
     await act(async () => button('セキュリティ を上へ').click());
-    expect(ganttOrder()).toEqual(['spring', 'main', 'tech-history', 'security', 'mgmt-history', 'test-basics', 'test-techniques', 'test-practice']);
+    expect(ganttOrder()).toEqual(['spring', 'main', 'tech-history', 'security', 'mgmt-history', 'test-basics', 'test-techniques', 'test-practice', 'architecture']);
     // 端のボタンは押せない
     expect(button('Spring Boot の流れ を上へ').disabled).toBe(true);
-    expect(button('テスト設計 応用 を下へ').disabled).toBe(true);
+    expect(button('アーキテクチャ を下へ').disabled).toBe(true);
   });
 
   it('外したコースは帯にならず、1 つも選ばないと保存できない', async () => {
     await act(async () => root.render(createElement(PlanProbe)));
-    for (const c of ['spring', 'tech-history', 'mgmt-history', 'security', 'test-basics', 'test-techniques', 'test-practice']) await act(async () => checkbox(c).click());
+    for (const c of ['spring', 'tech-history', 'mgmt-history', 'security', 'test-basics', 'test-techniques', 'test-practice', 'architecture']) await act(async () => checkbox(c).click());
     expect(ganttOrder()).toEqual(['main']);
     await act(async () => checkbox('main').click());
     expect(ganttOrder()).toEqual([]);
@@ -179,11 +179,11 @@ describe('計画の画面 (R-17・R-18)', () => {
     expect(text('.plan__save .status__code')).toBe('200');
     expect(text('.plan__save .status__reason')).toBe('OK');
     // 開始日 (計画を初めて保存した日) も残る。目安の日数は直していないので持たない
-    expect(JSON.parse(localStorage.getItem(STORAGE_KEY)!).plan).toEqual({ courses: ['main', 'spring', 'security', 'mgmt-history', 'test-basics', 'test-techniques', 'test-practice'], start: '2026-11-23' });
+    expect(JSON.parse(localStorage.getItem(STORAGE_KEY)!).plan).toEqual({ courses: ['main', 'spring', 'security', 'mgmt-history', 'test-basics', 'test-techniques', 'test-practice', 'architecture'], start: '2026-11-23' });
     await act(async () => root.unmount());
     root = createRoot(host);
     await act(async () => root.render(createElement(PlanProbe)));
-    expect(ganttOrder()).toEqual(['main', 'spring', 'security', 'mgmt-history', 'test-basics', 'test-techniques', 'test-practice']);
+    expect(ganttOrder()).toEqual(['main', 'spring', 'security', 'mgmt-history', 'test-basics', 'test-techniques', 'test-practice', 'architecture']);
   });
 
   it('済んだぶんの塗りと今ここの印と次のレッスンへのリンクを出し、組み直しても済んだ記録は残る', async () => {

@@ -2,8 +2,8 @@ import { useEffect, useState } from 'react';
 
 // 経路は # の無い URL (/gantlo/plan/ など) で、History API で切り替える。
 // 検索エンジンは # の後ろを別のページとして扱わないため。
-export type PageName = 'plan' | 'review' | 'exam' | 'test-exam' | 'progress' | 'glossary' | 'settings' | 'about' | 'try';
-export type CourseId = 'main' | 'spring' | 'tech-history' | 'mgmt-history' | 'security' | 'test-basics' | 'test-techniques' | 'test-practice';
+export type PageName = 'plan' | 'review' | 'exam' | 'test-exam' | 'arch-exam' | 'progress' | 'glossary' | 'settings' | 'about' | 'try';
+export type CourseId = 'main' | 'spring' | 'tech-history' | 'mgmt-history' | 'security' | 'test-basics' | 'test-techniques' | 'test-practice' | 'architecture';
 export type Route =
   | { name: 'home' }
   | { name: 'page'; page: PageName }
@@ -17,7 +17,7 @@ export type Route =
 /** サイトの置き場所 (vite の base。/gantlo/) */
 export const BASE = import.meta.env.BASE_URL;
 
-const PAGES: readonly PageName[] = ['plan', 'review', 'exam', 'test-exam', 'progress', 'glossary', 'settings', 'about', 'try'];
+const PAGES: readonly PageName[] = ['plan', 'review', 'exam', 'test-exam', 'arch-exam', 'progress', 'glossary', 'settings', 'about', 'try'];
 export const COURSES: readonly { id: CourseId; title: string }[] = [
   { id: 'main', title: '本編 4 週' },
   { id: 'spring', title: 'Spring Boot の流れ' },
@@ -27,6 +27,7 @@ export const COURSES: readonly { id: CourseId; title: string }[] = [
   { id: 'test-basics', title: 'テスト設計 初級' },
   { id: 'test-techniques', title: 'テスト設計 中級' },
   { id: 'test-practice', title: 'テスト設計 応用' },
+  { id: 'architecture', title: 'アーキテクチャ' },
 ];
 
 /** URL の道 (pathname) から画面を決める。知らない道は 404 にする (ホームの中身を別の URL で重ねて出さない) */

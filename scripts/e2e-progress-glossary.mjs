@@ -21,7 +21,7 @@ const LESSONS = loadLessons();
 /** 記録に入れるレッスン: 本編で、採点する問題 (実習でない) を 3 問以上持つ最初のもの */
 const lesson = findLessonWith(LESSONS, (l) => l.course === 'main' && l.questions.filter((q) => q.kind !== 'lab').length >= 3, '採点する問題を 3 問以上持つ本編');
 const [q1, q2, q4] = lesson.questions.filter((q) => q.kind !== 'lab');
-const COURSE_TITLES = { main: '本編 4 週', spring: 'Spring Boot の流れ', 'tech-history': '技術の歴史', 'mgmt-history': '管理の歴史', security: 'セキュリティ', 'test-basics': 'テスト設計 初級', 'test-techniques': 'テスト設計 中級', 'test-practice': 'テスト設計 応用' };
+const COURSE_TITLES = { main: '本編 4 週', spring: 'Spring Boot の流れ', 'tech-history': '技術の歴史', 'mgmt-history': '管理の歴史', security: 'セキュリティ', 'test-basics': 'テスト設計 初級', 'test-techniques': 'テスト設計 中級', 'test-practice': 'テスト設計 応用', architecture: 'アーキテクチャ' };
 /** 用語集のリンクを試す語: 出てくるレッスンを持つ最初の語と、そのレッスン */
 const linkTerm = glossary.terms.find((t) => t.lessons.length > 0);
 const linkLesson = linkTerm && LESSONS.find((l) => l.id === linkTerm.lessons[0]);
