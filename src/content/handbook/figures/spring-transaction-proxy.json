@@ -1,0 +1,159 @@
+{
+  "figures": [
+    {
+      "section": 2,
+      "kind": "seq",
+      "title": "プロキシが、前で始めて後で終わらせる",
+      "caption": "呼び出し側が呼んでいるのは、本体ではなくプロキシです。始めるのも終わらせるのも、プロキシの仕事です。",
+      "alt": "呼び出し側がメソッドを呼ぶと、まずプロキシが受けてトランザクションを始める。プロキシが本体を呼び、本体が戻ると、プロキシがコミットかロールバックをして、呼び出し側に結果を返す。",
+      "actors": [
+        {
+          "id": "c",
+          "label": "呼び出し側"
+        },
+        {
+          "id": "p",
+          "label": "プロキシ",
+          "tone": "accent"
+        },
+        {
+          "id": "b",
+          "label": "本体"
+        }
+      ],
+      "messages": [
+        {
+          "from": "c",
+          "to": "p",
+          "label": "呼ぶ"
+        },
+        {
+          "note": "トランザクション\nを始める",
+          "over": [
+            "p"
+          ],
+          "tone": "accent"
+        },
+        {
+          "from": "p",
+          "to": "b",
+          "label": "呼ぶ"
+        },
+        {
+          "from": "b",
+          "to": "p",
+          "label": "戻る",
+          "dashed": true
+        },
+        {
+          "note": "コミットか\nロールバック",
+          "over": [
+            "p"
+          ],
+          "tone": "accent"
+        },
+        {
+          "from": "p",
+          "to": "c",
+          "label": "結果",
+          "dashed": true
+        }
+      ]
+    },
+    {
+      "section": 3,
+      "kind": "graph",
+      "thumb": true,
+      "title": "this で呼ぶと、プロキシを素通りする",
+      "caption": "同じ place でも、プロキシを通れば tx=true、placeAll の中から this で呼べば tx=false です。",
+      "alt": "呼び出し側からプロキシへ、プロキシから本体の place と placeAll へ矢印が出る。プロキシから直接 place に入る道は tx=true。placeAll から this で place に入る道はプロキシを通らず、tx=false。",
+      "nodes": [
+        {
+          "id": "c",
+          "label": "呼び出し側",
+          "row": 1,
+          "col": 1.5
+        },
+        {
+          "id": "p",
+          "label": "プロキシ",
+          "note": "ここで処理を挟む",
+          "tone": "accent",
+          "row": 2,
+          "col": 1.5
+        },
+        {
+          "id": "all",
+          "label": "placeAll",
+          "note": "本体 (注釈なし)",
+          "row": 3,
+          "col": 1
+        },
+        {
+          "id": "pl",
+          "label": "place",
+          "note": "本体 (@Transactional)",
+          "row": 3,
+          "col": 2
+        }
+      ],
+      "edges": [
+        {
+          "from": "c",
+          "to": "p"
+        },
+        {
+          "from": "p",
+          "to": "all"
+        },
+        {
+          "from": "p",
+          "to": "pl",
+          "label": "tx=true",
+          "tone": "ok"
+        },
+        {
+          "from": "all",
+          "to": "pl",
+          "label": "this で\ntx=false",
+          "tone": "warn",
+          "dashed": true
+        }
+      ]
+    },
+    {
+      "section": 4,
+      "kind": "table",
+      "title": "検査例外だけは、コミットされる",
+      "caption": "既定の動きです。検査例外でも取り消したいときは、ロールバックの規則を書きます。",
+      "alt": "投げた例外と既定の結末の表。RuntimeException とその子、Error はロールバックする。検査例外はロールバックせずコミットする。",
+      "head": [
+        "投げたもの",
+        "既定の結末"
+      ],
+      "rows": [
+        [
+          "RuntimeException とその子",
+          {
+            "text": "ロールバック (取り消す)",
+            "tone": "ok"
+          }
+        ],
+        [
+          "Error",
+          {
+            "text": "ロールバック (取り消す)",
+            "tone": "ok"
+          }
+        ],
+        [
+          "検査例外",
+          {
+            "text": "コミット (残る)",
+            "tone": "warn"
+          }
+        ]
+      ]
+    }
+  ]
+}

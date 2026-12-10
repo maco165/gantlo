@@ -1,0 +1,126 @@
+{
+  "figures": [
+    {
+      "section": 1,
+      "kind": "range",
+      "thumb": true,
+      "title": "URI は 5 つの部品でできている",
+      "caption": "https://api.example.com:8443/v1/items?limit=10#top を切り分けた形です。境目は「:」「//」「?」「#」です。スキームとパスは必ずあり、ほかの 3 つは無いこともあります。",
+      "alt": "https://api.example.com:8443/v1/items?limit=10#top を左から順に分け、上から並べた図。https がスキーム、api.example.com:8443 がオーソリティ、/v1/items がパス、limit=10 がクエリ、top がフラグメント。",
+      "stack": [
+        {
+          "label": "スキーム",
+          "text": "https"
+        },
+        {
+          "label": "オーソリティ",
+          "text": "api.example.com:8443\nホストとポート",
+          "tone": "accent"
+        },
+        {
+          "label": "パス",
+          "text": "/v1/items"
+        },
+        {
+          "label": "クエリ",
+          "text": "limit=10"
+        },
+        {
+          "label": "フラグメント",
+          "text": "top"
+        }
+      ]
+    },
+    {
+      "section": 3,
+      "kind": "graph",
+      "title": "フラグメントは、サーバーへ届かない",
+      "caption": "要求行にはパスとクエリだけ、ホストとポートは Host ヘッダーに入ります。# から後ろは手元に残ります。",
+      "alt": "URI の部品がどこへ行くかの図。パスとクエリは要求行へ、ホストとポートは Host ヘッダーへ入り、サーバーに届く。フラグメントは送らず、ブラウザが手元で使う。",
+      "nodes": [
+        {
+          "id": "p",
+          "label": "パスとクエリ",
+          "note": "/index.html?q=api",
+          "row": 1,
+          "col": 1
+        },
+        {
+          "id": "h",
+          "label": "ホストとポート",
+          "note": "example.com",
+          "row": 2,
+          "col": 1
+        },
+        {
+          "id": "f",
+          "label": "フラグメント",
+          "note": "#top",
+          "row": 3,
+          "col": 1,
+          "tone": "warn"
+        },
+        {
+          "id": "r",
+          "label": "要求行",
+          "note": "サーバーへ送る",
+          "row": 1,
+          "col": 2
+        },
+        {
+          "id": "o",
+          "label": "Host ヘッダー",
+          "note": "サーバーへ送る",
+          "row": 2,
+          "col": 2
+        },
+        {
+          "id": "b",
+          "label": "送らない",
+          "note": "手元のブラウザが使う",
+          "row": 3,
+          "col": 2,
+          "tone": "warn"
+        }
+      ],
+      "edges": [
+        {
+          "from": "p",
+          "to": "r"
+        },
+        {
+          "from": "h",
+          "to": "o"
+        },
+        {
+          "from": "f",
+          "to": "b",
+          "dashed": true
+        }
+      ]
+    },
+    {
+      "section": 4,
+      "kind": "flow",
+      "title": "「検」は 3 バイトなので、% が 3 つ",
+      "caption": "文字を UTF-8 のバイト列にしてから、1 バイトずつ % と 16 進 2 桁で書きます。",
+      "alt": "「検」を UTF-8 でバイト列にすると E6・A4・9C の 3 バイトになり、1 バイトずつ % を付けて %E6%A4%9C になる。",
+      "steps": [
+        {
+          "label": "検",
+          "note": "URI にそのまま書けない文字",
+          "next": "UTF-8 でバイト列に"
+        },
+        {
+          "label": "E6 A4 9C",
+          "note": "3 バイト",
+          "next": "1 バイトずつ % を付ける"
+        },
+        {
+          "label": "%E6%A4%9C",
+          "tone": "accent"
+        }
+      ]
+    }
+  ]
+}

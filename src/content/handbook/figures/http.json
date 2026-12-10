@@ -1,0 +1,142 @@
+{
+  "figures": [
+    {
+      "section": 2,
+      "kind": "range",
+      "title": "要求は、要求行・ヘッダー・空行・本文の順",
+      "caption": "1 行目の要求行が「何を・どれに・どの版で」を言い、ヘッダーが続きます。本文は無いこともあります。",
+      "alt": "HTTP/1.1 の要求を上から並べた図。1 行目が要求行の GET / HTTP/1.1。続いてヘッダーの Host: example.com など、空行、あれば本文。",
+      "stack": [
+        {
+          "label": "要求行",
+          "text": "GET / HTTP/1.1\nメソッド・対象・版",
+          "tone": "accent"
+        },
+        {
+          "label": "ヘッダー",
+          "text": "Host: example.com など\n(Host は必ず付ける)"
+        },
+        {
+          "label": "空行",
+          "text": "何も書かない行"
+        },
+        {
+          "label": "本文",
+          "text": "あれば",
+          "tone": "muted"
+        }
+      ]
+    },
+    {
+      "section": 4,
+      "kind": "table",
+      "title": "5 つのうち、冪等でないのは POST だけ",
+      "caption": "冪等に ○ が付くものは、何回送っても効果が 1 回と同じになるものです。安全なものは、必ず冪等でもあります。",
+      "alt": "メソッドごとに、すること・安全か・冪等かを並べた表。GET と HEAD は安全で冪等。PUT と DELETE は安全ではないが冪等。POST は安全でも冪等でもない。",
+      "head": [
+        "",
+        "すること",
+        "安全",
+        "冪等"
+      ],
+      "rows": [
+        [
+          "GET",
+          "取ってくる",
+          {
+            "text": "○",
+            "tone": "ok"
+          },
+          {
+            "text": "○",
+            "tone": "ok"
+          }
+        ],
+        [
+          "HEAD",
+          "ヘッダーだけ受け取る",
+          {
+            "text": "○",
+            "tone": "ok"
+          },
+          {
+            "text": "○",
+            "tone": "ok"
+          }
+        ],
+        [
+          "PUT",
+          "作るか、置き換える",
+          "×",
+          {
+            "text": "○",
+            "tone": "ok"
+          }
+        ],
+        [
+          "DELETE",
+          "消す",
+          "×",
+          {
+            "text": "○",
+            "tone": "ok"
+          }
+        ],
+        [
+          "POST",
+          "処理させる",
+          "×",
+          {
+            "text": "×",
+            "tone": "warn"
+          }
+        ]
+      ]
+    },
+    {
+      "section": 7,
+      "kind": "seq",
+      "title": "変わっていなければ、本文は送られない",
+      "caption": "2 回目は ETag を見せて聞きます。304 は「手元の写しを使ってよい」という答えです。",
+      "alt": "クライアントが GET を送り、サーバーが本文と ETag を返す。次にクライアントが If-None-Match にその ETag を入れて GET を送ると、変わっていないのでサーバーは本文の無い 304 を返す。",
+      "actors": [
+        {
+          "id": "c",
+          "label": "クライアント"
+        },
+        {
+          "id": "s",
+          "label": "サーバー"
+        }
+      ],
+      "messages": [
+        {
+          "from": "c",
+          "to": "s",
+          "label": "GET"
+        },
+        {
+          "from": "s",
+          "to": "c",
+          "label": "本文と ETag",
+          "dashed": true
+        },
+        {
+          "note": "あとで、今も新しいかを確かめる"
+        },
+        {
+          "from": "c",
+          "to": "s",
+          "label": "GET と\nIf-None-Match: ETag"
+        },
+        {
+          "from": "s",
+          "to": "c",
+          "label": "304 (本文なし)",
+          "dashed": true,
+          "tone": "accent"
+        }
+      ]
+    }
+  ]
+}

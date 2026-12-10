@@ -1,0 +1,112 @@
+{
+  "figures": [
+    {
+      "section": 1,
+      "kind": "layers",
+      "title": "REST は、制約を 6 つ足してできる",
+      "caption": "制約が 1 つも無い Null Style から始めて、1〜6 の順に足します。6 だけは任意です。",
+      "alt": "制約が 1 つも無い Null Style から始めて、クライアント・サーバー、ステートレス、キャッシュ、統一インターフェース、階層化システム、コード・オン・デマンドの順に 6 つの制約を足す流れ。最後のコード・オン・デマンドは任意。",
+      "layers": [
+        {
+          "label": "1 クライアント・サーバー"
+        },
+        {
+          "label": "2 ステートレス"
+        },
+        {
+          "label": "3 キャッシュ"
+        },
+        {
+          "label": "4 統一インターフェース",
+          "tone": "accent"
+        },
+        {
+          "label": "5 階層化システム"
+        },
+        {
+          "label": "6 コード・オン・デマンド",
+          "tone": "muted"
+        }
+      ],
+      "arrows": true
+    },
+    {
+      "section": 4,
+      "kind": "seq",
+      "thumb": true,
+      "title": "作れたら、201 と場所を返す",
+      "caption": "作った資源の場所は、Location ヘッダーで分かります。",
+      "alt": "クライアントが POST /users を送り、サーバーが利用者を作って、201 Created と Location: /users/42 を返す。",
+      "actors": [
+        {
+          "id": "c",
+          "label": "クライアント"
+        },
+        {
+          "id": "s",
+          "label": "サーバー"
+        }
+      ],
+      "messages": [
+        {
+          "from": "c",
+          "to": "s",
+          "label": "POST /users"
+        },
+        {
+          "from": "s",
+          "to": "s",
+          "label": "利用者を作る"
+        },
+        {
+          "from": "s",
+          "to": "c",
+          "label": "201 Created\nLocation: /users/42",
+          "dashed": true,
+          "tone": "accent"
+        }
+      ]
+    },
+    {
+      "section": 5,
+      "kind": "table",
+      "title": "4xx は、どこが受け入れられないかで選ぶ",
+      "caption": "上の 3 行は、JSON しか受け付けない API の例です。困った所によって、返すコードが変わります。",
+      "alt": "要求の困った所と、返すステータスコードの対応の表。XML が届いたら 415。JSON が壊れていれば 400。JSON は正しいが必須の値が足りなければ 422。資源の今の状態とぶつかれば 409。",
+      "head": [
+        "困った所",
+        "返すコード"
+      ],
+      "rows": [
+        [
+          "XML が届いた",
+          {
+            "text": "415 (扱えない形式)",
+            "tone": "accent"
+          }
+        ],
+        [
+          "JSON が壊れている",
+          {
+            "text": "400 (構文の誤りなど)",
+            "tone": "accent"
+          }
+        ],
+        [
+          "JSON は正しいが、必須の値が足りない",
+          {
+            "text": "422 (指示を処理できない)",
+            "tone": "accent"
+          }
+        ],
+        [
+          "今の状態とぶつかる",
+          {
+            "text": "409 (衝突)",
+            "tone": "accent"
+          }
+        ]
+      ]
+    }
+  ]
+}

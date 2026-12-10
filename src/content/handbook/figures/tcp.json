@@ -1,0 +1,151 @@
+{
+  "figures": [
+    {
+      "section": 2,
+      "kind": "range",
+      "title": "ポート番号は、3 つの範囲に分かれる",
+      "caption": "よく使うサーバーの番号 (● の 3 つ) は、どれもシステムポートの中にあります。目盛りの間隔は、数の大きさのとおりではありません。",
+      "alt": "ポート番号 0〜65535 を 3 つに分けた数直線。0〜1023 がシステムポート、1024〜49151 がユーザーポート、49152〜65535 が動的なポート。DNS の 53、http の 80、https の 443 はシステムポートにある。",
+      "axis": [
+        0,
+        53,
+        80,
+        443,
+        1023,
+        1024,
+        49151,
+        49152,
+        65535
+      ],
+      "tracks": [
+        {
+          "bands": [
+            {
+              "from": 0,
+              "to": 1023,
+              "label": "システム"
+            },
+            {
+              "from": 1024,
+              "to": 49151,
+              "label": "ユーザー"
+            },
+            {
+              "from": 49152,
+              "to": 65535,
+              "label": "動的"
+            }
+          ],
+          "points": [
+            {
+              "at": 53,
+              "label": "DNS",
+              "tone": "accent"
+            },
+            {
+              "at": 80,
+              "label": "http",
+              "tone": "accent"
+            },
+            {
+              "at": 443,
+              "label": "https",
+              "tone": "accent"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section": 3,
+      "kind": "seq",
+      "thumb": true,
+      "title": "3 回のやり取りで、接続ができる",
+      "caption": "ここで返す ACK は、相手の番号に 1 を足した数です。「次はこの番号を待っている」という意味です。",
+      "alt": "A が SYN (SEQ=100) を送る。B が SYN と ACK (SEQ=300、ACK=101) を 1 つのセグメントで返す。A が ACK (SEQ=101、ACK=301) を返し、両方が確立になる。",
+      "actors": [
+        {
+          "id": "a",
+          "label": "A"
+        },
+        {
+          "id": "b",
+          "label": "B"
+        }
+      ],
+      "messages": [
+        {
+          "from": "a",
+          "to": "b",
+          "label": "SYN\nSEQ=100"
+        },
+        {
+          "from": "b",
+          "to": "a",
+          "label": "SYN と ACK\nSEQ=300 ACK=101",
+          "tone": "accent"
+        },
+        {
+          "from": "a",
+          "to": "b",
+          "label": "ACK\nSEQ=101 ACK=301"
+        },
+        {
+          "note": "両方が確立 (ESTABLISHED)",
+          "tone": "ok"
+        }
+      ]
+    },
+    {
+      "section": 5,
+      "kind": "seq",
+      "title": "閉じるときは、片方の向きずつ",
+      "caption": "A が閉じても、B はまだデータを送れます。先に閉じた A は、TIME-WAIT で 2 MSL 待ちます。",
+      "alt": "A が FIN を送り、B が ACK を返すと、A から B の向きだけが閉じる。B はまだデータを送れる。B が FIN を送り、A が ACK を返すと両方の向きが閉じ、A は TIME-WAIT で 2 MSL 待つ。",
+      "actors": [
+        {
+          "id": "a",
+          "label": "A (先に閉じる)"
+        },
+        {
+          "id": "b",
+          "label": "B"
+        }
+      ],
+      "messages": [
+        {
+          "from": "a",
+          "to": "b",
+          "label": "FIN"
+        },
+        {
+          "from": "b",
+          "to": "a",
+          "label": "ACK",
+          "dashed": true
+        },
+        {
+          "note": "半分閉じた状態: B はまだ送れる",
+          "tone": "accent"
+        },
+        {
+          "from": "b",
+          "to": "a",
+          "label": "FIN"
+        },
+        {
+          "from": "a",
+          "to": "b",
+          "label": "ACK",
+          "dashed": true
+        },
+        {
+          "note": "TIME-WAIT\n2 MSL 待つ",
+          "over": [
+            "a"
+          ]
+        }
+      ]
+    }
+  ]
+}

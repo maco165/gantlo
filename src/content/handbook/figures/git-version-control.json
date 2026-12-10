@@ -1,0 +1,205 @@
+{
+  "figures": [
+    {
+      "section": 3,
+      "kind": "graph",
+      "title": "変えていない b.txt は、同じ物を指す",
+      "caption": "2 回目のコミットで増えた中身は、直した a.txt だけです。",
+      "alt": "コミット first と second。それぞれが自分の木 (tree) を指す。first の木は a.txt の hello と b.txt の world を、second の木は a.txt の hello again と、first と同じ b.txt の world を指す。second は親として first も指す。",
+      "nodes": [
+        {
+          "id": "c1",
+          "label": "first",
+          "note": "コミット",
+          "row": 1,
+          "col": 1
+        },
+        {
+          "id": "c2",
+          "label": "second",
+          "note": "コミット",
+          "row": 1,
+          "col": 3
+        },
+        {
+          "id": "t1",
+          "label": "tree",
+          "row": 2,
+          "col": 1
+        },
+        {
+          "id": "t2",
+          "label": "tree",
+          "row": 2,
+          "col": 3
+        },
+        {
+          "id": "a1",
+          "label": "a.txt",
+          "note": "hello",
+          "row": 3,
+          "col": 1
+        },
+        {
+          "id": "b",
+          "label": "b.txt",
+          "note": "world",
+          "tone": "accent",
+          "row": 3,
+          "col": 2
+        },
+        {
+          "id": "a2",
+          "label": "a.txt",
+          "note": "hello again",
+          "row": 3,
+          "col": 3
+        }
+      ],
+      "edges": [
+        {
+          "from": "c2",
+          "to": "c1",
+          "label": "親"
+        },
+        {
+          "from": "c1",
+          "to": "t1"
+        },
+        {
+          "from": "c2",
+          "to": "t2"
+        },
+        {
+          "from": "t1",
+          "to": "a1"
+        },
+        {
+          "from": "t1",
+          "to": "b",
+          "tone": "accent"
+        },
+        {
+          "from": "t2",
+          "to": "b",
+          "tone": "accent"
+        },
+        {
+          "from": "t2",
+          "to": "a2"
+        }
+      ]
+    },
+    {
+      "section": 4,
+      "kind": "flow",
+      "title": "直す・選ぶ・残すの 3 つの場所",
+      "caption": "次のコミットに入れたい変更だけを、git add で選べます。",
+      "alt": "作業ツリーで直した変更 (modified) を、git add でステージに載せ (staged)、git commit で Git のディレクトリに残す (committed)。",
+      "steps": [
+        {
+          "label": "作業ツリー",
+          "note": "直す (modified)",
+          "next": "git add"
+        },
+        {
+          "label": "ステージ",
+          "note": "次に残す物を選ぶ (staged)",
+          "tone": "accent",
+          "next": "git commit"
+        },
+        {
+          "label": "Git のディレクトリ",
+          "note": "履歴に残す (committed)"
+        }
+      ]
+    },
+    {
+      "section": 5,
+      "kind": "graph",
+      "title": "分散型は、全員が全部の履歴を持つ",
+      "caption": "太線の箱が、全部の履歴のある場所です。分散型なら、サーバーが壊れても手元から写し戻せます。",
+      "alt": "集中型では、全部の版を持つのはサーバー 1 台だけで、A さんと B さんの手元には取り出したファイルだけがある。分散型では、サーバーも A さんも B さんも全部の履歴を持つ。",
+      "panels": [
+        {
+          "heading": "集中型: 1 か所だけ",
+          "nodes": [
+            {
+              "id": "s",
+              "label": "サーバー",
+              "note": "全部の履歴",
+              "tone": "accent",
+              "row": 1,
+              "col": 1.5
+            },
+            {
+              "id": "a",
+              "label": "A の手元",
+              "note": "取り出したファイル",
+              "row": 2,
+              "col": 1
+            },
+            {
+              "id": "b",
+              "label": "B の手元",
+              "note": "取り出したファイル",
+              "row": 2,
+              "col": 2
+            }
+          ],
+          "edges": [
+            {
+              "from": "s",
+              "to": "a"
+            },
+            {
+              "from": "s",
+              "to": "b"
+            }
+          ]
+        },
+        {
+          "heading": "分散型: どこにでも",
+          "nodes": [
+            {
+              "id": "s",
+              "label": "サーバー",
+              "note": "全部の履歴",
+              "tone": "accent",
+              "row": 1,
+              "col": 1.5
+            },
+            {
+              "id": "a",
+              "label": "A の手元",
+              "note": "全部の履歴",
+              "tone": "accent",
+              "row": 2,
+              "col": 1
+            },
+            {
+              "id": "b",
+              "label": "B の手元",
+              "note": "全部の履歴",
+              "tone": "accent",
+              "row": 2,
+              "col": 2
+            }
+          ],
+          "edges": [
+            {
+              "from": "s",
+              "to": "a",
+              "arrow": "both"
+            },
+            {
+              "from": "s",
+              "to": "b",
+              "arrow": "both"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

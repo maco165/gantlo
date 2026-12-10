@@ -1,0 +1,253 @@
+{
+  "figures": [
+    {
+      "section": 3,
+      "kind": "graph",
+      "title": "LSM 木は、ためてからまとめて書く",
+      "caption": "B 木は 1 件ごとに離れた場所を直します。LSM 木は書くのが軽くなる代わりに、読むとき 2 か所を見ることがあります。",
+      "alt": "B 木と LSM 木の比較。B 木では、3 件を書くと、1 件ごとに離れた場所にあるページを直す。LSM 木では、まずメモリの木に書き、たまったらディスクの木へまとめて併合する。読むときはメモリの木を見て、無ければディスクの木を順に探す。",
+      "panels": [
+        {
+          "heading": "B 木: その場所のページを直す",
+          "nodes": [
+            {
+              "id": "w",
+              "label": "3 件を書く",
+              "row": 1,
+              "col": 2,
+              "tone": "accent"
+            },
+            {
+              "id": "p1",
+              "label": "ページ",
+              "row": 2,
+              "col": 1,
+              "note": "離れた場所"
+            },
+            {
+              "id": "p2",
+              "label": "ページ",
+              "row": 2,
+              "col": 2,
+              "note": "離れた場所"
+            },
+            {
+              "id": "p3",
+              "label": "ページ",
+              "row": 2,
+              "col": 3,
+              "note": "離れた場所"
+            }
+          ],
+          "edges": [
+            {
+              "from": "w",
+              "to": "p1"
+            },
+            {
+              "from": "w",
+              "to": "p2"
+            },
+            {
+              "from": "w",
+              "to": "p3"
+            }
+          ]
+        },
+        {
+          "heading": "LSM 木: メモリにためて併合する",
+          "nodes": [
+            {
+              "id": "w",
+              "label": "書く",
+              "row": 1,
+              "col": 1,
+              "tone": "accent"
+            },
+            {
+              "id": "r",
+              "label": "読む",
+              "row": 2,
+              "col": 2
+            },
+            {
+              "id": "m",
+              "label": "メモリの木",
+              "row": 2,
+              "col": 1
+            },
+            {
+              "id": "d",
+              "label": "ディスクの木",
+              "row": 3,
+              "col": 1
+            }
+          ],
+          "edges": [
+            {
+              "from": "w",
+              "to": "m",
+              "tone": "accent",
+              "thick": true
+            },
+            {
+              "from": "m",
+              "to": "d",
+              "label": "たまったら\nまとめて併合",
+              "tone": "accent",
+              "thick": true
+            },
+            {
+              "from": "r",
+              "to": "m",
+              "label": "まず",
+              "dashed": true
+            },
+            {
+              "from": "r",
+              "to": "d",
+              "label": "無ければ",
+              "dashed": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section": 4,
+      "kind": "table",
+      "title": "下の段階ほど、起きない現象が増える",
+      "caption": "横の 3 つは、ダーティリードなどの現象です。いちばん下の Serializable では、3 つとも起きません。",
+      "alt": "4 つの分離レベルで起きる現象の表。Read Uncommitted は 3 つとも起きうる。Read Committed はダーティリードだけ起きない。Repeatable Read はファントムリードだけ起きうる。Serializable は 3 つとも起きない。",
+      "head": [
+        "分離レベル",
+        "ダーティ",
+        "ノンリ\nピータ\nブル",
+        "ファン\nトム"
+      ],
+      "rows": [
+        [
+          "Read Uncommitted",
+          {
+            "text": "起きうる",
+            "tone": "warn"
+          },
+          {
+            "text": "起きうる",
+            "tone": "warn"
+          },
+          {
+            "text": "起きうる",
+            "tone": "warn"
+          }
+        ],
+        [
+          "Read Committed",
+          {
+            "text": "起きない",
+            "tone": "ok"
+          },
+          {
+            "text": "起きうる",
+            "tone": "warn"
+          },
+          {
+            "text": "起きうる",
+            "tone": "warn"
+          }
+        ],
+        [
+          "Repeatable Read",
+          {
+            "text": "起きない",
+            "tone": "ok"
+          },
+          {
+            "text": "起きない",
+            "tone": "ok"
+          },
+          {
+            "text": "起きうる",
+            "tone": "warn"
+          }
+        ],
+        [
+          "Serializable",
+          {
+            "text": "起きない",
+            "tone": "ok"
+          },
+          {
+            "text": "起きない",
+            "tone": "ok"
+          },
+          {
+            "text": "起きない",
+            "tone": "ok"
+          }
+        ]
+      ]
+    },
+    {
+      "section": 5,
+      "kind": "graph",
+      "title": "互いに待つと、どちらも進めない",
+      "caption": "矢印を追うと輪になり、終わりがありません。これがデッドロックです。",
+      "alt": "デッドロックの図。処理 A は 1 番の口座を押さえ、2 番の口座を待つ。処理 B は 2 番の口座を押さえ、1 番の口座を待つ。待つ相手を追うと輪になる。",
+      "nodes": [
+        {
+          "id": "a",
+          "label": "処理 A",
+          "row": 1,
+          "col": 1,
+          "tone": "accent"
+        },
+        {
+          "id": "k2",
+          "label": "2 番の口座",
+          "row": 1,
+          "col": 2
+        },
+        {
+          "id": "b",
+          "label": "処理 B",
+          "row": 2,
+          "col": 2,
+          "tone": "accent"
+        },
+        {
+          "id": "k1",
+          "label": "1 番の口座",
+          "row": 2,
+          "col": 1
+        }
+      ],
+      "edges": [
+        {
+          "from": "a",
+          "to": "k2",
+          "label": "待つ",
+          "tone": "warn",
+          "dashed": true
+        },
+        {
+          "from": "k2",
+          "to": "b",
+          "label": "B が\n押さえている"
+        },
+        {
+          "from": "b",
+          "to": "k1",
+          "label": "待つ",
+          "tone": "warn",
+          "dashed": true
+        },
+        {
+          "from": "k1",
+          "to": "a",
+          "label": "A が\n押さえている"
+        }
+      ]
+    }
+  ]
+}
