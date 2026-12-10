@@ -110,7 +110,8 @@ export async function runFigures(browser, { base, check, noHorizontalOverflow })
     check(cards.every((c) => c.lines <= 3), `${tag} 一覧: カードの説明は 3 行まで (${Math.max(...cards.map((c) => c.lines))} 行)`);
     const card = page.locator('.hb-card').first();
     await card.click({ position: { x: 40, y: 40 } });
-    await page.locator('section.hb-section').first().waitFor();
+    // 開かなければ、止まらずに下の検査で FAIL にする
+    await page.locator('section.hb-section').first().waitFor({ timeout: 10_000 }).catch(() => {});
     check(new URL(page.url()).pathname === `${new URL(base).pathname}handbook/${topics[0].id}/`, `${tag} 一覧: カードの絵を押しても項目が開く (${page.url()})`);
     check(errors.length === 0, `${tag} ページのエラーが無い ${errors.join(' / ')}`);
     await page.close();
