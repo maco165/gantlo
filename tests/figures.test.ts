@@ -174,6 +174,10 @@ describe('一覧の小さな絵', () => {
     }
   });
 
+  it('ハンドブックのどの項目にも、図が 2 枚以上ある', () => {
+    expect(HANDBOOK.filter((t) => figuresOf(t.id).length < 2).map((t) => t.id)).toEqual([]);
+  });
+
   it('図のある項目はその 1 枚目 ("thumb": true があればそれ) の絵、無い項目は分類の絵になる', () => {
     for (const t of HANDBOOK) {
       const fs = figuresOf(t.id);

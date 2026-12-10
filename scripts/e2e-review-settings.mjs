@@ -3,7 +3,7 @@
 //   1. 予定が今日 (手元の日付) の問題 2 つと、明日の問題 1 つを入れると、ホームの Retry-After と復習の画面に「今日の復習 2 問」が出る
 //   2. 復習を始めて 2 問とも正解すると 200 で終わり、予定が 3 日後 (段階 1) に進み、XP が入る。レッスンの完了は付かない
 //   3. 復習の画面へ戻ると「今日の復習 0 問」と 204 No Content、次の予定 (明日に 1 問) が出る。ホームの Retry-After も 0 問
-//   4. 設定はサイト名の小見出しと h1「設定」のあとに、学習の目標・カレンダーに学ぶ予定を入れる・記録のカードが並ぶ。
+//   4. 設定はサイト名の小見出しと h1「設定」のあとに、学習の目標・カレンダーに学ぶ予定を入れる・画面の色・記録のカードが並ぶ。
 //      1 日の目標を 10 XP にすると記録に残り、200 が学習の目標のカードに出て、ホームの X-Today-XP に「/ 10」で出る
 //   5. 書き出すと gantlo-progress-<手元の日付>.json が保存され、中身は今の記録と同じ
 //   6. 記録を消すは画面の中の確認 (dialog) を挟み、消すと記録は空で目標は残る
@@ -156,7 +156,7 @@ export async function runReviewAndSettings(browser, { base, check, noHorizontalO
     );
     {
       const titles = (await page.locator('.settings__card section > h2').allInnerTexts()).map((t) => t.trim());
-      check(titles.join(' / ') === '学習の目標 / カレンダーに学ぶ予定を入れる / 記録', `${tag} 設定のカードの見出しの順 (${titles.join(' / ')})`);
+      check(titles.join(' / ') === '学習の目標 / カレンダーに学ぶ予定を入れる / 画面の色 / 記録', `${tag} 設定のカードの見出しの順 (${titles.join(' / ')})`);
     }
     for (const g of [10, 20, 30, 50]) await target(page.getByRole('radio', { name: `${g} XP` }), `目標の ${g} XP`);
     await page.getByRole('radio', { name: '10 XP' }).click();

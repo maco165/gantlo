@@ -1,11 +1,10 @@
 /*
  * Astryx の部品で作れない所 (ステータス行・ウォーターフォールの帯・ヘッダーの行) だけをここに書く。
- * 色・角丸・文字は Gothic テーマのトークン (var(--color-*) など) だけを使い、値を直に書かない。
+ * 色・角丸・文字はテーマ (src/themes/gantlo。Gothic を受け継ぐ) のトークン (var(--color-*) など) だけを使い、値を直に書かない。
  */
 :root {
   /* 飾りの見出しは英字だけに使う。日本語は本文の字で読む */
   --font-family-display: 'Manufacturing Consent', 'UnifrakturMaguntia', 'Old English Text MT', serif;
-  color-scheme: dark;
 }
 
 /*
@@ -344,7 +343,7 @@ code {
   overflow-wrap: anywhere;
 }
 .btn:hover:not(:disabled) {
-  background: var(--color-tint-hover);
+  background: var(--color-background-muted);
 }
 .btn:focus-visible {
   outline: 2px solid var(--color-accent);
@@ -1215,7 +1214,7 @@ code {
   cursor: pointer;
 }
 .gloss-filter:hover {
-  background: var(--color-tint-hover);
+  background: var(--color-background-muted);
 }
 .gloss-filter[aria-pressed='true'] {
   background: var(--color-accent);
@@ -1279,7 +1278,7 @@ code {
   cursor: pointer;
 }
 .gloss-index__item:hover {
-  background: var(--color-tint-hover);
+  background: var(--color-background-muted);
 }
 .gloss-index__item[aria-current='true'] {
   background: var(--color-background-muted);
@@ -2707,4 +2706,8 @@ code {
 }
 .ht-t {
   fill: color-mix(in srgb, var(--color-text-secondary) 55%, var(--color-background-muted));
+
+/* 設定: 画面の色。3 つの字の長さが違うので、幅を等分せず字の長さに合わせる (320 幅でも「端末に合わせる」が「…」に切れない) */
+.settings__section .settings__color .astryx-segmented-control-item {
+  flex: 1 1 auto;
 }

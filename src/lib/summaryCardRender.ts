@@ -22,16 +22,27 @@ export function saveBlob(blob: Blob, name: string): void {
 export function readTheme(el: Element): CardTheme {
   const cs = getComputedStyle(el);
   const v = (name: string) => cs.getPropertyValue(name).trim();
+  // 色の変数の値は light-dark(…) のことがあり、canvas はそれを読めないので、色として解いた値を使う
+  const probe = document.createElement('span');
+  el.append(probe);
+  const c = (name: string) => {
+    probe.style.color = `var(${name})`;
+    return getComputedStyle(probe).color;
+  };
+  const colors = {
+    body: c('--color-background-body'),
+    surface: c('--color-background-surface'),
+    border: c('--color-border'),
+    text: c('--color-text-primary'),
+    sub: c('--color-text-secondary'),
+    success: c('--color-text-success'),
+    info: c('--color-text-info'),
+    error: c('--color-text-error'),
+    muted: c('--color-border-emphasized'),
+  };
+  probe.remove();
   return {
-    body: v('--color-background-body'),
-    surface: v('--color-background-surface'),
-    border: v('--color-border'),
-    text: v('--color-text-primary'),
-    sub: v('--color-text-secondary'),
-    success: v('--color-text-success'),
-    info: v('--color-text-info'),
-    error: v('--color-text-error'),
-    muted: v('--color-border-emphasized'),
+    ...colors,
     font: v('--font-family-body') || 'sans-serif',
     code: v('--font-family-code') || 'monospace',
     display: v('--font-family-display') || 'serif',
