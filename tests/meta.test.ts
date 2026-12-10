@@ -478,7 +478,8 @@ describe.skipIf(!existsSync(join(DIST, 'sitemap.xml')))('npm run build のあと
   it('コースのページ (dist/course/<id>/index.html) にも、そのコースのレッスンの一覧が順に入る', () => {
     for (const c of COURSES) {
       const want = LESSONS.filter((l) => l.course === c.id).map((l) => lessonHref(l.id));
-      expect(want.length, c.id).toBeGreaterThan(0);
+      // レッスンをこれから足すコースは、代わりに先に読むハンドブックがある
+      if (want.length === 0) expect(COURSE_GUIDES[c.id], c.id).toBeDefined();
       expect(courseLessonLinks(read(`course/${c.id}/index.html`)), c.id).toEqual(want);
     }
   });

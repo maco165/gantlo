@@ -36,13 +36,16 @@ export function groupTopics<T extends HandbookTopicMeta>(topics: readonly T[]): 
   return HANDBOOK_GROUPS.map((g) => ({ id: g.id, title: g.title, topics: topics.filter((t) => topicGroup(t) === g.id) })).filter((g) => g.topics.length > 0);
 }
 
+/** 節の code が、打つコマンドではなく図や表 (等幅の文字で書いたもの) か。折り返すと崩れるので、枠の中で横に送る */
+export const isFigure = (code: { language: string }): boolean => code.language === 'text';
+
 export type HandbookSource = { label: string; url: string };
 
 export type HandbookSection = {
   heading: string;
   /** 段落 (1 つ以上) */
   text: string[];
-  /** 試すコマンド */
+  /** 試すコマンド。language が text なら図か表 (isFigure) */
   code?: { language: string; text: string };
   /** そのコマンドの出力の例 (code があるときだけ) */
   output?: string;

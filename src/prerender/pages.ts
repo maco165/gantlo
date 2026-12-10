@@ -3,7 +3,7 @@
 // 画面の JS には入らない (src/main.tsx からは読まない)。
 import { SORTED } from '../content/glossary';
 import { HANDBOOK } from '../content/handbook-all';
-import { groupTopics, HANDBOOK_HOWTO, HANDBOOK_LEAD, topicSources, topicsForLesson, topicsForTerm, type HandbookTopic } from '../lib/handbook';
+import { groupTopics, HANDBOOK_HOWTO, HANDBOOK_LEAD, isFigure, topicSources, topicsForLesson, topicsForTerm, type HandbookTopic } from '../lib/handbook';
 import { LESSONS, findLesson } from '../content/index';
 import type { Lesson } from '../content/types';
 import type { GlossaryTerm } from '../lib/glossary';
@@ -219,7 +219,7 @@ export function handbookTopicBody(t: HandbookTopic, lessons: readonly Lesson[] =
     ...t.sections.flatMap((s, i) => [
       `<h2 id="s${i + 1}">${esc(s.heading)}</h2>`,
       ...s.text.map((p) => `<p>${prose(p)}</p>`),
-      ...(s.code ? [pre('試すコマンド', s.code.text)] : []),
+      ...(s.code ? [pre(isFigure(s.code) ? '図・表' : '試すコマンド', s.code.text)] : []),
       ...(s.output ? [pre('出力の例', s.output)] : []),
       ...(s.note ? [`<p>${esc(s.note)}</p>`] : []),
       `<p>出典: ${s.sources.map((x) => a(x.url, x.label)).join('・')}</p>`,
