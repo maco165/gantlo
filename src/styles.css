@@ -2706,6 +2706,7 @@ code {
 }
 .ht-t {
   fill: color-mix(in srgb, var(--color-text-secondary) 55%, var(--color-background-muted));
+}
 
 /* 設定: 画面の色。3 つの字の長さが違うので、幅を等分せず字の長さに合わせる (320 幅でも「端末に合わせる」が「…」に切れない) */
 .settings__section .settings__color .astryx-segmented-control-item {
