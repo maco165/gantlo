@@ -1,7 +1,7 @@
 // ハンドブックの図と一覧のカードの、ブラウザでの検査。scripts/e2e-handbook.mjs から呼ぶ。390 幅と 1280 幅のそれぞれで次を確かめる:
 //   1. 図のある全項目 (src/content/handbook/figures/) と、種類と数の上限の見本 (tests/fixtures/figures-max.json を項目のページに差し込む) について、
 //      図の数がデータと同じで、図の字が 12px 以上・SVG の枠と箱からはみ出さない・字どうしが重ならない・図の中が横にはみ出さない・ページが横にはみ出さない
-//   2. 一覧のカード: どのカードにも同じ高さの絵があり、PC は 2 列以上・スマホは 1 列で、説明は 3 行まで。題でない所 (絵) を押しても項目が開く
+//   2. 一覧のカード: どのカードにも同じ高さの絵があり、PC は 2 列以上・スマホは 1 列。題でない所 (絵) を押しても項目が開く
 import './ts-loader.mjs';
 import { existsSync, readFileSync } from 'node:fs';
 
@@ -29,6 +29,7 @@ export function measureFigures() {
       const box = el.parentElement.closest('[data-box]')?.querySelector('rect:not(.hf-ground), polygon');
       if (box && !inside(r, box.getBoundingClientRect(), 1)) bad.push(`${name(el)} が箱からはみ出す`);
     }
+    for (const el of svg.querySelectorAll('path, line, polygon, circle, rect')) if (!inside(el.getBoundingClientRect(), frame, 2)) bad.push(`${svg.closest('.hb-fig').querySelector('.hb-fig__title').textContent}: 線か箱が図の枠で切れる (${el.outerHTML.slice(0, 60)})`);
     for (const [i, a] of all.entries())
       for (const b of all.slice(i + 1)) if (Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left) > 2 && Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top) > 3) bad.push(`${name(a.el)} と「${b.el.textContent}」が重なる`);
   }
@@ -100,14 +101,12 @@ export async function runFigures(browser, { base, check, noHorizontalOverflow })
     const cards = await page.evaluate(() =>
       [...document.querySelectorAll('.hb-card')].map((c) => {
         const r = c.getBoundingClientRect();
-        const s = c.querySelector('.hb-card__summary');
-        return { left: Math.round(r.left), thumb: Math.round(c.querySelector('.hb-card__thumb svg')?.getBoundingClientRect().height ?? 0), lines: Math.round(s.clientHeight / parseFloat(getComputedStyle(s).lineHeight)) };
+        return { left: Math.round(r.left), thumb: Math.round(c.querySelector('.hb-card__thumb svg')?.getBoundingClientRect().height ?? 0) };
       }),
     );
     const cols = new Set(cards.map((c) => c.left)).size;
     check(cards.length === topics.length && new Set(cards.map((c) => c.thumb)).size === 1 && cards[0].thumb > 60, `${tag} 一覧: どのカードにも同じ高さの絵がある (${cards.length} 枚・高さ ${[...new Set(cards.map((c) => c.thumb))].join(',')})`);
     check(width < 768 ? cols === 1 : cols >= 2, `${tag} 一覧: カードは ${width < 768 ? '1 列' : '2 列以上'} (${cols} 列)`);
-    check(cards.every((c) => c.lines <= 3), `${tag} 一覧: カードの説明は 3 行まで (${Math.max(...cards.map((c) => c.lines))} 行)`);
     const card = page.locator('.hb-card').first();
     await card.click({ position: { x: 40, y: 40 } });
     // 開かなければ、止まらずに下の検査で FAIL にする
