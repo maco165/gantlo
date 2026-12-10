@@ -63,8 +63,13 @@ export const isCourseDays = (v: unknown): v is number =>
 export type GanttView = { kind: 'all' } | { kind: '2w' } | { kind: '1m' } | { kind: 'range'; from: string; to: string };
 export const GANTT_VIEW_KINDS = ['all', '2w', '1m', 'range'] as const;
 
-/** weeklyGoalDays は週に学ぶ日の目標 (1〜7)。既定は無く、決めるまで持たない */
-export type Profile = { dailyGoalXp: number; ganttView?: GanttView; weeklyGoalDays?: number };
+/** 画面の色。端末に合わせる (system)・ライト・ダーク。既定は DEFAULT_COLOR_MODE (選んでいない人の見た目は、ライトができる前と同じダーク) */
+export type ColorMode = 'system' | 'light' | 'dark';
+export const COLOR_MODES: readonly ColorMode[] = ['system', 'light', 'dark'];
+export const DEFAULT_COLOR_MODE: ColorMode = 'dark';
+
+/** weeklyGoalDays は週に学ぶ日の目標 (1〜7)。既定は無く、決めるまで持たない。colorMode は既定 (dark) なら持たない */
+export type Profile = { dailyGoalXp?: number; ganttView?: GanttView; weeklyGoalDays?: number; colorMode?: ColorMode };
 
 export const isWeeklyGoal = (v: unknown): v is number => typeof v === 'number' && Number.isInteger(v) && v >= 1 && v <= 7;
 
@@ -245,11 +250,14 @@ export function normalizeProgress(raw: unknown): Progress | null {
     if (records) out[field] = records;
   }
   if (isObject(raw.profile)) {
-    const goal = raw.profile.dailyGoalXp as number;
-    out.profile = { dailyGoalXp: (GOAL_CHOICES as readonly number[]).includes(goal) ? goal : DEFAULT_GOAL_XP };
+    const goal = raw.profile.dailyGoalXp as number | undefined;
+    // 決めていない目標 (欄が無い) は、既定の値で埋めない (読み込んだ先の目標を消さないように)
+    out.profile = goal === undefined ? {} : { dailyGoalXp: (GOAL_CHOICES as readonly number[]).includes(goal) ? goal : DEFAULT_GOAL_XP };
     const view = normalizeGanttView(raw.profile.ganttView);
     if (view) out.profile.ganttView = view;
     if (isWeeklyGoal(raw.profile.weeklyGoalDays)) out.profile.weeklyGoalDays = raw.profile.weeklyGoalDays;
+    const mode = raw.profile.colorMode as ColorMode;
+    if (COLOR_MODES.includes(mode) && mode !== DEFAULT_COLOR_MODE) out.profile.colorMode = mode;
   }
   if (isObject(raw.answered)) {
     const answered: Record<string, number> = {};
@@ -493,7 +501,15 @@ export function goalXp(p: Progress): number {
 
 export function setProfile(p: Progress, change: Partial<Profile>): Progress {
   // 変えない設定 (表示する期間など) は残す
-  return { ...p, profile: { ...p.profile, dailyGoalXp: goalXp(p), ...change } };
+  const next: Profile = { ...p.profile, ...change };
+  // 既定の画面の色は持たない
+  if (next.colorMode === undefined || next.colorMode === DEFAULT_COLOR_MODE) delete next.colorMode;
+  return { ...p, profile: next };
+}
+
+/** 画面の色 (選んでいなければダーク) */
+export function colorMode(p: Progress): ColorMode {
+  return p.profile?.colorMode ?? DEFAULT_COLOR_MODE;
 }
 
 /** 記録を消す。設定と計画は残す */
@@ -552,16 +568,17 @@ function formatBytes(n: number): string {
 }
 
 /**
- * 読み込んだ記録で今の記録を置き換える。目標や計画を一度も決めていない端末の書き出しなら、
- * 今の端末の目標と計画を引き継ぐ (決めていないものを既定の値で上書きしない)
+ * 読み込んだ記録で今の記録を置き換える。書き出した端末で決めていない目標 (設定ごと) や計画は、
+ * 今の端末のものを引き継ぐ (決めていないものを既定の値で上書きしない)。
+ * 画面の色はこの端末の見た目の設定なので、読み込んでも今の端末の色を残す
  */
 export function replaceWithImported(current: Progress, loaded: Progress): Progress {
   const next: Progress = { ...loaded };
-  const profile = loaded.profile ?? current.profile;
+  const profile = loaded.profile || current.profile ? { ...current.profile, ...loaded.profile } : undefined;
   const plan = loaded.plan ?? current.plan;
   if (profile) next.profile = { ...profile };
   if (plan) next.plan = copyPlan(plan);
-  return next;
+  return next.profile ? setProfile(next, { colorMode: colorMode(current) }) : next;
 }
 
 /** 記録の中身のあらまし (読み込む前の確かめと、設定の画面に出す) */

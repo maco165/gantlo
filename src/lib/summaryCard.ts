@@ -89,24 +89,30 @@ export function drawSummary(ctx: CanvasRenderingContext2D, s: Summary, t: CardTh
   // コースごとの到達 (帯と数)
   ctx.fillStyle = t.text;
   ctx.font = `600 38px ${t.font}`;
-  ctx.fillText('問題ごとの到達', pad, 880);
+  ctx.fillText('問題ごとの到達', pad, 870);
+  // 行の右の数が何かを、見出しの右に書く
+  ctx.fillStyle = t.sub;
+  ctx.font = `24px ${t.font}`;
+  const legend = '2 回続けて正解 / 全部';
+  ctx.fillText(legend, W - pad - ctx.measureText(legend).width, 870);
   const colors = masteryColor(t);
-  // 920〜1170 に収める (コースが増えたら行を詰める)
-  const rowH = Math.min(80, 250 / Math.max(1, s.courses.length));
+  // 900〜1160 に、1 コース 1 行 (題・帯・数) で収める。コースが増えたら行を詰める (字の高さ 24 より詰めると字が重なる)
+  const rowH = Math.min(56, 260 / Math.max(1, s.courses.length));
+  const barX = pad + 250;
+  const barW = W - pad - barX - 300;
   s.courses.forEach((c, i) => {
-    const y = 910 + i * rowH;
+    const y = 900 + i * rowH + rowH / 2;
     ctx.fillStyle = t.sub;
-    ctx.font = `30px ${t.font}`;
-    ctx.fillText(c.title, pad, y + 26);
-    ctx.font = `28px ${t.code}`;
-    const label = `2 回続けて ${c.counts.twice} / ${c.counts.total} (${share(c.counts.twice, c.counts.total)}%)`;
-    ctx.fillText(label, W - pad - ctx.measureText(label).width, y + 26);
-    let x = pad;
-    const barW = W - pad * 2;
+    ctx.font = `24px ${t.font}`;
+    ctx.fillText(c.title, pad, y + 9);
+    ctx.font = `22px ${t.code}`;
+    const label = `${c.counts.twice} / ${c.counts.total} (${share(c.counts.twice, c.counts.total)}%)`;
+    ctx.fillText(label, W - pad - ctx.measureText(label).width, y + 9);
+    let x = barX;
     for (const m of MASTERY_ORDER) {
       const w = c.counts.total > 0 ? (c.counts[m] / c.counts.total) * barW : 0;
       ctx.fillStyle = colors[m];
-      ctx.fillRect(x, y + 36, w, 10);
+      ctx.fillRect(x, y - 6, w, 12);
       x += w;
     }
   });

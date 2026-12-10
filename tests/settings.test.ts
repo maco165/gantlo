@@ -1,4 +1,4 @@
-// 設定の画面を jsdom で描き、カードの構成 (学習の目標・カレンダー・記録)、週の目標の「なし」で目標が外れること、
+// 設定の画面を jsdom で描き、カードの構成 (学習の目標・カレンダー・画面の色・記録)、週の目標の「なし」で目標が外れること、
 // カレンダーの入力欄が「予定を作る」で開くこと、結果が操作したカードの中に出ること、
 // 読み込みで 1 MB を超えるファイルは中身を読まずに断ることを確かめる。
 // 寸法・ダウンロード・確かめの dialog の見た目は e2e (scripts/e2e-review-settings.mjs・e2e-habits.mjs) で見る。
@@ -77,8 +77,8 @@ async function choose(file: File) {
 }
 
 const outcome = () => host.querySelector('.settings__outcome');
-/** カード (学習の目標 goal・カレンダー ics・記録 records) の section */
-const card = (id: 'goal' | 'ics' | 'records') => host.querySelector(`section[aria-labelledby="settings-${id}"]`)!;
+/** カード (学習の目標 goal・カレンダー ics・画面の色 color・記録 records) の section */
+const card = (id: 'goal' | 'ics' | 'color' | 'records') => host.querySelector(`section[aria-labelledby="settings-${id}"]`)!;
 const button = (label: string) => [...host.querySelectorAll('button')].find((b) => b.textContent?.trim() === label);
 const click = async (el: Element | null | undefined) => {
   expect(el).toBeTruthy();
@@ -86,19 +86,19 @@ const click = async (el: Element | null | undefined) => {
 };
 
 /** 結果は 1 つだけで、そのカードの中にあり、ほかのカードには無い */
-function expectOutcomeIn(id: 'goal' | 'ics' | 'records', code: number) {
+function expectOutcomeIn(id: 'goal' | 'ics' | 'color' | 'records', code: number) {
   expect(host.querySelectorAll('.settings__outcome')).toHaveLength(1);
   expect(card(id).querySelector('.settings__outcome')?.getAttribute('data-status')).toBe(String(code));
-  for (const other of (['goal', 'ics', 'records'] as const).filter((x) => x !== id)) expect(card(other).querySelector('.settings__outcome')).toBeNull();
+  for (const other of (['goal', 'ics', 'color', 'records'] as const).filter((x) => x !== id)) expect(card(other).querySelector('.settings__outcome')).toBeNull();
 }
 
 describe('設定の画面: 構成', () => {
-  it('サイト名の小見出しと h1「設定」のあとに、学習の目標・カレンダーに学ぶ予定を入れる・記録の順でカードが並ぶ', async () => {
+  it('サイト名の小見出しと h1「設定」のあとに、学習の目標・カレンダーに学ぶ予定を入れる・画面の色・記録の順でカードが並ぶ', async () => {
     await act(async () => root.render(createElement(SettingsProbe)));
     expect(host.querySelector('h1')?.textContent).toBe('設定');
     expect(host.querySelector('h1')?.previousElementSibling?.textContent).toBe('gantlo');
-    expect([...host.querySelectorAll('section > h2')].map((h) => h.textContent?.trim())).toEqual(['学習の目標', 'カレンダーに学ぶ予定を入れる', '記録']);
-    for (const id of ['goal', 'ics', 'records'] as const) expect(card(id).closest('.astryx-card')).not.toBeNull();
+    expect([...host.querySelectorAll('section > h2')].map((h) => h.textContent?.trim())).toEqual(['学習の目標', 'カレンダーに学ぶ予定を入れる', '画面の色', '記録']);
+    for (const id of ['goal', 'ics', 'color', 'records'] as const) expect(card(id).closest('.astryx-card')).not.toBeNull();
   });
 });
 
@@ -123,6 +123,26 @@ describe('設定の画面: 学習の目標', () => {
     await click([...card('goal').querySelectorAll('[role="radio"]')].find((r) => r.textContent?.trim() === '10 XP'));
     expect(current.profile?.dailyGoalXp).toBe(10);
     expectOutcomeIn('goal', 200);
+  });
+});
+
+describe('設定の画面: 画面の色', () => {
+  it('「端末に合わせる・ライト・ダーク」から選べ、はじめはダーク。選ぶと記録に残り、結果は画面の色のカードに出る', async () => {
+    await act(async () => root.render(createElement(SettingsProbe)));
+    const radios = () => [...card('color').querySelectorAll('[role="radiogroup"][aria-label="画面の色"] [role="radio"]')];
+    const checked = () => radios().filter((r) => r.getAttribute('aria-checked') === 'true').map((r) => r.textContent?.trim());
+    expect(radios().map((r) => r.textContent?.trim())).toEqual(['端末に合わせる', 'ライト', 'ダーク']);
+    expect(checked()).toEqual(['ダーク']);
+    await click(radios()[1]);
+    expect(checked()).toEqual(['ライト']);
+    expect(current.profile?.colorMode).toBe('light');
+    expectOutcomeIn('color', 200);
+    expect(outcome()?.textContent).toContain('画面の色を「ライト」にしました');
+    await click(radios()[0]);
+    expect(current.profile?.colorMode).toBe('system');
+    await click(radios()[2]);
+    expect(checked()).toEqual(['ダーク']);
+    expect(current.profile).not.toHaveProperty('colorMode');
   });
 });
 

@@ -6,13 +6,18 @@
 //   - 押せないボタン (disabled・aria-disabled) は WCAG 1.4.3 の対象外なので数えない。空の入力欄は placeholder の字と色を測る
 //   - ハンドブックの本文の語の吹き出しを出した状態も測る
 //   - 390 幅でスマホのメニューを開いた状態も測る (開いたモーダルの外は操作できないので、モーダルの中だけを測る)
+//   - 画面の色 (設定の「端末に合わせる・ライト・ダーク」): 既定はダーク、選ぶとすぐ変わって読み直しても残る、JS が動く前から選んだ色、
+//     「端末に合わせる」が OS の設定の変化に付いていく、上端の色 (meta theme-color) も合う
+//   - ライトでも主な画面 (ダークより絞る) の文字が 4.5:1 以上
 //   - 測り方の確かめ: opacity の群 (祖先の opacity も含む) を地と字の両方に重ねて測れること (合成のページで約 3.98:1 になる)
 import { EXAM_SEED, answer, coverLessons, hasKind, isPlainFill, loadLessons, pickWalkLesson, startLesson } from './e2e-lessons.mjs';
 
 /** WCAG 1.4.3 の最小のコントラスト比。大きな文字の例外 (3:1) は使わない */
 export const MIN_CONTRAST = 4.5;
-/** Gothic のテーマの地の色 (@astryxdesign/theme-gothic の theme.css の --color-background-body) */
+/** Gothic のテーマの地の色 (@astryxdesign/theme-gothic の theme.css の --color-background-body)。ダークの地 */
 export const GOTHIC_BODY = 'rgb(16, 19, 20)';
+/** ライトの地の色 (src/themes/gantlo の --color-background-body) */
+export const LIGHT_BODY = 'rgb(245, 244, 240)';
 
 // 測るレッスンは問題データから選ぶ (並べ替え・4 択・穴埋めを持つもの。実習が無ければ実習を持つレッスンも足す)
 const LESSONS = loadLessons();
@@ -160,6 +165,176 @@ async function checkGothic(page, check, label) {
   check(got.token === GOTHIC_BODY && got.body === GOTHIC_BODY, `${label}: テーマが Gothic (地の token と body の地が #101314。token ${got.token}・body ${got.body}・color-scheme ${got.scheme})`);
 }
 
+/** 画面の色の切り替え (390 幅の設定の画面で)。e2e は OS の設定がライトの端末として始める (既定がダークであることも分かる) */
+export async function checkColorMode(browser, { base, check }) {
+  const tag = '[画面の色]';
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, colorScheme: 'light' });
+  const page = await context.newPage();
+  const open = async () => {
+    await page.goto(`${base}settings/`);
+    await page.locator('h1', { hasText: '設定' }).waitFor();
+  };
+  const pick = (name) => page.getByRole('radiogroup', { name: '画面の色' }).getByRole('radio', { name }).click();
+  /** 地の色と上端の色が want (light・dark) になるのを待ち、なったかを確かめる */
+  const is = async (want, label) => {
+    const [body, top] = want === 'light' ? [LIGHT_BODY, '#f5f4f0'] : [GOTHIC_BODY, '#101314'];
+    const read = () => page.evaluate(() => [getComputedStyle(document.body).backgroundColor, document.querySelector('meta[name="theme-color"]')?.content]);
+    let got = await read();
+    for (let i = 0; i < 20 && (got[0] !== body || got[1] !== top); i++) {
+      await page.waitForTimeout(100);
+      got = await read();
+    }
+    check(got[0] === body && got[1] === top, `${tag} ${label} (地 ${got[0]}・上端 ${got[1]})`);
+  };
+  const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem('gantlo.v1') ?? '{}').profile?.colorMode);
+
+  await open();
+  await is('dark', '選んでいなければ、OS の設定がライトでもダーク');
+  await pick('ライト');
+  await is('light', 'ライトを選ぶと、すぐ明るくなる');
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await open();
+  await is('light', '読み直しても、OS の設定がダークでもライトのまま');
+  // JS の本体を止めて読み直す: 最初の描画から選んだ色 (index.html の小さな script)
+  const before = async (want, label) => {
+    await page.route('**/assets/*.js', (r) => r.abort());
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await is(want, label);
+    const main = await page.locator('#root > main').evaluate((el) => [getComputedStyle(el).backgroundColor, getComputedStyle(document.body).backgroundColor]);
+    check(main[0] === main[1], `${tag} ${label}: 書き出した本文の地も同じ色 (${main.join('・')})`);
+    await page.unroute('**/assets/*.js');
+  };
+  await before('light', 'ライトは JS が動く前から明るい');
+  await open();
+  await pick('端末に合わせる');
+  await is('dark', '端末に合わせると、OS の設定のダークになる');
+  await page.emulateMedia({ colorScheme: 'light' });
+  await is('light', '端末に合わせると、OS の設定がライトに変わればすぐ付いていく');
+  await before('light', '端末に合わせる (OS はライト) も JS が動く前から明るい');
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await before('dark', '端末に合わせる (OS はダーク) は JS が動く前から暗い');
+  await open();
+  check((await saved()) === 'system', `${tag} 端末に合わせるが記録に残る (${await saved()})`);
+  await page.emulateMedia({ colorScheme: 'light' });
+  await pick('ダーク');
+  await is('dark', 'ダークを選ぶと、OS の設定がライトでもダーク');
+  check((await saved()) === undefined, `${tag} 既定のダークに戻すと記録から消える (${await saved()})`);
+  await context.close();
+}
+
+/** ライトの主な画面の文字と地。ダークで全部の画面を測るので、ここは色の使い方が違うものに絞る */
+export async function runLight(browser, { base, check }) {
+  const mins = [];
+  for (const [name, width, height] of [
+    ['phone', 390, 844],
+    ['pc', 1280, 860],
+  ]) {
+    const tag = `[contrast ライト ${name}]`;
+    const context = await browser.newContext({ viewport: { width, height } });
+    await context.addInitScript(() => {
+      if (localStorage.getItem('gantlo.v1') === null) {
+        localStorage.setItem('gantlo.v1', JSON.stringify({ v: 1, profile: { dailyGoalXp: 30, colorMode: 'light' }, streak: { count: 0, lastDay: null }, xp: { total: 0, byDay: {} }, lessons: {}, answers: {} }));
+      }
+    });
+    const page = await context.newPage();
+    const measure = async (screen, must = []) => {
+      await page.evaluate(() => document.fonts.ready);
+      await page.waitForTimeout(200);
+      const body = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+      check(body === LIGHT_BODY, `${tag} ${screen}: ライトの地 (${body})`);
+      const min = await checkContrast(page, check, `${tag} ${screen}`, must);
+      mins.push({ label: `ライト ${name} ${screen}`, ratio: min.ratio, text: min.text });
+    };
+    const response = (code) => page.locator(`section.response[data-status="${code}"]`).waitFor();
+
+    // レッスン: 誤答 (400) と正答 (200)、並べ替えの 409、完了の本文 (JSON の色)。どれもそれぞれ最初の 1 回を測る
+    const seen = new Set();
+    const first = (key) => !seen.has(key) && seen.add(key);
+    await page.goto(`${base}lesson/${walkLesson.id}/`);
+    await page.getByTestId('lesson-intro').waitFor();
+    await measure('レッスンの要点', ['問題を始める']);
+    await startLesson(page);
+    for (const q of walkLesson.questions) {
+      await page.getByRole('heading', { name: q.prompt }).waitFor();
+      if (isPlainFill(q) && first('400')) {
+        await measure('レッスンの問題 (穴埋め)', ['____']);
+        await answer(page, q, 'wrong');
+        await response(400);
+        await measure('応答 400', ['400', 'Bad Request']);
+      } else if (q.kind === 'order' && first('409')) {
+        await measure('レッスンの問題 (並べ替え)');
+        await answer(page, q, 'unsorted');
+        await response(409);
+        await measure('応答 409 (並べ替えの帯)', ['409', 'Conflict']);
+      } else {
+        if (q.kind === 'choice' && first('choice')) {
+          await measure('レッスンの問題 (4 択)');
+          await page.getByRole('radio').first().click();
+          await measure('レッスンの問題 (4 択を選んだ)', ['POST 答えを送る']);
+        }
+        await answer(page, q, 'right');
+        await response(200);
+        if (first('200')) await measure('応答 200', ['200', 'OK']);
+      }
+      await page.getByRole('button', { name: /^(次の問題へ|POST 結果を記録する)$/ }).click();
+    }
+    await response(201);
+    await measure('完了 201', ['201', 'Created']);
+    check(['400', '409', 'choice', '200'].every((k) => seen.has(k)), `${tag} レッスンの画面を全部測った (${[...seen].join(',')})`);
+
+    await page.goto(base);
+    await page.locator('.net__row').first().waitFor();
+    await measure('ホーム', ['gantlo']);
+    if (width < 768) {
+      await page.getByRole('button', { name: 'メニューを開く' }).click();
+      await page.waitForFunction(() => [...document.querySelectorAll('dialog[open]')].some((d) => d.matches(':modal')));
+      await page.waitForTimeout(400);
+      await measure('スマホのメニュー', ['計画 (Gantt)']);
+    }
+    for (const [screen, path, ready] of [
+      ['コース', `course/${walkLesson.course}/`, '.net__row'],
+      ['計画', 'plan/', '.gantt__row'],
+      ['進捗', 'progress/', '.prog__table tbody tr'],
+      ['用語集', 'glossary/', 'li.gloss-item'],
+      ['模擬試験 (始める前)', 'exam/', 'h1'],
+      ['ハンドブックの一覧', 'handbook/', 'h1'],
+      ['試す', 'try/', '[data-testid="try-notice"]'],
+    ]) {
+      await page.goto(base + path);
+      await page.locator(ready).first().waitFor();
+      await measure(screen);
+    }
+    // ボタンと札の hover の地 (--color-tint-hover はライトでは黒なので、そのまま敷くと読めない)
+    await page.goto(`${base}glossary/`);
+    await page.locator('.gloss-filter[aria-pressed="false"]').first().hover();
+    await measure('用語集 (札に hover)');
+    await page.goto(`${base}plan/`);
+    await page.locator('.btn:not(:disabled, .btn--primary)').first().hover();
+    await measure('計画 (ボタンに hover)');
+    await page.goto(`${base}exam/?seed=${EXAM_SEED}`);
+    await page.getByRole('button', { name: '模擬試験を始める' }).click();
+    await page.getByTestId('exam-run').waitFor();
+    await measure('模擬試験 (途中)');
+    await page.goto(`${base}handbook/http/`);
+    await page.locator('a.hb-term').first().hover();
+    await page.locator('.term-tip').waitFor();
+    await measure('ハンドブックの用語の吹き出し', ['用語集で詳しく →']);
+
+    await page.goto(`${base}settings/`);
+    await page.getByRole('button', { name: '予定を作る' }).click();
+    await page.locator('input[type="file"]').setInputFiles({ name: 'gantlo-progress.json', mimeType: 'application/json', buffer: Buffer.from(await page.evaluate(() => localStorage.getItem('gantlo.v1'))) });
+    await page.locator('.settings__confirm').waitFor();
+    await page.getByRole('radio', { name: '10 XP' }).click();
+    await measure('設定', ['画面の色', 'PUT 置き換える', 'DELETE 記録を消す', '1 日の目標を 10 XP にしました']);
+    await page.getByRole('button', { name: 'DELETE 記録を消す' }).click();
+    await page.getByRole('alertdialog').waitFor();
+    await page.waitForTimeout(400);
+    await measure('設定 (記録を消す確かめ)', ['記録を消しますか?', '消す', 'やめる']);
+    await context.close();
+  }
+  return mins;
+}
+
 /**
  * 測り方そのものの確かめ。白い地のページに、opacity 0.5 の黒い地・白い字の箱 (A) と、opacity 0.5 の外側の中の黒い地・白い字 (C) を置く。
  * どちらも見た目は #808080 の地に白い字 (約 3.98:1) なので、4.5:1 に届かないと測れること。opacity の無い箱 (OK) は 21:1
@@ -189,6 +364,8 @@ async function checkOpacityGroups(browser, check) {
 export async function runContrast(browser, { base, check }) {
   const mins = [];
   await checkOpacityGroups(browser, check);
+  await checkColorMode(browser, { base, check });
+  mins.push(...(await runLight(browser, { base, check })));
   for (const [name, width, height] of [
     ['phone', 390, 844],
     ['pc', 1280, 860],

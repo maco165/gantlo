@@ -12,8 +12,10 @@ import { clearAllExamRuns } from '../lib/examSave';
 import { downloadBlob, downloadProgress } from '../lib/download';
 import { WEEKDAY_LABELS, isTime } from '../lib/icsFields';
 import {
+  COLOR_MODES,
   GOAL_CHOICES,
   MAX_IMPORT_BYTES,
+  colorMode,
   goalXp,
   parseImport,
   progressSummary,
@@ -21,22 +23,25 @@ import {
   resetProgress,
   saveProgress,
   setProfile,
+  type ColorMode,
   type Progress,
 } from '../lib/progress';
-import { ICS_DONE, ICS_INVALID, IMPORT_DONE, IMPORT_INVALID, IMPORT_TOO_LARGE, RESET_DONE, SAVE_FAILED, goalSaved, weeklyGoalSaved, type Status } from '../lib/status';
+import { ICS_DONE, ICS_INVALID, IMPORT_DONE, IMPORT_INVALID, IMPORT_TOO_LARGE, RESET_DONE, SAVE_FAILED, colorModeSaved, goalSaved, weeklyGoalSaved, type Status } from '../lib/status';
 import { SITE_NAME } from '../lib/site';
 import { WIDE_QUERY, useMediaQuery } from '../lib/useMediaQuery';
 
 type Props = { progress: Progress; updateProgress: (fn: (p: Progress) => Progress) => void };
 
-/** 結果を出すカード (学習の目標・カレンダー・記録) */
-type CardId = 'goal' | 'ics' | 'records';
+const COLOR_MODE_LABEL: Record<ColorMode, string> = { system: '端末に合わせる', light: 'ライト', dark: 'ダーク' };
+
+/** 結果を出すカード (学習の目標・カレンダー・画面の色・記録) */
+type CardId = 'goal' | 'ics' | 'color' | 'records';
 
 /** 操作の結果。出すカードと、ステータス行と、読めなかったときの理由 */
 type Outcome = { card: CardId; status: Status; request: string; reason?: string };
 
 /**
- * 設定の画面 (/gantlo/settings/)。クラネイと同じく、学習の目標・カレンダーに学ぶ予定を入れる・記録の 3 つのカードに分ける。
+ * 設定の画面 (/gantlo/settings/)。クラネイと同じく、学習の目標・カレンダーに学ぶ予定を入れる・画面の色・記録の 4 つのカードに分ける。
  * 操作の結果 (ステータス行) は、操作したカードの中に出す。
  * 記録はこのブラウザ (localStorage) にだけあり、書き出しも読み込みも画面の中で済ませる (どこにも送らない)
  */
@@ -212,6 +217,31 @@ export default function Settings({ progress, updateProgress }: Props) {
       </Card>
 
       <Card className="settings__card" padding={pad}>
+        <section className="settings__section" aria-labelledby="settings-color">
+          <h2 id="settings-color" className="settings__title">
+            画面の色
+          </h2>
+          <SegmentedControl
+            className="settings__color"
+            label="画面の色"
+            layout="fill"
+            value={colorMode(progress)}
+            onChange={(v) => {
+              const mode = v as ColorMode;
+              updateProgress((p) => setProfile(p, { colorMode: mode }));
+              setOutcome({ card: 'color', status: colorModeSaved(COLOR_MODE_LABEL[mode]), request: 'PATCH /me/profile' });
+            }}
+          >
+            {COLOR_MODES.map((m) => (
+              <SegmentedControlItem key={m} value={m} label={COLOR_MODE_LABEL[m]} />
+            ))}
+          </SegmentedControl>
+          <Text type="supporting">このブラウザの記録に残ります。端末に合わせると、OS のライト・ダークの設定に従います。</Text>
+          {outcomeIn('color')}
+        </section>
+      </Card>
+
+      <Card className="settings__card" padding={pad}>
         <section className="settings__section" aria-labelledby="settings-records">
           <h2 id="settings-records" className="settings__title">
             記録
@@ -258,7 +288,7 @@ export default function Settings({ progress, updateProgress }: Props) {
         isOpen={confirmReset}
         onOpenChange={setConfirmReset}
         title="記録を消しますか?"
-        description="完了したレッスン・XP・連続日数・問題ごとの正誤と復習の予定・模擬試験の回 (解いている途中の回も) を消します。1 日の目標と計画は残ります。消す前に書き出しておくと、あとで読み込んで戻せます。"
+        description="完了したレッスン・XP・連続日数・問題ごとの正誤と復習の予定・模擬試験の回 (解いている途中の回も) を消します。1 日の目標と計画と画面の色は残ります。消す前に書き出しておくと、あとで読み込んで戻せます。"
         actionLabel="消す"
         actionVariant="destructive"
         cancelLabel="やめる"
