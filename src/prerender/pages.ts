@@ -14,7 +14,7 @@ import { COURSE_EMPTY, COURSE_GUIDES, COURSE_LEADS, LESSON_LIST_HEADING } from '
 import { ABOUT_ISSUE, ABOUT_LEAD, ABOUT_NOTES, ABOUT_SOURCE, LICENSE_NAME } from '../lib/about';
 import { NEW_ISSUE_URL, ORIGIN, REPO_URL, SITE_NAME, SITE_TAGLINE } from '../lib/site';
 import { breadcrumbs, type Crumb } from '../lib/breadcrumbs';
-import { MAIN_EXAM, PASS_MARK, PASS_MARK_NOTE, TEST_EXAM, examBankFor, examTotal, weekOf, type ExamSpec } from '../lib/exam';
+import { ARCH_EXAM, MAIN_EXAM, PASS_MARK, PASS_MARK_NOTE, TEST_EXAM, examBankFor, examTotal, weekOf, type ExamSpec } from '../lib/exam';
 import { kindLabel } from '../lib/questionKind';
 import { ENDPOINTS, HOSTS, STATUS_CODES } from '../lib/tryApi';
 import { STAGES } from '../content/stages';
@@ -53,6 +53,7 @@ const PAGE_DESCRIPTIONS: Record<PageName, string> = {
   review: '間違えた問題を、日をおいて解き直す gantlo の復習の画面。答えの記録はブラウザの localStorage にだけ残り、サーバーには送りません。',
   exam: 'HTTP・DNS・TLS・REST・OAuth 2.0・JWT を学ぶ本編 4 週の総まとめの模擬試験。各週 10 問ずつ 40 問を 60 分で解き、合格の目安は 75% 以上。週ごとの正答率と読み直すレッスンを出します。',
   'test-exam': 'テスト設計の初級 (用語と考え方) と中級 (同値分割・境界値分析などの技法) の総まとめの模擬試験。4 択と数値入力の 40 問を 60 分で解き、合格の目安は 75% 以上。区分ごとの正答率を出します。',
+  'arch-exam': 'システム構成と信頼性・設計の方法・開発モデル・データ・AI と MCP・歴史と構造の変化の 6 区分から出す、アーキテクチャの総まとめの模擬試験。40 問を 60 分で解き、合格の目安は 75% 以上。区分ごとの正答率を出します。',
   progress: '正答率・この 7 日の XP・コースごとの進み具合・旅の 8 段の学習状況を見る gantlo の進捗の画面。記録はブラウザの localStorage にだけ残り、サーバーには送りません。',
   glossary: 'HTTP・DNS・TLS・REST・OAuth など API の基礎の 11 の規格と、テスト設計の語、gantlo の問題に出る用語を、一次情報の出典付きで短くまとめた用語集。',
   settings: 'gantlo の学び方の設定の画面。設定はブラウザの localStorage にだけ残り、サーバーには送りません。',
@@ -324,7 +325,7 @@ export function sitePages(lessons: readonly Lesson[] = LESSONS): SitePage[] {
             ]
           : []),
       ],
-      body: [crumbsHtml(crumbs), `<h1>${esc(PAGE_TITLES[p])}</h1>`, `<p>${esc(PAGE_DESCRIPTIONS[p])}</p>`, ...(p === 'glossary' ? glossaryBody() : []), ...(p === 'about' ? aboutBody() : []), ...(p === 'exam' ? examBody(lessons) : []), ...(p === 'test-exam' ? examBody(lessons, TEST_EXAM) : []), ...(p === 'try' ? tryBody() : []), back].join('\n'),
+      body: [crumbsHtml(crumbs), `<h1>${esc(PAGE_TITLES[p])}</h1>`, `<p>${esc(PAGE_DESCRIPTIONS[p])}</p>`, ...(p === 'glossary' ? glossaryBody() : []), ...(p === 'about' ? aboutBody() : []), ...(p === 'exam' ? examBody(lessons) : []), ...(p === 'test-exam' ? examBody(lessons, TEST_EXAM) : []), ...(p === 'arch-exam' ? examBody(lessons, ARCH_EXAM) : []), ...(p === 'try' ? tryBody() : []), back].join('\n'),
       noindex: PERSONAL_PAGES.includes(p),
     });
   }

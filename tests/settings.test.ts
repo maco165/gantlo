@@ -188,8 +188,8 @@ describe('設定の画面: 読み込み', () => {
 });
 
 describe('設定の画面: 記録を消す', () => {
-  it('消すと、本編 (gantlo.exam.v2・前の版の v1) とテスト設計 (gantlo.test-exam.v1) の模擬試験の途中の回も消え、ほかのキーは残す', async () => {
-    const keys = ['gantlo.exam.v2', 'gantlo.exam.v1', 'gantlo.test-exam.v1'];
+  it('消すと、本編 (gantlo.exam.v2・前の版の v1) とテスト設計 (gantlo.test-exam.v1) とアーキテクチャ (gantlo.arch-exam.v1) の模擬試験の途中の回も消え、ほかのキーは残す', async () => {
+    const keys = ['gantlo.exam.v2', 'gantlo.exam.v1', 'gantlo.test-exam.v1', 'gantlo.arch-exam.v1'];
     for (const k of keys) localStorage.setItem(k, JSON.stringify({ v: 2, runId: k, items: [], answers: [], deadline: 0 }));
     localStorage.setItem('other.key', 'x');
     // jsdom の dialog は showModal を持たない (確かめの dialog が開くのに使う)
@@ -204,7 +204,7 @@ describe('設定の画面: 記録を消す', () => {
     await act(async () => button('DELETE 記録を消す')!.click());
     for (let i = 0; i < 50 && !button('消す'); i++) await act(async () => new Promise((r) => setTimeout(r, 10)));
     await act(async () => button('消す')!.click());
-    expect(keys.map((k) => localStorage.getItem(k))).toEqual([null, null, null]);
+    expect(keys.map((k) => localStorage.getItem(k))).toEqual([null, null, null, null]);
     expect(localStorage.getItem('other.key')).toBe('x');
     expectOutcomeIn('records', 204);
   });

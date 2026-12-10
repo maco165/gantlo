@@ -32,11 +32,11 @@ export function inRowOf(a: AnswerRecord | undefined): number {
 /** 模擬試験の回の記録。runId は採点した回の id (同じ回を 2 回記録しないため。途中の回の保存 gantlo.exam.v2・gantlo.test-exam.v1 と同じ id) */
 export type ExamRecord = { at: string; correct: number; total: number; timeUp: boolean; runId?: string };
 /**
- * 試験ごとの回の記録の欄。本編の模擬試験は exams、テスト設計の模擬試験は testExams。
+ * 試験ごとの回の記録の欄。本編の模擬試験は exams、テスト設計の模擬試験は testExams、アーキテクチャの模擬試験は archExams。
  * 欄を一番外で分けるのは、新しい欄を知らない古い版のタブが保存しても、一番外の知らない欄として残るため
  * (回の中に印を置くと、古い版の読み直しが印を落とし、テスト設計の回が本編の回に混ざる)
  */
-export type ExamField = 'exams' | 'testExams';
+export type ExamField = 'exams' | 'testExams' | 'archExams';
 
 /** 復習の間隔 (日)。間違えたら翌日、復習で続けて正解するたびに 3 日後・7 日後 */
 export const REVIEW_INTERVALS = [1, 3, 7] as const;
@@ -125,6 +125,8 @@ export type Progress = {
   exams?: ExamRecord[];
   /** テスト設計の模擬試験の記録 (新しい順)。一度も受けていなければ無い */
   testExams?: ExamRecord[];
+  /** アーキテクチャの模擬試験の記録 (新しい順)。一度も受けていなければ無い */
+  archExams?: ExamRecord[];
   /** 休みの札。無ければ学んだ日の数から数える (freezeState) */
   freeze?: Freeze;
   /**
@@ -185,7 +187,7 @@ export const MAX_EXAM_RECORDS = 20;
 const COURSE_IDS: readonly string[] = COURSES.map((c) => c.id);
 
 /** 進捗の一番外の、この版が知っている欄 */
-const KNOWN_FIELDS = new Set(['v', 'streak', 'xp', 'lessons', 'answers', 'exams', 'testExams', 'profile', 'plan', 'freeze', 'answered']);
+const KNOWN_FIELDS = new Set(['v', 'streak', 'xp', 'lessons', 'answers', 'exams', 'testExams', 'archExams', 'profile', 'plan', 'freeze', 'answered']);
 /** 写すと Object の中身に触る鍵 */
 const UNSAFE_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 
@@ -238,7 +240,7 @@ export function normalizeProgress(raw: unknown): Progress | null {
       return a;
     }),
   };
-  for (const field of ['exams', 'testExams'] as const) {
+  for (const field of ['exams', 'testExams', 'archExams'] as const) {
     const records = normalizeExamRecords(raw[field]);
     if (records) out[field] = records;
   }

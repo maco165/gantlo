@@ -23,6 +23,7 @@ node scripts/check-content.mjs <ファイル>   # 1 つだけ
 | テスト設計 初級 | `courses/test-basics/` | 同上 |
 | テスト設計 中級 | `courses/test-techniques/` | 同上 |
 | テスト設計 応用 | `courses/test-practice/` | 同上 |
+| アーキテクチャ | `courses/architecture/` | 同上。ファイルの頭の番号は、コースの中の並びを決める。レッスンの `id` の `architecture-` の後ろ (`history-`・`system-`・`software-`・`dev-`・`data-`・`ai-`) で、模擬試験の区分が決まる (`src/lib/exam.ts` の `ARCH_SECTIONS`) |
 
 コースの id の正本は `src/lib/route.ts` の `COURSES` です。レッスンはコースの順、ファイル名の順、ファイルの中の順に並びます。
 

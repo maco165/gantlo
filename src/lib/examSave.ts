@@ -17,6 +17,8 @@ export const LEGACY_EXAM_SAVE_KEY = 'gantlo.exam.v1';
  * (同時に 2 つの試験を途中にできる)。前の版の鍵は無いので移しはしない
  */
 export const TEST_EXAM_SAVE_KEY = 'gantlo.test-exam.v1';
+/** アーキテクチャの模擬試験 (/gantlo/arch-exam/) の途中の回を残すキー */
+export const ARCH_EXAM_SAVE_KEY = 'gantlo.arch-exam.v1';
 
 /**
  * 古い鍵 (gantlo.exam.v1) の回を新しい鍵へ移す。新しい鍵に回が無ければ写し、どちらにしても古い鍵は消す
@@ -91,4 +93,5 @@ export function clearExamRun(storage: ExamStorage | undefined = safeLocalStorage
 export function clearAllExamRuns(storage: ExamStorage | undefined = safeLocalStorage()): void {
   clearExamRun(storage, EXAM_SAVE_KEY);
   clearExamRun(storage, TEST_EXAM_SAVE_KEY);
+  clearExamRun(storage, ARCH_EXAM_SAVE_KEY);
 }

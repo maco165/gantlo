@@ -1,0 +1,1615 @@
+{
+  "lessons": [
+    {
+      "id": "architecture-system-l1",
+      "title": "拡張と負荷分散",
+      "course": "architecture",
+      "intro": {
+        "goals": [
+          "増える要求に耐える方法を比べられる",
+          "台数を増やせる作りかを見分ける",
+          "要求の振り分け方を選ぶ"
+        ],
+        "body": [
+          "利用者が増えると、1 台では要求をさばききれなくなります。処理できる量を増やすことを、拡張 (スケーリング) と呼びます。",
+          "増やし方には向きがあります。1 台を大きくするのか、台数を足すのかで、得意なことが違います。",
+          "台数を足すなら、要求を振り分ける役が要ります。これが負荷分散です。どの台に当たっても同じ結果になるように、作っておかなければなりません。",
+          "要求の量は、時間によって変わります。増減を自動にする仕組みもよく使われます。"
+        ],
+        "figure": {
+          "kind": "flow",
+          "caption": "要求が振り分けられるまで",
+          "items": [
+            {
+              "label": "利用者"
+            },
+            {
+              "label": "負荷分散",
+              "note": "どの台に渡すかを決める"
+            },
+            {
+              "label": "アプリケーションの台",
+              "note": "同じものが何台も並ぶ"
+            },
+            {
+              "label": "データの保管庫",
+              "note": "どの台からも使う"
+            }
+          ]
+        },
+        "sources": [
+          "https://learn.microsoft.com/en-us/azure/architecture/best-practices/auto-scaling",
+          "https://12factor.net/processes",
+          "https://nginx.org/en/docs/http/load_balancing.html"
+        ]
+      },
+      "questions": [
+        {
+          "id": "architecture-system-l1-q1",
+          "kind": "choice",
+          "prompt": "「水平スケーリング」は、どうすることですか。",
+          "choices": [
+            {
+              "id": "a",
+              "text": "同じ役割の台の数を、増やしたり減らしたりする"
+            },
+            {
+              "id": "b",
+              "text": "1 台の性能を、上げたり下げたりする",
+              "why": "それは垂直スケーリングです。"
+            },
+            {
+              "id": "c",
+              "text": "プログラムを、上下の層に分ける",
+              "why": "層に分けるのは、責務の分け方です。"
+            },
+            {
+              "id": "d",
+              "text": "サーバーの置き場所を、別の国に移す",
+              "why": "置き場所の話ではありません。"
+            }
+          ],
+          "answer": "a",
+          "explanation": "台の数を増やすのがスケールアウト、減らすのがスケールインです。新しい台が立ち上がるあいだも、今ある台が要求に応え続けられます。",
+          "sources": [
+            "https://learn.microsoft.com/en-us/azure/architecture/best-practices/auto-scaling"
+          ]
+        },
+        {
+          "id": "architecture-system-l1-q2",
+          "kind": "choice",
+          "prompt": "垂直スケーリング (1 台を大きくする) が、自動化されにくい理由はどれですか。",
+          "choices": [
+            {
+              "id": "a",
+              "text": "入れ替えのあいだ、止まることが多いから"
+            },
+            {
+              "id": "b",
+              "text": "性能が、まったく上がらないから",
+              "why": "性能は上がります。"
+            },
+            {
+              "id": "c",
+              "text": "負荷分散の仕組みが、必ず 2 つ要るから",
+              "why": "1 台のままなので、振り分けは要りません。"
+            },
+            {
+              "id": "d",
+              "text": "台数が増えすぎて、数えられなくなるから",
+              "why": "台数は変わりません。"
+            }
+          ],
+          "answer": "a",
+          "explanation": "大きさを変えるときは、配備し直すことが多く、そのあいだ使えなくなりがちです。そのため、自動にするのは水平スケーリングのほうが一般的です。",
+          "sources": [
+            "https://learn.microsoft.com/en-us/azure/architecture/best-practices/auto-scaling"
+          ]
+        },
+        {
+          "id": "architecture-system-l1-q3",
+          "kind": "choice",
+          "prompt": "The Twelve-Factor App に従うと、ログインの情報 (セッション) はどこに置きますか。",
+          "choices": [
+            {
+              "id": "a",
+              "text": "期限の付けられる外の保管庫 (Redis など)"
+            },
+            {
+              "id": "b",
+              "text": "要求を受けたプロセスのメモリー",
+              "why": "次の要求が、同じプロセスに届くとは限りません。"
+            },
+            {
+              "id": "c",
+              "text": "そのサーバーの中のファイル",
+              "why": "プロセスは何も共有しない作りにします。"
+            },
+            {
+              "id": "d",
+              "text": "負荷分散の設定ファイル",
+              "why": "設定ファイルは、利用者の状態を置く場所ではありません。"
+            }
+          ],
+          "answer": "a",
+          "explanation": "プロセスは状態を持たず、何も共有しません。残すデータは外の保管庫に置きます。セッションは、期限を付けられる Memcached や Redis が向いています。",
+          "sources": [
+            "https://12factor.net/processes"
+          ]
+        },
+        {
+          "id": "architecture-system-l1-q4",
+          "kind": "choice",
+          "prompt": "nginx の負荷分散で、何も指定しないときの振り分け方はどれですか。",
+          "choices": [
+            {
+              "id": "a",
+              "text": "順番に回す (round-robin)"
+            },
+            {
+              "id": "b",
+              "text": "つながりの少ない台を選ぶ (least-connected)",
+              "why": "least_conn と書いたときの動きです。"
+            },
+            {
+              "id": "c",
+              "text": "利用者の IP アドレスで決める (ip-hash)",
+              "why": "ip_hash と書いたときの動きです。"
+            },
+            {
+              "id": "d",
+              "text": "いちばん速い台だけに送り続ける",
+              "why": "そのような既定はありません。"
+            }
+          ],
+          "answer": "a",
+          "explanation": "nginx は、何も書かなければ順番に回します。処理の時間がまちまちなら least_conn、同じ利用者を同じ台に送りたければ ip_hash を選びます。",
+          "sources": [
+            "https://nginx.org/en/docs/http/load_balancing.html"
+          ]
+        },
+        {
+          "id": "architecture-system-l1-q5",
+          "kind": "choice",
+          "prompt": "状態を台の中に持つ古いアプリを、すぐには直せません。同じ利用者の要求を、なるべく同じ台に送る nginx の方法はどれですか。",
+          "choices": [
+            {
+              "id": "a",
+              "text": "ip-hash"
+            },
+            {
+              "id": "b",
+              "text": "round-robin",
+              "why": "順番に回すので、毎回違う台に当たりえます。"
+            },
+            {
+              "id": "c",
+              "text": "least-connected",
+              "why": "つながりの数で選ぶので、同じ台になる保証がありません。"
+            },
+            {
+              "id": "d",
+              "text": "weight だけを付けた round-robin",
+              "why": "台ごとの割合が変わるだけで、利用者とは結び付きません。"
+            }
+          ],
+          "answer": "a",
+          "explanation": "ip-hash は、利用者の IP アドレスから台を決めます。その台が使えないときを除き、同じ台に送られます。ただし、これは急場しのぎです。本来は、状態を台の外に出します。",
+          "sources": [
+            "https://nginx.org/en/docs/http/load_balancing.html",
+            "https://12factor.net/processes"
+          ]
+        },
+        {
+          "id": "architecture-system-l1-q6",
+          "kind": "choice",
+          "prompt": "自動スケーリングで、台が増えたり減ったりを繰り返します (フラッピング)。どう防ぎますか。",
+          "choices": [
+            {
+              "id": "a",
+              "text": "増やす基準と減らす基準の間を、十分に空ける"
+            },
+            {
+              "id": "b",
+              "text": "増やす基準と減らす基準を、同じ値にする",
+              "why": "境目で、増減を繰り返しやすくなります。"
+            },
+            {
+              "id": "c",
+              "text": "減らす基準を、増やす基準より高くする",
+              "why": "増やしたとたんに、減らす条件に当てはまります。"
+            },
+            {
+              "id": "d",
+              "text": "減らす決まりを無くす",
+              "why": "増えたままになり、費用がかさみます。"
+            }
+          ],
+          "answer": "a",
+          "explanation": "たとえば CPU が 70% を超えたら増やし、50% を下回ったら減らす、のように間を空けます。台を減らしたあとの負荷が、すぐ増やす基準に届かないようにします。",
+          "sources": [
+            "https://learn.microsoft.com/en-us/azure/architecture/best-practices/auto-scaling"
+          ]
+        },
+        {
+          "id": "architecture-system-l1-q7",
+          "kind": "number",
+          "prompt": "1 台で毎秒 200 件までさばけるサーバーがあります。混む時間は毎秒 900 件です。1 台が壊れてもさばききるには、最低で何台要りますか。",
+          "answer": 6,
+          "unit": "台",
+          "wrong": [
+            {
+              "answer": 5,
+              "why": "900 ÷ 200 = 4.5 を切り上げた、壊れないときの数です。1 台壊れると 800 件しかさばけません。"
+            },
+            {
+              "answer": 4,
+              "why": "端数を切り捨てています。4 台では 800 件で、壊れなくても足りません。"
+            },
+            {
+              "answer": 10,
+              "why": "2 倍を用意した数です。1 台の故障に備えるなら、ここまでは要りません。"
+            }
+          ],
+          "explanation": "900 ÷ 200 = 4.5 なので、さばくのに 5 台要ります。1 台壊れても 5 台残るように、6 台用意します。1 台が耐えられる量は、実際に負荷をかけて確かめておきます。",
+          "sources": [
+            "https://sre.google/sre-book/addressing-cascading-failures/"
+          ]
+        },
+        {
+          "id": "architecture-system-l1-q8",
+          "kind": "choice",
+          "prompt": "アプリの台を 4 台から 8 台に増やしても、返事の速さが変わりません。どの台も CPU に余裕があり、時間のほとんどを、データベースの返事を待つことに使っています。次に何をしますか。",
+          "choices": [
+            {
+              "id": "a",
+              "text": "データベースの処理の力を見直す"
+            },
+            {
+              "id": "b",
+              "text": "アプリの台を、さらに 16 台まで増やす",
+              "why": "台には余裕があります。詰まっていない所を増やしても、速くなりません。"
+            },
+            {
+              "id": "c",
+              "text": "1 台ごとの性能を、もっと高いものに替える",
+              "why": "アプリの台は足りています。待たされているのは、その奥です。"
+            },
+            {
+              "id": "d",
+              "text": "振り分け方を、least-connected に替える",
+              "why": "どの台に渡しても、最後は同じデータベースで待ちます。"
+            }
+          ],
+          "answer": "a",
+          "explanation": "台を増やして速くなるのは、その台が詰まっているときだけです。奥のデータベースの力は、台数とは別に見積もります。",
+          "sources": [
+            "https://learn.microsoft.com/en-us/azure/architecture/best-practices/auto-scaling"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "architecture-system-l2",
+      "title": "キャッシュ",
+      "course": "architecture",
+      "intro": {
+        "goals": [
+          "速さと新しさの釣り合いを考える",
+          "キャッシュの読み書きの手順をたどる",
+          "HTTP のキャッシュの指示を読み分ける"
+        ],
+        "body": [
+          "キャッシュは、一度取ってきたものの写しを近くに置き、次から早く返す仕組みです。元の保管庫の負荷も減ります。",
+          "難しいのは、写しが古くなることです。元が変わっても、写しはひとりでに変わりません。",
+          "そこで、写しには期限を付けます。期限が短すぎると効果が無く、長すぎると古いものを返し続けます。元が変わったときの扱いも、決めておかなければなりません。",
+          "キャッシュは、アプリケーションの中にも、ブラウザーや途中のサーバーにもあります。"
+        ],
+        "figure": {
+          "kind": "table",
+          "caption": "HTTP のキャッシュの言葉 (RFC 9111)",
+          "items": [
+            {
+              "label": "新しい (fresh)",
+              "note": "期限の内で、そのまま使ってよい写し"
+            },
+            {
+              "label": "古い (stale)",
+              "note": "期限の切れた写し"
+            },
+            {
+              "label": "検証 (validation)",
+              "note": "写しがまだ使えるかを、元のサーバーに尋ねること"
+            }
+          ]
+        },
+        "sources": [
+          "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside",
+          "https://www.rfc-editor.org/rfc/rfc9111#section-4.2",
+          "https://redis.io/docs/latest/develop/reference/eviction/"
+        ]
+      },
+      "questions": [
+        {
+          "id": "architecture-system-l2-q1",
+          "kind": "choice",
+          "prompt": "キャッシュアサイドの型で、読みたいものがキャッシュに無かったとき、誰がデータを取りに行きますか。",
+          "choices": [
+            {
+              "id": "a",
+              "text": "アプリケーションが保管庫から読み、キャッシュに入れる"
+            },
+            {
+              "id": "b",
+              "text": "キャッシュが、自分で保管庫から読んでくる",
+              "why": "それはリードスルーの動きです。"
+            },
+            {
+              "id": "c",
+              "text": "保管庫が、毎回すべてのデータをキャッシュに送る",
+              "why": "必要になったものだけを入れます。"
+            },
+            {
+              "id": "d",
+              "text": "誰も取りに行かず、利用者にエラーを返す",
+              "why": "無ければ保管庫から読みます。"
+            }
+          ],
+          "answer": "a",
+          "explanation": "キャッシュアサイドでは、アプリケーションが手順を受け持ちます。無ければ保管庫から読み、キャッシュに写しを置いてから使います。",
+          "sources": [
+            "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside"
+          ]
+        },
+        {
+          "id": "architecture-system-l2-q2",
+          "kind": "order",
+          "prompt": "キャッシュアサイドの型で、キャッシュに無いものを読む手順を並べてください。",
+          "items": [
+            {
+              "id": "i1",
+              "text": "キャッシュに項目があるかを調べる"
+            },
+            {
+              "id": "i2",
+              "text": "保管庫から項目を読む"
+            },
+            {
+              "id": "i3",
+              "text": "読んだ項目をキャッシュに入れる"
+            }
+          ],
+          "answer": [
+            "i1",
+            "i2",
+            "i3"
+          ],
+          "explanation": "まずキャッシュを見て、無ければ保管庫から読み、次のためにキャッシュに入れます。",
+          "sources": [
+            "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside"
+          ]
+        },
+        {
+          "id": "architecture-system-l2-q3",
+          "kind": "choice",
+          "prompt": "キャッシュアサイドの型で、データを更新するときはどうしますか。",
+          "choices": [
+            {
+              "id": "a",
+              "text": "保管庫に書いてから、キャッシュの項目を無効にする"
+            },
+            {
+              "id": "b",
+              "text": "キャッシュだけに書き、保管庫には書かない",
+              "why": "キャッシュの中身は消えることがあります。"
+            },
+            {
+              "id": "c",
+              "text": "保管庫だけに書き、キャッシュには何もしない",
+              "why": "期限が切れるまで、古い値を返し続けます。"
+            },
+            {
+              "id": "d",
+              "text": "キャッシュの項目を、すべて消す",
+              "why": "関係のない項目まで、取り直すことになります。"
+            }
+          ],
+          "answer": "a",
+          "explanation": "保管庫に書き、その項目のキャッシュを無効にします。次に読まれたとき、新しい値が入ります。",
+          "sources": [
+            "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside"
+          ]
+        },
+        {
+          "id": "architecture-system-l2-q4",
+          "kind": "choice",
+          "prompt": "キャッシュがいちばん向いているデータはどれですか。",
+          "choices": [
+            {
+              "id": "a",
+              "text": "何度も読まれ、あまり変わらず、少し古くてもよいもの"
+            },
+            {
+              "id": "b",
+              "text": "1 回だけ読まれ、毎秒変わるもの",
+              "why": "写しが使われる前に古くなります。"
+            },
+            {
+              "id": "c",
+              "text": "決して古い値を見せてはいけないもの",
+              "why": "キャッシュアサイドは、保管庫との一致を保証しません。"
+            },
+            {
+              "id": "d",
+              "text": "書き込むだけで、読まれないもの",
+              "why": "読むのを速くする仕組みなので、効き目がありません。"
+            }
+          ],
+          "answer": "a",
+          "explanation": "読む回数が多く、変わる回数が少なく、少しの古さを許せるデータに向きます。",
+          "sources": [
+            "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside"
+          ]
+        },
+        {
+          "id": "architecture-system-l2-q5",
+          "kind": "choice",
+          "prompt": "応答に Cache-Control: no-cache が付いています。キャッシュはどうしますか。",
+          "choices": [
+            {
+              "id": "a",
+              "text": "保存してもよいが、使う前に元のサーバーに確かめる"
+            },
+            {
+              "id": "b",
+              "text": "保存してはいけない",
+              "why": "それは no-store です。"
+            },
+            {
+              "id": "c",
+              "text": "期限が切れるまで、確かめずに使う",
+              "why": "no-cache は、確かめずに使うことを禁じます。"
+            },
+            {
+              "id": "d",
+              "text": "利用者のブラウザーだけに保存し、共有のキャッシュには保存しない",
+              "why": "それは private です。"
+            }
+          ],
+          "answer": "a",
+          "explanation": "名前から「保存しない」と思いがちですが、違います。元のサーバーに転送して検証し、成功の応答を受けるまで、写しを次の要求に使ってはいけない、という指示です。",
+          "sources": [
+            "https://www.rfc-editor.org/rfc/rfc9111#section-5.2.2.4"
+          ]
+        },
+        {
+          "id": "architecture-system-l2-q6",
+          "kind": "choice",
+          "prompt": "要求も応答も、どのキャッシュにも保存させたくありません。どの指示を付けますか。",
+          "choices": [
+            {
+              "id": "a",
+              "text": "no-store"
+            },
+            {
+              "id": "b",
+              "text": "no-cache",
+              "why": "保存はできます。使う前に確かめる指示です。"
+            },
+            {
+              "id": "c",
+              "text": "must-revalidate",
+              "why": "古くなった写しを、確かめずに使うことを禁じる指示です。"
+            },
+            {
+              "id": "d",
+              "text": "private",
+              "why": "共有のキャッシュには保存させませんが、利用者のキャッシュには保存できます。"
+            }
+          ],
+          "answer": "a",
+          "explanation": "no-store は、要求と応答のどの部分も保存してはいけない、という指示です。共有のキャッシュにも、利用者のキャッシュにも当てはまります。",
+          "sources": [
+            "https://www.rfc-editor.org/rfc/rfc9111#section-5.2.2.5",
+            "https://www.rfc-editor.org/rfc/rfc9111#section-5.2.2.7"
+          ]
+        },
+        {
+          "id": "architecture-system-l2-q7",
+          "kind": "choice",
+          "prompt": "Redis がメモリーの上限に達しました。項目を追い出さず、新しいデータを入れる命令にエラーを返す設定はどれですか。",
+          "choices": [
+            {
+              "id": "a",
+              "text": "noeviction"
+            },
+            {
+              "id": "b",
+              "text": "allkeys-lru",
+              "why": "最近使われていない項目から追い出します。"
+            },
+            {
+              "id": "c",
+              "text": "volatile-ttl",
+              "why": "期限の付いた項目のうち、残りの時間が短いものから追い出します。"
+            },
+            {
+              "id": "d",
+              "text": "allkeys-random",
+              "why": "どれでも、でたらめに選んで追い出します。"
+            }
+          ],
+          "answer": "a",
+          "explanation": "noeviction は追い出しをせず、エラーを返します。キャッシュとして使うなら、Redis の文書は、特に理由が無ければ allkeys-lru を勧めています。",
+          "sources": [
+            "https://redis.io/docs/latest/develop/reference/eviction/"
+          ]
+        },
+        {
+          "id": "architecture-system-l2-q8",
+          "kind": "choice",
+          "prompt": "5 台のサーバーが、商品の値段の写しを、それぞれ自分のメモリーに持っています。画面を開き直すたびに、新しい値段と古い値段が入れ替わって見えます。この食い違いを無くすには、どうしますか。",
+          "choices": [
+            {
+              "id": "a",
+              "text": "5 台で 1 つのキャッシュを分け合う"
+            },
+            {
+              "id": "b",
+              "text": "写しの期限を、今より長くする",
+              "why": "古い写しが残る時間が延び、食い違いも長く続きます。"
+            },
+            {
+              "id": "c",
+              "text": "サーバーを、10 台に増やす",
+              "why": "写しの数が増え、食い違う組み合わせも増えます。"
+            },
+            {
+              "id": "d",
+              "text": "写しを入れるメモリーの量を、5 台とも増やす",
+              "why": "写しの置き場所が広がるだけで、台ごとに別なのは同じです。"
+            }
+          ],
+          "answer": "a",
+          "explanation": "台ごとに写しを持つと、新しくなる時がずれます。1 つのキャッシュを分け合えば、どの台も同じ写しを見ます。代わりに、手元のメモリーより少し遅くなります。",
+          "sources": [
+            "https://learn.microsoft.com/en-us/azure/architecture/best-practices/caching"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "architecture-system-l3",
+      "title": "データの複製・分割・整合性",
+      "course": "architecture",
+      "intro": {
+        "goals": [
+          "データを複製する得と、その代償を説明できる",
+          "データを分ける基準の良し悪しを見分ける",
+          "同時に動く処理の影響を読む"
+        ],
+        "body": [
+          "データを 1 か所にだけ置くと、そこが壊れたときに全部止まります。読む量が増えたときにも、1 台では足りなくなります。",
+          "そこで、同じデータを何か所にも置く「複製」と、データを分けて置く「分割」を使います。分割した 1 つ 1 つを、シャードと呼びます。",
+          "どちらも、ただでは手に入りません。離れた場所のデータをそろえるには、時間がかかるからです。",
+          "同時に動くトランザクションが、互いにどこまで見えるかも、選ぶことができます。"
+        ],
+        "figure": {
+          "kind": "table",
+          "caption": "複製と分割",
+          "items": [
+            {
+              "label": "複製 (レプリケーション)",
+              "note": "同じデータを、何か所にも置く"
+            },
+            {
+              "label": "分割 (シャーディング)",
+              "note": "違うデータを、別々の場所に置く"
+            }
+          ]
+        },
+        "sources": [
+          "https://www.postgresql.org/docs/current/warm-standby.html",
+          "https://learn.microsoft.com/en-us/azure/architecture/patterns/sharding",
+          "https://www.postgresql.org/docs/current/transaction-iso.html"
+        ]
+      },
+      "questions": [
+        {
+          "id": "architecture-system-l3-q1",
+          "kind": "choice",
+          "prompt": "PostgreSQL のストリーミングレプリケーションを、既定のまま使っています。主のサーバーが突然壊れ、予備に切り替えました。何が起こりえますか。",
+          "choices": [
+            {
+              "id": "a",
+              "text": "確定したはずの変更の一部が、失われる"
+            },
+            {
+              "id": "b",
+              "text": "確定した変更は、必ずすべて残る",
+              "why": "既定は非同期なので、まだ送られていない変更がありえます。"
+            },
+            {
+              "id": "c",
+              "text": "予備のサーバーのデータも、すべて消える",
+              "why": "予備に届いた分は残ります。"
+            },
+            {
+              "id": "d",
+              "text": "予備のサーバーに、確定していない変更だけが残る",
+              "why": "届いた変更は残ります。失われるのは、届く前のものです。"
+            }
+          ],
+          "answer": "a",
+          "explanation": "ストリーミングレプリケーションは、既定では非同期です。主で確定しても、予備に届く前に壊れると、その変更は失われます。失われる量は、遅れの大きさに比例します。",
+          "sources": [
+            "https://www.postgresql.org/docs/current/warm-standby.html"
+          ]
+        },
+        {
+          "id": "architecture-system-l3-q2",
+          "kind": "choice",
+          "prompt": "同期レプリケーションに替えると、どんな代償がありますか。",
+          "choices": [
+            {
+              "id": "a",
+              "text": "書き込みの確定が、予備の確認を待つ分だけ遅くなる"
+            },
+            {
+              "id": "b",
+              "text": "読み出しが、まったくできなくなる",
+              "why": "読み出しはできます。"
+            },
+            {
+              "id": "c",
+              "text": "データを失う危険が増える",
+              "why": "逆に、失いにくくなります。"
+            },
+            {
+              "id": "d",
+              "text": "予備のサーバーを置けなくなる",
+              "why": "予備のサーバーがあるからこその仕組みです。"
+            }
+          ],
+          "answer": "a",
+          "explanation": "書き込みのトランザクションは、予備のサーバーが書き終えた確認を待って確定します。失いにくくなる代わりに、応答の時間が延び、ロックも長く続きます。",
+          "sources": [
+            "https://www.postgresql.org/docs/current/warm-standby.html"
+          ]
+        },
+        {
+          "id": "architecture-system-l3-q3",
+          "kind": "choice",
+          "prompt": "読み出しを、ホットスタンバイの予備のサーバーに回しました。書いた直後に読むと、どうなりえますか。",
+          "choices": [
+            {
+              "id": "a",
+              "text": "書く前の、少し古い値が返る"
+            },
+            {
+              "id": "b",
+              "text": "必ず最新の値が返る",
+              "why": "届くまでに遅れがあります。"
+            },
+            {
+              "id": "c",
+              "text": "予備のサーバーに書き込みが起きる",
+              "why": "つながりは読み出し専用です。"
+            },
+            {
+              "id": "d",
+              "text": "主のサーバーのデータが巻き戻る",
+              "why": "予備を読んでも、主は変わりません。"
+            }
+          ],
+          "answer": "a",
+          "explanation": "変更が予備に届くまでには、測れるほどの遅れがあります。同じ問い合わせでも、主と予備で違う結果になることがあります。PostgreSQL の文書は、予備のデータは主に対して結果整合だと説明しています。",
+          "sources": [
+            "https://www.postgresql.org/docs/current/hot-standby.html"
+          ]
+        },
+        {
+          "id": "architecture-system-l3-q4",
+          "kind": "choice",
+          "prompt": "シャードキーに向いている値はどれですか。",
+          "choices": [
+            {
+              "id": "a",
+              "text": "値の種類が多く、変わらず、負荷が均等に散るもの"
+            },
+            {
+              "id": "b",
+              "text": "順に増えていく、通し番号や時刻",
+              "why": "新しいデータが 1 つのシャードに集まりがちです。"
+            },
+            {
+              "id": "c",
+              "text": "「男・女」のように、種類の少ないもの",
+              "why": "分けられる数が少なく、偏ります。"
+            },
+            {
+              "id": "d",
+              "text": "利用者が、いつでも変えられるもの",
+              "why": "変わると、別のシャードへ移すことになります。"
+            }
+          ],
+          "answer": "a",
+          "explanation": "良いシャードキーは、変わらず、値の種類が多く、データと負荷を均等に散らし、よく使う問い合わせの形に合うものです。あとから変えるのは、とても大変です。",
+          "sources": [
+            "https://learn.microsoft.com/en-us/azure/architecture/patterns/sharding"
+          ]
+        },
+        {
+          "id": "architecture-system-l3-q5",
+          "kind": "choice",
+          "prompt": "シャードの分け方を、範囲 (1 月・2 月…) からハッシュに替えました。主な狙いはどれですか。",
+          "choices": [
+            {
+              "id": "a",
+              "text": "特定のシャードに負荷が集まるのを減らす"
+            },
+            {
+              "id": "b",
+              "text": "範囲を指定した検索を速くする",
+              "why": "範囲の検索には、範囲で分けるほうが向きます。"
+            },
+            {
+              "id": "c",
+              "text": "シャードの数を 1 つに戻す",
+              "why": "数を減らすためのものではありません。"
+            },
+            {
+              "id": "d",
+              "text": "データを暗号化する",
+              "why": "ここでのハッシュは、置き場所を決める計算です。"
+            }
+          ],
+          "answer": "a",
+          "explanation": "ハッシュで分けると、データと負荷が散り、一部に集中する「ホットスポット」を減らせます。その代わり、続いた範囲をまとめて読むのは不得意になります。",
+          "sources": [
+            "https://learn.microsoft.com/en-us/azure/architecture/patterns/sharding"
+          ]
+        },
+        {
+          "id": "architecture-system-l3-q6",
+          "kind": "choice",
+          "prompt": "2 台のサーバーの間の通信が切れました (分断)。CAP 定理の考えでは、何を選ぶことになりますか。",
+          "choices": [
+            {
+              "id": "a",
+              "text": "整合性と可用性の、どちらを優先するか"
+            },
+            {
+              "id": "b",
+              "text": "速さと費用の、どちらを優先するか",
+              "why": "CAP は、整合性・可用性・分断への耐性の話です。"
+            },
+            {
+              "id": "c",
+              "text": "どちらのサーバーを、新しい機種に替えるか",
+              "why": "機種の話ではありません。"
+            },
+            {
+              "id": "d",
+              "text": "分断を起こすか、起こさないか",
+              "why": "分断は、起こるかどうかを選べるものではありません。"
+            }
+          ],
+          "answer": "a",
+          "explanation": "片方だけでも更新を受け付ければ、2 台のデータが食い違います (整合性を失う)。食い違わせないなら、片方は使えないことにします (可用性を失う)。Brewer は、分断が無いあいだは、どちらもあきらめる理由は少ないと書いています。",
+          "sources": [
+            "https://www.infoq.com/articles/cap-twelve-years-later-how-the-rules-have-changed/"
+          ]
+        },
+        {
+          "id": "architecture-system-l3-q7",
+          "kind": "choice",
+          "prompt": "1 つのトランザクションの中で同じ行を 2 回読んだら、あいだに別のトランザクションが確定した変更で、値が変わっていました。何と呼びますか。",
+          "choices": [
+            {
+              "id": "a",
+              "text": "ノンリピータブルリード (nonrepeatable read)"
+            },
+            {
+              "id": "b",
+              "text": "ダーティリード (dirty read)",
+              "why": "まだ確定していない変更を読むことです。"
+            },
+            {
+              "id": "c",
+              "text": "ファントムリード (phantom read)",
+              "why": "条件に合う行の集まりが変わることです。"
+            },
+            {
+              "id": "d",
+              "text": "デッドロック (deadlock)",
+              "why": "互いにロックを待って、進めなくなることです。"
+            }
+          ],
+          "answer": "a",
+          "explanation": "確定した変更で、読み直した行の値が変わることです。PostgreSQL の既定の Read Committed では起こりえます。Repeatable Read にすると起きません。",
+          "sources": [
+            "https://www.postgresql.org/docs/current/transaction-iso.html"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "architecture-system-l4",
+      "title": "非同期とメッセージ",
+      "course": "architecture",
+      "intro": {
+        "goals": [
+          "処理を待たずに渡す作りの利点を説明できる",
+          "メッセージの配り方の違いを見分ける",
+          "メッセージの届き方の決まりを読む"
+        ],
+        "body": [
+          "相手の返事を待つ呼び出しは、相手が遅いと自分も遅くなり、相手が止まると自分も止まります。",
+          "そこで、あいだにキュー (待ち行列) を置き、頼みごとを「メッセージ」として預けます。頼む側は、預けたらすぐ次へ進めます。",
+          "ただし、頼みごとがいつ終わるかは、すぐには分かりません。届く順番や回数にも、決まりごとがあります。",
+          "受け取る側は、そうした決まりを知ったうえで作る必要があります。1 対 1 で渡すのか、大勢に知らせるのかによっても、選ぶ仕組みが変わります。"
+        ],
+        "figure": {
+          "kind": "flow",
+          "caption": "キューをはさんだ受け渡し",
+          "items": [
+            {
+              "label": "送り手",
+              "note": "頼みごとを預ける"
+            },
+            {
+              "label": "キュー",
+              "note": "受け手が取りに来るまで預かる"
+            },
+            {
+              "label": "受け手",
+              "note": "預かったものを取り出して処理する"
+            }
+          ]
+        },
+        "sources": [
+          "https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling",
+          "https://learn.microsoft.com/en-us/azure/architecture/patterns/competing-consumers",
+          "https://learn.microsoft.com/en-us/azure/architecture/patterns/publisher-subscriber",
+          "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/standard-queues-at-least-once-delivery.html"
+        ]
+      },
+      "questions": [
+        {
+          "id": "architecture-system-l4-q1",
+          "kind": "choice",
+          "prompt": "急に要求が集中すると、後ろのサービスが倒れてしまいます。キューをはさむと、なぜ助かりますか。",
+          "choices": [
+            {
+              "id": "a",
+              "text": "受け手が、自分のこなせる速さで取り出せるから"
+            },
+            {
+              "id": "b",
+              "text": "キューが、要求を自動で捨てるから",
+              "why": "要求は、処理されるまで預かります。"
+            },
+            {
+              "id": "c",
+              "text": "受け手の処理が、速くなるから",
+              "why": "1 件の処理の速さは変わりません。"
+            },
+            {
+              "id": "d",
+              "text": "送り手が、返事をずっと待つようになるから",
+              "why": "送り手は、待たずに進めます。"
+            }
+          ],
+          "answer": "a",
+          "explanation": "キューが緩衝になり、波をならします。受け手が止まっていても、送り手はメッセージを預けられます。",
+          "sources": [
+            "https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling"
+          ]
+        },
+        {
+          "id": "architecture-system-l4-q2",
+          "kind": "choice",
+          "prompt": "同じキューから、3 つの受け手が取り合って処理しています (Competing Consumers)。1 つのメッセージを処理するのは、いくつの受け手ですか。",
+          "choices": [
+            {
+              "id": "a",
+              "text": "1 つ"
+            },
+            {
+              "id": "b",
+              "text": "3 つすべて",
+              "why": "全員に届くのは、発行・購読の型です。"
+            },
+            {
+              "id": "c",
+              "text": "必ず 2 つ (控えのため)",
+              "why": "控えを取る仕組みではありません。"
+            },
+            {
+              "id": "d",
+              "text": "送り手が、毎回指定した数",
+              "why": "送り手は、受け手の数を知らなくてかまいません。"
+            }
+          ],
+          "answer": "a",
+          "explanation": "1 つのメッセージは、どれか 1 つの受け手に渡ります。受け手を足せば、並べて処理できる量が増えます。",
+          "sources": [
+            "https://learn.microsoft.com/en-us/azure/architecture/patterns/competing-consumers"
+          ]
+        },
+        {
+          "id": "architecture-system-l4-q3",
+          "kind": "choice",
+          "prompt": "「注文が入った」という 1 つの知らせを、在庫・配送・分析の 3 つのシステムすべてに届けたい。どの型を使いますか。",
+          "choices": [
+            {
+              "id": "a",
+              "text": "発行・購読 (Publisher-Subscriber)"
+            },
+            {
+              "id": "b",
+              "text": "競合する受け手 (Competing Consumers)",
+              "why": "1 つのメッセージは、どれか 1 つの受け手にしか渡りません。"
+            },
+            {
+              "id": "c",
+              "text": "サーキットブレーカー (Circuit Breaker)",
+              "why": "失敗の続く呼び出しを止める型です。"
+            },
+            {
+              "id": "d",
+              "text": "キャッシュアサイド (Cache-Aside)",
+              "why": "データの写しを置く型です。"
+            }
+          ],
+          "answer": "a",
+          "explanation": "発行・購読では、知らせを写して、興味のある購読者すべてに届けます。送り手は、誰が受け取るかを知りません。",
+          "sources": [
+            "https://learn.microsoft.com/en-us/azure/architecture/patterns/publisher-subscriber",
+            "https://learn.microsoft.com/en-us/azure/architecture/patterns/competing-consumers"
+          ]
+        },
+        {
+          "id": "architecture-system-l4-q4",
+          "kind": "choice",
+          "prompt": "Amazon SQS の標準キューは「少なくとも 1 回」届ける仕組みです。受け手は、どう作りますか。",
+          "choices": [
+            {
+              "id": "a",
+              "text": "同じメッセージが 2 度届いても、困らないように作る"
+            },
+            {
+              "id": "b",
+              "text": "2 度届くことは無いと考えて作る",
+              "why": "まれに、同じメッセージがもう一度届きます。"
+            },
+            {
+              "id": "c",
+              "text": "届かないことがあると考え、あきらめる",
+              "why": "少なくとも 1 回は届きます。"
+            },
+            {
+              "id": "d",
+              "text": "届いたら、必ず同じものを送り返す",
+              "why": "送り返す決まりはありません。"
+            }
+          ],
+          "answer": "a",
+          "explanation": "控えを持つサーバーが使えないときに消すと、その控えが残り、もう一度届くことがあります。2 度処理しても悪い影響が無いように (冪等に) 作ります。",
+          "sources": [
+            "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/standard-queues-at-least-once-delivery.html"
+          ]
+        },
+        {
+          "id": "architecture-system-l4-q5",
+          "kind": "choice",
+          "prompt": "「残高から 100 円引く」を、冪等 (2 度実行しても結果が同じ) にするには、どうしますか。",
+          "choices": [
+            {
+              "id": "a",
+              "text": "依頼に番号を付け、処理済みの番号なら何もしない"
+            },
+            {
+              "id": "b",
+              "text": "引く前に、少し待つ",
+              "why": "待っても、2 度引かれます。"
+            },
+            {
+              "id": "c",
+              "text": "引く金額を、半分の 50 円にする",
+              "why": "1 度しか届かなければ足りません。"
+            },
+            {
+              "id": "d",
+              "text": "処理の速いサーバーに替える",
+              "why": "速さとは関係ありません。"
+            }
+          ],
+          "answer": "a",
+          "explanation": "処理した依頼の番号を覚えておき、同じ番号なら飛ばします。届く回数が何度でも、引かれるのは 1 度だけです。",
+          "sources": [
+            "https://microservices.io/patterns/data/transactional-outbox.html",
+            "https://learn.microsoft.com/en-us/azure/architecture/patterns/retry"
+          ]
+        },
+        {
+          "id": "architecture-system-l4-q6",
+          "kind": "choice",
+          "prompt": "壊れたメッセージが 1 つあり、処理に失敗してはキューに戻り、を繰り返しています。どうしますか。",
+          "choices": [
+            {
+              "id": "a",
+              "text": "決めた回数失敗したら、デッドレターキューに移して調べる"
+            },
+            {
+              "id": "b",
+              "text": "成功するまで、何度でも繰り返す",
+              "why": "受け手の力を使い続け、終わりません。"
+            },
+            {
+              "id": "c",
+              "text": "キューの中身を、すべて消す",
+              "why": "正しいメッセージまで失われます。"
+            },
+            {
+              "id": "d",
+              "text": "受け手の数を、減らし続ける",
+              "why": "壊れたメッセージは残ったままです。"
+            }
+          ],
+          "answer": "a",
+          "explanation": "処理できないメッセージを脇へ移すのが、デッドレターキューです。ほかの処理を止めずに、失敗した原因をあとで調べられます。",
+          "sources": [
+            "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html",
+            "https://learn.microsoft.com/en-us/azure/architecture/patterns/competing-consumers"
+          ]
+        },
+        {
+          "id": "architecture-system-l4-q7",
+          "kind": "choice",
+          "prompt": "競合する受け手を 3 つ並べました。メッセージを処理する順番について、正しいのはどれですか。",
+          "choices": [
+            {
+              "id": "a",
+              "text": "送った順に処理されるとは限らない"
+            },
+            {
+              "id": "b",
+              "text": "必ず、送った順に処理される",
+              "why": "受け手が受け取る順番は保証されません。"
+            },
+            {
+              "id": "c",
+              "text": "必ず、送ったのと逆の順に処理される",
+              "why": "逆になる決まりもありません。"
+            },
+            {
+              "id": "d",
+              "text": "3 つが同じ順番で、同じメッセージを処理する",
+              "why": "1 つのメッセージは、1 つの受け手に渡ります。"
+            }
+          ],
+          "answer": "a",
+          "explanation": "順番は保証されません。どの順で届いても困らない作りにします。順番が要るなら、それを守れる仕組み (Azure Service Bus のセッションなど) を使います。",
+          "sources": [
+            "https://learn.microsoft.com/en-us/azure/architecture/patterns/competing-consumers"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "architecture-system-l5",
+      "title": "壊れにくくする",
+      "course": "architecture",
+      "intro": {
+        "goals": [
+          "1 か所の故障が広がる様子を説明できる",
+          "失敗したときのやり直し方を選ぶ",
+          "全体が倒れるのを防ぐ手を比べる"
+        ],
+        "body": [
+          "たくさんの部品がつながると、どれかは必ず壊れます。壊れないようにするだけでなく、壊れても全体が倒れないように作ります。",
+          "こわいのは、故障の連鎖です。遅い相手を待つあいだに、自分の資源を使い切り、自分も倒れます。",
+          "よかれと思ってのやり直しが、弱った相手への追い打ちになることもあります。",
+          "船や電気の仕組みになぞらえた名前の型が、いくつも知られています。どれも、広がりを食い止めるか、相手に立ち直る時間を与えるためのものです。"
+        ],
+        "figure": {
+          "kind": "flow",
+          "caption": "故障が連鎖する様子 (SRE Book 22 章)",
+          "items": [
+            {
+              "label": "1 台が倒れる",
+              "note": "受け持ちの要求が、ほかの台に回る"
+            },
+            {
+              "label": "残った台の負荷が増える",
+              "note": "さばききれず、次の台も倒れる"
+            },
+            {
+              "label": "全体が倒れる",
+              "note": "立ち上げ直しても、すぐまた倒れる"
+            }
+          ]
+        },
+        "sources": [
+          "https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker",
+          "https://learn.microsoft.com/en-us/azure/architecture/patterns/retry",
+          "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/",
+          "https://sre.google/sre-book/addressing-cascading-failures/"
+        ]
+      },
+      "questions": [
+        {
+          "id": "architecture-system-l5-q1",
+          "kind": "choice",
+          "prompt": "サーキットブレーカーが「開いた」(Open) 状態のとき、呼び出しはどうなりますか。",
+          "choices": [
+            {
+              "id": "a",
+              "text": "相手を呼ばず、すぐに失敗を返す"
+            },
+            {
+              "id": "b",
+              "text": "相手が応えるまで、ずっと待つ",
+              "why": "待ち続けるのを避けるための仕組みです。"
+            },
+            {
+              "id": "c",
+              "text": "何度でも、すぐに呼び直す",
+              "why": "弱った相手に、さらに負荷をかけます。"
+            },
+            {
+              "id": "d",
+              "text": "いつもどおり相手を呼ぶ",
+              "why": "それは「閉じた」(Closed) 状態です。"
+            }
+          ],
+          "answer": "a",
+          "explanation": "電気の回路と同じで、開くと流れが止まります。相手を呼ばずにすぐ失敗を返すので、待ちで資源を使い切らず、相手にも立ち直る時間ができます。",
+          "sources": [
+            "https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker"
+          ]
+        },
+        {
+          "id": "architecture-system-l5-q2",
+          "kind": "order",
+          "prompt": "サーキットブレーカーが、失敗の続くサービスを守り、立ち直りを確かめて元に戻るまでの状態を、順に並べてください。",
+          "items": [
+            {
+              "id": "i1",
+              "text": "閉じた状態で、失敗を数える"
+            },
+            {
+              "id": "i2",
+              "text": "失敗が基準を超え、開いた状態になる"
+            },
+            {
+              "id": "i3",
+              "text": "時間がたち、半開きの状態で少しだけ通す"
+            },
+            {
+              "id": "i4",
+              "text": "通した要求が成功し、閉じた状態に戻る"
+            }
+          ],
+          "answer": [
+            "i1",
+            "i2",
+            "i3",
+            "i4"
+          ],
+          "explanation": "半開き (Half-Open) では、限られた数の要求だけを通します。成功すれば閉じ、1 つでも失敗すれば、また開きます。立ち直りかけの相手に、要求がどっと流れ込むのを防ぎます。",
+          "sources": [
+            "https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker"
+          ]
+        },
+        {
+          "id": "architecture-system-l5-q3",
+          "kind": "choice",
+          "prompt": "失敗した呼び出しをやり直すとき、待ち時間に「ジッター」を加えるのはなぜですか。",
+          "choices": [
+            {
+              "id": "a",
+              "text": "やり直しが、同じ時に集中するのを避けるため"
+            },
+            {
+              "id": "b",
+              "text": "やり直しの回数を、数えやすくするため",
+              "why": "数え方とは関係ありません。"
+            },
+            {
+              "id": "c",
+              "text": "待ち時間を、必ず 0 にするため",
+              "why": "待ち時間を無くすのではありません。"
+            },
+            {
+              "id": "d",
+              "text": "通信を暗号化するため",
+              "why": "暗号化とは関係ありません。"
+            }
+          ],
+          "answer": "a",
+          "explanation": "待ち時間を延ばしても、みなが同じ長さだけ待つと、また同時に押し寄せます。ばらつき (ジッター) を足して、時間をずらします。",
+          "sources": [
+            "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/"
+          ]
+        },
+        {
+          "id": "architecture-system-l5-q4",
+          "kind": "choice",
+          "prompt": "次のうち、失敗したときに自動でやり直しても安全なのはどれですか。",
+          "choices": [
+            {
+              "id": "a",
+              "text": "商品の一覧を読み出す呼び出し"
+            },
+            {
+              "id": "b",
+              "text": "新しい注文を作る呼び出し",
+              "why": "応答だけが失われていたら、注文が 2 つできます。"
+            },
+            {
+              "id": "c",
+              "text": "口座から送金する呼び出し",
+              "why": "2 度送金してしまうおそれがあります。"
+            },
+            {
+              "id": "d",
+              "text": "抽選の券を 1 枚配る呼び出し",
+              "why": "2 枚配ってしまうおそれがあります。"
+            }
+          ],
+          "answer": "a",
+          "explanation": "読み出すだけの呼び出しは、たいてい冪等なので、やり直しても安全です。何かを変える呼び出しは、冪等にしてからでないと、2 度実行される危険があります。",
+          "sources": [
+            "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/",
+            "https://learn.microsoft.com/en-us/azure/architecture/patterns/retry"
+          ]
+        },
+        {
+          "id": "architecture-system-l5-q5",
+          "kind": "choice",
+          "prompt": "呼び出し先のサービスごとに、別の接続プールを割り当てました。1 つの相手が固まっても、ほかへの呼び出しは続けられます。何という型ですか。",
+          "choices": [
+            {
+              "id": "a",
+              "text": "バルクヘッド (Bulkhead)"
+            },
+            {
+              "id": "b",
+              "text": "キャッシュアサイド (Cache-Aside)",
+              "why": "データの写しを置く型です。"
+            },
+            {
+              "id": "c",
+              "text": "サーキットブレーカー (Circuit Breaker)",
+              "why": "失敗の続く呼び出しを止める型です。資源を分ける型ではありません。"
+            },
+            {
+              "id": "d",
+              "text": "発行・購読 (Publisher-Subscriber)",
+              "why": "知らせを、購読者すべてに届ける型です。"
+            }
+          ],
+          "answer": "a",
+          "explanation": "船の底を壁で区切り、穴が開いてもその区画だけの浸水で済ませる「隔壁」になぞらえた名前です。資源を分けておき、1 つの故障を閉じ込めます。",
+          "sources": [
+            "https://learn.microsoft.com/en-us/azure/architecture/patterns/bulkhead"
+          ]
+        },
+        {
+          "id": "architecture-system-l5-q6",
+          "kind": "choice",
+          "prompt": "さばける量を超えそうになったサーバーが、一部の要求をわざと早く断りました。何という手ですか。",
+          "choices": [
+            {
+              "id": "a",
+              "text": "負荷の切り捨て (Load Shedding)"
+            },
+            {
+              "id": "b",
+              "text": "負荷分散 (Load Balancing)",
+              "why": "要求を、複数の台に振り分けることです。"
+            },
+            {
+              "id": "c",
+              "text": "水平スケーリング (Horizontal Scaling)",
+              "why": "台の数を増やすことです。"
+            },
+            {
+              "id": "d",
+              "text": "フェイルオーバー (Failover)",
+              "why": "壊れた台の代わりに、予備へ切り替えることです。"
+            }
+          ],
+          "answer": "a",
+          "explanation": "すべて受けて倒れるより、一部を断って、残りに応え続けるほうが役に立ちます。質を落とした応答で済ませる手は、上手な機能の縮小 (Graceful Degradation) と呼びます。",
+          "sources": [
+            "https://sre.google/sre-book/addressing-cascading-failures/"
+          ]
+        },
+        {
+          "id": "architecture-system-l5-q7",
+          "kind": "number",
+          "prompt": "画面が窓口を、窓口が裏方を、裏方がデータベースを呼びます。3 つの層はどれも、失敗すると 2 回まで再試行します (最初の 1 回は別)。データベースがずっと失敗するとき、利用者の 1 回の操作で、データベースは最大何回呼ばれますか。",
+          "answer": 27,
+          "unit": "回",
+          "wrong": [
+            {
+              "answer": 8,
+              "why": "2 × 2 × 2 です。どの層も、最初の 1 回を足した 3 回ずつ呼びます。"
+            },
+            {
+              "answer": 9,
+              "why": "層を 2 つだけ数えています (3 × 3)。画面の層も呼び直します。"
+            },
+            {
+              "answer": 6,
+              "why": "再試行の回数を足しています。下の層は、呼ばれるたびに 3 回ずつ呼ぶので、掛け算です。"
+            }
+          ],
+          "explanation": "どの層も、最初の 1 回と再試行 2 回で、3 回呼びます。3 × 3 × 3 = 27 回です。弱った相手への追い打ちになるので、再試行はどこか 1 か所に絞ります。",
+          "sources": [
+            "https://sre.google/sre-book/addressing-cascading-failures/",
+            "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "architecture-system-l6",
+      "title": "可用性と運用",
+      "course": "architecture",
+      "intro": {
+        "goals": [
+          "どこまで動いていればよいかを数字で話せる",
+          "止まったときの目標を決められる",
+          "新しい版を、危険を抑えて出す"
+        ],
+        "body": [
+          "システムは作って終わりではありません。動かし続け、直し続ける力が要ります。",
+          "100% 止まらないシステムは目指しません。Google の SRE の本は、ある線を越えた信頼性は、かえって利用者のためにならないと書いています。費用がかさみ、新しい機能も出せなくなるからです。",
+          "そこで、どこまでなら許せるかを、先に数字で決めておきます。",
+          "新しい版を出すときは、いちばん壊れやすいときです。出し方と、戻し方にも工夫があります。"
+        ],
+        "figure": {
+          "kind": "table",
+          "caption": "数字で決めておくこと",
+          "items": [
+            {
+              "label": "可用性",
+              "note": "使える時間や、成功した要求の割合"
+            },
+            {
+              "label": "応答の時間",
+              "note": "要求してから、返ってくるまで"
+            },
+            {
+              "label": "復旧",
+              "note": "止まってから、元に戻るまで"
+            }
+          ]
+        },
+        "sources": [
+          "https://sre.google/sre-book/service-level-objectives/",
+          "https://sre.google/sre-book/embracing-risk/",
+          "https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_planning_for_recovery_objective_defined_recovery.html"
+        ]
+      },
+      "questions": [
+        {
+          "id": "architecture-system-l6-q1",
+          "kind": "choice",
+          "prompt": "SRE の本で「応答の時間が 100 ミリ秒未満」のように、測った値に対して決める目標を何と呼びますか。",
+          "choices": [
+            {
+              "id": "a",
+              "text": "SLO (Service Level Objective)"
+            },
+            {
+              "id": "b",
+              "text": "SLI (Service Level Indicator)",
+              "why": "SLI は、測る値そのもの (応答の時間など) です。"
+            },
+            {
+              "id": "c",
+              "text": "SLA (Service Level Agreement)",
+              "why": "SLA は、守れなかったときの結果も含む、利用者との約束です。"
+            },
+            {
+              "id": "d",
+              "text": "RTO (Recovery Time Objective)",
+              "why": "RTO は、止まってから復旧するまでの目標です。"
+            }
+          ],
+          "answer": "a",
+          "explanation": "SLI で測り、SLO で目標を決めます。SLA は、SLO を守れなかったときの返金などを含む約束です。",
+          "sources": [
+            "https://sre.google/sre-book/service-level-objectives/"
+          ]
+        },
+        {
+          "id": "architecture-system-l6-q2",
+          "kind": "number",
+          "prompt": "可用性 99% を目標にします。30 日 (43,200 分) のうち、止まってよいのは最大で何分ですか。",
+          "answer": 432,
+          "unit": "分",
+          "wrong": [
+            {
+              "answer": 43,
+              "why": "99.9% のときの、およその数です。99% なら、その 10 倍です。"
+            },
+            {
+              "answer": 4320,
+              "why": "90% のときの数です。許されるのは 10% ではなく 1% です。"
+            },
+            {
+              "answer": 42768,
+              "why": "動いていなければならない時間です。問われているのは、止まってよい時間です。"
+            }
+          ],
+          "explanation": "止まってよいのは 1% なので、43,200 × 0.01 = 432 分 (7.2 時間) です。9 が 1 つ増えるたびに、止まってよい時間は 10 分の 1 になります。",
+          "sources": [
+            "https://sre.google/sre-book/availability-table/"
+          ]
+        },
+        {
+          "id": "architecture-system-l6-q3",
+          "kind": "choice",
+          "prompt": "エラーバジェット (許される失敗の量) を使い切りました。SRE の本のやり方では、どうしますか。",
+          "choices": [
+            {
+              "id": "a",
+              "text": "新しい版の公開をいったん止め、信頼性の改善に力を入れる"
+            },
+            {
+              "id": "b",
+              "text": "目標を下げて、何も無かったことにする",
+              "why": "目標を見直すことはありますが、使い切った事実は消えません。SRE の本は、公開を止めて信頼性に力を回すやり方を挙げています。"
+            },
+            {
+              "id": "c",
+              "text": "公開の回数を増やして、埋め合わせる",
+              "why": "変更を増やすと、失敗も増えがちです。"
+            },
+            {
+              "id": "d",
+              "text": "監視を止め、数えるのをやめる",
+              "why": "測らないと、判断のよりどころを失います。"
+            }
+          ],
+          "answer": "a",
+          "explanation": "SLO を守れているあいだは、自由に公開できます。使い切りそうになったら、公開を抑え、テストや作りの改善に力を回します。作る側と守る側が、同じ数字で話せるのが利点です。",
+          "sources": [
+            "https://sre.google/sre-book/embracing-risk/"
+          ]
+        },
+        {
+          "id": "architecture-system-l6-q4",
+          "kind": "choice",
+          "prompt": "「障害のとき、失ってよいデータは直近 15 分まで」という目標は、どれに当たりますか。",
+          "choices": [
+            {
+              "id": "a",
+              "text": "RPO (Recovery Point Objective)"
+            },
+            {
+              "id": "b",
+              "text": "RTO (Recovery Time Objective)",
+              "why": "RTO は、止まってから復旧するまでの、許せる長さです。"
+            },
+            {
+              "id": "c",
+              "text": "SLA (Service Level Agreement)",
+              "why": "SLA は、利用者との約束です。"
+            },
+            {
+              "id": "d",
+              "text": "SLI (Service Level Indicator)",
+              "why": "SLI は、測る値そのものです。"
+            }
+          ],
+          "answer": "a",
+          "explanation": "RPO は、最後に戻せる時点からの、許せる長さです。どこまで古いデータに戻ってよいかを表します。バックアップや複製の間隔は、これに合わせて決めます。",
+          "sources": [
+            "https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_planning_for_recovery_objective_defined_recovery.html"
+          ]
+        },
+        {
+          "id": "architecture-system-l6-q5",
+          "kind": "choice",
+          "prompt": "新しい版を、まず 5% の利用者だけに出し、問題が無ければ少しずつ広げます。何という出し方ですか。",
+          "choices": [
+            {
+              "id": "a",
+              "text": "カナリアリリース"
+            },
+            {
+              "id": "b",
+              "text": "ブルーグリーンデプロイ",
+              "why": "2 つの環境を用意し、まとめて切り替える出し方です。"
+            },
+            {
+              "id": "c",
+              "text": "コールドスタンバイ",
+              "why": "止めてある予備を用意しておくことです。"
+            },
+            {
+              "id": "d",
+              "text": "バックアップ",
+              "why": "データの控えを取ることです。"
+            }
+          ],
+          "answer": "a",
+          "explanation": "一部の利用者で様子を見てから広げます。問題があれば、利用者を古い版に戻します。",
+          "sources": [
+            "https://martinfowler.com/bliki/CanaryRelease.html"
+          ]
+        },
+        {
+          "id": "architecture-system-l6-q6",
+          "kind": "choice",
+          "prompt": "ブルーグリーンデプロイで、緑に切り替えたあとに不具合が見つかりました。どう戻しますか。",
+          "choices": [
+            {
+              "id": "a",
+              "text": "ルーターの向きを、青の環境に戻す"
+            },
+            {
+              "id": "b",
+              "text": "緑の環境で、古い版を組み立て直す",
+              "why": "青に古い版が残っているので、組み立て直す必要はありません。"
+            },
+            {
+              "id": "c",
+              "text": "青の環境を消してから、作り直す",
+              "why": "戻る先を失います。"
+            },
+            {
+              "id": "d",
+              "text": "利用者に、ブラウザーの再起動を頼む",
+              "why": "サーバー側の切り替えで戻せます。"
+            }
+          ],
+          "answer": "a",
+          "explanation": "ほぼ同じ環境を 2 つ持ち、片方だけを公開します。切り替えはルーターの向きを変えるだけなので、すばやく戻せます。ただし、緑で受けた取引をどう扱うかは、別に考えておきます。",
+          "sources": [
+            "https://martinfowler.com/bliki/BlueGreenDeployment.html"
+          ]
+        },
+        {
+          "id": "architecture-system-l6-q7",
+          "kind": "choice",
+          "prompt": "主のデータベースの変更を、予備へすぐに写し続けています。担当者が、顧客の表を誤って消しました。予備から戻せないのは、なぜですか。",
+          "choices": [
+            {
+              "id": "a",
+              "text": "誤って消した操作も、予備にそのまま写るから"
+            },
+            {
+              "id": "b",
+              "text": "予備は、主が動いている間は止まっているから",
+              "why": "写し続けているので、予備も動いています。"
+            },
+            {
+              "id": "c",
+              "text": "予備には、最後に増えた行しか届いていないから",
+              "why": "予備は、主と同じ中身になるように写しています。"
+            },
+            {
+              "id": "d",
+              "text": "切り替えると、予備の中身が消えるから",
+              "why": "切り替えは役目を移すだけで、中身は消しません。"
+            }
+          ],
+          "answer": "a",
+          "explanation": "写し続ける予備は、機械の故障への備えです。誤った操作も、そのまま写してしまいます。ある時点の写しを、バックアップとして別に持っておきます。",
+          "sources": [
+            "https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html"
+          ]
+        }
+      ]
+    }
+  ]
+}
