@@ -1,0 +1,127 @@
+{
+  "figures": [
+    {
+      "section": 1,
+      "kind": "layers",
+      "title": "TLS は、HTTP と TCP の間に入る",
+      "caption": "ハンドシェイクで鍵を決め、レコードがその鍵で 1 つずつ守ります。",
+      "alt": "https の重なり。上から HTTP、TLS、TCP。TLS の中は、相手を認証し鍵の材料を作るハンドシェイクと、その鍵で通信を守るレコードの 2 つ。",
+      "layers": [
+        {
+          "label": "HTTP",
+          "note": "要求と応答"
+        },
+        {
+          "label": "TLS",
+          "tone": "accent",
+          "inner": [
+            {
+              "label": "ハンドシェイク",
+              "note": "鍵を決める"
+            },
+            {
+              "label": "レコード",
+              "note": "通信を守る"
+            }
+          ]
+        },
+        {
+          "label": "TCP",
+          "note": "確かで順序どおりの流れ"
+        }
+      ]
+    },
+    {
+      "section": 2,
+      "kind": "seq",
+      "thumb": true,
+      "title": "ServerHello の後は、全部暗号化",
+      "caption": "①② がそろうと共有の鍵が決まります。③ から先は暗号化されるので、証明書も通り道からは読めません。",
+      "alt": "クライアントが ClientHello を、サーバーが ServerHello を送ると共有の鍵が決まり、ここから先のハンドシェイクのメッセージは暗号化される。サーバーは EncryptedExtensions、Certificate・CertificateVerify・Finished を送り、最後にクライアントが Finished を返す。",
+      "actors": [
+        {
+          "id": "c",
+          "label": "クライアント"
+        },
+        {
+          "id": "s",
+          "label": "サーバー"
+        }
+      ],
+      "messages": [
+        {
+          "from": "c",
+          "to": "s",
+          "label": "ClientHello"
+        },
+        {
+          "from": "s",
+          "to": "c",
+          "label": "ServerHello"
+        },
+        {
+          "note": "鍵が決まる。ここから暗号化",
+          "tone": "accent"
+        },
+        {
+          "from": "s",
+          "to": "c",
+          "label": "EncryptedExtensions"
+        },
+        {
+          "from": "s",
+          "to": "c",
+          "label": "Certificate (証明書)\nCertificateVerify (署名)\nFinished"
+        },
+        {
+          "from": "c",
+          "to": "s",
+          "label": "Finished"
+        }
+      ]
+    },
+    {
+      "section": 4,
+      "kind": "graph",
+      "title": "証明書は、信頼の起点までたどる",
+      "caption": "矢印は「発行した」の向きです。信頼の起点はクライアントが別に持っているので、サーバーは送らなくてかまいません。",
+      "alt": "証明書の連鎖の図。クライアントが手元に持つ信頼の起点が、間の証明書を発行し、間の証明書がサーバーの証明書を発行している。クライアントはサーバーの証明書から逆にたどる。",
+      "nodes": [
+        {
+          "id": "r",
+          "label": "信頼の起点",
+          "note": "クライアントの手元にある",
+          "row": 1,
+          "col": 1,
+          "tone": "accent"
+        },
+        {
+          "id": "m",
+          "label": "間の証明書",
+          "note": "サーバーが送る",
+          "row": 2,
+          "col": 1
+        },
+        {
+          "id": "e",
+          "label": "サーバーの証明書",
+          "note": "サーバーが先頭で送る",
+          "row": 3,
+          "col": 1
+        }
+      ],
+      "edges": [
+        {
+          "from": "r",
+          "to": "m",
+          "label": "発行した"
+        },
+        {
+          "from": "m",
+          "to": "e",
+          "label": "発行した"
+        }
+      ]
+    }
+  ]
+}

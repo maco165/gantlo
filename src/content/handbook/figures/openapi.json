@@ -1,0 +1,104 @@
+{
+  "figures": [
+    {
+      "section": 2,
+      "kind": "layers",
+      "title": "文書の根に並ぶ、主な 5 つの欄",
+      "caption": "openapi と info は必須です。paths・components・webhooks は、少なくとも 1 つが要ります。",
+      "alt": "OpenAPI の文書の木。根の OpenAPI Object から、openapi (OAS の版、必須)、info (文書の題と版、必須)、servers (接続先)、paths (道と操作)、components (使い回す置き場) などが枝分かれする。",
+      "layers": [
+        {
+          "label": "文書の根 (OpenAPI Object)",
+          "innerColumn": true,
+          "inner": [
+            {
+              "label": "openapi",
+              "note": "OAS の版 (必須)",
+              "tone": "accent"
+            },
+            {
+              "label": "info",
+              "note": "文書の題と版 (必須)",
+              "tone": "accent"
+            },
+            {
+              "label": "servers",
+              "note": "接続先"
+            },
+            {
+              "label": "paths",
+              "note": "使える道と操作"
+            },
+            {
+              "label": "components",
+              "note": "使い回すオブジェクトの置き場"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section": 3,
+      "kind": "range",
+      "title": "url と道をつなぐと、完全な URL になる",
+      "caption": "paths の鍵は / で始まる相対的な道です。「骨組み」の節の例なら https://httpbin.org/uuid になります。",
+      "alt": "servers の url の https://httpbin.org の後ろに、paths の鍵の /uuid を付けると、完全な URL の https://httpbin.org/uuid になる。",
+      "strips": [
+        {
+          "cells": [
+            {
+              "label": "https://httpbin.org",
+              "text": "servers の url"
+            },
+            {
+              "label": "/uuid",
+              "text": "paths の鍵",
+              "tone": "accent"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section": 6,
+      "kind": "graph",
+      "title": "形は 1 か所に置き、$ref で指す",
+      "caption": "同じ形を何か所で使っても、置き場は components の schemas の 1 つです。",
+      "alt": "2 つの操作の応答の schema に書いた $ref が、どちらも同じ文書の components の schemas に置いた Uuid を指している。",
+      "nodes": [
+        {
+          "id": "a",
+          "label": "ある操作の応答",
+          "note": "schema に $ref",
+          "row": 1,
+          "col": 1
+        },
+        {
+          "id": "b",
+          "label": "別の操作の応答",
+          "note": "schema に $ref",
+          "row": 1,
+          "col": 2
+        },
+        {
+          "id": "u",
+          "label": "Uuid",
+          "note": "components の\nschemas に置く",
+          "row": 2,
+          "col": 1.5,
+          "tone": "accent"
+        }
+      ],
+      "edges": [
+        {
+          "from": "a",
+          "to": "u"
+        },
+        {
+          "from": "b",
+          "to": "u"
+        }
+      ]
+    }
+  ]
+}

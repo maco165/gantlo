@@ -1,0 +1,233 @@
+{
+  "figures": [
+    {
+      "section": 5,
+      "kind": "graph",
+      "title": "いちばん長い道 A → B → D → F で 12 日",
+      "caption": "矢印は「前が終わってから始める」を表します。太い道がクリティカルパスです。",
+      "alt": "6 つの作業の前後関係。A 設計 3 日のあとに、B 画面 5 日、C API 4 日、E 説明文 2 日を始める。D 結合の試験 3 日は B と C のあと。F 公開 1 日は D と E のあと。A、B、D、F の道が太線。",
+      "nodes": [
+        {
+          "id": "A",
+          "label": "A 設計",
+          "note": "3 日",
+          "row": 1,
+          "col": 2,
+          "tone": "accent"
+        },
+        {
+          "id": "B",
+          "label": "B 画面",
+          "note": "5 日",
+          "row": 2,
+          "col": 1,
+          "tone": "accent"
+        },
+        {
+          "id": "C",
+          "label": "C API",
+          "note": "4 日",
+          "row": 2,
+          "col": 2
+        },
+        {
+          "id": "E",
+          "label": "E 説明文",
+          "note": "2 日",
+          "row": 2,
+          "col": 3
+        },
+        {
+          "id": "D",
+          "label": "D 結合の試験",
+          "note": "3 日",
+          "row": 3,
+          "col": 1.5,
+          "tone": "accent"
+        },
+        {
+          "id": "F",
+          "label": "F 公開",
+          "note": "1 日",
+          "row": 4,
+          "col": 2,
+          "tone": "accent"
+        }
+      ],
+      "edges": [
+        {
+          "from": "A",
+          "to": "B",
+          "thick": true,
+          "tone": "accent"
+        },
+        {
+          "from": "A",
+          "to": "C"
+        },
+        {
+          "from": "A",
+          "to": "E"
+        },
+        {
+          "from": "B",
+          "to": "D",
+          "thick": true,
+          "tone": "accent"
+        },
+        {
+          "from": "C",
+          "to": "D"
+        },
+        {
+          "from": "D",
+          "to": "F",
+          "thick": true,
+          "tone": "accent"
+        },
+        {
+          "from": "E",
+          "to": "F"
+        }
+      ]
+    },
+    {
+      "section": 5,
+      "kind": "gantt",
+      "thumb": true,
+      "title": "余裕があるのは C と E だけ",
+      "caption": "「余」のマスの分は遅れても、全体は 12 日のままです。「3 日目に終わる」は、3 のマスの終わりです。",
+      "alt": "6 つの作業の予定。A は 1〜3 日目、B は 4〜8 日目、C は 4〜7 日目で余裕が 8 日目の 1 日、E は 4〜5 日目で余裕が 6〜11 日目の 6 日、D は 9〜11 日目、F は 12 日目。A・B・D・F は余裕が無い。",
+      "unit": "日",
+      "to": 12,
+      "rows": [
+        {
+          "label": "A 設計",
+          "bars": [
+            {
+              "from": 1,
+              "to": 3,
+              "tone": "accent"
+            }
+          ]
+        },
+        {
+          "label": "B 画面",
+          "bars": [
+            {
+              "from": 4,
+              "to": 8,
+              "tone": "accent"
+            }
+          ]
+        },
+        {
+          "label": "C API",
+          "bars": [
+            {
+              "from": 4,
+              "to": 7
+            },
+            {
+              "from": 8,
+              "to": 8,
+              "label": "余",
+              "tone": "muted"
+            }
+          ]
+        },
+        {
+          "label": "E 説明文",
+          "bars": [
+            {
+              "from": 4,
+              "to": 5
+            },
+            {
+              "from": 6,
+              "to": 11,
+              "label": "余",
+              "tone": "muted"
+            }
+          ]
+        },
+        {
+          "label": "D 結合の試験",
+          "bars": [
+            {
+              "from": 9,
+              "to": 11,
+              "tone": "accent"
+            }
+          ]
+        },
+        {
+          "label": "F 公開",
+          "bars": [
+            {
+              "from": 12,
+              "to": 12,
+              "tone": "accent"
+            }
+          ]
+        }
+      ],
+      "legend": [
+        {
+          "key": "余",
+          "text": "総余裕 (遅れてもよい日)"
+        }
+      ]
+    },
+    {
+      "section": 7,
+      "kind": "range",
+      "title": "期待値は、最可能の 8 週より長い 9 週",
+      "caption": "悲観の値が大きく離れているので、期待値が長いほうへ寄ります。",
+      "alt": "3 つの見積もりの数直線。楽観 2 週、最可能 8 週、悲観 20 週。期待値は 9 週。楽観から悲観までの幅 18 週の 6 分の 1 が標準偏差の 3 週。",
+      "axis": [
+        2,
+        8,
+        9,
+        20
+      ],
+      "linear": true,
+      "tracks": [
+        {
+          "label": "聞いた 3 つ (週)",
+          "points": [
+            {
+              "at": 2,
+              "label": "楽観"
+            },
+            {
+              "at": 8,
+              "label": "最可能"
+            },
+            {
+              "at": 20,
+              "label": "悲観"
+            }
+          ]
+        },
+        {
+          "label": "計算した値",
+          "bands": [
+            {
+              "from": 2,
+              "to": 20,
+              "label": "幅 18 週 ÷ 6 = 標準偏差 3 週"
+            }
+          ],
+          "points": [
+            {
+              "at": 9,
+              "label": "期待値 9",
+              "tone": "accent"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,135 @@
+{
+  "figures": [
+    {
+      "section": 2,
+      "kind": "range",
+      "title": "連結すると、入力の後ろ半分が SQL になる",
+      "caption": "入れたのは、どちらも nobody' OR '1'='1 です。連結では条件が足されて全員が返り、プレースホルダでは何も返りません。",
+      "alt": "入力 nobody' OR '1'='1 の読まれ方を比べた図。連結した SQL では、nobody だけが値で、後ろの ' OR '1'='1 は SQL の条件として読まれる。プレースホルダでは全体が 1 つの値として読まれる。",
+      "strips": [
+        {
+          "label": "連結",
+          "cells": [
+            {
+              "label": "name = '",
+              "text": "SQL"
+            },
+            {
+              "label": "nobody",
+              "text": "値"
+            },
+            {
+              "label": "' OR '1'='1",
+              "text": "SQL の条件",
+              "tone": "warn"
+            }
+          ]
+        },
+        {
+          "label": "プレースホルダ",
+          "cells": [
+            {
+              "label": "name =",
+              "text": "SQL"
+            },
+            {
+              "label": "nobody' OR '1'='1",
+              "text": "全部が値のまま",
+              "tone": "ok"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section": 4,
+      "kind": "flow",
+      "title": "エスケープすると、タグは文字になる",
+      "caption": "同じコメントでも、< を &lt; に置き換えて出せば、ブラウザーは文字として表示します。",
+      "alt": "タグを含むコメントの 2 つの出し方。そのまま HTML に出すと、ブラウザーがコードとして動かす。エスケープして < を &lt; に置き換えると、ブラウザーは文字として表示する。",
+      "panels": [
+        {
+          "heading": "そのまま出す",
+          "steps": [
+            {
+              "label": "<script>"
+            },
+            {
+              "label": "コードとして動く",
+              "note": "XSS が起きる",
+              "tone": "warn"
+            }
+          ]
+        },
+        {
+          "heading": "エスケープして出す",
+          "steps": [
+            {
+              "label": "&lt;script&gt;"
+            },
+            {
+              "label": "文字として表示される",
+              "tone": "ok"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section": 6,
+      "kind": "seq",
+      "thumb": true,
+      "title": "罠のページが、本人の Cookie で送金させる",
+      "caption": "SameSite の無い Cookie は、罠のページから出た要求にも付くことがあります。付くと、正規のサイトからは ③ が本人の要求に見えます。",
+      "alt": "ログイン中の利用者のブラウザーが罠のページを開く。罠のページのフォームが働き、ブラウザーは正規のサイトへ送金の要求を、セッションの Cookie を自動で付けて送る。サーバーは正規の画面からの要求と見分けられない。",
+      "actors": [
+        {
+          "id": "t",
+          "label": "罠の\nページ",
+          "tone": "warn"
+        },
+        {
+          "id": "b",
+          "label": "利用者の\nブラウザー"
+        },
+        {
+          "id": "s",
+          "label": "正規の\nサイト"
+        }
+      ],
+      "messages": [
+        {
+          "note": "ログイン中",
+          "over": [
+            "b",
+            "s"
+          ]
+        },
+        {
+          "from": "b",
+          "to": "t",
+          "label": "開く"
+        },
+        {
+          "from": "t",
+          "to": "b",
+          "label": "送金の\nフォーム",
+          "tone": "warn"
+        },
+        {
+          "from": "b",
+          "to": "s",
+          "label": "送金の要求\n+ Cookie",
+          "tone": "warn"
+        },
+        {
+          "note": "見分けが\n付かない",
+          "over": [
+            "s"
+          ],
+          "tone": "warn"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,175 @@
+{
+  "figures": [
+    {
+      "section": 2,
+      "kind": "graph",
+      "title": "author_id と id が同じ行を結び付ける",
+      "caption": "左が本の表、右が著者の表です。Baba の 1 行に、本の行が 2 つつながります (1 対多)。",
+      "alt": "左に本の表の 4 行、右に著者の表の 3 行。author_id が 1 の SQL Basics は Aoki に、author_id が 2 の ORM Guide と Lazy Loading は Baba に、author_id が 3 の Joins は Chiba に線でつながる。",
+      "nodes": [
+        {
+          "id": "b1",
+          "label": "SQL Basics",
+          "note": "author_id = 1",
+          "row": 1,
+          "col": 1
+        },
+        {
+          "id": "b2",
+          "label": "ORM Guide",
+          "note": "author_id = 2",
+          "row": 2,
+          "col": 1
+        },
+        {
+          "id": "b3",
+          "label": "Lazy Loading",
+          "note": "author_id = 2",
+          "row": 3,
+          "col": 1
+        },
+        {
+          "id": "b4",
+          "label": "Joins",
+          "note": "author_id = 3",
+          "row": 4,
+          "col": 1
+        },
+        {
+          "id": "a1",
+          "label": "Aoki",
+          "note": "著者 id = 1",
+          "row": 1,
+          "col": 2
+        },
+        {
+          "id": "a2",
+          "label": "Baba",
+          "note": "著者 id = 2",
+          "tone": "accent",
+          "row": 2,
+          "col": 2
+        },
+        {
+          "id": "a3",
+          "label": "Chiba",
+          "note": "著者 id = 3",
+          "row": 4,
+          "col": 2
+        }
+      ],
+      "edges": [
+        {
+          "from": "b1",
+          "to": "a1"
+        },
+        {
+          "from": "b2",
+          "to": "a2",
+          "tone": "accent"
+        },
+        {
+          "from": "b3",
+          "to": "a2",
+          "tone": "accent"
+        },
+        {
+          "from": "b4",
+          "to": "a3"
+        }
+      ]
+    },
+    {
+      "section": 3,
+      "kind": "flow",
+      "title": "ORM が、オブジェクトと行を詰め替える",
+      "caption": "SQL を書き、行をオブジェクトに直す仕事を、間の ORM が肩代わりします。",
+      "alt": "アプリのオブジェクトと、データベースの表の行と列の間に ORM が立ち、両方の向きに行き来する。ORM はクラスを表に、Java の型を SQL の型に対応づける。",
+      "steps": [
+        {
+          "label": "アプリ",
+          "note": "データはオブジェクト",
+          "both": true,
+          "next": "オブジェクトで渡す"
+        },
+        {
+          "label": "ORM",
+          "note": "クラスと表、Java の型と SQL の型を対応づける",
+          "tone": "accent",
+          "both": true,
+          "next": "SQL と結果の行"
+        },
+        {
+          "label": "データベース",
+          "note": "データは表の行と列"
+        }
+      ]
+    },
+    {
+      "section": 5,
+      "kind": "seq",
+      "title": "1 件ずつ取ると 101 回、まとめると 1 回",
+      "caption": "著者が 100 人なら、一覧の 1 回に 100 回が足されます。JOIN なら 1 回で済みます。",
+      "alt": "2 つの取り方の比較。1 件ずつの取り方では、アプリがデータベースに著者の一覧を聞いた後、著者 1 の本、著者 2 の本、と 100 人分を聞き、合わせて 101 回になる。JOIN の取り方では、著者と本をまとめて 1 回で聞く。",
+      "panels": [
+        {
+          "heading": "1 件ずつ取る (lazy): 101 回",
+          "actors": [
+            {
+              "id": "a",
+              "label": "アプリ"
+            },
+            {
+              "id": "d",
+              "label": "データベース"
+            }
+          ],
+          "messages": [
+            {
+              "from": "a",
+              "to": "d",
+              "label": "著者の一覧は?"
+            },
+            {
+              "from": "a",
+              "to": "d",
+              "label": "著者 1 の本は?",
+              "tone": "warn"
+            },
+            {
+              "from": "a",
+              "to": "d",
+              "label": "著者 2 の本は?",
+              "tone": "warn"
+            },
+            {
+              "note": "… 著者 100 まで続く",
+              "tone": "warn"
+            }
+          ]
+        },
+        {
+          "heading": "JOIN でまとめて取る: 1 回",
+          "actors": [
+            {
+              "id": "a",
+              "label": "アプリ"
+            },
+            {
+              "id": "d",
+              "label": "データベース"
+            }
+          ],
+          "messages": [
+            {
+              "from": "a",
+              "to": "d",
+              "label": "著者と本をまとめて",
+              "tone": "ok"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

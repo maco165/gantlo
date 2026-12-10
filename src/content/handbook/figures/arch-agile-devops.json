@@ -1,0 +1,124 @@
+{
+  "figures": [
+    {
+      "section": 1,
+      "kind": "table",
+      "title": "1 つの詰まりを直すと、次の詰まりが見える",
+      "caption": "上から下へ、詰まる所が移っていきました。どのやり方も、代わりに何かを引き受けています。",
+      "alt": "詰まった所と、やり方と、引き受けたものの表。途中で欲しい物が変わるので、スクラムと XP。先の約束がしにくい。作っても届かないので DevOps。自動化を作り、守る。動かす手作業が増えるので SRE。止まる時間を認める。モデルが古くなるので MLOps。データを見張る。",
+      "head": [
+        "詰まった所",
+        "やり方",
+        "引き受けたもの"
+      ],
+      "rows": [
+        [
+          "途中で欲しい物が変わる",
+          {
+            "text": "スクラム・XP",
+            "tone": "accent"
+          },
+          "先の約束がしにくい"
+        ],
+        [
+          "作っても届かない",
+          {
+            "text": "DevOps",
+            "tone": "accent"
+          },
+          "自動化を作り、守る"
+        ],
+        [
+          "動かす手作業が増える",
+          {
+            "text": "SRE",
+            "tone": "accent"
+          },
+          "止まる時間を認める"
+        ],
+        [
+          "モデルが古くなる",
+          {
+            "text": "MLOps",
+            "tone": "accent"
+          },
+          "データを見張る"
+        ]
+      ]
+    },
+    {
+      "section": 4,
+      "kind": "table",
+      "title": "今の DORA は、5 つの数で測る",
+      "caption": "速さの 3 つと、不安定さの 2 つを一緒に見ます。",
+      "alt": "DORA の 5 つの物差しの表。速さは、コミットが本番に届くまでの Change lead time、本番に出す回数の Deployment frequency、失敗した変更から戻るまでの Failed deployment recovery time。不安定さは、すぐ手当てが要った割合の Change fail rate、故障が元の予定外の割合の Deployment rework rate。",
+      "panels": [
+        {
+          "heading": "速さ",
+          "head": [
+            "今の名前",
+            "何を見るか"
+          ],
+          "rows": [
+            [
+              "Change lead time",
+              "コミットが本番に届くまで"
+            ],
+            [
+              "Deployment frequency",
+              "本番に出す回数"
+            ],
+            [
+              "Failed deployment recovery time",
+              "失敗した変更から戻るまで"
+            ]
+          ]
+        },
+        {
+          "heading": "不安定さ",
+          "head": [
+            "今の名前",
+            "何を見るか"
+          ],
+          "rows": [
+            [
+              "Change fail rate",
+              "すぐ手当てが要った割合"
+            ],
+            [
+              "Deployment rework rate",
+              "故障が元の予定外の割合"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "section": 6,
+      "kind": "flow",
+      "thumb": true,
+      "title": "モデルは、学び直しながら回し続ける",
+      "caption": "プログラムを変えなくても古くなるので、学び直しまで自動の輪に入れます。",
+      "alt": "MLOps の輪。新しいデータで学ぶ、確かめる、本番に出す、見張る、と進み、また自動で学び直す。見張るのは、モデルの当たり具合と、入ってくるデータの傾向。",
+      "steps": [
+        {
+          "label": "新しいデータで学ぶ",
+          "tone": "accent",
+          "note": "継続的トレーニング (CT)"
+        },
+        {
+          "label": "確かめる",
+          "next": "良ければ"
+        },
+        {
+          "label": "本番に出す"
+        },
+        {
+          "label": "見張る",
+          "note": "モデルの当たり具合と、データの傾向"
+        }
+      ],
+      "loop": "自動で学び直す"
+    }
+  ]
+}
