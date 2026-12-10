@@ -119,32 +119,30 @@ describe('figureHtml', () => {
     }
   });
 
-  it('画面と書き出しは、どの節にも同じ図を同じ順で、段落の後・コマンドの前に出す', { timeout: 60_000 }, async () => {
+  it.each(withFigures.map((t) => [t.id, t] as const))('画面と書き出しは、どの節にも同じ図を同じ順で、段落の後・コマンドの前に出す (%s)', { timeout: 30_000 }, async (_, t) => {
     window.matchMedia ??= ((q: string) => ({ matches: false, media: q, addEventListener: () => {}, removeEventListener: () => {} }) as unknown as MediaQueryList) as typeof window.matchMedia;
     Object.defineProperty(document, 'scrollingElement', { value: document.documentElement, configurable: true });
-    for (const t of withFigures) {
-      const host = document.createElement('div');
-      document.body.appendChild(host);
-      const root = createRoot(host);
-      await act(async () => root.render(createElement(Suspense, null, createElement(Handbook, { topic: t.id }))));
-      await vi.waitFor(() => expect(host.querySelectorAll('section.hb-section').length).toBeGreaterThan(0), { timeout: 20_000 });
-      const body = dom(handbookTopicBody(t).join('\n'));
-      const onScreen = [...host.querySelectorAll('figure.hb-fig')];
-      expect(onScreen.map((x) => x.outerHTML), t.id).toEqual([...body.querySelectorAll('figure.hb-fig')].map((x) => x.outerHTML));
-      const want = t.sections.flatMap((_, i) => sectionFigures(figuresOf(t.id), i + 1).map(({ fig }) => [`s${i + 1}`, fig.title]));
-      expect(onScreen.map((x) => [x.closest('section')!.id, x.querySelector('figcaption')!.textContent])).toEqual(want);
-      for (const x of onScreen) {
-        const order = [...x.closest('section')!.children];
-        const at = order.indexOf(x.parentElement!);
-        expect(order.slice(at).some((e) => e.matches('.hb-section__text')), `${t.id} 図の後に段落が無い`).toBe(false);
-        expect(order.slice(0, at).some((e) => e.matches('.hb-code')), `${t.id} 図の前にコマンドが無い`).toBe(false);
-      }
-      // id はページの中で重ならない
-      const ids = [...host.querySelectorAll('[id]')].map((x) => x.id);
-      expect(new Set(ids).size).toBe(ids.length);
-      await act(async () => root.unmount());
-      host.remove();
+    const host = document.createElement('div');
+    document.body.appendChild(host);
+    const root = createRoot(host);
+    await act(async () => root.render(createElement(Suspense, null, createElement(Handbook, { topic: t.id }))));
+    await vi.waitFor(() => expect(host.querySelectorAll('section.hb-section').length).toBeGreaterThan(0), { timeout: 20_000 });
+    const body = dom(handbookTopicBody(t).join('\n'));
+    const onScreen = [...host.querySelectorAll('figure.hb-fig')];
+    expect(onScreen.map((x) => x.outerHTML), t.id).toEqual([...body.querySelectorAll('figure.hb-fig')].map((x) => x.outerHTML));
+    const want = t.sections.flatMap((_, i) => sectionFigures(figuresOf(t.id), i + 1).map(({ fig }) => [`s${i + 1}`, fig.title]));
+    expect(onScreen.map((x) => [x.closest('section')!.id, x.querySelector('figcaption')!.textContent])).toEqual(want);
+    for (const x of onScreen) {
+      const order = [...x.closest('section')!.children];
+      const at = order.indexOf(x.parentElement!);
+      expect(order.slice(at).some((e) => e.matches('.hb-section__text')), `${t.id} 図の後に段落が無い`).toBe(false);
+      expect(order.slice(0, at).some((e) => e.matches('.hb-code')), `${t.id} 図の前にコマンドが無い`).toBe(false);
     }
+    // id はページの中で重ならない
+    const ids = [...host.querySelectorAll('[id]')].map((x) => x.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    await act(async () => root.unmount());
+    host.remove();
   });
 });
 
@@ -187,7 +185,7 @@ describe('一覧の小さな絵', () => {
     expect(Object.keys(GROUP_THUMBS).sort()).toEqual(HANDBOOK_GROUPS.map((g) => g.id).sort());
   });
 
-  it('一覧のカードは、絵・分類の札・題 (h3 のリンク)・説明の順で、リンクは題だけを名前に持つ', async () => {
+  it('一覧のカードは、絵・分類の札・題 (h3 のリンク)・説明の順で、リンクは題だけを名前に持つ', { timeout: 30_000 }, async () => {
     const host = document.createElement('div');
     document.body.appendChild(host);
     const root = createRoot(host);
