@@ -2570,6 +2570,10 @@ code {
 .hb--index {
   max-width: 64rem;
 }
+/* 見出しと文の幅は、ほかの画面と同じにして読みやすくする */
+.hb--index > :not(.hb-group) {
+  max-width: 48rem;
+}
 .hb--index > .hb-group > .hb-list {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));

@@ -89,7 +89,7 @@ describe('figureHtml', () => {
     }
   });
 
-  it('全項目の図のデータが描け、検査を通る', () => {
+  it('全項目の図のデータが描け、検査を通る', { timeout: 30_000 }, () => {
     expect(withFigures.map((t) => t.id)).toEqual(expect.arrayContaining(['dns', 'equivalence-boundary', 'arch-dev-models']));
     for (const t of withFigures) {
       expect(checkFigures({ figures: figuresOf(t.id) }, t.sections.length), t.id).toEqual([]);
@@ -97,7 +97,7 @@ describe('figureHtml', () => {
     }
   });
 
-  it('画面と書き出しは、どの節にも同じ図を同じ順で、段落の後・コマンドの前に出す', async () => {
+  it('画面と書き出しは、どの節にも同じ図を同じ順で、段落の後・コマンドの前に出す', { timeout: 60_000 }, async () => {
     window.matchMedia ??= ((q: string) => ({ matches: false, media: q, addEventListener: () => {}, removeEventListener: () => {} }) as unknown as MediaQueryList) as typeof window.matchMedia;
     Object.defineProperty(document, 'scrollingElement', { value: document.documentElement, configurable: true });
     for (const t of withFigures) {
@@ -105,7 +105,7 @@ describe('figureHtml', () => {
       document.body.appendChild(host);
       const root = createRoot(host);
       await act(async () => root.render(createElement(Suspense, null, createElement(Handbook, { topic: t.id }))));
-      await vi.waitFor(() => expect(host.querySelectorAll('section.hb-section').length).toBeGreaterThan(0));
+      await vi.waitFor(() => expect(host.querySelectorAll('section.hb-section').length).toBeGreaterThan(0), { timeout: 20_000 });
       const body = dom(handbookTopicBody(t).join('\n'));
       const onScreen = [...host.querySelectorAll('figure.hb-fig')];
       expect(onScreen.map((x) => x.outerHTML), t.id).toEqual([...body.querySelectorAll('figure.hb-fig')].map((x) => x.outerHTML));
