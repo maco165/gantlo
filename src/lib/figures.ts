@@ -224,7 +224,9 @@ function layoutGraph(b: GraphBody, c: Canvas): { rects: Map<string, Rect>; label
   const tall = Math.max(0, ...b.edges.filter((e) => e.label && at.get(e.from)?.row !== at.get(e.to)?.row).map((e) => wrapText(e.label!, 130, SIZE).length));
   const gap = tall ? 26 + tall * LH : 36;
   const rects = new Map<string, Rect>();
-  let y = b.edges.some((e) => e.from !== e.to && at.get(e.from)?.row === rowNos[0] && at.get(e.to)?.row === rowNos[0] && e.label) ? 12 : 2;
+  // 1 行目の上に、横の線のラベルと、自分へ戻る線の丸みの分を空ける
+  let y = b.edges.some((e) => e.from === e.to && at.get(e.from)?.row === rowNos[0]) ? 8 : 2;
+  if (b.edges.some((e) => e.from !== e.to && at.get(e.from)?.row === rowNos[0] && at.get(e.to)?.row === rowNos[0] && e.label)) y = 12;
   for (const row of rowNos) {
     const inRow = b.nodes.filter((n) => n.row === row);
     const h = Math.max(...inRow.map((n) => (labels.get(n.id)!.label.length + labels.get(n.id)!.note.length) * LH + 16));
@@ -256,7 +258,7 @@ function routeEdge(e: GraphEdge, b: GraphBody, rects: Map<string, Rect>, c: Canv
     const k = { x: (a.x + z.x) / 2 + nx * bend, y: (a.y + z.y) / 2 + ny * bend };
     const p2 = edgePoint(A, a, k);
     const q2 = edgePoint(B, z, k);
-    if (STEPS.some((t) => ((v) => v.x < 2 || v.x > WIDTH - 2 || v.y < 0)(along(p2, q2, k, t)))) continue;
+    if (STEPS.some((t) => ((v) => v.x < 2 || v.x > WIDTH - 2 || v.y < 2)(along(p2, q2, k, t)))) continue;
     if (!others.some((r) => hits(r, p2, q2, k, 3))) return { e, p: p2, q: q2, k };
   }
   c.report(`線 ${e.from} → ${e.to} がほかの箱を横切ります (row/col を変える)`);
@@ -290,6 +292,8 @@ function drawGraph(b: GraphBody, c: Canvas): number {
     c.text(r.x + r.w / 2, r.y + 1, lines, { ground: true });
   };
   for (const e of b.edges) if (e.from !== e.to) routes.push(routeEdge(e, b, rects, c));
+  // 下へ曲がる線も、図の高さに入れる
+  for (const { p, q, k } of routes) bottom = Math.max(bottom, ...STEPS.map((t) => along(p, q, k, t).y + 3));
   const pending: [Rect, string[]][] = [];
   for (const { e, p, q, k } of routes) {
     const cls = lineClass(e);
@@ -320,7 +324,8 @@ function drawGraph(b: GraphBody, c: Canvas): number {
     const x0 = right ? r.x + r.w : r.x;
     const y0 = r.y + r.h / 2;
     const cls = lineClass(e);
-    if (x0 + 26 * s < 0) c.report(`線 ${e.from} → ${e.from} (自分へ戻る線) を描く所がありません (col を変える)`);
+    bottom = Math.max(bottom, y0 + 22);
+    if (x0 + 26 * s < 0 || boxes.some((v) => v !== r && overlaps(v, { x: right ? x0 : x0 - 30, y: r.y, w: 30, h: r.h }))) c.report(`線 ${e.from} → ${e.from} (自分へ戻る線) を描く所がありません (col を変える)`);
     c.add(`<path class="${cls}" d="M${r1(x0)} ${r1(y0 - 11)} C${r1(x0 + 32 * s)} ${r1(y0 - 24)} ${r1(x0 + 32 * s)} ${r1(y0 + 24)} ${r1(x0)} ${r1(y0 + 11)}"/>`);
     c.head({ x: x0, y: y0 + 11 }, { x: x0 + 20 * s, y: y0 + 19 }, cls);
     if (!e.label) continue;
@@ -384,6 +389,9 @@ function drawAxis(b: RangeBody, c: Canvas): number {
       const levels: number[][][] = [];
       let low = 0;
       const items = [...t.points].sort((a, z) => at(a.at) - at(z.at));
+      items.forEach((p, i) => {
+        if (i > 0 && at(p.at) - at(items[i - 1].at) < 16) c.report(`点 ${items[i - 1].at} と ${p.at} が近すぎて重なります (点を減らすか、linear をやめる)`);
+      });
       for (const p of items) {
         const x = at(p.at);
         marks.push({ x, y: py });

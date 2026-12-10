@@ -28,7 +28,7 @@ function table(b: TableBody): string {
   const bar = (r: number, c: number, kind: string, t?: Tone) => `<rect class="${cls(kind, t)}" x="${n1(x0 + c * cw + 4)}" y="${n1(top + r * ch + ch / 2 - 2.5)}" width="${n1(cw * 0.62)}" height="5" rx="2.5"/>`;
   return (
     b.head.map((_, c) => bar(0, c, 'ht-s')).join('') +
-    rows.map((r, i) => line(x0, top + (i + 1) * ch, W - x0, top + (i + 1) * ch) + r.map((v, c) => (typeof v !== 'string' && v.tone ? `<rect class="ht-b ht-b--${v.tone}" x="${n1(x0 + c * cw + 1)}" y="${n1(top + (i + 1) * ch + 2)}" width="${n1(cw - 2)}" height="${n1(ch - 4)}" rx="2"/>` : bar(i + 1, c, c === 0 ? 'ht-s' : 'ht-t'))).join('')).join('')
+    rows.map((r, i) => line(x0, top + (i + 1) * ch, W - x0, top + (i + 1) * ch) + r.map((v, c) => (typeof v !== 'string' && v.tone ? `<rect class="ht-b ht-b--${v.tone}" x="${n1(x0 + c * cw + 1)}" y="${n1(top + (i + 1) * ch + 2)}" width="${n1(cw - 2)}" height="${n1(ch - 4)}" rx="2"/>` : v === '' || (typeof v !== 'string' && v.text === '') ? '' : bar(i + 1, c, c === 0 ? 'ht-s' : 'ht-t'))).join('')).join('')
   );
 }
 

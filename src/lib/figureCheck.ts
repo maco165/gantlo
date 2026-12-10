@@ -1,6 +1,6 @@
 // ハンドブックの図のデータの検査。scripts/check-content.mjs (npm run check:content) が呼ぶ (scripts/ts-loader.mjs)。画面からは読まない。
 // 欄と数と行き先を見たあと、本物の配置 (lib/figures.ts) を走らせ、字が箱に収まるか・重ならないかを幅の見積もりで見る。
-import { figureHtml, type Figure, type FigureKind } from './figures.ts';
+import { figureHtml, layerWidth, type Figure, type FigureKind, type LayersBody } from './figures.ts';
 import { linesWidth, textWidth, wrapText } from './figureText.ts';
 
 type Obj = Record<string, any>;
@@ -95,7 +95,8 @@ function checkTable(b: Obj, c: Checker) {
         c.only(v, ['text', 'tone'], `rows[${i}][${j}] `);
         c.tone(v.tone, `rows[${i}][${j}] `);
       }
-      c.text(cellOf(v), `rows[${i}][${j}] の字`);
+      // 空欄は「無い」ことを表せる。行の見出し (左の列) だけは要る
+      if (j === 0 || cellOf(v) !== '') c.text(cellOf(v), `rows[${i}][${j}] の字`);
     }
   }
   if (c.out.length) return;
@@ -137,6 +138,16 @@ function checkFlow(b: Obj, c: Checker) {
     c.maybeText(v.label, `back[${i}] の label `);
     if (isText(v.label) && [...v.label].length > 10) c.ng(`back[${i}] の label「${v.label}」は 10 字までにします (縦書き)`);
   });
+  // 戻りの字 (縦書き) は、戻り先の段の真ん中から出る段の真ん中までに収める
+  if (c.out.length) return;
+  const height = (s: Obj) => 19 + wrapText(s.label, w, 15).length * 22.5 + (isText(s.note) ? wrapText(s.note, w, 14).length * 21 : 0);
+  const arrow = (s: Obj) => (isText(s.next) ? Math.max(28, 6 + wrapText(s.next, w - 60, 13).length * 18.2) : 28);
+  const reach = (to: number, from: number) => steps.slice(to - 1, from).reduce((sum, s, k, all) => sum + (k === 0 || k === all.length - 1 ? height(s) / 2 : height(s)) + (k < all.length - 1 ? arrow(s) : 0), 0);
+  const vertical = (label: unknown, to: number, from: number, where: string) => {
+    if (isText(label) && linesWidth(label.split('\n'), 13) > reach(to, from)) c.ng(`${where}「${label}」が、またぐ段の高さに収まりません (字を短くする)`);
+  };
+  back.forEach((v, i) => vertical(v.label, v.to, v.from, `back[${i}] の label`));
+  vertical(b.loop, 1, steps.length, 'loop');
   if (isText(b.loop) && [...b.loop].length > 14) c.ng(`loop「${b.loop}」は 14 字までにします (縦書き)`);
 }
 
@@ -253,10 +264,13 @@ function checkRange(b: Obj, c: Checker) {
 function checkLayers(b: Obj, c: Checker) {
   if (b.shape !== undefined && !['pyramid', 'stairs'].includes(b.shape)) c.ng('shape は pyramid か stairs にします');
   c.flag(b.arrows, 'arrows ');
-  const walk = (items: Obj[], where: string, depth: number) =>
+  // 390 幅での箱の外の幅 room から、中身の幅を出す (枠と左右の余白を引く。src/styles.css の .hf-layer)
+  const walk = (items: Obj[], where: string, depth: number, room: number) =>
     items.forEach((l, i) => {
       const at = `${where}[${i}] `;
-      const w = depth > 0 ? 130 : (300 * (isNum(l.width) ? l.width : b.shape ? 50 : 100)) / 100;
+      const pct = depth > 0 ? 100 : (layerWidth(b as unknown as LayersBody, i) ?? 100);
+      const w = (room * pct) / 100 - (depth > 0 ? 21 : 29);
+      if (w < 30) return c.ng(`${at}の箱が狭すぎます (1 行に 2 字入らない。中の箱を減らすか innerColumn で縦に並べる)`);
       if (c.text(l.label, `${at}の label `)) c.fits(l.label, w, 15, 3, at);
       c.maybeText(l.note, `${at}の note `);
       if (isText(l.note)) c.fits(l.note, w, 14, 5, `${at}の note `);
@@ -265,9 +279,12 @@ function checkLayers(b: Obj, c: Checker) {
       c.flag(l.innerColumn, `${at}の innerColumn `);
       if (l.inner === undefined) return;
       if (depth >= 2) c.ng(`${at}の inner は 2 重までにします`);
-      else walk(c.list(l.inner, `${at}の inner `, 1, MAX.inner, ['label', 'note', 'tone', 'inner', 'innerColumn']), `${at}の inner`, depth + 1);
+      else {
+        const inner = c.list(l.inner, `${at}の inner `, 1, MAX.inner, ['label', 'note', 'tone', 'inner', 'innerColumn']);
+        walk(inner, `${at}の inner`, depth + 1, l.innerColumn ? w : (w - 4 * (inner.length - 1)) / Math.max(inner.length, 1));
+      }
     });
-  walk(c.list(b.layers, 'layers ', 1, MAX.layers, ['label', 'note', 'tone', 'width', 'inner', 'innerColumn']), 'layers', 0);
+  walk(c.list(b.layers, 'layers ', 1, MAX.layers, ['label', 'note', 'tone', 'width', 'inner', 'innerColumn']), 'layers', 0, 326);
 }
 
 function checkGantt(b: Obj, c: Checker) {

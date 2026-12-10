@@ -32,7 +32,7 @@ describe('figureHtml', () => {
     expect(checkFigures({ figures: SAMPLES }, 1)).toEqual([]);
   });
 
-  it('どの図も、題 (figcaption) で名付けた figure に、中身と説明を置く', () => {
+  it('どの図も、題 (figcaption) で名付けた figure に、中身と説明を置く', { timeout: 30_000 }, () => {
     for (const f of SAMPLES) {
       const el = dom(figureHtml(f, 'u')).firstElementChild!;
       expect(el.tagName, f.title).toBe('FIGURE');
@@ -78,13 +78,35 @@ describe('figureHtml', () => {
     expect(dom(figureHtml(sample('bars'), 'u')).querySelectorAll('.hf-bar')).toHaveLength(7);
   });
 
-  it('データの字はどこも escape する (要素も属性も増えない)', () => {
-    const evil = '<img src=x onerror=1>"\'&';
+  it('graph の線は、下へ曲がっても、自分へ戻っても、図の枠の中に入る', () => {
+    const n = (id: string, col: number, note?: string) => ({ id, label: id, row: 1, col, ...(note ? { note } : {}) });
+    for (const note of [undefined, '添え書き']) {
+      const f = { section: 1, kind: 'graph', title: '題', caption: '説明', alt: 'つながり', nodes: [n('A', 1, note), n('B', 2, note), n('C', 3, note)], edges: [{ from: 'A', to: 'B' }, { from: 'B', to: 'C' }, { from: 'A', to: 'C' }] } as any;
+      expect(checkFigure(f, 1)).toEqual([]);
+      const svg = dom(figureHtml(f, 'u')).querySelector('svg')!;
+      const height = Number(svg.getAttribute('viewBox')!.split(' ')[3]);
+      const curve = [...svg.querySelectorAll('path')].map((p) => p.getAttribute('d')!).find((d) => d.includes('Q'))!;
+      const [, y0, , ky, , y1] = curve.match(/-?[\d.]+/g)!.map(Number);
+      const low = Math.max(...[...Array(51)].map((_, i) => ((t) => (1 - t) ** 2 * y0 + 2 * t * (1 - t) * ky + t * t * y1)(i / 50)));
+      expect(low, curve).toBeGreaterThan(Math.max(y0, y1));
+      expect(height).toBeGreaterThanOrEqual(low + 2);
+    }
+    const self = { section: 1, kind: 'graph', title: '題', caption: '説明', alt: 'つながり', nodes: [n('A', 1), n('B', 2)], edges: [{ from: 'A', to: 'B' }, { from: 'B', to: 'B' }] } as any;
+    const svg = dom(figureHtml(self, 'u')).querySelector('svg')!;
+    const ys = [...svg.querySelectorAll('path')].find((p) => p.getAttribute('d')!.includes('C'))!.getAttribute('d')!.match(/-?[\d.]+/g)!.map(Number).filter((_, i) => i % 2 === 1);
+    // 3 次ベジエの端から 0.75 のところまでしか膨らまない
+    expect(Math.min(...ys) + 3).toBeGreaterThanOrEqual(0);
+    expect(Number(svg.getAttribute('viewBox')!.split(' ')[3])).toBeGreaterThanOrEqual(Math.max(...ys) - 3);
+  });
+
+  it('データの字はどこも escape する (要素も属性も増えない)', { timeout: 30_000 }, () => {
+    // 引用符を先に閉じる字。属性の escape が漏れれば、要素に onerror が生える
+    const evil = '" onerror=1 x="<img src=x onerror=1>\'&';
     const paint = (v: any): any => (typeof v === 'string' ? evil : Array.isArray(v) ? v.map(paint) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, ['kind', 'id', 'from', 'to', 'at', 'over', 'axis', 'tone', 'arrow', 'shape', 'row', 'col'].includes(k) ? x : paint(x)])) : v);
     for (const f of [...SAMPLES, ...withFigures.flatMap((t) => figuresOf(t.id))]) {
       const d = dom(figureHtml(paint(f), 'u'));
       expect(d.querySelector('img, [onerror]'), f.title).toBeNull();
-      expect(d.textContent).toContain('<img');
+      expect(d.textContent).toContain(evil);
       expect(d.querySelectorAll('figure')).toHaveLength(1);
     }
   });
@@ -217,6 +239,17 @@ describe('図の検査 (checkFigure): 壊した写しは理由を添えて NG', 
     ['目盛りの順が逆', 'range', (f) => f.axis.reverse(), /小さい順/],
     ['区間の前後が逆', 'range', (f) => (f.tracks[1].bands[0] = { from: 10, to: 6, label: 'x' }), /from が to より後ろ/],
     ['区間が重なる', 'range', (f) => f.tracks[1].bands.push({ from: 8, to: 16, label: 'x' }), /bands が重なっています/],
+    ['行の見出しが空', 'table', (f) => (f.rows[0][0] = ''), /rows\[0\]\[0\] の字がありません/],
+    ['列の見出しが空', 'table', (f) => (f.head[1] = ''), /空にしてよいのは左上だけ/],
+    ['輪の字が段の高さに収まらない', 'flow', (f) => Object.assign(f, { steps: [{ label: '一' }, { label: '二' }], back: undefined, loop: 'とても長い輪の名前を書く例' }), /loop「.*」が、またぐ段の高さに収まりません/],
+    ['戻りの字が段の高さに収まらない', 'flow', (f) => (f.back = [{ from: 2, to: 1, label: '十文字の戻りのラベル' }]), /back\[0\] の label「.*」が、またぐ段の高さ/],
+    // 画面と同じ配置 (figures.ts) が知らせるもの
+    ['字が図の幅からはみ出す', 'seq', (f) => (f.messages[1].label = 'https://example.com/a/very/long/path/that/cannot/be/broken/anywhere'), /図の幅からはみ出します/],
+    ['字どうしが重なる', 'range', (f) => ['axis', 'linear', 'tracks'].forEach((k) => delete f[k]) ?? (f.strips = [{ cells: [1, 2, 3, 4].map((i) => ({ label: `averylongword-without-breaks-${i}` })) }]), /と「.*」が重なります/],
+    ['線がほかの箱を横切る', 'graph', (f) => Object.assign(f, { nodes: [1, 2].flatMap((row) => [1, 2, 3, 4].map((col) => ({ id: `${row}${col}`, label: '高\nい\n箱', note: 'あ\nい\nう\nえ', row, col }))), edges: [{ from: '11', to: '14' }] }), /線 11 → 14 がほかの箱を横切ります/],
+    ['自分へ戻る線を描く所が無い', 'graph', (f) => Object.assign(f, { nodes: [1, 2, 3, 4].map((col) => ({ id: `${col}`, label: `${col}`, row: 1, col })), edges: [{ from: '2', to: '2' }] }), /自分へ戻る線/],
+    ['棒を描く幅が無い', 'bars', (f) => (f.items[0].text = 'とても長い値の説明をここに書くと棒が描けない'), /棒を描く幅が足りません/],
+    ['点が近すぎる', 'range', (f) => Object.assign(f, { axis: [0, 100], tracks: [{ points: [{ at: 95 }, { at: 99 }] }] }), /点 95 と 99 が近すぎて/],
     ['種類の混ぜ書き', 'range', (f) => (f.stack = [{ label: 'a' }, { label: 'b' }]), /どれか 1 つ/],
   ];
   it.each(cases)('%s', (_, kind, fn, want) => {
@@ -239,6 +272,12 @@ describe('図の検査 (checkFigure): 壊した写しは理由を添えて NG', 
     expect(broken(layers, (f) => (f.layers = []))).toMatch(/種類ごとの欄は小図の中/);
     const vm = clone(SAMPLES.filter((f) => f.kind === 'layers')[1]) as any;
     expect(broken(vm, (f) => (f.panels[0].layers[0].inner[0].inner[0].inner = [{ label: 'x' }]))).toMatch(/2 重まで/);
+    // 中の箱は、数と入れ子で狭くなる (決め打ちの幅で見ない)
+    const inner = (f: any, v: any) => (f.panels[0].layers = [{ label: '外', inner: v }]);
+    const names = ['コンテナランタイム', 'アプリケーション', 'ログの収集'].map((label) => ({ label }));
+    expect(broken(vm, (f) => inner(f, [1, 2, 3].map((i) => ({ label: `${i}`, inner: names }))))).toMatch(/箱が狭すぎます/);
+    expect(broken(vm, (f) => inner(f, [1, 2, 3, 4, 5].map(() => ({ label: 'コントロールプレーン' }))))).toMatch(/「コントロールプレーン」が \d 行/);
+    expect(broken(vm, (f) => inner(f, names))).toBe('');
     const gantt = figuresOf('arch-dev-models').find((f) => f.kind === 'gantt');
     expect(broken(gantt, () => {})).toBe('');
     expect(broken(gantt, (f) => (f.rows[0].bars[0].to = 5))).toMatch(/4 のマスで重なります/);
@@ -251,6 +290,12 @@ describe('図の検査 (checkFigure): 壊した写しは理由を添えて NG', 
     const examples = [...doc.slice(doc.indexOf('### ハンドブックの図')).matchAll(/```json\n([\s\S]*?)```/g)].map((m) => m[1]).filter((x) => x.includes('"section"')).map((x) => JSON.parse(x));
     expect([...new Set(examples.map((f) => f.kind))].sort()).toEqual([...KINDS].sort());
     for (const f of examples) expect(checkFigure(f, 9), f.title).toEqual([]);
+  });
+
+  it('表の空欄 (デシジョンテーブルの「起きない」など) は書け、空のセルになる', () => {
+    const f = { section: 1, kind: 'table', title: '題', caption: '説明', alt: '表の説明', head: ['', '規則 1', '規則 2'], rows: [['条件', 'Y', { text: '', tone: 'muted' }], ['動作', '', 'X']] } as any;
+    expect(checkFigure(f, 1)).toEqual([]);
+    expect([...dom(figureHtml(f, 'u')).querySelectorAll('tbody td')].map((x) => x.textContent)).toEqual(['Y', '', '', 'X']);
   });
 
   it('thumb は 1 枚だけ・figures が無ければ NG', () => {

@@ -2563,7 +2563,11 @@ code {
   padding: var(--spacing-1) var(--spacing-2);
 }
 .hf-inner--col {
-  flex-direction: column;
+  flex-flow: column nowrap;
+}
+/* 縦に並べる箱は、中身の高さのままにする (等分すると、入れ子の下に余分な空きができる) */
+.hf-inner--col > .hf-layer {
+  flex: none;
 }
 
 /* ---- ハンドブックの一覧のカード (クラネイと同じ形)。カード全体を、題のリンクを広げて押せるようにする ---- */
