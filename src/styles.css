@@ -2634,10 +2634,6 @@ code {
   line-height: 1.6;
   color: var(--color-text-secondary);
   overflow-wrap: anywhere;
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
 }
 /* カードの小さな絵 (src/lib/figureThumb.ts) */
 .ht {
