@@ -777,11 +777,13 @@
         "soa",
         "microservices",
         "eventual-consistency",
-        "failure",
         "container",
         "kubernetes",
         "serverless",
         "llm"
+      ],
+      "noTermLinks": [
+        "failure"
       ]
     },
     {
@@ -794,10 +796,12 @@
         "horizontal-scaling",
         "load-balancing",
         "tcp-ip",
-        "failure",
         "cache-aside",
         "http",
         "header"
+      ],
+      "noTermLinks": [
+        "failure"
       ]
     },
     {
@@ -808,12 +812,14 @@
       "lessons": [],
       "terms": [
         "availability-ratio",
-        "failure",
         "circuit-breaker",
         "slo",
         "sre",
         "rto",
         "rpo"
+      ],
+      "noTermLinks": [
+        "failure"
       ]
     },
     {
@@ -876,10 +882,12 @@
         "tdd",
         "continuous-integration",
         "devops",
-        "failure",
         "continuous-delivery",
         "sre",
         "mlops"
+      ],
+      "noTermLinks": [
+        "failure"
       ]
     },
     {

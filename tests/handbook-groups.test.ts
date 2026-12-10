@@ -1,7 +1,7 @@
 // ハンドブックの一覧の分類 (src/lib/handbook.ts の topicGroup・groupTopics) と、書き出す一覧の HTML の分類の見出し
-import { act, createElement } from 'react';
+import { act, createElement, Suspense } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { HANDBOOK } from '../src/content/handbook-all';
 import { groupTopics, HANDBOOK_GROUPS, topicGroup } from '../src/lib/handbook';
 import { handbookIndexBody } from '../src/prerender/pages';
@@ -59,6 +59,9 @@ describe('ハンドブックの一覧の画面 (札と見出しの段)', () => {
   let host: HTMLDivElement;
   let root: Root;
   beforeEach(() => {
+    // jsdom は matchMedia を持たない。項目の画面は幅で右のセクションガイドを出し分けるので、狭い画面として答える
+    window.matchMedia ??= ((query: string) =>
+      ({ matches: false, media: query, addEventListener: () => {}, removeEventListener: () => {} }) as unknown as MediaQueryList) as typeof window.matchMedia;
     host = document.createElement('div');
     document.body.appendChild(host);
     root = createRoot(host);
@@ -95,5 +98,21 @@ describe('ハンドブックの一覧の画面 (札と見出しの段)', () => {
     // 「すべて」に戻すと全分類が戻る
     await act(async () => filters()[0].click());
     expect(h2s()).toEqual(groups.map((g) => `hb-group-${g.id}`));
+  });
+
+  it('language が text の例だけを「図・表」の枠 (キーボードで送れて、節の見出しで呼び分ける) にし、コマンドの枠と分ける', async () => {
+    const t = HANDBOOK.find((x) => x.sections.some((y) => y.code?.language === 'text') && x.sections.some((y) => y.code && y.code.language !== 'text'))!;
+    // jsdom は scrollingElement を持たない。セクションガイドが読んだ位置を測るのに使う
+    Object.defineProperty(document, 'scrollingElement', { value: document.documentElement, configurable: true });
+    await act(async () => root.render(createElement(Suspense, null, createElement(Handbook, { topic: t.id }))));
+    await vi.waitFor(() => expect(host.querySelectorAll('.hb-section').length).toBeGreaterThan(0));
+    const want = t.sections.filter((y) => y.code?.language === 'text').map((y) => `${y.heading} の図・表`);
+    const figures = [...host.querySelectorAll('.hb-code__body--figure')];
+    expect(figures.map((f) => f.getAttribute('aria-label'))).toEqual(want);
+    expect(new Set(want).size).toBe(want.length);
+    expect(figures.every((f) => f.getAttribute('tabindex') === '0' && f.getAttribute('role') === 'region')).toBe(true);
+    const titles = [...host.querySelectorAll('.hb-code__title')].map((x) => x.textContent!);
+    expect(titles.filter((x) => x === '図・表')).toHaveLength(want.length);
+    expect(titles.filter((x) => x.startsWith('試すコマンド'))).toHaveLength(t.sections.filter((y) => y.code && y.code.language !== 'text').length);
   });
 });
