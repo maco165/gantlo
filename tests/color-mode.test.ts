@@ -30,6 +30,16 @@ describe('画面の色の記録 (profile.colorMode)', () => {
     }
   });
 
+  it('色を選んだだけでは、決めていない目標を記録に書かない。その書き出しを読み込んでも、今の端末の目標を消さない', () => {
+    const onlyColor = setProfile(emptyProgress(), { colorMode: 'light' });
+    expect(onlyColor.profile).toEqual({ colorMode: 'light' });
+    expect(setProfile(emptyProgress(), { colorMode: 'dark' }).profile).toEqual({});
+    saveProgress(onlyColor);
+    expect(loadProgress().profile).toEqual({ colorMode: 'light' });
+    const current = setProfile(emptyProgress(), { dailyGoalXp: 50, weeklyGoalDays: 5 });
+    expect(replaceWithImported(current, loadProgress()).profile).toEqual({ dailyGoalXp: 50, weeklyGoalDays: 5 });
+  });
+
   it('知らない値は捨てる', () => {
     for (const bad of ['pink', '', 1, null, ['light'], { mode: 'light' }]) {
       localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...emptyProgress(), profile: { dailyGoalXp: 20, colorMode: bad } }));
@@ -143,5 +153,8 @@ describe('テーマ (src/themes/gantlo)', () => {
       expect(built[k], k).toBe(flat(v));
       expect(css, k).toContain(`${k}: ${flat(v)};`);
     }
+    expect(gantloTheme.components).toEqual(sourceTheme.components);
+    // 部品の決まりも CSS に出ている (危ない操作のボタンの地)
+    expect(css).toMatch(/data-variant="destructive"\] \{\s*background-color: var\(--color-background-red\);/);
   });
 });

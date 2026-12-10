@@ -151,7 +151,8 @@ describe('学習のまとめのカード', () => {
   it('今あるコースを全部並べても、行の字どうしと、下の凡例の字が重ならない', () => {
     const rows: { text: string; x: number; y: number; size: number }[] = [];
     let size = 0;
-    const ctx = { fillRect() {}, strokeRect() {}, measureText: () => ({ width: 100 }), set font(f: string) { size = Number(/(\d+)px/.exec(f)![1]); }, fillText: (text: string, x: number, y: number) => rows.push({ text, x, y, size }) };
+    const bars: number[] = [];
+    const ctx = { fillRect: (x: number, _y: number, _w: number, h: number) => h === 12 && bars.push(x), strokeRect() {}, measureText: () => ({ width: 100 }), set font(f: string) { size = Number(/(\d+)px/.exec(f)![1]); }, fillText: (text: string, x: number, y: number) => rows.push({ text, x, y, size }) };
     drawSummary(ctx as unknown as CanvasRenderingContext2D, summaryOf(emptyProgress(), now, LESSONS), theme);
     const left = rows.filter((r) => r.x === 80 && r.y > 850).sort((a, b) => a.y - b.y);
     expect(left.length).toBeGreaterThanOrEqual(COURSES.length + 1);
@@ -159,6 +160,9 @@ describe('学習のまとめのカード', () => {
     const legendTop = Math.min(...rows.filter((r) => r.text === 'まだ解いていない').map((r) => r.y - r.size));
     const lastRow = Math.max(...rows.filter((r) => COURSES.some((c) => c.title === r.text)).map((r) => r.y));
     expect(lastRow).toBeLessThan(legendTop);
+    // 帯は題の右から始まる (題に重ならない)
+    expect(bars.length).toBeGreaterThanOrEqual(COURSES.length);
+    expect(Math.min(...bars)).toBeGreaterThanOrEqual(330);
   });
 });
 

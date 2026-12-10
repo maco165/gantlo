@@ -1,5 +1,5 @@
 // gantlo のテーマの元。Astryx の Gothic (ダーク専用) を受け継ぎ、色の token を [ライト, ダーク] の組にしてライトの配色を足す。
-// - ダークの値は Gothic のまま 1 つも変えない (tests/theme.test.ts が、組み立てた出力のダークの側と Gothic を突き合わせる)
+// - ダークの値は Gothic のまま 1 つも変えない (tests/color-mode.test.ts が、組み立てた出力のダークの側と Gothic を突き合わせる)
 // - ライトは同じ雰囲気 (青みのある灰色のインクを、紙のような明るい地に置く)
 // 変えたら、組み立て直して出力 (gantlo.css・gantlo.js・*.d.ts) も一緒にコミットする (このリポジトリの一番上で):
 //   npx @astryxdesign/cli@0.7.16 theme build src/themes/gantlo/gantloTheme.ts

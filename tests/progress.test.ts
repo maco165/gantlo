@@ -528,7 +528,7 @@ describe('続けて正解した数 (inRow) と日ごとの答えた数', () => {
 describe('週の目標 (profile.weeklyGoalDays)', () => {
   it('1〜7 の整数だけ残し、ほかの設定を変えない', () => {
     const p = setProfile(emptyProgress(), { weeklyGoalDays: 5 });
-    expect(parseProgressText(JSON.stringify(p))!.profile).toEqual({ dailyGoalXp: DEFAULT_GOAL_XP, weeklyGoalDays: 5 });
+    expect(parseProgressText(JSON.stringify(p))!.profile).toEqual({ weeklyGoalDays: 5 });
     for (const bad of [0, 8, 2.5, '3']) {
       const raw = { ...emptyProgress(), profile: { dailyGoalXp: 20, weeklyGoalDays: bad } };
       expect(parseProgressText(JSON.stringify(raw))!.profile).toEqual({ dailyGoalXp: 20 });

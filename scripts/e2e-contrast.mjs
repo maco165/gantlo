@@ -304,7 +304,7 @@ export async function runLight(browser, { base, check }) {
       await page.locator(ready).first().waitFor();
       await measure(screen);
     }
-    // ボタンと札と語の一覧の hover の地 (--color-tint-hover はライトでは黒なので、そのまま敷くと読めない)
+    // ボタンと札の hover の地 (--color-tint-hover はライトでは黒なので、そのまま敷くと読めない)
     await page.goto(`${base}glossary/`);
     await page.locator('.gloss-filter[aria-pressed="false"]').first().hover();
     await measure('用語集 (札に hover)');
