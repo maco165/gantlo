@@ -1,4 +1,3 @@
-import { Card } from '@astryxdesign/core/Card';
 import { Link } from '@astryxdesign/core/Link';
 import { Text } from '@astryxdesign/core/Text';
 import { use, useMemo, useState } from 'react';
@@ -7,7 +6,10 @@ import StatusLine from '../components/StatusLine';
 import TermTipArea from '../components/TermTip';
 import { findLessonMeta } from '../content/catalog';
 import { findTopic, loadSections, TOPICS } from '../content/handbook';
+import { loadFigures, thumbOf } from '../content/handbook-figures';
 import { TERMS } from '../content/glossary';
+import { figureHtml, sectionFigures, type Figure } from '../lib/figures';
+import { GROUP_THUMBS } from '../lib/figureThumb';
 import { groupTopics, HANDBOOK_HOWTO, HANDBOOK_LEAD, isFigure, type HandbookGroupId, type HandbookSection, type HandbookTopicMeta } from '../lib/handbook';
 import { HANDBOOK_TITLE } from '../lib/pageMeta';
 import { termNames, topicTermLinker, type TermPiece } from '../lib/termLinks';
@@ -47,7 +49,7 @@ function Index() {
   const shown = filter === 'all' ? GROUPS : GROUPS.filter((g) => g.id === filter);
   const filters = [{ id: 'all' as const, label: 'すべて', count: TOPICS.length }, ...GROUPS.map((g) => ({ id: g.id, label: g.title, count: g.topics.length }))];
   return (
-    <div className="page hb">
+    <div className="page hb hb--index">
       <h1 className="page__title">{HANDBOOK_TITLE}</h1>
       <StatusLine status={HANDBOOK_OK} request="GET /handbook" />
       <Text type="body">{HANDBOOK_LEAD}</Text>
@@ -67,14 +69,15 @@ function Index() {
           <ul className="hb-list">
             {g.topics.map((t) => (
               <li key={t.id}>
-                <Card padding={4}>
-                  <article className="hb-card" aria-labelledby={`hb-${t.id}`}>
-                    <h3 className="hb-card__title" id={`hb-${t.id}`}>
-                      <Link href={handbookHref(t.id)}>{t.title}</Link>
-                    </h3>
-                    <Text type="supporting">{t.summary}</Text>
-                  </article>
-                </Card>
+                {/* カード全体を押せる (題のリンクを ::after で広げる)。リンクの名前は題だけにする */}
+                <article className="hb-card" aria-labelledby={`hb-${t.id}`}>
+                  <div className="hb-card__thumb" aria-hidden="true" dangerouslySetInnerHTML={{ __html: thumbOf(t.id) ?? GROUP_THUMBS[g.id] }} />
+                  <p className="hb-card__group">{g.title}</p>
+                  <h3 className="hb-card__title" id={`hb-${t.id}`}>
+                    <a href={handbookHref(t.id)}>{t.title}</a>
+                  </h3>
+                  <p className="hb-card__summary">{t.summary}</p>
+                </article>
               </li>
             ))}
           </ul>
@@ -100,8 +103,8 @@ function Code({ title, text, figure }: { title: string; text: string; figure?: s
   );
 }
 
-/** 節 1 つ。見出し・段落・試すコマンドと出力の例・添え書き・出典 */
-function Section({ s, index, texts }: { s: HandbookSection; index: number; texts: TermPiece[][] }) {
+/** 節 1 つ。見出し・段落・図・試すコマンドと出力の例・添え書き・出典 */
+function Section({ s, index, texts, figures }: { s: HandbookSection; index: number; texts: TermPiece[][]; figures: readonly Figure[] }) {
   const id = `s${index + 1}`;
   return (
     <section className="hb-section" id={id} aria-labelledby={`${id}-h`}>
@@ -110,6 +113,10 @@ function Section({ s, index, texts }: { s: HandbookSection; index: number; texts
       </h2>
       {texts.map((pieces, i) => (
         <Prose key={s.text[i]} pieces={pieces} />
+      ))}
+      {/* 図の HTML は lib/figures.ts がデータの字を escape して作る (書き出しと同じもの) */}
+      {sectionFigures(figures, index + 1).map(({ fig, uid }) => (
+        <div key={uid} dangerouslySetInnerHTML={{ __html: figureHtml(fig, uid) }} />
       ))}
       {s.code && (isFigure(s.code) ? <Code title="図・表" text={s.code.text} figure={`${s.heading} の図・表`} /> : <Code title={`試すコマンド (${s.code.language})`} text={s.code.text} />)}
       {s.output && <Code title="出力の例" text={s.output} />}
@@ -131,7 +138,10 @@ function Section({ s, index, texts }: { s: HandbookSection; index: number; texts
 
 /** 項目の本文 (/gantlo/handbook/<id>/)。本文は開いたときに読む (読む間は App の Suspense が待つ) */
 function Topic({ t }: { t: HandbookTopicMeta }) {
-  const sections = use(loadSections(t.id)) ?? [];
+  // 節と図は同時に取りに行く (use で 1 つずつ待つ前に、両方を始めておく)
+  const [loadingSections, loadingFigures] = [loadSections(t.id), loadFigures(t.id)];
+  const sections = use(loadingSections) ?? [];
+  const figures = use(loadingFigures);
   const lessons = t.lessons.map((id) => findLessonMeta(id)).filter((l) => l !== undefined);
   // 1 ページの中で、各語の最初の 1 回だけをリンクにする (節の順に当てる)
   const link = topicTermLinker(TERM_NAMES, t);
@@ -157,7 +167,7 @@ function Topic({ t }: { t: HandbookTopicMeta }) {
         </ol>
       </nav>
       {sections.map((s, i) => (
-        <Section key={s.heading} s={s} index={i} texts={texts[i]} />
+        <Section key={s.heading} s={s} index={i} texts={texts[i]} figures={figures} />
       ))}
       <section className="hb-section" id="hb-related-section" aria-labelledby="hb-related">
         <h2 className="hb-section__title" id="hb-related">

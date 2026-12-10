@@ -2173,3 +2173,534 @@ code {
 .hb-section {
   scroll-margin-top: var(--spacing-4);
 }
+
+/* ---- ハンドブックの図 (src/lib/figures.ts が作る HTML) ----
+ * 線と箱の枠は --color-text-secondary (地に 3:1 以上。--color-border は薄くて足りない)。強調は色のほかに、太さ・破線でも分かるようにする */
+.hb-fig {
+  --fig-ground: var(--color-background-card);
+  --fig-line: var(--color-text-secondary);
+  --fig-tint: 20%;
+  margin: var(--spacing-2) 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-container);
+  background: var(--fig-ground);
+  color: var(--color-text-primary);
+  overflow: hidden;
+}
+.hb-fig__title {
+  padding: var(--spacing-3) var(--spacing-3) 0;
+  font-weight: 600;
+  line-height: 1.5;
+  word-break: auto-phrase;
+}
+.hb-fig__body {
+  /* 左右は 3px だけにする。390 幅で図の字を 12px より小さくしないため */
+  padding: var(--spacing-3) 3px;
+}
+.hb-fig__caption {
+  margin: 0;
+  padding: var(--spacing-2) var(--spacing-3) var(--spacing-3);
+  border-top: 1px solid var(--color-border);
+  font-size: 0.875rem;
+  line-height: 1.7;
+}
+.hf-panel {
+  margin: var(--spacing-4) auto var(--spacing-2);
+  padding: 0 var(--spacing-3);
+  max-width: 480px;
+  box-sizing: border-box;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.hf-panel:first-child {
+  margin-top: 0;
+}
+.hf-svg {
+  display: block;
+  width: 100%;
+  max-width: 480px;
+  margin-inline: auto;
+  font-family: var(--font-family-body);
+}
+.hf-t {
+  fill: var(--color-text-primary);
+}
+.hf-t--b {
+  font-weight: 600;
+}
+.hf-ground {
+  fill: var(--fig-ground);
+}
+/* 箱・層・段・棒の色。tone ごとに色 (--tone) を決める */
+.hf-box,
+.hf-step,
+.hf-layer,
+.hf-l,
+.hf-h,
+.hf-dot,
+.hf-bar,
+.hf-note {
+  --tone: var(--fig-line);
+  --tint: color-mix(in srgb, var(--color-text-secondary) 10%, var(--color-background-body));
+}
+.hf-box--accent,
+.hf-step--accent,
+.hf-layer--accent,
+.hf-l--accent,
+.hf-h--accent,
+.hf-dot--accent,
+.hf-bar--accent,
+.hf-note--accent {
+  --tone: var(--color-text-info);
+  --tint: color-mix(in srgb, var(--color-text-info) var(--fig-tint), var(--color-background-body));
+}
+.hf-box--ok,
+.hf-step--ok,
+.hf-layer--ok,
+.hf-l--ok,
+.hf-h--ok,
+.hf-dot--ok,
+.hf-bar--ok,
+.hf-note--ok {
+  --tone: var(--color-text-success);
+  --tint: color-mix(in srgb, var(--color-text-success) var(--fig-tint), var(--color-background-body));
+}
+.hf-box--warn,
+.hf-step--warn,
+.hf-layer--warn,
+.hf-l--warn,
+.hf-h--warn,
+.hf-dot--warn,
+.hf-bar--warn,
+.hf-note--warn {
+  --tone: var(--color-text-error);
+  --tint: color-mix(in srgb, var(--color-text-error) var(--fig-tint), var(--color-background-body));
+}
+.hf-box--muted,
+.hf-step--muted,
+.hf-layer--muted,
+.hf-dot--muted,
+.hf-note--muted {
+  --tint: var(--fig-ground);
+}
+.hf-box rect,
+.hf-box polygon {
+  fill: var(--tint);
+  stroke: var(--tone);
+  stroke-width: 1.25;
+  stroke-linejoin: round;
+}
+.hf-box--accent > rect,
+.hf-box--accent > polygon,
+.hf-box--ok > rect,
+.hf-box--ok > polygon {
+  stroke-width: 2.5;
+}
+.hf-box--warn > rect,
+.hf-box--warn > polygon {
+  stroke-width: 2;
+  stroke-dasharray: 6 3;
+}
+.hf-box--muted > rect,
+.hf-box--muted > polygon {
+  stroke-dasharray: 2 3;
+}
+.hf-box--plain > rect {
+  fill: none;
+}
+.hf-l {
+  fill: none;
+  stroke: var(--tone);
+  stroke-width: 1.5;
+}
+.hf-l--accent,
+.hf-l--ok,
+.hf-l--warn {
+  stroke-width: 2.25;
+}
+.hf-l--thick {
+  stroke-width: 4;
+}
+.hf-l--dash {
+  stroke-dasharray: 5 4;
+}
+.hf-h {
+  fill: var(--tone);
+}
+.hf-life {
+  stroke: var(--fig-line);
+  stroke-width: 1;
+  stroke-dasharray: 2 4;
+}
+.hf-note > rect {
+  fill: var(--tint);
+  stroke: var(--tone);
+}
+.hf-dot {
+  fill: var(--tone);
+  stroke: var(--fig-ground);
+  stroke-width: 2;
+}
+.hf-dot--warn,
+.hf-dot--muted {
+  fill: var(--fig-ground);
+  stroke: var(--tone);
+  stroke-width: 3;
+}
+.hf-guide {
+  stroke: var(--fig-line);
+  stroke-width: 1;
+  stroke-dasharray: 2 3;
+}
+.hf-rail {
+  fill: color-mix(in srgb, var(--color-text-secondary) 8%, transparent);
+}
+.hf-grid {
+  stroke: var(--color-border);
+  stroke-width: 1;
+}
+.hf-mark {
+  fill: var(--color-text-primary);
+}
+.hf-bar {
+  fill: color-mix(in srgb, var(--tone) 60%, var(--fig-ground));
+  stroke: var(--tone);
+}
+.hf-bar--accent,
+.hf-bar--ok,
+.hf-bar--warn {
+  fill: var(--tone);
+}
+.hf-legend {
+  list-style: none;
+  margin: var(--spacing-2) auto 0;
+  padding: 0 var(--spacing-3);
+  max-width: 480px;
+  box-sizing: border-box;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-1) var(--spacing-3);
+  font-size: 0.8125rem;
+}
+/* 表 */
+.hf-table {
+  width: calc(100% - 2 * var(--spacing-2));
+  margin: 0 var(--spacing-2);
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+.hf-table th,
+.hf-table td {
+  padding: var(--spacing-2) 6px;
+  border-bottom: 1px solid var(--color-border-emphasized);
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+  word-break: auto-phrase;
+}
+.hf-table th {
+  font-weight: 600;
+}
+.hf-table thead th {
+  border-bottom: 2px solid var(--fig-line);
+  vertical-align: bottom;
+}
+.hf-table tbody tr:last-child > * {
+  border-bottom: 0;
+}
+.hf-cell--accent,
+.hf-cell--ok,
+.hf-cell--warn {
+  font-weight: 600;
+}
+.hf-cell--accent {
+  background: color-mix(in srgb, var(--color-text-info) var(--fig-tint), var(--fig-ground));
+}
+.hf-cell--ok {
+  background: color-mix(in srgb, var(--color-text-success) var(--fig-tint), var(--fig-ground));
+}
+.hf-cell--warn {
+  background: color-mix(in srgb, var(--color-text-error) var(--fig-tint), var(--fig-ground));
+}
+.hf-table .hf-cell--short {
+  white-space: nowrap;
+}
+.hf-cell--muted {
+  color: var(--color-text-secondary);
+}
+/* 流れと層 */
+.hf-flow,
+.hf-layers {
+  max-width: 420px;
+  margin: 0 auto;
+  padding: 0 var(--spacing-3);
+}
+.hf-flow {
+  display: grid;
+}
+.hf-step,
+.hf-layer {
+  min-width: 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--spacing-2) var(--spacing-3);
+  border: 1.5px solid var(--tone);
+  border-radius: var(--radius-element);
+  background: var(--tint);
+  text-align: center;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  word-break: auto-phrase;
+}
+.hf-step b,
+.hf-layer b {
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+.hf-step > span,
+.hf-layer > span {
+  font-size: 0.875rem;
+}
+.hf-step--accent,
+.hf-step--ok,
+.hf-layer--accent,
+.hf-layer--ok {
+  border-width: 2.5px;
+}
+.hf-step--warn,
+.hf-layer--warn {
+  border: 2px dashed var(--tone);
+}
+.hf-step--muted,
+.hf-layer--muted {
+  border-style: dotted;
+}
+.hf-tag {
+  align-self: center;
+  padding-right: var(--spacing-3);
+  font-family: var(--font-family-code);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.hf-arrow {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: var(--spacing-2);
+  padding: 3px 0;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+.hf-arrow .hf-ico {
+  grid-column: 2;
+}
+.hf-ico {
+  width: 12px;
+  height: 22px;
+  fill: none;
+  stroke: var(--fig-line);
+  stroke-width: 1.75;
+}
+.hf-back {
+  position: relative;
+  border: 0 solid var(--fig-line);
+  margin-right: 1.25rem;
+}
+.hf-back--to {
+  align-self: end;
+  height: 50%;
+  margin-left: 3px;
+  border-width: 2px 2px 0 0;
+  border-top-right-radius: 8px;
+}
+/* 戻る先への矢じり */
+.hf-back--to::before {
+  content: '';
+  position: absolute;
+  left: -1px;
+  top: -6px;
+  border: 5px solid transparent;
+  border-right: 8px solid var(--fig-line);
+  border-left: 0;
+}
+.hf-back--from {
+  align-self: start;
+  height: 50%;
+  border-width: 0 2px 2px 0;
+  border-bottom-right-radius: 8px;
+}
+.hf-back--mid {
+  border-right-width: 2px;
+}
+.hf-back--mid > span {
+  position: absolute;
+  left: calc(100% + 2px);
+  top: 50%;
+  transform: translateY(-50%);
+  writing-mode: vertical-rl;
+  font-size: 0.8125rem;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.hf-layers {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-1);
+}
+.hf-inner {
+  align-self: stretch;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-1);
+  margin-top: var(--spacing-1);
+}
+.hf-inner > .hf-layer {
+  flex: 1 1 0;
+  padding: var(--spacing-1) var(--spacing-2);
+}
+.hf-inner--col {
+  flex-direction: column;
+}
+
+/* ---- ハンドブックの一覧のカード (クラネイと同じ形)。カード全体を、題のリンクを広げて押せるようにする ---- */
+.hb--index {
+  max-width: 64rem;
+}
+.hb--index > .hb-group > .hb-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+}
+.hb-list > li {
+  min-width: 0;
+}
+.hb-card {
+  position: relative;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 0 var(--spacing-4) var(--spacing-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-container);
+  background: var(--color-background-card);
+  overflow: hidden;
+}
+.hb-card:hover {
+  border-color: var(--color-border-emphasized);
+}
+.hb-card:focus-within {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+.hb-card__title a {
+  color: inherit;
+  text-decoration: none;
+  outline: none;
+}
+.hb-card__title a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.hb-card:hover .hb-card__title a {
+  text-decoration: underline;
+}
+.hb-card__thumb {
+  height: 116px;
+  box-sizing: border-box;
+  margin: 0 calc(-1 * var(--spacing-4)) var(--spacing-1);
+  padding: 10px var(--spacing-4);
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-background-muted);
+}
+.hb-card__group {
+  align-self: flex-start;
+  margin: 0;
+  padding: 1px var(--spacing-2);
+  border: 1px solid var(--color-border-emphasized);
+  border-radius: var(--radius-element);
+  font-size: 0.75rem;
+  color: var(--color-text-secondary);
+}
+.hb-card__summary {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: var(--color-text-secondary);
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+/* カードの小さな絵 (src/lib/figureThumb.ts) */
+.ht {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.ht-b,
+.ht-l,
+.ht-h,
+.ht-d {
+  --tone: var(--color-text-secondary);
+  --tint: color-mix(in srgb, var(--color-text-secondary) 12%, var(--color-background-body));
+}
+.ht-b--accent,
+.ht-l--accent,
+.ht-h--accent,
+.ht-d--accent {
+  --tone: var(--color-text-info);
+  --tint: color-mix(in srgb, var(--color-text-info) 45%, var(--color-background-body));
+}
+.ht-b--ok,
+.ht-l--ok,
+.ht-h--ok,
+.ht-d--ok {
+  --tone: var(--color-text-success);
+  --tint: color-mix(in srgb, var(--color-text-success) 45%, var(--color-background-body));
+}
+.ht-b--warn,
+.ht-l--warn,
+.ht-h--warn,
+.ht-d--warn {
+  --tone: var(--color-text-error);
+  --tint: color-mix(in srgb, var(--color-text-error) 45%, var(--color-background-body));
+}
+.ht-b {
+  fill: var(--tint);
+  stroke: var(--tone);
+  stroke-width: 1.25;
+}
+.ht-b--warn {
+  stroke-dasharray: 4 2;
+}
+.ht-b--muted {
+  stroke-dasharray: 2 2;
+}
+.ht-l {
+  fill: none;
+  stroke: var(--tone);
+  stroke-width: 1.25;
+}
+.ht-l--thick {
+  stroke-width: 2.5;
+}
+.ht-l--dash {
+  stroke-dasharray: 3 3;
+}
+.ht-h,
+.ht-d {
+  fill: var(--tone);
+}
+.ht-m {
+  fill: var(--color-text-primary);
+}
+.ht-s {
+  fill: var(--color-text-secondary);
+}
+.ht-t {
+  fill: color-mix(in srgb, var(--color-text-secondary) 55%, var(--color-background-muted));
+}
