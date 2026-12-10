@@ -1,0 +1,277 @@
+{
+  "figures": [
+    {
+      "section": 1,
+      "kind": "table",
+      "title": "件数が千倍になると、手間の差がひらく",
+      "caption": "n が千から 100 万になったとき、O(log n) は約 2 倍、O(n の 2 乗) は 100 万倍です。",
+      "alt": "オーダごとの手間の表。O(1) は n が千でも 100 万でも 1。O(log n) は約 10 と約 20。O(n) は 1,000 と 1,000,000。O(n の 2 乗) は 1,000,000 と 1 兆。",
+      "head": [
+        "手間の増え方",
+        "n = 1,000",
+        "n = 1,000,000"
+      ],
+      "rows": [
+        [
+          "O(1)",
+          "1",
+          {
+            "text": "1",
+            "tone": "ok"
+          }
+        ],
+        [
+          "O(log n)",
+          "約 10",
+          {
+            "text": "約 20",
+            "tone": "ok"
+          }
+        ],
+        [
+          "O(n)",
+          "1,000",
+          "1,000,000"
+        ],
+        [
+          "O(n の 2 乗)",
+          "1,000,000",
+          {
+            "text": "1 兆",
+            "tone": "warn"
+          }
+        ]
+      ]
+    },
+    {
+      "section": 2,
+      "kind": "graph",
+      "title": "配列は 1 回、連結リストは順にたどる",
+      "caption": "配列は場所を計算して 1 回で開けます。連結リストは、先頭から順にたどります。",
+      "alt": "配列と連結リストで 3 番目の箱 C を見る図。配列は A・B・C・D が隙間なく並び、場所を計算して C を直接開ける。連結リストは A から B、B から C へと、次の箱をたどって C に着く。",
+      "panels": [
+        {
+          "heading": "配列: 場所を計算して 1 回",
+          "nodes": [
+            {
+              "id": "q",
+              "label": "3 番目は?",
+              "row": 1,
+              "col": 3,
+              "tone": "accent"
+            },
+            {
+              "id": "a",
+              "label": "A",
+              "row": 2,
+              "col": 1
+            },
+            {
+              "id": "b",
+              "label": "B",
+              "row": 2,
+              "col": 2
+            },
+            {
+              "id": "c",
+              "label": "C",
+              "row": 2,
+              "col": 3,
+              "tone": "ok",
+              "note": "3 番目"
+            },
+            {
+              "id": "d",
+              "label": "D",
+              "row": 2,
+              "col": 4
+            }
+          ],
+          "edges": [
+            {
+              "from": "q",
+              "to": "c",
+              "tone": "accent",
+              "thick": true
+            }
+          ]
+        },
+        {
+          "heading": "連結リスト: A、B とたどって C",
+          "nodes": [
+            {
+              "id": "q",
+              "label": "3 番目は?",
+              "row": 1,
+              "col": 1,
+              "tone": "accent"
+            },
+            {
+              "id": "a",
+              "label": "A",
+              "row": 2,
+              "col": 1
+            },
+            {
+              "id": "b",
+              "label": "B",
+              "row": 2,
+              "col": 2
+            },
+            {
+              "id": "c",
+              "label": "C",
+              "row": 2,
+              "col": 3,
+              "tone": "ok",
+              "note": "3 番目"
+            },
+            {
+              "id": "d",
+              "label": "D",
+              "row": 2,
+              "col": 4
+            }
+          ],
+          "edges": [
+            {
+              "from": "q",
+              "to": "a",
+              "tone": "accent",
+              "thick": true
+            },
+            {
+              "from": "a",
+              "to": "b",
+              "tone": "accent",
+              "thick": true
+            },
+            {
+              "from": "b",
+              "to": "c",
+              "tone": "accent",
+              "thick": true
+            },
+            {
+              "from": "c",
+              "to": "d"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section": 5,
+      "kind": "graph",
+      "thumb": true,
+      "title": "同じ 4 つの数でも、木の高さが変わる",
+      "caption": "どちらも左が小さく、右が大きい木です。偏った木で 4 を探すと 4 つとも見ますが、つり合った木なら 3 つで済みます。",
+      "alt": "2 つの木の図。偏った木は、1、2、3、4 と右にばかり伸びて 1 本の列になる。つり合った木は、2 を頂点に、左に 1、右に 3、3 の右に 4 を置く。",
+      "panels": [
+        {
+          "heading": "つり合った木",
+          "nodes": [
+            {
+              "id": "2",
+              "label": "2",
+              "row": 1,
+              "col": 2,
+              "tone": "ok"
+            },
+            {
+              "id": "1",
+              "label": "1",
+              "row": 2,
+              "col": 1
+            },
+            {
+              "id": "3",
+              "label": "3",
+              "row": 2,
+              "col": 3,
+              "tone": "ok"
+            },
+            {
+              "id": "4",
+              "label": "4",
+              "row": 3,
+              "col": 3.5,
+              "tone": "accent"
+            }
+          ],
+          "edges": [
+            {
+              "from": "2",
+              "to": "1"
+            },
+            {
+              "from": "2",
+              "to": "3",
+              "tone": "ok",
+              "thick": true
+            },
+            {
+              "from": "3",
+              "to": "4",
+              "tone": "ok",
+              "thick": true
+            }
+          ]
+        },
+        {
+          "heading": "偏った木: 1、2、3、4 の順に入れた",
+          "nodes": [
+            {
+              "id": "1",
+              "label": "1",
+              "row": 1,
+              "col": 1,
+              "tone": "warn"
+            },
+            {
+              "id": "2",
+              "label": "2",
+              "row": 2,
+              "col": 2,
+              "tone": "warn"
+            },
+            {
+              "id": "3",
+              "label": "3",
+              "row": 3,
+              "col": 3,
+              "tone": "warn"
+            },
+            {
+              "id": "4",
+              "label": "4",
+              "row": 4,
+              "col": 4,
+              "tone": "accent"
+            }
+          ],
+          "edges": [
+            {
+              "from": "1",
+              "to": "2",
+              "tone": "warn",
+              "thick": true
+            },
+            {
+              "from": "2",
+              "to": "3",
+              "tone": "warn",
+              "thick": true
+            },
+            {
+              "from": "3",
+              "to": "4",
+              "tone": "warn",
+              "thick": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,139 @@
+{
+  "figures": [
+    {
+      "section": 1,
+      "kind": "flow",
+      "title": "main() から待ち受けまでを順に進む",
+      "caption": "run を 1 回呼ぶだけで、下の段まで自動で進みます。番号は、くわしく見る節です。",
+      "alt": "起動の流れ。main() が SpringApplication.run を呼ぶと、設定を読み込み (2 節)、部品を登録し (3・4 節)、Bean を作って依存を注入し (5 節)、Tomcat が待ち受けを始める (6 節)。",
+      "steps": [
+        {
+          "label": "main()",
+          "note": "SpringApplication.run を呼ぶ",
+          "tone": "accent"
+        },
+        {
+          "label": "設定を読み込む",
+          "tag": "2 節"
+        },
+        {
+          "label": "部品を登録する",
+          "note": "スキャンと自動設定",
+          "tag": "3・4 節"
+        },
+        {
+          "label": "Bean を作る",
+          "note": "依存を注入する",
+          "tag": "5 節"
+        },
+        {
+          "label": "サーバーを起動する",
+          "note": "Tomcat が待ち受けを始める",
+          "tag": "6 節",
+          "tone": "ok"
+        }
+      ]
+    },
+    {
+      "section": 2,
+      "kind": "layers",
+      "title": "同じ名前の設定は、上にあるものが勝つ",
+      "caption": "下から順に重ねると考えます。値がぶつかったら、上の値が下の値を隠します。環境変数など、ほかの出どころは省いています。",
+      "alt": "設定の値の出どころの一部を、強い順に上から積んだ図。この中でいちばん強いのはコマンドラインの引数。その下は application.properties の置き場所で、config/ の直下の子ディレクトリ、今のディレクトリの config/、今のディレクトリ、クラスパスの /config、クラスパスの根の順に弱くなる。",
+      "layers": [
+        {
+          "label": "コマンドラインの引数",
+          "note": "--server.port=9000 など",
+          "tone": "accent"
+        },
+        {
+          "label": "config/ の直下の子ディレクトリ",
+          "note": "ここから下は設定ファイルの置き場所"
+        },
+        {
+          "label": "今のディレクトリの config/"
+        },
+        {
+          "label": "今のディレクトリ"
+        },
+        {
+          "label": "クラスパスの /config"
+        },
+        {
+          "label": "クラスパスの根",
+          "note": "いちばん弱い",
+          "tone": "muted"
+        }
+      ]
+    },
+    {
+      "section": 3,
+      "kind": "graph",
+      "thumb": true,
+      "title": "探すのは、main() のパッケージの下だけ",
+      "caption": "main() を com.example.app に置くと、隣の com.example.other は、設定を足さないと見つかりません。",
+      "alt": "パッケージの木。com.example の下に com.example.app と com.example.other がある。main() のクラスは com.example.app にあるので、その下の部品は見つかり、com.example.other の部品は、設定を足さないと見つからない。",
+      "nodes": [
+        {
+          "id": "r",
+          "label": "com.example",
+          "row": 1,
+          "col": 1.5
+        },
+        {
+          "id": "a",
+          "label": "com.example\n.app",
+          "note": "main() のクラス",
+          "tone": "accent",
+          "row": 2,
+          "col": 1
+        },
+        {
+          "id": "o",
+          "label": "com.example\n.other",
+          "row": 2,
+          "col": 2
+        },
+        {
+          "id": "ok",
+          "label": "app の下の部品",
+          "note": "見つかる",
+          "tone": "ok",
+          "row": 3,
+          "col": 1
+        },
+        {
+          "id": "ng",
+          "label": "other の部品",
+          "note": "見つからない",
+          "tone": "warn",
+          "row": 3,
+          "col": 2
+        }
+      ],
+      "edges": [
+        {
+          "from": "r",
+          "to": "a",
+          "arrow": "none"
+        },
+        {
+          "from": "r",
+          "to": "o",
+          "arrow": "none"
+        },
+        {
+          "from": "a",
+          "to": "ok",
+          "tone": "ok"
+        },
+        {
+          "from": "o",
+          "to": "ng",
+          "tone": "warn",
+          "dashed": true
+        }
+      ]
+    }
+  ]
+}

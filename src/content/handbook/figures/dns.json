@@ -1,0 +1,60 @@
+{
+  "figures": [
+    {
+      "section": 1,
+      "kind": "graph",
+      "title": "www.example.com. は、根から枝をたどった名前",
+      "caption": "名前の右端 (末尾の . ) が根です。左へ 1 ラベル進むごとに、枝を 1 段下ります。",
+      "alt": "名前の木。いちばん上の根から com へ、com から example へ、example から www へと枝が下りる。下から順に . でつなぐと www.example.com. になる。",
+      "nodes": [
+        { "id": "root", "label": "根 (ルート)", "note": "長さ 0 のラベル", "row": 1, "col": 1 },
+        { "id": "com", "label": "com", "row": 2, "col": 1 },
+        { "id": "example", "label": "example", "row": 3, "col": 1 },
+        { "id": "www", "label": "www", "note": "www.example.com.", "row": 4, "col": 1, "tone": "accent" }
+      ],
+      "edges": [
+        { "from": "root", "to": "com", "arrow": "none" },
+        { "from": "com", "to": "example", "arrow": "none" },
+        { "from": "example", "to": "www", "arrow": "none" }
+      ]
+    },
+    {
+      "section": 2,
+      "kind": "seq",
+      "thumb": true,
+      "title": "キャッシュが空のときの名前解決",
+      "caption": "端末は 1 回聞くだけです。紹介をたどって何度も聞き直すのは、フルリゾルバの仕事です。",
+      "alt": "端末がフルリゾルバに example.com のアドレスを聞く。フルリゾルバは権威の側に 3 回聞く。ルートは com のサーバーを、com は example.com のサーバーを紹介し、example.com の権威サーバーが答えのレコードを返す。フルリゾルバは答えをキャッシュしてから端末に返す。",
+      "actors": [
+        { "id": "stub", "label": "端末\n(スタブ\nリゾルバ)" },
+        { "id": "full", "label": "フルリゾルバ", "tone": "accent" },
+        { "id": "auth", "label": "権威の側の\nサーバー" }
+      ],
+      "messages": [
+        { "from": "stub", "to": "full", "label": "example.com は?" },
+        { "from": "full", "to": "auth", "label": "ルートに聞く" },
+        { "from": "auth", "to": "full", "label": "com のサーバーを紹介", "dashed": true },
+        { "from": "full", "to": "auth", "label": "com に聞く" },
+        { "from": "auth", "to": "full", "label": "example.com の\nサーバーを紹介", "dashed": true },
+        { "from": "full", "to": "auth", "label": "example.com に聞く" },
+        { "from": "auth", "to": "full", "label": "答えのレコード", "dashed": true, "tone": "ok" },
+        { "note": "答えを\nキャッシュ", "over": ["full"], "tone": "accent" },
+        { "from": "full", "to": "stub", "label": "答え", "dashed": true, "tone": "ok" }
+      ]
+    },
+    {
+      "section": 5,
+      "kind": "range",
+      "title": "メッセージは Header と 4 つのセクション",
+      "caption": "dig の出力も、上からこの順に並びます。探している答えは ANSWER にあります。",
+      "alt": "DNS のメッセージを上から順に並べた図。Header、QUESTION (問い)、ANSWER (答え)、AUTHORITY (権威)、ADDITIONAL (付け足し) の 5 つ。",
+      "stack": [
+        { "label": "Header", "text": "status (結果) と flags (印)" },
+        { "label": "QUESTION", "text": "問い: 聞いた名前と種類" },
+        { "label": "ANSWER", "text": "答え: 引いたレコード", "tone": "accent" },
+        { "label": "AUTHORITY", "text": "権威" },
+        { "label": "ADDITIONAL", "text": "付け足し" }
+      ]
+    }
+  ]
+}

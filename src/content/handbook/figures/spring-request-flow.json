@@ -1,0 +1,137 @@
+{
+  "figures": [
+    {
+      "section": 1,
+      "kind": "flow",
+      "title": "1 件の要求は、4 段を通って応答になる",
+      "caption": "1・2 段目で担当を決め、3 段目で仕事をし、4 段目で返す形に直します。",
+      "alt": "要求の流れ。受信では組み込みのサーバーから DispatcherServlet に届く。振り分けでは担当の Controller のメソッドを探す。業務処理では Controller が Service を呼ぶ。応答の変換では戻り値を JSON にして返す。",
+      "steps": [
+        {
+          "tag": "1 段目",
+          "label": "受信",
+          "note": "DispatcherServlet に届く",
+          "next": "要求"
+        },
+        {
+          "tag": "2 段目",
+          "label": "振り分け",
+          "note": "担当のメソッドを探す",
+          "next": "担当が決まる"
+        },
+        {
+          "tag": "3 段目",
+          "label": "業務処理",
+          "note": "Controller が Service を呼ぶ",
+          "tone": "accent",
+          "next": "戻り値"
+        },
+        {
+          "tag": "4 段目",
+          "label": "応答の変換",
+          "note": "JSON にして返す"
+        }
+      ]
+    },
+    {
+      "section": 4,
+      "kind": "seq",
+      "thumb": true,
+      "title": "JSON を Person に変えてから呼ぶ",
+      "caption": "③ の Controller に届くときには、JSON はもう Person のオブジェクトになっています。",
+      "alt": "業務処理のやり取り。DispatcherServlet が HandlerAdapter に呼び出しを頼む。HandlerAdapter の側で、本文の JSON を Person に変えてから Controller を呼ぶ。Controller は Person を Service に渡し、戻り値が Service から Controller、HandlerAdapter へ返る。",
+      "actors": [
+        {
+          "id": "d",
+          "label": "Dispatcher\nServlet"
+        },
+        {
+          "id": "h",
+          "label": "Handler\nAdapter"
+        },
+        {
+          "id": "c",
+          "label": "Controller",
+          "tone": "accent"
+        },
+        {
+          "id": "s",
+          "label": "Service"
+        }
+      ],
+      "messages": [
+        {
+          "from": "d",
+          "to": "h",
+          "label": "呼んで"
+        },
+        {
+          "from": "h",
+          "to": "h",
+          "label": "JSON を Person に"
+        },
+        {
+          "from": "h",
+          "to": "c",
+          "label": "Person"
+        },
+        {
+          "from": "c",
+          "to": "s",
+          "label": "Person"
+        },
+        {
+          "from": "s",
+          "to": "c",
+          "label": "戻り値",
+          "dashed": true
+        },
+        {
+          "from": "c",
+          "to": "h",
+          "label": "戻り値",
+          "dashed": true
+        }
+      ]
+    },
+    {
+      "section": 6,
+      "kind": "table",
+      "title": "ログの行から、今いる段が分かる",
+      "caption": "うまく動かないときも、どの行まで出たかで、止まった段を見分けられます。",
+      "alt": "POST の要求のログの行と段の対応の表。POST \"/persons\" は受信、Mapped to は振り分け、Read は業務処理の入口で JSON を Person に変えたところ、Writing は応答の変換、Completed 201 CREATED は応答の終わり。",
+      "head": [
+        "ログの行",
+        "段",
+        "したこと"
+      ],
+      "rows": [
+        [
+          "POST \"/persons\"",
+          "受信",
+          "要求が届いた"
+        ],
+        [
+          "Mapped to",
+          "振り分け",
+          "担当が決まった"
+        ],
+        [
+          "Read",
+          "業務処理の入口",
+          "JSON を Person にした"
+        ],
+        [
+          "Writing",
+          "応答の変換",
+          "戻り値を JSON にして書いた"
+        ],
+        [
+          "Completed 201",
+          "応答の終わり",
+          "応答が終わった"
+        ]
+      ]
+    }
+  ]
+}

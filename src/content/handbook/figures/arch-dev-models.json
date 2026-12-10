@@ -1,0 +1,152 @@
+{
+  "figures": [
+    {
+      "section": 4,
+      "kind": "table",
+      "title": "段階的モデルと進展的モデルの 3 回",
+      "caption": "1 行目が分かれ目です。初めに全部決めるかどうかで、後の回の中身が変わります。",
+      "alt": "段階的モデルと進展的モデルを、初め・1〜3 回目・決め手の順に比べた表。",
+      "head": ["", "段階的モデル", "進展的モデル"],
+      "rows": [
+        ["初めに", {"text": "要求を全部決める", "tone": "accent"}, {"text": "要求の一部だけ決める", "tone": "accent"}],
+        ["1 回目", "検索を作る", "検索と予約を粗く作る"],
+        ["2 回目", "予約を足す", "使った結果で予約を直す"],
+        ["3 回目", "通知を足す", "通知をやめ、順番待ちを足す"],
+        ["決め手", "分けて早く使いたい", "使わないと要求が分からない"]
+      ]
+    },
+    {
+      "section": 6,
+      "kind": "gantt",
+      "thumb": true,
+      "title": "6 つの型で、動くものがいつできるか",
+      "caption": "◆ が、本物として使える形で動くものができる時です。早く、何度も出る型ほど、間違いに早く気づけます。",
+      "alt": "同じ予約の仕組みを 15 週で作るときの、6 つの型の時間の流れ。動くものができるのは、ウォーターフォールとプロトタイピングとスパイラルが 15 週目の 1 回、段階的が 7・11・15 週目、進展的が 5・10・15 週目、アジャイルが 2 週目から 2 週ごとに 7 回。プロトタイピングは 3 週目と 5 週目に試作品を見せる。",
+      "unit": "週",
+      "to": 15,
+      "rows": [
+        {
+          "label": "ウォーターフォール",
+          "bars": [
+            { "from": 1, "to": 3, "label": "要" },
+            { "from": 4, "to": 7, "label": "設", "tone": "muted" },
+            { "from": 8, "to": 12, "label": "作", "tone": "accent" },
+            { "from": 13, "to": 14, "label": "試", "tone": "ok" }
+          ],
+          "marks": [15]
+        },
+        {
+          "label": "プロトタイピング",
+          "bars": [
+            { "from": 1, "to": 1, "label": "要" },
+            { "from": 2, "to": 2, "label": "仮" },
+            { "from": 3, "to": 3, "label": "見" },
+            { "from": 4, "to": 4, "label": "仮" },
+            { "from": 5, "to": 5, "label": "見" },
+            { "from": 6, "to": 6, "label": "要" },
+            { "from": 7, "to": 9, "label": "設", "tone": "muted" },
+            { "from": 10, "to": 12, "label": "作", "tone": "accent" },
+            { "from": 13, "to": 14, "label": "試", "tone": "ok" }
+          ],
+          "marks": [15]
+        },
+        {
+          "label": "段階的",
+          "bars": [
+            { "from": 1, "to": 3, "label": "要" },
+            { "from": 4, "to": 4, "label": "設", "tone": "muted" },
+            { "from": 5, "to": 5, "label": "作", "tone": "accent" },
+            { "from": 6, "to": 6, "label": "試", "tone": "ok" },
+            { "from": 8, "to": 8, "label": "設", "tone": "muted" },
+            { "from": 9, "to": 9, "label": "作", "tone": "accent" },
+            { "from": 10, "to": 10, "label": "試", "tone": "ok" },
+            { "from": 12, "to": 12, "label": "設", "tone": "muted" },
+            { "from": 13, "to": 13, "label": "作", "tone": "accent" },
+            { "from": 14, "to": 14, "label": "試", "tone": "ok" }
+          ],
+          "marks": [7, 11, 15]
+        },
+        {
+          "label": "進展的",
+          "bars": [
+            { "from": 1, "to": 1, "label": "要" },
+            { "from": 2, "to": 2, "label": "設", "tone": "muted" },
+            { "from": 3, "to": 3, "label": "作", "tone": "accent" },
+            { "from": 4, "to": 4, "label": "試", "tone": "ok" },
+            { "from": 6, "to": 6, "label": "要" },
+            { "from": 7, "to": 7, "label": "設", "tone": "muted" },
+            { "from": 8, "to": 8, "label": "作", "tone": "accent" },
+            { "from": 9, "to": 9, "label": "試", "tone": "ok" },
+            { "from": 11, "to": 11, "label": "要" },
+            { "from": 12, "to": 12, "label": "設", "tone": "muted" },
+            { "from": 13, "to": 13, "label": "作", "tone": "accent" },
+            { "from": 14, "to": 14, "label": "試", "tone": "ok" }
+          ],
+          "marks": [5, 10, 15]
+        },
+        {
+          "label": "スパイラル",
+          "bars": [
+            { "from": 1, "to": 1, "label": "目" },
+            { "from": 2, "to": 2, "label": "険" },
+            { "from": 3, "to": 3, "label": "仮" },
+            { "from": 4, "to": 4, "label": "次" },
+            { "from": 5, "to": 5, "label": "目" },
+            { "from": 6, "to": 6, "label": "険" },
+            { "from": 7, "to": 7, "label": "仮" },
+            { "from": 8, "to": 8, "label": "次" },
+            { "from": 9, "to": 9, "label": "目" },
+            { "from": 10, "to": 10, "label": "険" },
+            { "from": 11, "to": 11, "label": "要" },
+            { "from": 12, "to": 12, "label": "設", "tone": "muted" },
+            { "from": 13, "to": 13, "label": "作", "tone": "accent" },
+            { "from": 14, "to": 14, "label": "試", "tone": "ok" }
+          ],
+          "marks": [15]
+        },
+        {
+          "label": "アジャイル",
+          "bars": [
+            { "from": 1, "to": 1, "label": "混", "tone": "accent" },
+            { "from": 3, "to": 3, "label": "混", "tone": "accent" },
+            { "from": 5, "to": 5, "label": "混", "tone": "accent" },
+            { "from": 7, "to": 7, "label": "混", "tone": "accent" },
+            { "from": 9, "to": 9, "label": "混", "tone": "accent" },
+            { "from": 11, "to": 11, "label": "混", "tone": "accent" },
+            { "from": 13, "to": 13, "label": "混", "tone": "accent" },
+            { "from": 15, "to": 15, "label": "混", "tone": "accent" }
+          ],
+          "marks": [2, 4, 6, 8, 10, 12, 14]
+        }
+      ],
+      "legend": [
+        { "key": "要", "text": "要求を決める" },
+        { "key": "設", "text": "設計" },
+        { "key": "作", "text": "作る" },
+        { "key": "試", "text": "試す" },
+        { "key": "仮", "text": "試作する" },
+        { "key": "見", "text": "使う人に見せる" },
+        { "key": "混", "text": "要・設・作・試を全部少しずつ" },
+        { "key": "目", "text": "目標と案" },
+        { "key": "険", "text": "リスクを調べる" },
+        { "key": "次", "text": "次の計画" }
+      ]
+    },
+    {
+      "section": 7,
+      "kind": "table",
+      "title": "今の状況から、合う型を選ぶ",
+      "caption": "分からないのが要求か、技術か、それとも何もないかを先に問います。",
+      "alt": "今の状況と、それに合う開発モデルの対応の表。",
+      "head": ["今の状況", "合う型"],
+      "rows": [
+        ["要求も技術もはっきりしている", {"text": "ウォーターフォール", "tone": "accent"}],
+        ["画面や使い勝手の好みが分からない", {"text": "プロトタイピング", "tone": "accent"}],
+        ["要求は明確で、一部を早く使いたい", {"text": "段階的モデル", "tone": "accent"}],
+        ["使わないと要求が分からない", {"text": "進展的モデル", "tone": "accent"}],
+        ["技術や性能に大きな不安がある", {"text": "スパイラルモデル", "tone": "accent"}],
+        ["要求が変わり続け、毎週話し合える", {"text": "アジャイル", "tone": "accent"}]
+      ]
+    }
+  ]
+}

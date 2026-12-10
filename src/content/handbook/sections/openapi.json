@@ -42,7 +42,7 @@
       "heading": "骨組み: openapi・info・paths・components",
       "text": [
         "文書の根は OpenAPI Object です。openapi は必須で、文書が使う OAS の版の番号を書きます。info も必須で、中の title と version が必須です。info.version はこの文書の版で、OAS の版とも、記述している API の版とも別です。",
-        "根にはほかに、servers (接続先。無ければ url が / のサーバー 1 つとみなす)、paths (使える道と操作)、components (使い回すオブジェクトの置き場) などを書きます。3.2.0 では components・paths・webhooks のうち少なくとも 1 つが要ります (MUST)。",
+        "根にはほかに、下の図の servers・paths・components などを書きます。servers が無ければ、url が / のサーバー 1 つとみなします。3.2.0 では components・paths・webhooks のうち少なくとも 1 つが要ります (MUST)。",
         "下の例は、httpbin.org の /uuid を記述した小さな文書です。まず python3 -m json.tool で JSON として読めるかを確かめ、根と info の欄の名前を並べます。JSON として読めても、OAS の決まりに合うとは限りません。必須の欄がそろっているかは、仕様の表で REQUIRED と書かれた欄と見比べます。"
       ],
       "code": {
@@ -69,7 +69,7 @@
     {
       "heading": "パスと操作",
       "text": [
-        "paths の鍵は、/ で始まる相対的な道です。servers の url の後ろに付けて、完全な URL を作ります。/users/{id} のように {} で囲んだ部分は、道の引数で置き換える所 (パステンプレート) です。{} の名前ごとに、in が path の引数を定めなければなりません (MUST)。",
+        "paths の鍵は、/ で始まる相対的な道です。下の図のように、servers の url の後ろに付けて、完全な URL を作ります。/users/{id} のように {} で囲んだ部分は、道の引数で置き換える所 (パステンプレート) です。{} の名前ごとに、in が path の引数を定めなければなりません (MUST)。",
         "道の値は Path Item Object で、get・put・post・delete などの欄に、メソッドごとの操作 (Operation Object) を書きます。操作には summary・parameters・requestBody・responses などを書きます。operationId は操作を見分ける名前で、API の中で重なってはならず (MUST)、大文字と小文字を区別します。",
         "具体的な道とテンプレートの道が両方あると、具体的な道が先に合わせられます。/pets/mine と /pets/{petId} なら、/pets/mine が先です。名前だけが違うテンプレートの道 (/pets/{petId} と /pets/{name}) は同じ道とみなされ、正しくない記述になります。"
       ],
@@ -135,8 +135,9 @@
     {
       "heading": "スキーマと $ref",
       "text": [
-        "Schema Object は、入出力のデータの型を定めます。3.2.0 の Schema Object は JSON Schema (Draft 2020-12) の上位集合で、type・properties・required などのキーワードをそのまま使えます。型は null・boolean・object・array・number・string・integer です。",
-        "同じ形を何か所でも使うときは、components の schemas に名前を付けて置き、$ref で参照します。\"$ref\": \"#/components/schemas/Uuid\" の # より後ろは JSON Pointer (JSON の中の場所を / で区切って指す書き方) として読み、同じ文書の components の schemas に置いた Uuid を指します。components に置いただけのものは、外から参照されない限り API に効果はありません。",
+        "Schema Object は、入出力のデータの型を定めます。3.2.0 の Schema Object は JSON Schema (Draft 2020-12) の上位集合です。type・properties・required などのキーワードをそのまま使えます。型は null・boolean・object・array・number・string・integer です。",
+        "同じ形を何か所でも使うときは、components の schemas に名前を付けて置き、下の図のように $ref で参照します。",
+        "\"$ref\": \"#/components/schemas/Uuid\" の # より後ろは、JSON Pointer (JSON の中の場所を / で区切って指す書き方) として読みます。つまり、同じ文書の components の schemas に置いた Uuid を指します。components に置いただけのものは、外から参照されない限り API に効果はありません。",
         "$ref は 2 か所に出てきます。Reference Object の $ref と、Schema Object の中の $ref (JSON Schema のキーワード) です。Reference Object に書けるのは $ref・summary・description だけで、ほかに足した欄は無視されます。これが、$ref を持つ Schema Object との違いです。"
       ],
       "sources": [

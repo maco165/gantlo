@@ -12,7 +12,9 @@
 //      Tab と Shift+Tab で移った語と吹き出しが上の帯 (.mobile-bar) に隠れない・押すと用語集のその語 (#term-<id>) へ移る・
 //      どの項目のどの語の吹き出しも画面に収まり隠れない・横にはみ出さない・タッチは 1 回目のタップで出て、外を押すと消え、
 //      出た吹き出しか同じ語の 2 回目のタップで用語集のその語へ移る
+//   7. 図と一覧のカード (scripts/e2e-figures.mjs)
 import { readFileSync } from 'node:fs';
+import { runFigures } from './e2e-figures.mjs';
 
 const read = (p) => JSON.parse(readFileSync(new URL(`../src/content/handbook/${p}`, import.meta.url), 'utf8'));
 const MEANINGS = new Map(JSON.parse(readFileSync(new URL('../src/content/glossary.json', import.meta.url), 'utf8')).terms.map((t) => [t.id, t.description]));
@@ -128,6 +130,9 @@ export async function runHandbook(browser, { base, check, noHorizontalOverflow }
     check(errors.length === 0, `${tag} ページのエラーが無い ${errors.join(' / ')}`);
     await context.close();
   }
+
+  // 7. 図と一覧のカード
+  await runFigures(browser, { base, check, noHorizontalOverflow });
 }
 
 /** 本文の箱 (.astryx-layout-content) とページを先頭へ戻す */

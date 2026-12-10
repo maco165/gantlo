@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { readFileSync } from 'node:fs';
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
+import { topicThumb } from './src/lib/figureThumb.ts';
 import { CATALOG_FIELDS } from './src/content/catalog-fields.ts';
 import { purgeAtomicCssPlugin } from './scripts/purge-atomic-css.ts';
 
@@ -33,10 +34,25 @@ function lessonCatalog(): Plugin {
   };
 }
 
+/** ハンドブックの図の JSON を `?thumb` 付きで読むと、一覧のカードの小さな絵 (SVG の文字列) だけを返す (src/content/handbook-figures.ts) */
+function handbookThumb(): Plugin {
+  const SUFFIX = '.json?thumb';
+  return {
+    name: 'gantlo-handbook-thumb',
+    enforce: 'pre',
+    load(id) {
+      if (!id.endsWith(SUFFIX)) return null;
+      const file = id.slice(0, -'?thumb'.length);
+      this.addWatchFile(file);
+      return `export default ${JSON.stringify(topicThumb(JSON.parse(readFileSync(file, 'utf8')).figures))};`;
+    },
+  };
+}
+
 export default defineConfig({
   base: BASE,
   // purgeAtomicCssPlugin: 使われない StyleX の原子クラスを CSS から落とす (scripts/purge-atomic-css.ts)
-  plugins: [lessonCatalog(), react(), purgeAtomicCssPlugin(fileURLToPath(new URL('./src', import.meta.url)))],
+  plugins: [lessonCatalog(), handbookThumb(), react(), purgeAtomicCssPlugin(fileURLToPath(new URL('./src', import.meta.url)))],
   // 書き出す HTML に、ページの画面の JS を先に取りに行く modulepreload を入れるため (scripts/prerender.mjs が読む)
   build: { manifest: true },
   test: {

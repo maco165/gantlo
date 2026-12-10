@@ -2,7 +2,8 @@
 // scripts/prerender.mjs が npm run build のあとに読み、dist/<道>/index.html を書く。tests/meta.test.ts も同じものを見る。
 // 画面の JS には入らない (src/main.tsx からは読まない)。
 import { SORTED } from '../content/glossary';
-import { HANDBOOK } from '../content/handbook-all';
+import { figuresOf, HANDBOOK } from '../content/handbook-all';
+import { figureHtml, sectionFigures } from '../lib/figures';
 import { groupTopics, HANDBOOK_HOWTO, HANDBOOK_LEAD, isFigure, topicSources, topicsForLesson, topicsForTerm, type HandbookTopic } from '../lib/handbook';
 import { LESSONS, findLesson } from '../content/index';
 import type { Lesson } from '../content/types';
@@ -208,6 +209,7 @@ export function handbookIndexBody(topics: readonly HandbookTopic[] = HANDBOOK): 
 
 /** ハンドブックの項目の本文 (画面と同じ節・コマンド・出力・出典と、関係するレッスンと用語) */
 export function handbookTopicBody(t: HandbookTopic, lessons: readonly Lesson[] = LESSONS, terms: readonly GlossaryTerm[] = [...SORTED.standards, ...SORTED.others]): string[] {
+  const figures = figuresOf(t.id);
   const pre = (title: string, text: string) => `<p>${esc(title)}:</p><pre><code>${esc(text)}</code></pre>`;
   const ls = t.lessons.map((id) => lessons.find((l) => l.id === id)).filter((l) => l !== undefined);
   const courseTitle = (id: string) => COURSES.find((c) => c.id === id)?.title ?? id;
@@ -220,6 +222,7 @@ export function handbookTopicBody(t: HandbookTopic, lessons: readonly Lesson[] =
     ...t.sections.flatMap((s, i) => [
       `<h2 id="s${i + 1}">${esc(s.heading)}</h2>`,
       ...s.text.map((p) => `<p>${prose(p)}</p>`),
+      ...sectionFigures(figures, i + 1).map(({ fig, uid }) => figureHtml(fig, uid)),
       ...(s.code ? [pre(isFigure(s.code) ? '図・表' : '試すコマンド', s.code.text)] : []),
       ...(s.output ? [pre('出力の例', s.output)] : []),
       ...(s.note ? [`<p>${esc(s.note)}</p>`] : []),

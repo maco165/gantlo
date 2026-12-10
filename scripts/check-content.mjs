@@ -7,6 +7,13 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import './ts-loader.mjs';
+
+// 図の検査は TS (ts-loader.mjs が型を消して読む)。画面と同じ配置 (src/lib/figures.ts) を走らせて、字のはみ出しと重なりを見るため
+// 問題データのファイルを指定して走らせたときは、ハンドブックを見ないので読まない
+const IS_MAIN = Boolean(process.argv[1]) && import.meta.url === pathToFileURL(process.argv[1]).href;
+const { checkFigures } = IS_MAIN && process.argv.length > 2 ? {} : await import('../src/lib/figureCheck.ts');
+
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const COURSES_DIR = resolve(process.env.GANTLO_COURSES_DIR || join(ROOT, 'src/content/courses'));
@@ -541,7 +548,22 @@ export function checkHandbook(dir, { lessonIds, termIds, standardIds, courseIds 
       }
     }
     lines.push(`OK ${fname}`);
+
+    // 図 (任意)。書いた項目だけ見る
+    const figureFile = join(dir, 'figures', `${t.id}.json`);
+    if (existsSync(figureFile)) {
+      const figureName = relative(ROOT, figureFile);
+      const before = errors.length;
+      try {
+        for (const m of checkFigures(JSON.parse(readFileSync(figureFile, 'utf8')), sections.length)) ng(figureName, id, m);
+      } catch (e) {
+        ng(figureName, id, `読めません (${e.message})`);
+      }
+      if (errors.length === before) lines.push(`OK ${figureName}`);
+    }
   }
+  const figuresDir = join(dir, 'figures');
+  for (const f of existsSync(figuresDir) ? readdirSync(figuresDir) : []) if (!f.endsWith('.json') || !seen.has(basename(f, '.json'))) ng(relative(ROOT, join(figuresDir, f)), basename(f, '.json'), '目録 (topics.json) にない項目の図です');
   for (const f of sectionFiles) if (!seen.has(basename(f, '.json'))) ng(relative(ROOT, join(sectionsDir, f)), basename(f, '.json'), '目録 (topics.json) にない項目の本文です');
   if (errors.length) {
     failed = true;
@@ -573,7 +595,7 @@ function defaultFiles() {
     .sort();
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (IS_MAIN) {
   const args = process.argv.slice(2);
   const files = args.length ? args : defaultFiles();
   if (files.length === 0) {

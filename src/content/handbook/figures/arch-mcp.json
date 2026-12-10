@@ -1,0 +1,389 @@
+{
+  "figures": [
+    {
+      "section": 1,
+      "kind": "graph",
+      "title": "組ごとに書くと、つなぎは 20 個",
+      "caption": "線 1 本が、つなぎ 1 個です。アプリ 4 × 道具 5 で、20 個になります。",
+      "alt": "左のアプリ 4 つと、右の道具 5 つを、全部の組で線で結んだ図。線は 20 本ある。",
+      "nodes": [
+        {
+          "id": "a1",
+          "label": "アプリ 1",
+          "row": 1,
+          "col": 1
+        },
+        {
+          "id": "a2",
+          "label": "アプリ 2",
+          "row": 2,
+          "col": 1
+        },
+        {
+          "id": "a3",
+          "label": "アプリ 3",
+          "row": 3,
+          "col": 1
+        },
+        {
+          "id": "a4",
+          "label": "アプリ 4",
+          "row": 4,
+          "col": 1
+        },
+        {
+          "id": "t1",
+          "label": "道具 1",
+          "row": 1,
+          "col": 3
+        },
+        {
+          "id": "t2",
+          "label": "道具 2",
+          "row": 2,
+          "col": 3
+        },
+        {
+          "id": "t3",
+          "label": "道具 3",
+          "row": 3,
+          "col": 3
+        },
+        {
+          "id": "t4",
+          "label": "道具 4",
+          "row": 4,
+          "col": 3
+        },
+        {
+          "id": "t5",
+          "label": "道具 5",
+          "row": 5,
+          "col": 3
+        }
+      ],
+      "edges": [
+        {
+          "from": "a1",
+          "to": "t1",
+          "arrow": "none",
+          "tone": "warn"
+        },
+        {
+          "from": "a1",
+          "to": "t2",
+          "arrow": "none",
+          "tone": "warn"
+        },
+        {
+          "from": "a1",
+          "to": "t3",
+          "arrow": "none",
+          "tone": "warn"
+        },
+        {
+          "from": "a1",
+          "to": "t4",
+          "arrow": "none",
+          "tone": "warn"
+        },
+        {
+          "from": "a1",
+          "to": "t5",
+          "arrow": "none",
+          "tone": "warn"
+        },
+        {
+          "from": "a2",
+          "to": "t1",
+          "arrow": "none",
+          "tone": "warn"
+        },
+        {
+          "from": "a2",
+          "to": "t2",
+          "arrow": "none",
+          "tone": "warn"
+        },
+        {
+          "from": "a2",
+          "to": "t3",
+          "arrow": "none",
+          "tone": "warn"
+        },
+        {
+          "from": "a2",
+          "to": "t4",
+          "arrow": "none",
+          "tone": "warn"
+        },
+        {
+          "from": "a2",
+          "to": "t5",
+          "arrow": "none",
+          "tone": "warn"
+        },
+        {
+          "from": "a3",
+          "to": "t1",
+          "arrow": "none",
+          "tone": "warn"
+        },
+        {
+          "from": "a3",
+          "to": "t2",
+          "arrow": "none",
+          "tone": "warn"
+        },
+        {
+          "from": "a3",
+          "to": "t3",
+          "arrow": "none",
+          "tone": "warn"
+        },
+        {
+          "from": "a3",
+          "to": "t4",
+          "arrow": "none",
+          "tone": "warn"
+        },
+        {
+          "from": "a3",
+          "to": "t5",
+          "arrow": "none",
+          "tone": "warn"
+        },
+        {
+          "from": "a4",
+          "to": "t1",
+          "arrow": "none",
+          "tone": "warn"
+        },
+        {
+          "from": "a4",
+          "to": "t2",
+          "arrow": "none",
+          "tone": "warn"
+        },
+        {
+          "from": "a4",
+          "to": "t3",
+          "arrow": "none",
+          "tone": "warn"
+        },
+        {
+          "from": "a4",
+          "to": "t4",
+          "arrow": "none",
+          "tone": "warn"
+        },
+        {
+          "from": "a4",
+          "to": "t5",
+          "arrow": "none",
+          "tone": "warn"
+        }
+      ]
+    },
+    {
+      "section": 1,
+      "kind": "layers",
+      "title": "間に約束を 1 つ置くと、つなぎは 9 個",
+      "caption": "それぞれが MCP に合わせるだけです。アプリ 4 + 道具 5 で、9 個で済みます。",
+      "alt": "上にアプリ 4 つ、真ん中に共通の約束の MCP、下に道具 5 つを並べた図。アプリと道具の 9 つが、それぞれ MCP に合わせるだけで済む。",
+      "layers": [
+        {
+          "label": "アプリ: つなぎ 4 個",
+          "inner": [
+            {
+              "label": "1"
+            },
+            {
+              "label": "2"
+            },
+            {
+              "label": "3"
+            },
+            {
+              "label": "4"
+            }
+          ]
+        },
+        {
+          "label": "MCP (共通の約束)",
+          "tone": "accent"
+        },
+        {
+          "label": "道具: つなぎ 5 個",
+          "inner": [
+            {
+              "label": "1"
+            },
+            {
+              "label": "2"
+            },
+            {
+              "label": "3"
+            },
+            {
+              "label": "4"
+            },
+            {
+              "label": "5"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section": 3,
+      "kind": "seq",
+      "thumb": true,
+      "title": "要求だけで分かるなら、どの台でもよい",
+      "caption": "前の版では、あいさつを覚えた 1 台目にしか話が通じません。今の版は、要求ごとに版とできることを書きます。",
+      "alt": "2 つの形の比較。接続ごとに覚える 2025-11-25 版までは、クライアントが 1 台目にあいさつをして 1 台目が覚える。次の要求は、1 台目なら分かるが、2 台目では分からない。要求ごとに完結する 2026-07-28 版では、要求に版とできることを載せるので、1 台目でも 2 台目でも分かる。",
+      "panels": [
+        {
+          "heading": "接続ごとに覚える (2025-11-25 版まで)",
+          "actors": [
+            {
+              "id": "c",
+              "label": "クライ\nアント"
+            },
+            {
+              "id": "s1",
+              "label": "1 台目",
+              "tone": "accent"
+            },
+            {
+              "id": "s2",
+              "label": "2 台目"
+            }
+          ],
+          "messages": [
+            {
+              "from": "c",
+              "to": "s1",
+              "label": "あいさつ"
+            },
+            {
+              "note": "覚える",
+              "over": [
+                "s1"
+              ],
+              "tone": "accent"
+            },
+            {
+              "from": "c",
+              "to": "s1",
+              "label": "要求 → 分かる",
+              "tone": "ok"
+            },
+            {
+              "from": "c",
+              "to": "s2",
+              "label": "要求 → 分からない",
+              "tone": "warn"
+            }
+          ]
+        },
+        {
+          "heading": "要求ごとに完結する (2026-07-28 版)",
+          "actors": [
+            {
+              "id": "c",
+              "label": "クライ\nアント"
+            },
+            {
+              "id": "s1",
+              "label": "1 台目"
+            },
+            {
+              "id": "s2",
+              "label": "2 台目"
+            }
+          ],
+          "messages": [
+            {
+              "from": "c",
+              "to": "s1",
+              "label": "要求 + 版 +\nできること → 分かる",
+              "tone": "ok"
+            },
+            {
+              "from": "c",
+              "to": "s2",
+              "label": "要求 + 版 + できること → 分かる",
+              "tone": "ok"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section": 6,
+      "kind": "graph",
+      "title": "係どうしは A2A、道具とは MCP",
+      "caption": "横の線が A2A、縦の線が MCP です。どちらかを選ぶのではなく、一緒に使います。",
+      "alt": "旅行の係が宿の係に、宿の係が送迎の係に、A2A で頼む。旅行の係は MCP で予定表を、宿の係は MCP で空室の台帳を使う。",
+      "nodes": [
+        {
+          "id": "t",
+          "label": "旅行の係",
+          "row": 1,
+          "col": 1
+        },
+        {
+          "id": "h",
+          "label": "宿の係",
+          "row": 1,
+          "col": 2
+        },
+        {
+          "id": "s",
+          "label": "送迎の係",
+          "row": 1,
+          "col": 3
+        },
+        {
+          "id": "y",
+          "label": "予定表",
+          "row": 2,
+          "col": 1
+        },
+        {
+          "id": "k",
+          "label": "空室の台帳",
+          "row": 2,
+          "col": 2
+        }
+      ],
+      "edges": [
+        {
+          "from": "t",
+          "to": "h",
+          "label": "A2A",
+          "tone": "accent",
+          "thick": true
+        },
+        {
+          "from": "h",
+          "to": "s",
+          "label": "A2A",
+          "tone": "accent",
+          "thick": true
+        },
+        {
+          "from": "t",
+          "to": "y",
+          "label": "MCP"
+        },
+        {
+          "from": "h",
+          "to": "k",
+          "label": "MCP"
+        }
+      ]
+    }
+  ]
+}

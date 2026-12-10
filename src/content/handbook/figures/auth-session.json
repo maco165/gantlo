@@ -1,0 +1,125 @@
+{
+  "figures": [
+    {
+      "section": 2,
+      "kind": "seq",
+      "title": "一度渡した ID が、毎回送られてくる",
+      "caption": "サーバーは ② の Set-Cookie で ID を渡します。そのあとの要求では、ブラウザーが Cookie で送り返します。",
+      "alt": "ブラウザーがログインすると、サーバーが Set-Cookie ヘッダーでセッション ID を渡す。ブラウザーはそのあとの要求の Cookie ヘッダーで、その ID を送り返す。",
+      "actors": [
+        {
+          "id": "b",
+          "label": "ブラウザー"
+        },
+        {
+          "id": "s",
+          "label": "サーバー"
+        }
+      ],
+      "messages": [
+        {
+          "from": "b",
+          "to": "s",
+          "label": "ログイン"
+        },
+        {
+          "from": "s",
+          "to": "b",
+          "label": "Set-Cookie: セッション ID",
+          "dashed": true,
+          "tone": "accent"
+        },
+        {
+          "from": "b",
+          "to": "s",
+          "label": "次の要求\nCookie: セッション ID"
+        },
+        {
+          "from": "b",
+          "to": "s",
+          "label": "その次の要求\nCookie: セッション ID"
+        }
+      ]
+    },
+    {
+      "section": 3,
+      "kind": "seq",
+      "title": "ID を替えないと、知られた ID で入られる",
+      "caption": "ログインのときに ID を作り直して古い ID を捨てれば、④ は通りません。",
+      "alt": "セッション ID の固定化の流れ。攻撃する人が、自分の知っている ID を利用者のブラウザーに仕込む。利用者がその ID のままログインする。サーバーが ID を替えないと、攻撃する人が同じ ID で利用者のセッションに入れる。",
+      "actors": [
+        {
+          "id": "x",
+          "label": "攻撃する人",
+          "tone": "warn"
+        },
+        {
+          "id": "b",
+          "label": "利用者の\nブラウザー"
+        },
+        {
+          "id": "s",
+          "label": "サーバー"
+        }
+      ],
+      "messages": [
+        {
+          "from": "x",
+          "to": "b",
+          "label": "知っている\nID を仕込む",
+          "tone": "warn"
+        },
+        {
+          "from": "b",
+          "to": "s",
+          "label": "その ID で\nログイン"
+        },
+        {
+          "from": "s",
+          "to": "s",
+          "label": "ID を替えない"
+        },
+        {
+          "from": "x",
+          "to": "s",
+          "label": "同じ ID で入る",
+          "tone": "warn"
+        }
+      ]
+    },
+    {
+      "section": 5,
+      "kind": "flow",
+      "thumb": true,
+      "title": "持ち主も見れば、他人の注文は出ない",
+      "caption": "alice が、bob の注文の /orders/2 を開いたときの違いです。",
+      "alt": "alice としてログインし、bob の注文 2 を見ようとしたときの 2 つの作り方。ID だけで引くと bob の注文の傘が見えてしまう。ID と持ち主の両方で引くと何も返らない。",
+      "panels": [
+        {
+          "heading": "ID だけで引く",
+          "steps": [
+            {
+              "label": "id = 2"
+            },
+            {
+              "label": "bob の注文 (傘) が見える",
+              "tone": "warn"
+            }
+          ]
+        },
+        {
+          "heading": "持ち主も条件に入れる",
+          "steps": [
+            {
+              "label": "id = 2 かつ owner = alice"
+            },
+            {
+              "label": "何も返らない",
+              "tone": "ok"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
