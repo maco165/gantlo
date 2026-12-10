@@ -1,0 +1,225 @@
+{
+  "sections": [
+    {
+      "heading": "同じデータでも、並べ方で速さが変わる",
+      "text": [
+        "1 万人の会員名簿から、ある番号の人を探すとします。入会順に並んでいれば、上から 1 人ずつ見るしかありません。番号順なら、真ん中を見て、要らない半分を捨てられます。半分を捨て続ければ、1 万人でも、多くて 14 回で見つかります。",
+        "データは同じでも、並べ方 (データ構造) で手間が変わります。件数が増えたときの手間の増え方を、計算量と呼びます。これを書き表すのがオーダ記法です。件数 n に比例するなら O(n)、件数によらず一定なら O(1) と書きます。",
+        "並べ方や手順による差は、とても大きくなることがあります。100 万個の数を並べ替えるとき、速い方法は平均 2,000 万回ほどの手順で済みます。遅い方法では、1 兆回かかります。機械を買い替えても埋めにくい差です。",
+        "半分ずつ捨てる探し方は O(log n) です。件数が倍になっても、1 回増えるだけです。ただし、オーダ記法は細かい差を無視した目安です。件数が少なければ、実際の速さの順番は入れ替わることもあります。"
+      ],
+      "code": {
+        "language": "text",
+        "text": "手間の増え方   n = 1,000        n = 1,000,000\nO(1)           1                1\nO(log n)       約 10            約 20\nO(n)           1,000            1,000,000\nO(n の 2 乗)   1,000,000        1,000,000,000,000"
+      },
+      "sources": [
+        {
+          "label": "NIST DADS: big-O notation",
+          "url": "https://xlinux.nist.gov/dads/HTML/bigOnotation.html"
+        },
+        {
+          "label": "NIST DADS: binary search",
+          "url": "https://xlinux.nist.gov/dads/HTML/binarySearch.html"
+        }
+      ]
+    },
+    {
+      "heading": "並べる: 配列と連結リスト",
+      "text": [
+        "配列は、同じ大きさの箱を隙間なく並べた形です。5 番目の箱の場所は、計算ですぐに分かります。だから、何番目でも 1 回で開けられます。代わりに、箱の数を先に決めておくのがふつうです。",
+        "数を決められないときは、大きさを変えられる動的配列を使います。Python のリストがその例です。広げるときに余分に場所を取るので、末尾に足すのはたいてい速く済みます。場所が尽きたときだけ全部を写し直しますが、ならせば 1 回あたり O(1) です。ただし先頭に入れると、後ろの全部を 1 つずつずらします。",
+        "連結リストは、それぞれの箱が次の箱の場所を覚えている形です。つなぎ替えるだけで、途中に足したり外したりできます。代わりに、5 番目の箱を見るには、先頭から順にたどります。Redis というデータの置き場では、リストがこの形です。"
+      ],
+      "code": {
+        "language": "text",
+        "text": "配列       [A][B][C][D]      3 番目: 場所を計算して 1 回\n連結リスト A -> B -> C -> D  3 番目: A, B とたどって C"
+      },
+      "sources": [
+        {
+          "label": "NIST DADS: array",
+          "url": "https://xlinux.nist.gov/dads/HTML/array.html"
+        },
+        {
+          "label": "NIST DADS: linked list",
+          "url": "https://xlinux.nist.gov/dads/HTML/linkedList.html"
+        },
+        {
+          "label": "Python FAQ: How are lists implemented in CPython?",
+          "url": "https://docs.python.org/3/faq/design.html"
+        },
+        {
+          "label": "Python: Time complexity of operations on built-in types",
+          "url": "https://docs.python.org/3/builtins/time-complexity.html"
+        },
+        {
+          "label": "Redis lists",
+          "url": "https://redis.io/docs/latest/develop/data-types/lists/"
+        }
+      ]
+    },
+    {
+      "heading": "取り出す順を決める: スタックとキュー",
+      "text": [
+        "何でもできる形より、できることを絞った形が役に立つこともあります。スタックは、最後に置いたものから取り出します。積んだお皿を、上から取るのと同じです。プログラムが関数を呼ぶときも、呼び出し元をこの形で積み、終わると 1 つ前へ戻ります。",
+        "キューは、先に入れたものから取り出します。お店のレジの列と同じです。",
+        "システムでは、受け付けた仕事を順番に片付ける待ち行列に使います。Redis の文書も、リストの使い道に、裏で働く処理へ仕事を渡す待ち行列を挙げています。急に仕事が増えても、列にためておけば、処理する側は自分の速さで片付けられます。",
+        "代わりに引き受けるのは、途中のものに触れない不便さです。また、作り方も選ばなければなりません。Python のリストで先頭を抜くと、残りが 1 つずつずれます。両端が速い deque を使うのが、文書の勧めです。"
+      ],
+      "sources": [
+        {
+          "label": "NIST DADS: stack",
+          "url": "https://xlinux.nist.gov/dads/HTML/stack.html"
+        },
+        {
+          "label": "NIST DADS: queue",
+          "url": "https://xlinux.nist.gov/dads/HTML/queue.html"
+        },
+        {
+          "label": "Python tutorial: Data Structures",
+          "url": "https://docs.python.org/3/tutorial/datastructures.html"
+        },
+        {
+          "label": "Python reference: Frame objects",
+          "url": "https://docs.python.org/3/reference/datamodel.html"
+        },
+        {
+          "label": "Redis lists",
+          "url": "https://redis.io/docs/latest/develop/data-types/lists/"
+        },
+        {
+          "label": "Azure Architecture Center: Queue-Based Load Leveling pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling"
+        }
+      ]
+    },
+    {
+      "heading": "すぐに見つける: ハッシュ表",
+      "text": [
+        "名前から電話番号を、一発で引きたいとします。ハッシュ表は、名前を決まった計算で番号に変え、その番号の箱に入れます。引くときも同じ計算をするだけなので、ふつうは O(1) で済みます。Python の辞書や集合がこの形です。",
+        "違う名前が、同じ番号になることがあります。これを衝突と呼びます。同じ箱の中身を連結リストでつなぐ、空いている別の箱を探す、といった方法でさばきます。全部が同じ番号に集まると、探す手間は O(n) に戻ります。",
+        "衝突を減らすには、箱の数を増やします。Python の辞書も、中身が増えると箱の数を広げます。その代わり、空いた箱の分だけ場所を余分に使います。",
+        "もう 1 つ引き受けるのは、順番です。番号はばらばらなので、「30 歳から 39 歳まで」のような探し方には向きません。システムでは、一度取った値を手元に置くキャッシュのように、キー 1 つで引く場面に向きます。",
+        "下の例は、無い値 -1 を探す時間を比べたものです。リストは件数につれて延び、集合はほとんど変わりません。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "python3 - <<'EOF'\nfrom timeit import timeit\n\nfor n in (1_000, 10_000, 100_000):\n    items = list(range(n))\n    table = set(items)\n    a = timeit(lambda: -1 in items, number=100) / 100\n    b = timeit(lambda: -1 in table, number=100) / 100\n    print(f\"{n:7} list {a*1e6:7.1f} us, set {b*1e6:.2f} us\")\nEOF"
+      },
+      "output": "   1000 list    22.7 us, set 0.12 us\n  10000 list   134.7 us, set 0.11 us\n 100000 list  2724.1 us, set 0.11 us",
+      "note": "us は 100 万分の 1 秒です。値は、機械と Python の版で変わります (ここでは Python 3.14.4)。見るのは、件数が 10 倍になったときの増え方です。",
+      "sources": [
+        {
+          "label": "NIST DADS: hash table",
+          "url": "https://xlinux.nist.gov/dads/HTML/hashtab.html"
+        },
+        {
+          "label": "NIST DADS: chaining",
+          "url": "https://xlinux.nist.gov/dads/HTML/chaining.html"
+        },
+        {
+          "label": "Python: Time complexity of operations on built-in types",
+          "url": "https://docs.python.org/3/builtins/time-complexity.html"
+        },
+        {
+          "label": "Redis: key eviction",
+          "url": "https://redis.io/docs/latest/develop/reference/eviction/"
+        },
+        {
+          "label": "Python timeit",
+          "url": "https://docs.python.org/3/library/timeit.html"
+        }
+      ]
+    },
+    {
+      "heading": "順番を保って探す: 木",
+      "text": [
+        "範囲でも探したいなら、順番を保つ形が要ります。2 分探索木は、1 つの値から 2 つに枝分かれします。左には小さい値、右には大きい値を置きます。比べるたびに片側へ進むので、うまく枝分かれしていれば速く見つかります。",
+        "小さい順に取り出すこともできます。だから「30 歳から 39 歳まで」のような探し方は、ハッシュ表よりも木に向いています。",
+        "ところが、1、2、3 と小さい順に入れると、右にばかり伸びて 1 本の列になります。これでは連結リストと変わりません。そこで、左右の高さをそろえ続ける平衡木が使われます。その 1 つの AVL 木では、探すのも、足すのも、消すのも O(log n) です。",
+        "代わりに引き受けるのは、足したり消したりしたときに、枝を組み替える手間です。データベースの索引には、枝の数を増やして、さらに低くした木が使われます。ハンドブックの「索引とトランザクション」で説明しています。"
+      ],
+      "code": {
+        "language": "text",
+        "text": "偏った木              つり合った木\n1                         2\n \\                       / \\\n  2                     1   3\n   \\                         \\\n    3                         4\n     \\\n      4               どちらも左が小さく、右が大きい"
+      },
+      "sources": [
+        {
+          "label": "NIST DADS: binary search tree",
+          "url": "https://xlinux.nist.gov/dads/HTML/binarySearchTree.html"
+        },
+        {
+          "label": "NIST DADS: balanced tree",
+          "url": "https://xlinux.nist.gov/dads/HTML/balancedtree.html"
+        },
+        {
+          "label": "NIST DADS: AVL tree",
+          "url": "https://xlinux.nist.gov/dads/HTML/avltree.html"
+        },
+        {
+          "label": "Algorithms, 4th Edition: Binary Search Trees",
+          "url": "https://algs4.cs.princeton.edu/32bst/"
+        }
+      ]
+    },
+    {
+      "heading": "つながりを表す: グラフ",
+      "text": [
+        "駅と線路、人と友だち、機械と回線のように、つながり自体を扱いたいことがあります。点と、点を結ぶ線で表す形がグラフです。木も、グラフの特別な形に当たります。一方通行の道のように、線に向きを付けたものは有向グラフと呼びます。",
+        "点ごとに、つながる相手の一覧を持つのが隣接リストです。点と点の組み合わせを、すべて表にするのが隣接行列です。線が少ないグラフなら、隣接リストの方が場所を取りません。",
+        "実際の例が、ネットワークの経路です。OSPF という決まりでは、機械 (ルーター) が、つながりの様子をグラフとして持ちます。そこから、自分を根とする最短の道の木を、ダイクストラ法で計算します。",
+        "引き受けるのは、ぐるりと一周する道があることです。通った点を覚えておかないと、同じ所を回り続けます。その分の置き場所も要ります。"
+      ],
+      "sources": [
+        {
+          "label": "NIST DADS: graph",
+          "url": "https://xlinux.nist.gov/dads/HTML/graph.html"
+        },
+        {
+          "label": "NIST DADS: adjacency-list representation",
+          "url": "https://xlinux.nist.gov/dads/HTML/adjacencyListRep.html"
+        },
+        {
+          "label": "RFC 2328 1.1 Protocol overview",
+          "url": "https://www.rfc-editor.org/rfc/rfc2328#section-1.1"
+        },
+        {
+          "label": "RFC 2328 2.1 Representation of routers and networks",
+          "url": "https://www.rfc-editor.org/rfc/rfc2328#section-2.1"
+        },
+        {
+          "label": "RFC 2328 16.1 Calculating the shortest-path tree for an area",
+          "url": "https://www.rfc-editor.org/rfc/rfc2328#section-16.1"
+        }
+      ]
+    },
+    {
+      "heading": "まとめと IPA のシラバスでの位置",
+      "text": [
+        "何番目かが分かるなら配列、端だけを使うならスタックかキューです。キーで一発で引くならハッシュ表、範囲や順番も要るなら木、つながりを扱うならグラフです。どれも、何かを速くする代わりに、別の何かを引き受けています。",
+        "IPA の新試験制度のシラバス案では、データ・AI (Ver.0.1) に並びます。中分類 22「アルゴリズム・プログラミング」に当たります。環状リストは末尾が先頭につながる連結リスト、多分木は枝の数を決めない木です。順序木は枝の並び順に意味がある木、再帰は自分自身を呼び出す書き方です。"
+      ],
+      "sources": [
+        {
+          "label": "IPA プロフェッショナルデジタルスキル (データ・AI) 試験 シラバス案 Ver.0.1",
+          "url": "https://www.ipa.go.jp/shiken/syllabus/minaoshi/rqr7mi000000e2t4-att/syllabus_pd-d_ver0_1.pdf"
+        },
+        {
+          "label": "NIST DADS: circular list",
+          "url": "https://xlinux.nist.gov/dads/HTML/circularlist.html"
+        },
+        {
+          "label": "NIST DADS: multiway tree",
+          "url": "https://xlinux.nist.gov/dads/HTML/multiwaytree.html"
+        },
+        {
+          "label": "NIST DADS: ordered tree",
+          "url": "https://xlinux.nist.gov/dads/HTML/orderedtree.html"
+        },
+        {
+          "label": "NIST DADS: recursion",
+          "url": "https://xlinux.nist.gov/dads/HTML/recursion.html"
+        }
+      ]
+    }
+  ]
+}

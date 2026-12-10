@@ -1,0 +1,185 @@
+{
+  "sections": [
+    {
+      "heading": "1 行直すのに、全部を出し直す",
+      "text": [
+        "通販サイトのチームが大きくなり、開発が遅くなってきました。検索の文字を 1 行直すだけでも、注文も支払いも含めた全体を作り直して出します。誰かの直しに不具合があると、全員の公開が止まります。",
+        "全体を 1 つの固まりとして作り、動かす形を、モノリスと呼びます。最初は作りやすく、動かすのも簡単です。ところが大きくなると、部品の境目がいつの間にか崩れていきます。検索だけが混んでいても、全体を丸ごと増やすしかありません。",
+        "そこで、検索、注文、支払いを、別々に動く小さなサービスに分けます。それぞれが自分だけで公開でき、HTTP などの軽い方法でやり取りします。これがマイクロサービスです。Lewis と Fowler は、厳密な定義は無く、共通する特徴があるだけだと書いています。"
+      ],
+      "sources": [
+        {
+          "label": "Lewis, Fowler: Microservices",
+          "url": "https://martinfowler.com/articles/microservices.html"
+        }
+      ]
+    },
+    {
+      "heading": "分けて得たもの、引き受けたもの",
+      "text": [
+        "分けると、小さな単位で試して公開できます。1 つの公開に失敗しても、全体を巻き込みにくくなります。支払いの中身を、検索のチームがうっかり触ることも減ります。",
+        "代わりに、ただの関数呼び出しだったものが、ネットワーク越しの呼び出しになります。ネットワークは遅く、いつ失敗するか分かりません。相手が止まったときにどうするかを、呼び出しの数だけ考えることになります。",
+        "データも分かれるので、直した内容がほかに伝わるまで、少しずれる時間ができます。サービスの数だけ、公開や見張りの仕事も増えます。小さなアプリでは、得るものよりこの費用のほうが大きくなります。",
+        "境目を間違えたときの直しも大変です。1 つの固まりの中なら、関数を移すだけで済みます。サービスをまたぐと、通信の約束もデータも一緒に移すことになります。"
+      ],
+      "code": {
+        "language": "text",
+        "text": "得たもの                    引き受けたもの\n--------------------------  ----------------------------\n別々に公開できる            呼び出しが遅く、失敗もする\n部品の境目が崩れにくい      データが少しの間ずれる\n言語や DB を別々に選べる    動かすもの、見張るものが増える"
+      },
+      "sources": [
+        {
+          "label": "Martin Fowler: Microservice Trade-Offs",
+          "url": "https://martinfowler.com/articles/microservice-trade-offs.html"
+        },
+        {
+          "label": "Martin Fowler: Monolith First",
+          "url": "https://martinfowler.com/bliki/MonolithFirst.html"
+        },
+        {
+          "label": "Lewis, Fowler: Microservices",
+          "url": "https://martinfowler.com/articles/microservices.html"
+        }
+      ]
+    },
+    {
+      "heading": "どこで分けるか",
+      "text": [
+        "画面、処理、データの 3 つに分けると、うまくいきません。1 つの機能を足すだけで、3 つのチームの相談が要るからです。注文、支払い、配送のように、業務の働きで分けます。",
+        "分け方は、作る人の組織とも関わります。システムの形は、作った組織の話し合いの形に似る、という経験則があります。これをコンウェイの法則と呼びます。",
+        "話さないチームどうしの間では、簡単なはずのつなぎまで複雑になりがちです。逆に、欲しい形に合わせてチームを組む手もあります。",
+        "最初から分けるのも危険です。Fowler は、うまくいった話のほとんどは、大きくなったモノリスを分けたものだと書いています。どこが良い境目かは、作ってみないと分からないからです。",
+        "動いているモノリスは、一度に作り替えず、端から少しずつ新しい側へ移します。木に絡んで育つ植物にちなみ、ストラングラーフィグと呼ばれます。しばらくは、新旧をつなぐ仮の仕組みも要ります。"
+      ],
+      "sources": [
+        {
+          "label": "Lewis, Fowler: Microservices",
+          "url": "https://martinfowler.com/articles/microservices.html"
+        },
+        {
+          "label": "Martin Fowler: Conway's Law",
+          "url": "https://martinfowler.com/bliki/ConwaysLaw.html"
+        },
+        {
+          "label": "Martin Fowler: Monolith First",
+          "url": "https://martinfowler.com/bliki/MonolithFirst.html"
+        },
+        {
+          "label": "Martin Fowler: Strangler Fig",
+          "url": "https://martinfowler.com/bliki/StranglerFigApplication.html"
+        }
+      ]
+    },
+    {
+      "heading": "1 つの注文が、3 つのデータベースにまたがる",
+      "text": [
+        "マイクロサービスでは、データベースもサービスごとに分けます。よその表を直接のぞけると、結局つながったままになるからです。すると、注文は取れたのに支払いだけ失敗、ということが起きます。1 つのトランザクションで、まとめて取り消すことはもうできません。",
+        "そこで、小さな処理を順に行い、途中で失敗したら、終えた分を打ち消します。これが Saga です。サービスどうしが知らせ合って進む形と、司令塔が順に頼む形があります。",
+        "打ち消しの処理は、自分で作っておく必要があります。途中の状態がほかの人に見えてしまうことも、引き受けます。",
+        "もう 1 つ落とし穴があります。注文を保存した直後に倒れると、次のサービスへの知らせが出ません。そこで、知らせも同じデータベースの表に、一緒に書いておきます。別の係がその表を読んで送る、この形をアウトボックスと呼びます。"
+      ],
+      "code": {
+        "language": "text",
+        "text": "うまくいくとき\n  注文を作る -> 在庫を取り置く -> 支払う -> 完了\n\n支払いで失敗したとき\n  注文を作る -> 在庫を取り置く -> 支払う (失敗)\n                                    |\n  注文を取り消す <- 在庫を戻す <----+"
+      },
+      "sources": [
+        {
+          "label": "Chris Richardson: Pattern: Database per service",
+          "url": "https://microservices.io/patterns/data/database-per-service.html"
+        },
+        {
+          "label": "Chris Richardson: Pattern: Saga",
+          "url": "https://microservices.io/patterns/data/saga.html"
+        },
+        {
+          "label": "Chris Richardson: Pattern: Transactional outbox",
+          "url": "https://microservices.io/patterns/data/transactional-outbox.html"
+        }
+      ]
+    },
+    {
+      "heading": "待たずに頼んで、後で受け取る",
+      "text": [
+        "注文のたびに、支払い、配送、メールの返事を全部待つと遅くなります。1 つが止まれば、注文も止まります。そこで、頼みごとを書いたメッセージを間の箱に入れ、すぐ次へ進みます。この箱がメッセージキューです。",
+        "注文が急に増えても、箱にたまるだけで、受け手は自分の速さで片付けられます。受け手を増やせば、1 件を 1 人ずつ分け合って進みます。同じ知らせを、配送とメールの両方に届けたいときは、発行購読という形を使います。",
+        "多くのキューは「少なくとも 1 回」届ける約束なので、同じものが 2 回届くことがあります。2 回受けても結果が 1 回と同じになる性質を、冪等と呼びます。番号を控えておき、処理済みなら飛ばすのが簡単です。",
+        "何度やっても失敗するメッセージは、デッドレターキューという別の箱に移します。後ろの仕事を止めず、後から人が原因を調べられます。",
+        "引き受けるのは、結果がすぐには分からないことです。届く順番が入れ替わることもあります。入る量が片付く量を超え続ければ、箱はあふれるまでたまります。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "python3 - <<'EOF'\n# m1 が 2 回届いた\nqueue = [(\"m1\", 500), (\"m2\", 300), (\"m1\", 500)]\ndone, total = set(), 0\nfor number, yen in queue:\n    if number in done:\n        print(number, \"処理済みなので飛ばす\")\n        continue\n    total += yen\n    done.add(number)\n    print(number, yen, \"円を請求\")\nprint(\"合計\", total, \"円\")\nEOF"
+      },
+      "output": "m1 500 円を請求\nm2 300 円を請求\nm1 処理済みなので飛ばす\n合計 800 円",
+      "note": "Python 3.14.4 で試しました。番号を控えなければ、合計は 1,300 円になります。実際には、番号の控えと請求の記録を、同じトランザクションで書きます。",
+      "sources": [
+        {
+          "label": "Microsoft Azure Architecture Center: Queue-Based Load Leveling pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling"
+        },
+        {
+          "label": "Microsoft Azure Architecture Center: Competing Consumers pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/competing-consumers"
+        },
+        {
+          "label": "Microsoft Azure Architecture Center: Publisher-Subscriber pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/publisher-subscriber"
+        },
+        {
+          "label": "Amazon SQS: at-least-once delivery",
+          "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/standard-queues-at-least-once-delivery.html"
+        }
+      ]
+    },
+    {
+      "heading": "書く形と、読む形を分ける",
+      "text": [
+        "サービスごとにデータを分けると、一覧の画面が作りにくくなります。お客さまの名前と注文と配送の状況を、3 か所から集めるからです。そこで、書くための形と読むための形を分けます。これが CQRS です。",
+        "たとえば、書く側の変化を知らせ、読む側がそれを受けて一覧用の表を作ります。この形では、読むのは速くなりますが、少し遅れて変わります。Fowler は、ほとんどの仕組みでは危うい複雑さを足すと書いています。使うなら、全体ではなく、困っている一部だけにします。",
+        "似た場面で出てくるのが、イベントソーシングです。今の残高だけでなく「入金 500 円」「出金 200 円」という出来事を順に残します。順にたどれば、過去のどの時点の残高も作り直せます。代わりに、出来事の形を後から変えるのが難しくなります。"
+      ],
+      "sources": [
+        {
+          "label": "Martin Fowler: CQRS",
+          "url": "https://martinfowler.com/bliki/CQRS.html"
+        },
+        {
+          "label": "Chris Richardson: Pattern: Database per service",
+          "url": "https://microservices.io/patterns/data/database-per-service.html"
+        },
+        {
+          "label": "Martin Fowler: Event Sourcing",
+          "url": "https://martinfowler.com/eaaDev/EventSourcing.html"
+        },
+        {
+          "label": "Martin Fowler: What do you mean by \"Event-Driven\"?",
+          "url": "https://martinfowler.com/articles/201701-event-driven.html"
+        }
+      ]
+    },
+    {
+      "heading": "まとめと IPA のシラバスでの位置",
+      "text": [
+        "分けるのは、チームが大きくなり、公開を待ち合う時間が重くなってからです。まず 1 つの固まりの中で、境目をきれいにします。すぐに返事が要るなら直接呼び、後でよいならメッセージキューに入れます。分けた先では、失敗と、ずれと、2 回届くことを前提に作ります。",
+        "IPA の新試験制度のシラバス案では、システム (Ver.0.2) の中分類 20 に当たります。20 は「システムライフサイクルプロセス」で、CQRS は 21「開発・運用の方法論」です。サービスメッシュはサービス間の通信を受け持つ層、サーバレスは必要な時だけ動かす形です。オブザーバビリティは、動いている様子から内側を調べられることです。"
+      ],
+      "sources": [
+        {
+          "label": "IPA プロフェッショナルデジタルスキル (システム) 試験 (仮称) シラバス案 Ver.0.2",
+          "url": "https://www.ipa.go.jp/shiken/syllabus/henkou/2026/rcu1hd0000011v6g-att/syllabus_pd-s_ver0_2.pdf"
+        },
+        {
+          "label": "CNCF Cloud Native Glossary: Service Mesh",
+          "url": "https://glossary.cncf.io/service-mesh/"
+        },
+        {
+          "label": "CNCF Cloud Native Glossary: Serverless",
+          "url": "https://glossary.cncf.io/serverless/"
+        },
+        {
+          "label": "OpenTelemetry: Observability primer",
+          "url": "https://opentelemetry.io/docs/concepts/observability-primer/"
+        }
+      ]
+    }
+  ]
+}

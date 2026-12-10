@@ -1,0 +1,158 @@
+{
+  "sections": [
+    {
+      "heading": "昼休みになると、返事が遅くなる",
+      "text": [
+        "社内のお弁当注文アプリを、1 台のサーバーで動かしているとします。朝は快適なのに、昼前になると画面がなかなか開きません。注文が集まり、1 台でさばける量を超えたからです。",
+        "まず思いつくのは、その 1 台をもっと強い機械に替えることです。これを垂直スケーリング (スケールアップ) と呼びます。アプリは直さずに済みますが、入れ替えの間は止まることがよくあります。機械の大きさにも上限があり、その 1 台が壊れれば全部が止まります。",
+        "もう 1 つは、同じアプリを動かす台を横に増やすことです。これを水平スケーリング (スケールアウト) と呼びます。新しい台を足している間も、今ある台は返事を続けられます。ただし、台が増えると、どの台に頼むか、データをどこに置くかが新しい問題になります。"
+      ],
+      "sources": [
+        {
+          "label": "Microsoft Azure Architecture Center: Autoscaling",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/best-practices/auto-scaling"
+        }
+      ]
+    },
+    {
+      "heading": "何台あれば足りるかを数える",
+      "text": [
+        "台を増やすなら、まず必要な数を見積もります。要るのは、いちばん混む時の要求の数と、1 台でさばける数です。ぎりぎりまで使うと急な増加に耐えられないので、余裕も見ておきます。",
+        "下は、仮の数字で計算した例です。昼の要求は毎秒 500 件、1 台の実力は毎秒 120 件、使うのはその 7 割までとします。計算では 6 台になり、1 台が壊れても足りるように、予備を足して 7 台にします。",
+        "クラウドでは、混み具合に合わせて台数を自動で増減させる仕組みも使えます。これをオートスケーリングと呼びます。ただし、台を増やして速くなるのは、その台が詰まっているときだけです。奥のデータベースが詰まっているなら、そちらの容量を別に見積もる必要があります。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "python3 - <<'EOF'\nimport math\npeak, one, use = 500, 120, 70   # 件/秒, 件/秒, 使う割合(%)\nusable = one * use // 100\nneed = math.ceil(peak / usable)\nprint(\"1 台に任せる量:\", usable, \"件/秒\")\nprint(\"必要な台数:\", need, \"/ 予備込み:\", need + 1)\nEOF"
+      },
+      "output": "1 台に任せる量: 84 件/秒\n必要な台数: 6 / 予備込み: 7",
+      "note": "Python 3.14.4 で試しました。500 ÷ 84 は約 5.95 なので、切り上げて 6 台です。数字はどれも説明のための仮の値です。実際には、自分のアプリに負荷をかけて測った値を使います。",
+      "sources": [
+        {
+          "label": "Microsoft Azure Architecture Center: Autoscaling",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/best-practices/auto-scaling"
+        }
+      ]
+    },
+    {
+      "heading": "覚えていることを、台の外に出す",
+      "text": [
+        "台を 2 台に増やしたら、さっき入れたはずの買い物かごが空になりました。1 回目の要求は A の台に届き、かごの中身は A のメモリに入りました。2 回目は B の台に届いたので、B はかごのことを何も知りません。",
+        "解き方は、覚えておくべきことを台の中に置かないことです。The Twelve-Factor App という設計の指針は、プロセスを状態を持たない形で動かすよう求めます。残したいデータは、データベースのような外の置き場に預けます。どの台も同じように振る舞えれば、台の足し引きがぐっと楽になります。",
+        "台を外すときにも、気を付けることがあります。その台が処理の途中なら、終わるのを待つか、別の台に引き継ぎます。残った台だけで今の量をさばけるかも、外す前に確かめます。",
+        "同じ人を毎回同じ台に送り、台のメモリに頼るやり方もあります。これをスティッキーセッションと呼びます。この指針は、これに頼ってはいけないと書いています。ログインの情報は、期限を付けて保存できる Redis などに置くのがよいとしています。"
+      ],
+      "sources": [
+        {
+          "label": "The Twelve-Factor App: Processes",
+          "url": "https://12factor.net/processes"
+        },
+        {
+          "label": "Microsoft Azure Architecture Center: Autoscaling",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/best-practices/auto-scaling"
+        }
+      ]
+    },
+    {
+      "heading": "届いた要求を、台に割り振る",
+      "text": [
+        "利用者に「今日は 3 番の台へどうぞ」と頼むわけにはいきません。そこで、台の手前に受付係を置きます。受付係が要求を受け取り、後ろの台に割り振ることを負荷分散と呼びます。割り振る装置やソフトは、ロードバランサーと呼びます。",
+        "代表的な割り振り方を、Web サーバーの nginx を例に見ます。何も指定しなければ、順番に回す round-robin になります。重い要求と軽い要求が混ざるなら、空いている台を選ぶ least-connected が向きます。ip-hash は、利用者の IP アドレスから台を決め、同じ人を同じ台に送ります。",
+        "受付係は、返事をしなくなった台をしばらく割り振りから外すこともできます。そのため負荷分散は、混雑だけでなく故障への備えにもなります。代わりに、受付係そのものが止まると全部が止まります。だから本番では、受付係も 2 つ以上にします。"
+      ],
+      "code": {
+        "language": "text",
+        "text": "方式             選び方                     向く場面\n---------------  -------------------------  --------------\nround-robin      A, B, C, A ... と順に回す  要求の重さが同じ\nleast-connected  接続の少ない台を選ぶ       重さがばらばら\nip-hash          IP アドレスから台を決める  同じ台に送りたい"
+      },
+      "sources": [
+        {
+          "label": "nginx: Using nginx as HTTP load balancer",
+          "url": "https://nginx.org/en/docs/http/load_balancing.html"
+        }
+      ]
+    },
+    {
+      "heading": "何度も同じものを取りに行かない",
+      "text": [
+        "台を増やしても、どの台も同じデータベースに「今日の献立」を聞きに行きます。献立は 1 日変わらないのに、何千回も同じ問い合わせが飛びます。そこで、答えの写しを近くの速い場所に置きます。この写しの置き場がキャッシュです。",
+        "よく使う形が、キャッシュアサイドです。アプリは、まずキャッシュを見て、無いときだけデータベースに取りに行きます。取ったものはキャッシュに入れておき、次はそこから返します。100 回のうち 90 回がキャッシュで済めば、データベースへの問い合わせは 10 回に減ります。",
+        "データを変えたときは、データベースに書いてから、キャッシュの写しを消します。消した写しは、次に読む人が新しい値で入れ直します。",
+        "置き場には限りがあるので、入りきらなくなったら何かを追い出します。よくある決め方は、しばらく使われていないものから捨てる LRU です。めったに使われないものから捨てる LFU もあります。一部のものばかり読まれるなら LRU で始めるのがよいと、Redis の文書は書いています。"
+      ],
+      "code": {
+        "language": "text",
+        "text": "読むとき\n  1. キャッシュを見る  ->  あれば、それを返して終わり\n  2. 無ければ、データベースから取る\n  3. キャッシュに入れてから返す\n\n書くとき\n  1. データベースに書く\n  2. キャッシュの写しを消す (次に読む人が入れ直す)"
+      },
+      "sources": [
+        {
+          "label": "Microsoft Azure Architecture Center: Cache-Aside pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside"
+        },
+        {
+          "label": "Microsoft Azure Architecture Center: Caching guidance",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/best-practices/caching"
+        },
+        {
+          "label": "Redis: Key eviction",
+          "url": "https://redis.io/docs/latest/develop/reference/eviction/"
+        }
+      ]
+    },
+    {
+      "heading": "引き受けたもの: 写しは古くなる",
+      "text": [
+        "キャッシュを置くと、速さの代わりに、古い答えを返す心配を引き受けます。データベースを直接書き換えても、キャッシュの写しは変わらないからです。各台が自分のメモリに写しを持つと、台ごとに答えが食い違うこともあります。書いてから写しを消すまでのわずかな間にも、古い値を読む人が出ます。",
+        "手当ての 1 つは、写しに期限を付けることです。短すぎると何度も取り直すことになり、長すぎると古い答えが残ります。全部の台で 1 つのキャッシュを共有すれば、台どうしの食い違いは消えますが、少し遅くなります。在庫や残高のように間違えられない値は、キャッシュだけに頼らず元を見ます。",
+        "ブラウザも、HTTP の応答を写しとして持ちます。扱いは Cache-Control というヘッダーで指示し、名前の紛らわしい 2 つがあります。no-cache は、保存してもよいが、使う前に必ず元に確かめよ、という指示です。no-store は、そもそも保存するなという指示で、見られて困る画面はこちらです。"
+      ],
+      "code": {
+        "language": "text",
+        "text": "Cache-Control   保存      次に同じものが要るとき\n--------------  --------  ------------------------------\nmax-age=60      してよい  60 秒までは、写しを使ってよい\nno-cache        してよい  元に確かめてからだけ使う\nno-store        しない    元に取りに行く"
+      },
+      "note": "no-store だけで秘密が守られるわけではありません。RFC 9111 は、これをプライバシーを守る十分な手段ではないと断っています。",
+      "sources": [
+        {
+          "label": "Microsoft Azure Architecture Center: Cache-Aside pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside"
+        },
+        {
+          "label": "Microsoft Azure Architecture Center: Caching guidance",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/best-practices/caching"
+        },
+        {
+          "label": "RFC 9111 5.2.2.1",
+          "url": "https://www.rfc-editor.org/rfc/rfc9111#section-5.2.2.1"
+        },
+        {
+          "label": "RFC 9111 5.2.2.4",
+          "url": "https://www.rfc-editor.org/rfc/rfc9111#section-5.2.2.4"
+        },
+        {
+          "label": "RFC 9111 5.2.2.5",
+          "url": "https://www.rfc-editor.org/rfc/rfc9111#section-5.2.2.5"
+        }
+      ]
+    },
+    {
+      "heading": "まとめと IPA のシラバスでの位置",
+      "text": [
+        "まず測り、詰まっている場所を見つけます。同じ読み取りの繰り返しならキャッシュ、台の力不足なら負荷分散と台の追加を選びます。台を増やすなら状態を外に出し、キャッシュを置くなら古さをどこまで許すかを決めます。データベースそのものを分ける話は、別の項目で扱います。",
+        "IPA の新試験制度のシラバス案では、システム (Ver.0.2) の中分類 14「システムの種類・構成」に当たります。水平負荷分散システムは、同じ役割の台に仕事を分ける構成です。キャパシティプランニングは、必要な性能を見積もり、動き出した後も測り続けることです。HPC は、スーパーコンピュータや多数の計算機で、高精度な計算を高速に行うことです。"
+      ],
+      "sources": [
+        {
+          "label": "IPA プロフェッショナルデジタルスキル (システム) 試験 (仮称) シラバス案 Ver.0.2",
+          "url": "https://www.ipa.go.jp/shiken/syllabus/henkou/2026/rcu1hd0000011v6g-att/syllabus_pd-s_ver0_2.pdf"
+        },
+        {
+          "label": "IPA 応用情報技術者試験 シラバス Ver.7.2",
+          "url": "https://www.ipa.go.jp/shiken/syllabus/omgdg50000005kq5-att/syllabus_ap_ver7_2.pdf"
+        },
+        {
+          "label": "Microsoft Azure Architecture Center: Autoscaling",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/best-practices/auto-scaling"
+        }
+      ]
+    }
+  ]
+}

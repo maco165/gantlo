@@ -1,0 +1,176 @@
+{
+  "sections": [
+    {
+      "heading": "機械を買い、届くまで待つ困りごと",
+      "text": [
+        "お祭りの日だけ行列ができる食堂を考えてください。当日に合わせて席を買えば、ふだんは空席だらけです。ふだんに合わせれば、当日のお客さんを逃します。席がすぐに増えないので、前もって決めるしかありません。",
+        "新しいサービスを始める人も、同じ賭けをしていました。バークレー校の 2009 年の報告は、2 つの外れ方を挙げています。人気が出ないと、買った機械が無駄になります。思ったより人気が出ると、機械が足りずに客を失います。",
+        "足りなかったのは、計算の力そのものより、要るときにだけ使える仕組みです。1 台を 1,000 時間使うのと、1,000 台を 1 時間使うのとは、同じ台数時間です。同じ値段で借りられ、仕事を均等に分けられれば、答えは 1,000 倍早く出ます。買う形では、1 時間のために 1,000 台はそろえられません。"
+      ],
+      "sources": [
+        {
+          "label": "Armbrust ほか Above the Clouds (2009、PDF)",
+          "url": "https://www2.eecs.berkeley.edu/Pubs/TechRpts/2009/Archive/EECS-2009-28.pdf"
+        }
+      ]
+    },
+    {
+      "heading": "仮想化とクラウド: 買わずに借りる",
+      "text": [
+        "1 台を分けて貸すには、借り手どうしを隔てる必要があります。そこで使うのが仮想化です。1 台の機械の上に、見かけの機械 (仮想マシン) を何台も作ります。2003 年の Xen の論文は、1 台に最大 100 台の仮想マシンを載せることを目標にしました。",
+        "2006 年 3 月、Amazon はデータの置き場所を貸す S3 を発表しました。8 月には、計算機を貸す EC2 の試用版が続きます。発表文は、サーバーを増やす時間が数分になり、使った分だけ払えばよいと説明しています。",
+        "NIST (アメリカの標準の研究所) は、こうした形をクラウドコンピューティングと定義しました。まとめた資源から、要る分を自分ですぐ借りて返せる、という考え方です。一方で、データの正確な場所は、ふつう借り手には分かりません。借りた機械の更新や見張りも、まだ自分の仕事でした。"
+      ],
+      "sources": [
+        {
+          "label": "Barham ほか Xen and the Art of Virtualization (2003、PDF)",
+          "url": "https://www.cl.cam.ac.uk/research/srg/netos/papers/2003-xensosp.pdf"
+        },
+        {
+          "label": "AWS Announcing Amazon S3 (2006)",
+          "url": "https://aws.amazon.com/about-aws/whats-new/2006/03/13/announcing-amazon-s3---simple-storage-service/"
+        },
+        {
+          "label": "AWS Announcing Amazon EC2 - beta (2006)",
+          "url": "https://aws.amazon.com/about-aws/whats-new/2006/08/24/announcing-amazon-elastic-compute-cloud-amazon-ec2---beta/"
+        },
+        {
+          "label": "NIST SP 800-145 The NIST Definition of Cloud Computing (PDF)",
+          "url": "https://nvlpubs.nist.gov/nistpubs/legacy/sp/nistspecialpublication800-145.pdf"
+        },
+        {
+          "label": "Jonas ほか Cloud Programming Simplified (2019、PDF)",
+          "url": "https://arxiv.org/pdf/1902.03383"
+        }
+      ]
+    },
+    {
+      "heading": "大きな 1 つのアプリを、サービスに分ける",
+      "text": [
+        "アプリの作り方にも困りごとがありました。全部を 1 つの大きな固まりで作る形を、モノリスと呼びます。小さな直しでも、全部を作り直して置き換えます。混むのが検索だけでも、アプリを丸ごと増やすことになります。",
+        "機能をサービスという単位にし、通信でつなぐ考え方は、クラウドより前からありました。SOA (サービス指向アーキテクチャ) です。W3C の 2004 年の文書では、サービスを、やり取りする伝言の形で決めます。中の言語やデータベースは、使う側が知らなくてよいのです。",
+        "2014 年に Lewis と Fowler は、マイクロサービスを説明しました。小さなサービスを、それぞれ別に動かし、別々に置き換える形です。SOA と近いことも認めています。ただし、SOA は指すものが広く、大きなアプリどうしを専用の製品でつなぐ使い方が多かったと書いています。"
+      ],
+      "sources": [
+        {
+          "label": "Lewis・Fowler Microservices",
+          "url": "https://martinfowler.com/articles/microservices.html"
+        },
+        {
+          "label": "W3C Web Services Architecture",
+          "url": "https://www.w3.org/TR/ws-arch/"
+        }
+      ]
+    },
+    {
+      "heading": "引き受けたもの: 通信の失敗と、ずれるデータ",
+      "text": [
+        "分けた代わりに、関数の呼び出しが通信に変わりました。通信は遅く、いつでも失敗しえます。下の例は、1 回が 99.9% 成功する通信を重ねた計算です。",
+        "30 回のどれも欠かせないなら、全部が成功するのは 97.0% です。100 人のうち約 3 人が、どこかで失敗に当たります。",
+        "Deutsch は、分散した仕組みを作る人が信じがちな 8 つの誤りを挙げました。通信は確実だ、遅れはゼロだ、通信路は安全だ、などです。どれも後で外れ、大きな困りごとになると書いています。",
+        "データもサービスごとに分かれるので、更新が届くまで、古い値が見えることがあります。いずれ揃うという約束が、結果整合性です。Amazon の Dynamo は、障害の間も買い物かごに書けることを優先しました。食い違った版は、読むときに直します。",
+        "見通しも悪くなります。1 つの要求がいくつもの機械を通るので、遅い所や失敗した所を探しにくくなります。"
+      ],
+      "code": {
+        "language": "python",
+        "text": "for calls in (1, 10, 30):\n    print(calls, \"calls:\", f\"{0.999 ** calls * 100:.1f}%\")"
+      },
+      "output": "1 calls: 99.9%\n10 calls: 99.0%\n30 calls: 97.0%",
+      "note": "python3 だけで動きます。99.9% は説明のための数です。失敗は互いに関係なく起き、やり直しはしないものとしました。",
+      "sources": [
+        {
+          "label": "Fowler Microservice Trade-Offs",
+          "url": "https://martinfowler.com/articles/microservice-trade-offs.html"
+        },
+        {
+          "label": "Deutsch The Eight Fallacies of Distributed Computing",
+          "url": "https://nighthacks.com/jag/res/Fallacies.html"
+        },
+        {
+          "label": "DeCandia ほか Dynamo (2007)",
+          "url": "https://www.allthingsdistributed.com/2007/10/amazons_dynamo.html"
+        },
+        {
+          "label": "Microsoft N-tier architecture style",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/guide/architecture-styles/n-tier"
+        }
+      ]
+    },
+    {
+      "heading": "運用の困りごと: コンテナの束ねとサーバレス",
+      "text": [
+        "サービスが増えると、動かす手間も増えます。バークレー校の 2019 年の報告は、仮想マシンを借りた後の仕事を 8 つ挙げました。故障への備え、台数の増減、見張り、記録、更新などです。写真を縮めるだけの数十行のプログラムでも、この準備のほうが重くなります。",
+        "1 つの答えが、コンテナを束ねる Kubernetes です。望む状態を書けば、仕組みが台数や配置を保ちます。詳しくは、ハンドブックの「UNIX からコンテナと Kubernetes へ」で説明しています。",
+        "もう 1 つの答えがサーバレスです。サーバーが消えるのではなく、世話を事業者に任せます。AWS は 2014 年 11 月に、Lambda の試用版を発表しました。",
+        "Lambda は、画像が届いたときなどに短いプログラムを動かし、使った分だけ払います。代わりに、起動が数秒遅れることがあり、次も使う値は外に保存します。"
+      ],
+      "sources": [
+        {
+          "label": "Jonas ほか Cloud Programming Simplified (2019、PDF)",
+          "url": "https://arxiv.org/pdf/1902.03383"
+        },
+        {
+          "label": "AWS Introducing AWS Lambda (2014)",
+          "url": "https://aws.amazon.com/about-aws/whats-new/2014/11/13/introducing-aws-lambda/"
+        },
+        {
+          "label": "Roberts Serverless Architectures",
+          "url": "https://martinfowler.com/articles/serverless.html"
+        }
+      ]
+    },
+    {
+      "heading": "手順を全部書けない: モデルが次の手を選ぶ",
+      "text": [
+        "ここまでは、どの形でも、手順は人がプログラムに書いていました。では「この苦情に対応して」という頼みはどうでしょう。注文を調べるか、規約を読むか、返金するかは、文を読むまで決まりません。全部の枝を先に書ききるのは無理です。",
+        "そこで、LLM (大規模言語モデル) に道具の一覧を渡し、次に使うものを選ばせます。道具とは、検索や注文の照会など、呼び出せるプログラムです。Anthropic は、決まった手順で LLM を使う形をワークフローと呼びます。LLM が自分で手順を決める形をエージェントと呼び、分けています。",
+        "エージェントは、道具を選び、結果を見て、次を決めることを繰り返します。ふつうは、道具を実行するのは周りのプログラムで、モデルは頼むだけです。ここに、人の承認や回数の上限を置けます。",
+        "代わりに引き受けるのは、不確かさです。同じ頼みでも手順が変わり、費用が増え、誤りが重なります。読んだ文に操られる恐れもあります。"
+      ],
+      "code": {
+        "language": "text",
+        "text": "ワークフロー: プログラムが手順を決める\n  注文を調べる -> 規約を調べる -> 返事を書く\n\nエージェント: モデルが手順を決める\n  目標 -> モデルが道具を選ぶ -> 実行する -> 結果を渡す\n             ^                                |\n             +---- 終わるか上限に届くまで ----+"
+      },
+      "sources": [
+        {
+          "label": "Anthropic Building effective agents (2024)",
+          "url": "https://www.anthropic.com/research/building-effective-agents"
+        },
+        {
+          "label": "Claude Platform Tool use",
+          "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview"
+        },
+        {
+          "label": "OWASP LLM01:2025 Prompt Injection",
+          "url": "https://genai.owasp.org/llmrisk/llm01-prompt-injection/"
+        }
+      ]
+    },
+    {
+      "heading": "まとめと IPA のシラバスでの位置",
+      "text": [
+        "機械を借り、アプリを分け、世話を任せ、最後に手順の判断まで任せました。任せるたびに楽になり、見えないものが増えます。手順を書けるなら、ワークフローのほうが結果を読めます。Anthropic も、できるだけ単純な形から始めるよう勧めています。",
+        "IPA の新試験制度のシラバス案では、システム (Ver.0.2) の中分類 15「クラウド」に当たります。同じ案の中分類 20「システムライフサイクルプロセス」も関わります。データ・AI のシラバス案 (Ver.0.1) では、中分類 18「AI 技術」に当たります。どちらも案なので、変わることがあります。",
+        "関連の用語のうち、コミュニティクラウドは、関心の近い組織どうしで使うクラウドです。ハイブリッドクラウドは、別々のクラウドをつなぎます。LLM の使い方では、Prompt-Chaining が順につなぐ形、Routing が担当へ振り分ける形です。Evaluator-Optimizer は、作る役と評価する役が往復します。"
+      ],
+      "sources": [
+        {
+          "label": "Anthropic Building effective agents (2024)",
+          "url": "https://www.anthropic.com/research/building-effective-agents"
+        },
+        {
+          "label": "NIST SP 800-145 The NIST Definition of Cloud Computing (PDF)",
+          "url": "https://nvlpubs.nist.gov/nistpubs/legacy/sp/nistspecialpublication800-145.pdf"
+        },
+        {
+          "label": "IPA プロフェッショナルデジタルスキル (システム) 試験 シラバス案 Ver.0.2",
+          "url": "https://www.ipa.go.jp/shiken/syllabus/henkou/2026/rcu1hd0000011v6g-att/syllabus_pd-s_ver0_2.pdf"
+        },
+        {
+          "label": "IPA プロフェッショナルデジタルスキル (データ・AI) 試験 シラバス案 Ver.0.1",
+          "url": "https://www.ipa.go.jp/shiken/syllabus/minaoshi/rqr7mi000000e2t4-att/syllabus_pd-d_ver0_1.pdf"
+        }
+      ]
+    }
+  ]
+}

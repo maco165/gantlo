@@ -1,0 +1,184 @@
+{
+  "sections": [
+    {
+      "heading": "全部読むと遅い: 索引を作る",
+      "text": [
+        "図書館で、題名だけを手がかりに 1 冊を探すとします。棚を端から見ていくと、本が増えるほど時間がかかります。データベースの表も同じです。準備が無ければ、条件に合う行を探すために、表を 1 行ずつ全部読みます。",
+        "そこで、データベースの索引を作ります。本の巻末の索引のように、値と行の場所を並べておく、別のデータです。よく使う形の B 木は、1 か所で多くの枝に分かれて、木を低く保ちます。低い木なら、ディスクを読む回数が少なくて済みます。",
+        "B 木は値が順に並ぶので、「等しい」も「この値以上」も探せます。データベースの B 木の多くは、B+ 木という形です。行の場所はいちばん下の葉にだけ置き、途中の枝には、どちらへ進むかの目印だけを置きます。ハッシュ索引は、値の代わりに、値から計算した番号を持ちます。そのため、等しい値しか探せません。",
+        "代わりに引き受けるのは、書き込みの手間です。行を足すたびに、索引も直すからです。PostgreSQL の文書は、ほとんど使わない索引は消すべきだと書いています。",
+        "なお、表と SQL の基本は、ハンドブックの「RDB・SQL・ORM とデータの取り方」で説明しています。この項目では、その中で動く工夫を見ます。"
+      ],
+      "sources": [
+        {
+          "label": "PostgreSQL 11.1 Indexes: Introduction",
+          "url": "https://www.postgresql.org/docs/current/indexes-intro.html"
+        },
+        {
+          "label": "PostgreSQL 11.2 Index Types",
+          "url": "https://www.postgresql.org/docs/current/indexes-types.html"
+        },
+        {
+          "label": "NIST DADS: B-tree",
+          "url": "https://xlinux.nist.gov/dads/HTML/btree.html"
+        },
+        {
+          "label": "NIST DADS: B+-tree",
+          "url": "https://xlinux.nist.gov/dads/HTML/bplustree.html"
+        },
+        {
+          "label": "PostgreSQL B-Tree Indexes",
+          "url": "https://www.postgresql.org/docs/current/btree.html"
+        }
+      ]
+    },
+    {
+      "heading": "2 つの列の索引は、順番が効く",
+      "text": [
+        "索引は、2 つ以上の列をまとめて作れます。これを複合索引と呼びます。このとき、列の順番が効きます。名字、名前の順に並ぶ名簿では、名字が分かれば速く引けますが、名前だけでは引きにくいのと同じです。",
+        "PostgreSQL の文書は、B 木の複合索引は左の列に条件があるとき最も効く、と説明しています。左の列の値の種類が少なければ、値ごとに探し直す方法が使われることもあります。それでも、よく使う条件の列を左に置くのが基本です。",
+        "下の例は、SQLite にどう探すつもりかを尋ねます。SCAN は表を全部見る、SEARCH は一部だけを見る、という意味です。索引 i1 は客、日の順に作りました。客を条件に入れると SEARCH に変わり、日だけでは SCAN のままでした。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "python3 - <<'EOF'\nimport sqlite3\n\ndb = sqlite3.connect(\":memory:\")\ndb.execute(\"CREATE TABLE orders\"\n           \" (cust INT, day TEXT, yen INT)\")\n\ndef plan(where):\n    sql = \"EXPLAIN QUERY PLAN SELECT * FROM orders WHERE \"\n    print(where)\n    print(\"  ->\", db.execute(sql + where).fetchone()[3])\n\nplan(\"cust = 7\")\ndb.execute(\"CREATE INDEX i1 ON orders (cust, day)\")\nplan(\"cust = 7\")\nplan(\"cust = 7 AND day >= '05-01'\")\nplan(\"day >= '05-01'\")\nEOF"
+      },
+      "output": "cust = 7\n  -> SCAN orders\ncust = 7\n  -> SEARCH orders USING INDEX i1 (cust=?)\ncust = 7 AND day >= '05-01'\n  -> SEARCH orders USING INDEX i1 (cust=? AND day>?)\nday >= '05-01'\n  -> SCAN orders",
+      "note": "Python 3.14 に入っている SQLite 3.46.1 で、空の表に試した結果です。どの探し方が選ばれるかは、版とデータで変わります。",
+      "sources": [
+        {
+          "label": "PostgreSQL 11.3 Multicolumn Indexes",
+          "url": "https://www.postgresql.org/docs/current/indexes-multicolumn.html"
+        },
+        {
+          "label": "SQLite EXPLAIN QUERY PLAN",
+          "url": "https://www.sqlite.org/eqp.html"
+        }
+      ]
+    },
+    {
+      "heading": "書き込みが多すぎる: LSM 木",
+      "text": [
+        "操作の記録のように、行が絶えず増える表では、索引が重荷になります。O'Neil らの論文は、口座の番号で引く索引を履歴の表に足す例を挙げました。口座の番号はばらばらなので、1 件ごとに離れた場所を読み書きします。B 木のような形では、読み書きの費用がおよそ 2 倍になります。",
+        "論文が示した LSM 木は、その場で書き換えるのをやめました。新しい値は、まずメモリの中の木に入れます。止まると消えるので、後で見る「先にログを書く」やり方で守ります。たまったら、ディスクの木へまとめて併合します。ディスクには順に書けるので、離れた場所を行き来する動きが減ります。",
+        "代わりに引き受けるのは、読む手間です。値を探すには、メモリとディスクの両方を見ることがあります。論文も、すぐに答えが要る検索では効率が落ちる場合があると認めています。検索よりも挿入が多い、履歴やログに向く形です。",
+        "今の製品では、RocksDB という保存用の部品などが、この形を使っています。併合は裏で続くので、その読み書きの分も引き受けることになります。"
+      ],
+      "code": {
+        "language": "text",
+        "text": "B 木   : 書く --> その場所のページを直す\nLSM 木 : 書く --> メモリの木 --(たまったら併合)--> ディスク\n         読む --> メモリの木、無ければディスクの順に探す"
+      },
+      "sources": [
+        {
+          "label": "O'Neil ほか: The Log-Structured Merge-Tree",
+          "url": "https://www.cs.umb.edu/~poneil/lsmtree.pdf"
+        },
+        {
+          "label": "RocksDB Overview",
+          "url": "https://github.com/facebook/rocksdb/wiki/RocksDB-Overview"
+        }
+      ]
+    },
+    {
+      "heading": "同時に更新して壊れる: 分離レベル",
+      "text": [
+        "残り 1 席の切符を、2 人が同時に見たとします。どちらも「空き」と判断して予約すると、1 つの席が 2 回売れます。1 人ずつ順番に処理すれば防げますが、待ち時間が延びます。",
+        "データベースは、ひとまとまりの処理をトランザクションとして扱い、ACID 特性を守ります。全部か無しか (原子性) と、決めた制約に合うこと (一貫性) が、前の 2 つです。途中が他から見えないこと (分離性) と、確定が残ること (永続性) が、後の 2 つです。途中で失敗したときの取り消しは、ハンドブックの「トランザクションとプロキシの落とし穴」で説明しています。",
+        "どこまで分けるかの段階が、分離レベルです。SQL の標準には 4 段階あります。いちばん厳しい Serializable は、1 つずつ順に動かしたのと同じ結果になる段階です。残りの 3 段階は、起きてはならない現象で定めます。下の表がその一覧です。",
+        "まだ確定していない値を読むのが、ダーティリードです。読み直すと同じ行の値が変わるのが、ノンリピータブルリードです。同じ条件で探し直すと行の集まりが変わるのが、ファントムリードです。",
+        "表の下の行ほど厳しくなり、引き受けるものも増えます。PostgreSQL の既定は Read Committed です。下の 2 段階を使うアプリは、失敗した処理のやり直しに備えます。",
+        "最初の切符の例は、既定の Read Committed では防げません。見るときに行の鍵も取る (SELECT … FOR UPDATE) 手があります。または Serializable にして、失敗した側をやり直します。"
+      ],
+      "code": {
+        "language": "text",
+        "text": "分離レベル        ダーティ  ノンリピータブル  ファントム\nRead Uncommitted  起きうる  起きうる          起きうる\nRead Committed    起きない  起きうる          起きうる\nRepeatable Read   起きない  起きない          起きうる\nSerializable      起きない  起きない          起きない"
+      },
+      "note": "SQL の標準が求める最低限の約束です。PostgreSQL では、Read Uncommitted を選んでも Read Committed と同じに動き、Repeatable Read ではファントムリードも起きません。それでも Repeatable Read では、1 つずつ動かしたときと違う結果になることがあります。",
+      "sources": [
+        {
+          "label": "PostgreSQL 13.2 Transaction Isolation",
+          "url": "https://www.postgresql.org/docs/current/transaction-iso.html"
+        },
+        {
+          "label": "PostgreSQL 用語集: ACID",
+          "url": "https://www.postgresql.org/docs/current/glossary.html"
+        },
+        {
+          "label": "PostgreSQL Explicit Locking",
+          "url": "https://www.postgresql.org/docs/current/explicit-locking.html"
+        }
+      ]
+    },
+    {
+      "heading": "待たせずに分ける: ロックと MVCC",
+      "text": [
+        "分ける方法の 1 つがロックです。書いている行に鍵を掛け、ほかの書き手を待たせます。読む側も鍵を取る方式では、書く人が読む人まで待たせます。",
+        "そこで MVCC (多版同時実行制御) は、行の古い版を残します。読む側は、ある時点の版をまとめて見ます。PostgreSQL の文書によると、読み取りは書き込みを待たせず、書き込みも読み取りを待たせません。代わりに、使われなくなった古い版の片付けを引き受けます。",
+        "同じ行を書くときは、MVCC でも後から書く人が待ちます。処理 A が 1 番の口座を、処理 B が 2 番の口座を押さえ、互いに相手の口座を待つとします。どちらも先へ進めません。これがデッドロックです。",
+        "PostgreSQL は、デッドロックを見つけると片方を取り消します。防ぐ基本は、どの処理も同じ順番で鍵を取ることです。"
+      ],
+      "sources": [
+        {
+          "label": "PostgreSQL 13.1 MVCC: Introduction",
+          "url": "https://www.postgresql.org/docs/current/mvcc-intro.html"
+        },
+        {
+          "label": "PostgreSQL 13.3 Explicit Locking",
+          "url": "https://www.postgresql.org/docs/current/explicit-locking.html"
+        },
+        {
+          "label": "PostgreSQL 24.1 Routine Vacuuming",
+          "url": "https://www.postgresql.org/docs/current/routine-vacuuming.html"
+        }
+      ]
+    },
+    {
+      "heading": "止まっても壊れない: 先にログを書く",
+      "text": [
+        "確定した直後に停電したら、どうなるでしょう。確定のたびに、変えた表と索引を全部ディスクへ書くと、書く場所が散らばって遅くなります。かといって、書かずに止まれば、変更が消えます。",
+        "そこで、変更の記録 (ログ) を先に書きます。PostgreSQL では、この方式を WAL と呼びます。ログをディスクに残してから、表や索引を書く決まりです。確定のときに急いで書くのは、順に並ぶログだけで済みます。",
+        "止まった後は、まだ表に無い変更を、ログからやり直します。代わりに引き受けるのは、起動し直すときの、やり直しの時間です。",
+        "そこで、たまった変更をときどき表へまとめて書き、やり直す量を減らします。これをチェックポイントと呼びます。回数を増やすと、復旧は速くなりますが、書き込みの負担は増えます。"
+      ],
+      "sources": [
+        {
+          "label": "PostgreSQL 28.3 Write-Ahead Logging",
+          "url": "https://www.postgresql.org/docs/current/wal-intro.html"
+        },
+        {
+          "label": "PostgreSQL 28.5 WAL Configuration",
+          "url": "https://www.postgresql.org/docs/current/wal-configuration.html"
+        }
+      ]
+    },
+    {
+      "heading": "まとめと IPA のシラバスでの位置",
+      "text": [
+        "索引は、読むのを速くする代わりに、書くのを重くします。LSM 木は、書くのを軽くする代わりに、読むのと併合の手間を増やします。分離レベルは、正しさと待ち時間の引き換えです。まずは B 木の索引と既定の段階で始め、2 人が同じ物を取り合う所だけ守りを足します。",
+        "IPA の新試験制度のシラバス案では、システム (Ver.0.2) とデータ・AI (Ver.0.1) の中分類 17「データベース」に当たります。索引の種類は、データ・AI の側に並びます。補償トランザクションは済んだ処理を打ち消す処理、2 相コミットメントは複数の場所で一緒に確定する手順です。ダンプファイルはデータベースの中身を書き出したファイル、リストアはそこから戻すことです。"
+      ],
+      "sources": [
+        {
+          "label": "IPA プロフェッショナルデジタルスキル (システム) 試験 シラバス案 Ver.0.2",
+          "url": "https://www.ipa.go.jp/shiken/syllabus/henkou/2026/rcu1hd0000011v6g-att/syllabus_pd-s_ver0_2.pdf"
+        },
+        {
+          "label": "PostgreSQL 25.1 SQL Dump",
+          "url": "https://www.postgresql.org/docs/current/backup-dump.html"
+        },
+        {
+          "label": "PostgreSQL PREPARE TRANSACTION",
+          "url": "https://www.postgresql.org/docs/current/sql-prepare-transaction.html"
+        },
+        {
+          "label": "Azure Architecture Center: Compensating Transaction pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/compensating-transaction"
+        },
+        {
+          "label": "IPA プロフェッショナルデジタルスキル (データ・AI) 試験 シラバス案 Ver.0.1",
+          "url": "https://www.ipa.go.jp/shiken/syllabus/minaoshi/rqr7mi000000e2t4-att/syllabus_pd-d_ver0_1.pdf"
+        }
+      ]
+    }
+  ]
+}

@@ -2773,6 +2773,1192 @@
       "lessons": [
         "tech-history-l20"
       ]
+    },
+    {
+      "id": "time-sharing",
+      "term": "タイムシェアリング",
+      "aliases": [
+        "時分割",
+        "time-sharing"
+      ],
+      "description": "1 台の計算機の時間を細かく区切り、何人もの仕事を順に少しずつ進める方式です。使う人には、自分だけの計算機があるように見えます。",
+      "sources": [
+        {
+          "label": "McCarthy Reminiscences on the History of Time Sharing",
+          "url": "https://www-formal.stanford.edu/jmc/history/timesharing/timesharing.html"
+        },
+        {
+          "label": "Van Vleck The IBM 7094 and CTSS",
+          "url": "https://www.multicians.org/thvv/7094.html"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "client-server",
+      "term": "クライアントサーバシステム",
+      "aliases": [
+        "クライアントサーバー",
+        "クライアントサーバ",
+        "client-server"
+      ],
+      "description": "頼む側 (クライアント) と、頼みに応える側 (サーバー) に役割を分けた仕組みです。画面の仕事をクライアントに、データの管理をサーバーに置くと、それぞれを別々に直しやすくなります。",
+      "sources": [
+        {
+          "label": "Fielding 学位論文 第 3 章 (ネットワークの構造の型)",
+          "url": "https://ics.uci.edu/~fielding/pubs/dissertation/net_arch_styles.htm"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "three-tier",
+      "term": "3 層クライアントサーバシステム",
+      "aliases": [
+        "3 層アーキテクチャ",
+        "3 層クライアントサーバー",
+        "three-tier architecture"
+      ],
+      "description": "画面・業務の規則・データの 3 つに役割を分け、つないで動かす仕組みです。層ごとに直したり増やしたりしやすくなる代わりに、層の間の通信の分だけ遅くなります。",
+      "sources": [
+        {
+          "label": "Microsoft N-tier architecture style",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/guide/architecture-styles/n-tier"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "soa",
+      "term": "サービス指向アーキテクチャ",
+      "aliases": [
+        "SOA",
+        "Service Oriented Architecture"
+      ],
+      "description": "業務の機能をサービスという単位に分け、決めた形の伝言でつなぐ作り方です。使う側は、サービスの中の言語やデータベースを知らなくて済みます。",
+      "sources": [
+        {
+          "label": "W3C Web Services Architecture",
+          "url": "https://www.w3.org/TR/ws-arch/"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "cloud-computing",
+      "term": "クラウドコンピューティング",
+      "aliases": [
+        "cloud computing"
+      ],
+      "description": "サーバーや保管場所などをまとめた共有の資源から、要る分をネットワーク越しにすぐ借り、要らなくなったら返せる形です。使った量は計られます。",
+      "sources": [
+        {
+          "label": "NIST SP 800-145 The NIST Definition of Cloud Computing (PDF)",
+          "url": "https://nvlpubs.nist.gov/nistpubs/legacy/sp/nistspecialpublication800-145.pdf"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "serverless",
+      "term": "サーバレス",
+      "aliases": [
+        "サーバーレス",
+        "serverless"
+      ],
+      "description": "サーバーの準備や増減を事業者に任せ、使った分だけ払う形です。サーバーが無いのではなく、使う人が世話をしなくてよいという意味です。",
+      "sources": [
+        {
+          "label": "Jonas ほか Cloud Programming Simplified (2019、PDF)",
+          "url": "https://arxiv.org/pdf/1902.03383"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "horizontal-scaling",
+      "term": "水平スケーリング",
+      "aliases": [
+        "スケールアウト"
+      ],
+      "description": "同じ働きをする台を増やして、さばける量を増やすことです。1 台を強くする垂直スケーリング (スケールアップ) と対になります。",
+      "sources": [
+        {
+          "label": "Microsoft Azure Architecture Center: Autoscaling",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/best-practices/auto-scaling"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "load-balancing",
+      "term": "負荷分散",
+      "aliases": [
+        "ロードバランシング"
+      ],
+      "description": "届いた要求を、複数の台に割り振ることです。順番に回す、空いている台を選ぶなどの方式があり、故障した台を避けることもできます。",
+      "sources": [
+        {
+          "label": "nginx: Using nginx as HTTP load balancer",
+          "url": "https://nginx.org/en/docs/http/load_balancing.html"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "cache-aside",
+      "term": "キャッシュアサイド",
+      "aliases": [
+        "Cache-Aside"
+      ],
+      "description": "アプリがまずキャッシュを見て、無ければデータベースから取り、キャッシュに入れてから返す方式です。書くときは、データベースに書いてからキャッシュの写しを消します。",
+      "sources": [
+        {
+          "label": "Microsoft Azure Architecture Center: Cache-Aside pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "availability-ratio",
+      "term": "稼働率",
+      "description": "使えた時間の割合です。続けて動く時間の平均 (MTBF) と直す時間の平均 (MTTR) から、MTBF ÷ (MTBF + MTTR) で見積もれます。",
+      "sources": [
+        {
+          "label": "AWS Availability and Beyond: Understanding availability",
+          "url": "https://docs.aws.amazon.com/whitepapers/latest/availability-and-beyond-improving-resilience/understanding-availability.html"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "circuit-breaker",
+      "term": "サーキットブレーカー",
+      "aliases": [
+        "Circuit Breaker"
+      ],
+      "description": "失敗が続いた相手への呼び出しを一時的に止め、すぐに失敗を返す仕組みです。時間がたったら少しだけ通し、成功すれば元に戻します。",
+      "sources": [
+        {
+          "label": "Microsoft Azure Architecture Center: Circuit Breaker pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "slo",
+      "term": "SLO",
+      "aliases": [
+        "サービスレベル目標"
+      ],
+      "description": "サービスの良さを測った値 (SLI) の目標です。守れないときの返金などを約束した契約は SLA と呼び、SLO とは分けます。",
+      "sources": [
+        {
+          "label": "Google SRE Book: Service Level Objectives",
+          "url": "https://sre.google/sre-book/service-level-objectives/"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "rto",
+      "term": "RTO",
+      "aliases": [
+        "目標復旧時間"
+      ],
+      "description": "止まってから再開するまでに、どれくらいの時間を許すかの目標です。どの時点のデータまで戻すかの目標である RPO と組で決めます。",
+      "sources": [
+        {
+          "label": "NIST CSRC Glossary: Recovery Time Objective",
+          "url": "https://csrc.nist.gov/glossary/term/recovery_time_objective"
+        },
+        {
+          "label": "AWS: Disaster recovery options in the cloud",
+          "url": "https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "rpo",
+      "term": "RPO",
+      "aliases": [
+        "目標復旧時点"
+      ],
+      "description": "障害の後、どの時点までのデータを戻すかの目標です。小さくするほど、写しをこまめに取る必要があります。",
+      "sources": [
+        {
+          "label": "NIST CSRC Glossary: Recovery Point Objective",
+          "url": "https://csrc.nist.gov/glossary/term/recovery_point_objective"
+        },
+        {
+          "label": "AWS: Disaster recovery options in the cloud",
+          "url": "https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "layered-architecture",
+      "term": "レイヤードアーキテクチャ",
+      "aliases": [
+        "階層化アーキテクチャ"
+      ],
+      "description": "プログラムを、見せ方・業務の決まり・データの出し入れのような役割の段に分ける形です。上の層は下の層を使えますが、下の層は上の層を使えません。",
+      "sources": [
+        {
+          "label": "Martin Fowler: Presentation Domain Data Layering",
+          "url": "https://martinfowler.com/bliki/PresentationDomainDataLayering.html"
+        },
+        {
+          "label": "Microsoft Azure Architecture Center: N-tier architecture style",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/guide/architecture-styles/n-tier"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "hexagonal-architecture",
+      "term": "ヘキサゴナルアーキテクチャ",
+      "aliases": [
+        "ポートとアダプター",
+        "Hexagonal Architecture"
+      ],
+      "description": "業務の処理を内側に置き、画面やデータベースなどの外側とは、内側が決めた口 (ポート) と、それに合わせた部品 (アダプター) を通してやり取りする形です。",
+      "sources": [
+        {
+          "label": "Alistair Cockburn: Hexagonal Architecture (2005)",
+          "url": "https://alistair.cockburn.us/hexagonal-architecture/"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "ddd",
+      "term": "ドメイン駆動設計",
+      "aliases": [
+        "DDD",
+        "Domain-Driven Design"
+      ],
+      "description": "ソフトが扱う業務 (ドメイン) の理解を、設計の中心に置く進め方です。業務の人と作る人が同じ言葉を使い、その言葉でコードを組み立てます。",
+      "sources": [
+        {
+          "label": "Martin Fowler: Bounded Context",
+          "url": "https://martinfowler.com/bliki/BoundedContext.html"
+        },
+        {
+          "label": "Martin Fowler: Ubiquitous Language",
+          "url": "https://martinfowler.com/bliki/UbiquitousLanguage.html"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "bounded-context",
+      "term": "境界づけられたコンテキスト",
+      "aliases": [
+        "Bounded Context"
+      ],
+      "description": "言葉の意味と業務の捉え方が、1 つに決まる範囲です。大きな業務はいくつもの範囲に分け、範囲どうしの関係をはっきりさせます。",
+      "sources": [
+        {
+          "label": "Martin Fowler: Bounded Context",
+          "url": "https://martinfowler.com/bliki/BoundedContext.html"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "microservices",
+      "term": "マイクロサービス",
+      "aliases": [
+        "マイクロサービスアーキテクチャ"
+      ],
+      "description": "1 つのアプリを、業務の働きごとの小さなサービスに分けて作る形です。それぞれを別々に公開できる代わりに、通信の失敗やデータのずれを扱う必要があります。",
+      "sources": [
+        {
+          "label": "Lewis, Fowler: Microservices",
+          "url": "https://martinfowler.com/articles/microservices.html"
+        },
+        {
+          "label": "Martin Fowler: Microservice Trade-Offs",
+          "url": "https://martinfowler.com/articles/microservice-trade-offs.html"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "cqrs",
+      "term": "CQRS",
+      "aliases": [
+        "コマンドクエリ責務分離",
+        "Command Query Responsibility Segregation"
+      ],
+      "description": "データを書くための形と、読むための形を分ける設計です。読み書きをそれぞれに合わせられますが、複雑になり、読む側が少し遅れて変わることがあります。",
+      "sources": [
+        {
+          "label": "Martin Fowler: CQRS",
+          "url": "https://martinfowler.com/bliki/CQRS.html"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "saga",
+      "term": "Saga",
+      "description": "複数のサービスにまたがる処理を、小さなトランザクションの列として進める方法です。途中で失敗したら、終えた分を打ち消す処理を行います。",
+      "sources": [
+        {
+          "label": "Chris Richardson: Pattern: Saga",
+          "url": "https://microservices.io/patterns/data/saga.html"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "message-queue",
+      "term": "メッセージキュー",
+      "description": "頼みごとを書いたメッセージをためておく、送り手と受け手の間の置き場です。送り手は待たずに次へ進め、受け手は自分の速さで処理できます。",
+      "sources": [
+        {
+          "label": "Microsoft Azure Architecture Center: Queue-Based Load Leveling pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling"
+        },
+        {
+          "label": "Microsoft Azure Architecture Center: Competing Consumers pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/competing-consumers"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "idempotent",
+      "term": "冪等",
+      "aliases": [
+        "べき等",
+        "冪等性"
+      ],
+      "description": "同じ操作を何度行っても、及ぼす効果が 1 回と同じになる性質です。返ってくる応答は違っても構いません。同じ要求やメッセージが 2 回届いても困らないようにするために使います。",
+      "sources": [
+        {
+          "label": "RFC 9110 9.2.2",
+          "url": "https://www.rfc-editor.org/rfc/rfc9110#section-9.2.2"
+        },
+        {
+          "label": "Amazon SQS: at-least-once delivery",
+          "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/standard-queues-at-least-once-delivery.html"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "prototyping-model",
+      "term": "プロトタイピングモデル",
+      "aliases": [
+        "プロトタイピング"
+      ],
+      "description": "本物を作る前に簡単な試作品を作り、使う人に見せて要求を確かめる進め方です。思い違いに早く気づけますが、試作の手間がかかります。",
+      "sources": [
+        {
+          "label": "Brooks「No Silver Bullet」(1986)",
+          "url": "https://worrydream.com/refs/Brooks_1986_-_No_Silver_Bullet.pdf"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "incremental-model",
+      "term": "段階的モデル",
+      "aliases": [
+        "Incremental Model"
+      ],
+      "description": "要求を初めに全部決め、機能を小分けにして順に作って足していく進め方です。一部を早く使い始められます。",
+      "sources": [
+        {
+          "label": "MIL-STD-498 Overview and Tailoring Guidebook",
+          "url": "https://kkovacs.eu/mil-std-498/498GBOT.pdf"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "evolutionary-model",
+      "term": "進展的モデル",
+      "aliases": [
+        "Evolutionary Model"
+      ],
+      "description": "初めは要求の一部だけを決めて作り、使った結果から次の要求を決め直していく進め方です。要求が初めに分かりきらない仕事に向きます。",
+      "sources": [
+        {
+          "label": "MIL-STD-498 Overview and Tailoring Guidebook",
+          "url": "https://kkovacs.eu/mil-std-498/498GBOT.pdf"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "spiral-model",
+      "term": "スパイラルモデル",
+      "aliases": [
+        "スパイラル",
+        "Spiral Model"
+      ],
+      "description": "失敗につながる危険の大きい所から調べて確かめ、次の計画を立てることを繰り返す進め方です。Boehm が説明しました。",
+      "sources": [
+        {
+          "label": "Boehm「A Spiral Model of Software Development and Enhancement」(1988)",
+          "url": "https://web.archive.org/web/20160122120226/http://csse.usc.edu/TECHRPTS/1988/usccse88-500/usccse88-500.pdf"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "extreme-programming",
+      "term": "エクストリームプログラミング",
+      "aliases": [
+        "XP",
+        "Extreme Programming"
+      ],
+      "description": "短い周期で動くものを届けながら、テスト駆動開発やペアプログラミングなど、書き方の工夫まで決めたアジャイルの方法です。",
+      "sources": [
+        {
+          "label": "Ron Jeffries「What is Extreme Programming?」",
+          "url": "https://ronjeffries.com/xprog/what-is-extreme-programming/"
+        },
+        {
+          "label": "Martin Fowler「Extreme Programming」",
+          "url": "https://martinfowler.com/bliki/ExtremeProgramming.html"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "tdd",
+      "term": "テスト駆動開発",
+      "aliases": [
+        "TDD",
+        "Test-Driven Development"
+      ],
+      "description": "先にテストを書き、それが通るようにプログラムを書き、最後に整えることを短く繰り返す作り方です。",
+      "sources": [
+        {
+          "label": "Martin Fowler「Test Driven Development」",
+          "url": "https://martinfowler.com/bliki/TestDrivenDevelopment.html"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "continuous-integration",
+      "term": "継続的インテグレーション",
+      "aliases": [
+        "CI",
+        "Continuous Integration"
+      ],
+      "description": "チーム全員の変更を少なくとも毎日 1 つに合わせ、自動の組み立てとテストで確かめる習慣です。",
+      "sources": [
+        {
+          "label": "Martin Fowler「Continuous Integration」",
+          "url": "https://martinfowler.com/articles/continuousIntegration.html"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "continuous-delivery",
+      "term": "継続的デリバリー",
+      "aliases": [
+        "Continuous Delivery"
+      ],
+      "description": "ソフトウェアを、いつでも本番に出せる状態に保つやり方です。実際に出すかどうかは人が決められます。",
+      "sources": [
+        {
+          "label": "Martin Fowler「Continuous Delivery」",
+          "url": "https://martinfowler.com/bliki/ContinuousDelivery.html"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "devops",
+      "term": "DevOps",
+      "description": "作る人 (Dev) と動かす人 (Ops) の壁をなくし、協力と自動化で早く安定して届ける考え方です。",
+      "sources": [
+        {
+          "label": "Rouan Wilsenach「DevOps Culture」(martinfowler.com)",
+          "url": "https://martinfowler.com/bliki/DevOpsCulture.html"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "sre",
+      "term": "SRE",
+      "aliases": [
+        "サイト信頼性エンジニアリング",
+        "Site Reliability Engineering"
+      ],
+      "description": "サービスを動かし続ける仕事を、ソフトウェアの技術で設計し、自動化するやり方です。Google で形づくられました。",
+      "sources": [
+        {
+          "label": "Google「Site Reliability Engineering」Introduction",
+          "url": "https://sre.google/sre-book/introduction/"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "mlops",
+      "term": "MLOps",
+      "description": "機械学習のモデルを作る仕事と動かす仕事をつなぎ、テスト・配備・学び直しを自動化する文化と実践です。",
+      "sources": [
+        {
+          "label": "Google Cloud「MLOps: Continuous delivery and automation pipelines in machine learning」",
+          "url": "https://docs.cloud.google.com/architecture/mlops-continuous-delivery-and-automation-pipelines-in-machine-learning"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "slcp",
+      "term": "ソフトウェアライフサイクルプロセス",
+      "aliases": [
+        "SLCP",
+        "Software Life Cycle Process"
+      ],
+      "description": "ソフトウェアを企画してから捨てるまでに要る仕事を並べ、名前と目的をそろえた枠組みです。日本では JIS X 0160 が定めています。",
+      "sources": [
+        {
+          "label": "JIS X 0160:2021 (日本規格協会のプレビュー)",
+          "url": "https://webdesk.jsa.or.jp/preview/pre_jis_x_00160_000_000_2021_j_ed10_ch.pdf"
+        },
+        {
+          "label": "IPA「共通フレーム 2013 の概要」(SEC journal)",
+          "url": "https://www.ipa.go.jp/archive/files/000066534.pdf"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "process-maturity",
+      "term": "プロセス成熟度",
+      "aliases": [
+        "成熟度モデル"
+      ],
+      "description": "組織の仕事の進め方が、どれだけ安定し、改善できているかを段階で表したものです。CMMI などの物差しがあります。",
+      "sources": [
+        {
+          "label": "CMMI Institute「CMMI Levels of Capability and Performance」",
+          "url": "https://cmmiinstitute.com/learning/appraisals/levels"
+        },
+        {
+          "label": "IPA「応用情報技術者試験 シラバス Ver.7.2」",
+          "url": "https://www.ipa.go.jp/shiken/syllabus/omgdg50000005kq5-att/syllabus_ap_ver7_2.pdf"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "non-functional-requirement",
+      "term": "非機能要件",
+      "aliases": [
+        "非機能要求",
+        "non-functional requirement"
+      ],
+      "description": "速さ、止まりにくさ、安全さのように、機能をどれだけうまく働かせるかを決めた要件です。数で書くと確かめられます。",
+      "sources": [
+        {
+          "label": "IPA「非機能要求グレード」紹介ページ",
+          "url": "https://www.ipa.go.jp/archive/digital/iot-en-ci/jyouryuu/hikinou/ent03-b.html"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "big-o-notation",
+      "term": "オーダ記法",
+      "aliases": [
+        "O 記法",
+        "ビッグオー記法",
+        "big-O notation"
+      ],
+      "description": "件数が増えたときに、処理の手間がどう増えるかを表す書き方です。件数に比例するなら O(n)、件数によらず一定なら O(1) と書きます。",
+      "sources": [
+        {
+          "label": "NIST DADS: big-O notation",
+          "url": "https://xlinux.nist.gov/dads/HTML/bigOnotation.html"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "hash-table",
+      "term": "ハッシュ表",
+      "aliases": [
+        "ハッシュテーブル",
+        "hash table"
+      ],
+      "description": "キーを決まった計算で番号に変え、その番号の場所に値を置くデータ構造です。ふつうは件数によらず、すぐに引けます。違うキーが同じ番号になることを、衝突と呼びます。",
+      "sources": [
+        {
+          "label": "NIST DADS: hash table",
+          "url": "https://xlinux.nist.gov/dads/HTML/hashtab.html"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "linked-list",
+      "term": "連結リスト",
+      "aliases": [
+        "リンクトリスト",
+        "linked list"
+      ],
+      "description": "それぞれの要素が、次の要素の場所を覚えているデータ構造です。つなぎ替えるだけで足したり外したりできます。代わりに、途中の要素へは先頭から順にたどります。",
+      "sources": [
+        {
+          "label": "NIST DADS: linked list",
+          "url": "https://xlinux.nist.gov/dads/HTML/linkedList.html"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "database-index",
+      "term": "データベースの索引",
+      "aliases": [
+        "database index"
+      ],
+      "description": "表の行を速く探すために、値と行の場所を並べて持つ別のデータです。読むのが速くなる代わりに、表を変えるたびに索引も直す手間がかかります。",
+      "sources": [
+        {
+          "label": "PostgreSQL 11.1 Indexes: Introduction",
+          "url": "https://www.postgresql.org/docs/current/indexes-intro.html"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "b-tree",
+      "term": "B 木",
+      "aliases": [
+        "B-tree",
+        "B tree"
+      ],
+      "description": "1 か所で多くの枝に分かれ、高さをそろえた探索用の木です。木が低いので、ディスクを読む回数が少なくて済みます。データベースの索引によく使われます。",
+      "sources": [
+        {
+          "label": "NIST DADS: B-tree",
+          "url": "https://xlinux.nist.gov/dads/HTML/btree.html"
+        },
+        {
+          "label": "PostgreSQL 11.2 Index Types",
+          "url": "https://www.postgresql.org/docs/current/indexes-types.html"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "lsm-tree",
+      "term": "LSM 木",
+      "aliases": [
+        "LSM ツリー",
+        "LSM-tree",
+        "Log-Structured Merge-tree"
+      ],
+      "description": "新しい値をまずメモリの木に入れ、たまったらディスクの木へまとめて併合する索引の形です。書き込みが軽くなる代わりに、読むときは何か所かを見ることがあります。",
+      "sources": [
+        {
+          "label": "O'Neil ほか: The Log-Structured Merge-Tree",
+          "url": "https://www.cs.umb.edu/~poneil/lsmtree.pdf"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "acid-properties",
+      "term": "ACID 特性",
+      "aliases": [
+        "ACID"
+      ],
+      "description": "トランザクションが守る 4 つの性質です。全部か無しかの原子性、制約に合う一貫性、途中が見えない分離性、確定が残る永続性を指します。",
+      "sources": [
+        {
+          "label": "PostgreSQL 用語集: ACID",
+          "url": "https://www.postgresql.org/docs/current/glossary.html"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "isolation-level",
+      "term": "分離レベル",
+      "aliases": [
+        "隔離性水準",
+        "トランザクション分離レベル",
+        "isolation level"
+      ],
+      "description": "同時に動くトランザクションどうしを、どこまで分けるかの段階です。SQL の標準は、Read Uncommitted から Serializable までの 4 段階を定めています。",
+      "sources": [
+        {
+          "label": "PostgreSQL 13.2 Transaction Isolation",
+          "url": "https://www.postgresql.org/docs/current/transaction-iso.html"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "mvcc",
+      "term": "MVCC",
+      "aliases": [
+        "多版同時実行制御",
+        "Multiversion Concurrency Control"
+      ],
+      "description": "行の古い版を残し、読む側にはある時点の版を見せる、同時実行の制御の方法です。読み取りと書き込みが互いを待たせません。代わりに、古い版の片付けが要ります。",
+      "sources": [
+        {
+          "label": "PostgreSQL 13.1 MVCC: Introduction",
+          "url": "https://www.postgresql.org/docs/current/mvcc-intro.html"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "deadlock",
+      "term": "デッドロック",
+      "aliases": [
+        "deadlock"
+      ],
+      "description": "2 つ以上の処理が、互いに相手の持つロックを待ち、どれも進めなくなった状態です。鍵を取る順番をそろえると防ぎやすくなります。",
+      "sources": [
+        {
+          "label": "PostgreSQL 13.3 Explicit Locking",
+          "url": "https://www.postgresql.org/docs/current/explicit-locking.html"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "replication",
+      "term": "レプリケーション",
+      "aliases": [
+        "replication"
+      ],
+      "description": "同じデータを、別の機械にも写して持つことです。1 台が壊れても続けられます。確定の前に写し終えるのを待つ同期と、後から写す非同期があります。",
+      "sources": [
+        {
+          "label": "PostgreSQL 26.2 Log-Shipping Standby Servers",
+          "url": "https://www.postgresql.org/docs/current/warm-standby.html"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "sharding",
+      "term": "シャーディング",
+      "aliases": [
+        "sharding"
+      ],
+      "description": "表の行を分けて、別々の機械に置くことです。1 台に収まらない量を扱えます。代わりに、機械をまたぐ問い合わせが重くなります。",
+      "sources": [
+        {
+          "label": "Azure Architecture Center: Sharding pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/sharding"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "cap-theorem",
+      "term": "CAP 定理",
+      "aliases": [
+        "CAP theorem"
+      ],
+      "description": "一貫性・可用性・分断への強さの 3 つを、同時に完全には満たせないという定理です。実際には、通信が切れたときに、一貫性と可用性のどちらを取るかの選択になります。",
+      "sources": [
+        {
+          "label": "Brewer: CAP Twelve Years Later",
+          "url": "https://www.infoq.com/articles/cap-twelve-years-later-how-the-rules-have-changed/"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "eventual-consistency",
+      "term": "結果整合性",
+      "aliases": [
+        "eventual consistency",
+        "結果的整合性"
+      ],
+      "description": "新しい更新が無ければ、やがて誰が読んでも最後の値になる、という約束です。それまでの間は、古い値が見えることがあります。",
+      "sources": [
+        {
+          "label": "Vogels: Eventually Consistent - Revisited",
+          "url": "https://www.allthingsdistributed.com/2008/12/eventually_consistent.html"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "two-phase-commit",
+      "term": "2 相コミットメント",
+      "aliases": [
+        "2 相コミット",
+        "2PC",
+        "two-phase commit"
+      ],
+      "description": "複数の場所にまたがる処理を、全部確定するか全部やめるかにそろえる手順です。全員に準備を聞き、そろったら確定を伝えます。調整役が止まると、待たされることがあります。",
+      "sources": [
+        {
+          "label": "Gray, Lamport: Consensus on Transaction Commit",
+          "url": "https://arxiv.org/pdf/cs/0408036"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "data-warehouse",
+      "term": "データウェアハウス",
+      "aliases": [
+        "DWH",
+        "data warehouse"
+      ],
+      "description": "業務のデータベースから写し、分析しやすい形に整えて集めた置き場です。業務を待たせずに集計できます。形を決めてから入れる手間がかかります。",
+      "sources": [
+        {
+          "label": "Armbrust ほか: Lakehouse (CIDR 2021)",
+          "url": "https://www.cidrdb.org/cidr2021/papers/cidr2021_paper17.pdf"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "data-lake",
+      "term": "データレイク",
+      "aliases": [
+        "data lake"
+      ],
+      "description": "いろいろなデータを、元の形のまま集めた置き場です。形は読むときに決めます。管理しないと、何があるか分からない沼になりがちです。",
+      "sources": [
+        {
+          "label": "Fowler: DataLake",
+          "url": "https://martinfowler.com/bliki/DataLake.html"
+        },
+        {
+          "label": "Dixon: Pentaho, Hadoop, and Data Lakes",
+          "url": "https://jamesdixon.wordpress.com/2010/10/14/pentaho-hadoop-and-data-lakes/"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "lakehouse",
+      "term": "レイクハウス",
+      "aliases": [
+        "データレイクハウス",
+        "lakehouse"
+      ],
+      "description": "データレイクのファイルの上に管理の層を足し、データウェアハウスのような更新や問い合わせをできるようにする考え方です。",
+      "sources": [
+        {
+          "label": "Armbrust ほか: Lakehouse (CIDR 2021)",
+          "url": "https://www.cidrdb.org/cidr2021/papers/cidr2021_paper17.pdf"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "etl",
+      "term": "ETL",
+      "aliases": [
+        "Extract, Transform, Load"
+      ],
+      "description": "データを取り出し、直し、入れる、の順に写すことです。先に入れてから直す順番は、ELT と呼びます。",
+      "sources": [
+        {
+          "label": "Azure Architecture Center: ETL",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/data-guide/relational-data/etl"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "data-mesh",
+      "term": "データメッシュ",
+      "aliases": [
+        "data mesh"
+      ],
+      "description": "分析用のデータの持ち主を、中央の 1 チームから、業務ごとの担当に移す考え方です。担当のチームが、データを製品として整えて出します。",
+      "sources": [
+        {
+          "label": "Dehghani: Data Mesh Principles and Logical Architecture",
+          "url": "https://martinfowler.com/articles/data-mesh-principles.html"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "columnar-storage",
+      "term": "列指向",
+      "aliases": [
+        "カラムナ",
+        "columnar storage"
+      ],
+      "description": "表のデータを、行ごとではなく列ごとにまとめて置く形です。要る列だけを読めるので、大量の行の集計に向きます。",
+      "sources": [
+        {
+          "label": "Melnik ほか: Dremel (VLDB 2010)",
+          "url": "https://static.googleusercontent.com/media/research.google.com/en//pubs/archive/36632.pdf"
+        },
+        {
+          "label": "Apache Parquet: Overview",
+          "url": "https://parquet.apache.org/docs/overview/"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "neural-network",
+      "term": "ニューラルネットワーク",
+      "aliases": [
+        "neural network"
+      ],
+      "description": "数を受け取り、重みを掛けて次へ渡す小さな計算を、層に重ねた仕組みです。正解とのずれが減るように重みを直して、例から学びます。",
+      "sources": [
+        {
+          "label": "LeCun ら 2015 Deep learning (要旨)",
+          "url": "https://www.nature.com/articles/nature14539"
+        },
+        {
+          "label": "Krizhevsky ら 2012 ImageNet Classification with Deep CNNs",
+          "url": "https://papers.nips.cc/paper_files/paper/2012/file/c399862d3b9d6b76c8436e924a68c45b-Paper.pdf"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "transformer",
+      "term": "Transformer",
+      "description": "自己注意を中心にした、ニューラルネットワークの構造です。語を順に読まずに一度に見比べるので、計算を並べて進められます。2017 年の論文で示されました。",
+      "sources": [
+        {
+          "label": "Vaswani ら 2017 Attention Is All You Need",
+          "url": "https://arxiv.org/pdf/1706.03762"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "self-attention",
+      "term": "自己注意",
+      "aliases": [
+        "self-attention"
+      ],
+      "description": "1 つの文の中の語どうしを見比べ、どの語をどれだけ参考にするかを決める仕組みです。離れた語どうしの関係も、直接とらえられます。",
+      "sources": [
+        {
+          "label": "Vaswani ら 2017 Attention Is All You Need",
+          "url": "https://arxiv.org/pdf/1706.03762"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "llm",
+      "term": "大規模言語モデル",
+      "aliases": [
+        "LLM"
+      ],
+      "description": "大量の文章から、続きを当てる学習をした大きなモデルです。質問への答えや要約も、次のトークンを当て続けて作ります。",
+      "sources": [
+        {
+          "label": "Brown ら 2020 Language Models are Few-Shot Learners",
+          "url": "https://arxiv.org/pdf/2005.14165"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "hallucination",
+      "term": "ハルシネーション",
+      "aliases": [
+        "hallucination"
+      ],
+      "description": "AI が、事実と違うことを、もっともらしく答えることです。大事な答えは、元の資料で確かめる必要があります。",
+      "sources": [
+        {
+          "label": "Kalai ら 2025 Why Language Models Hallucinate (要旨)",
+          "url": "https://arxiv.org/abs/2509.04664"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "embedding-vector",
+      "term": "埋め込みベクトル",
+      "description": "文や画像を、学習したモデルで数の並びに変えたものです。意味の近いものどうしが、近い並びになるように作ります。",
+      "sources": [
+        {
+          "label": "Lewis ら 2020 Retrieval-Augmented Generation",
+          "url": "https://arxiv.org/pdf/2005.11401"
+        },
+        {
+          "label": "OWASP LLM08:2025 Vector and Embedding Weaknesses",
+          "url": "https://genai.owasp.org/llmrisk/llm082025-vector-and-embedding-weaknesses/"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "vector-search",
+      "term": "ベクトル検索",
+      "aliases": [
+        "vector search"
+      ],
+      "description": "質問を数の並びに変え、それに近い並びを持つ資料を探す方法です。言葉が違っても、意味の近いものを見つけられます。",
+      "sources": [
+        {
+          "label": "Malkov, Yashunin 2016 HNSW (要旨)",
+          "url": "https://arxiv.org/abs/1603.09320"
+        },
+        {
+          "label": "Lewis ら 2020 Retrieval-Augmented Generation",
+          "url": "https://arxiv.org/pdf/2005.11401"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "rag",
+      "term": "RAG",
+      "aliases": [
+        "検索拡張生成"
+      ],
+      "description": "質問に関係する資料を探し、質問と一緒に大規模言語モデルへ渡して答えさせる方法です。手元の資料や新しい情報をもとに答えられます。",
+      "sources": [
+        {
+          "label": "Lewis ら 2020 Retrieval-Augmented Generation",
+          "url": "https://arxiv.org/pdf/2005.11401"
+        },
+        {
+          "label": "OWASP LLM08:2025 Vector and Embedding Weaknesses",
+          "url": "https://genai.owasp.org/llmrisk/llm082025-vector-and-embedding-weaknesses/"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "ai-agent",
+      "term": "AI エージェント",
+      "aliases": [
+        "AI agent"
+      ],
+      "description": "目的に向けて、次に何をするかと、どの道具を使うかを、AI のモデルが自分で決めながら進める仕組みです。",
+      "sources": [
+        {
+          "label": "Anthropic Building effective agents",
+          "url": "https://www.anthropic.com/research/building-effective-agents"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "tool-calling",
+      "term": "ツール呼び出し",
+      "aliases": [
+        "function calling"
+      ],
+      "description": "AI のモデルが、使いたい道具の名前と渡す値を返し、アプリなどがそれを動かして結果を返す仕組みです。",
+      "sources": [
+        {
+          "label": "OpenAI API Function calling",
+          "url": "https://developers.openai.com/api/docs/guides/function-calling"
+        },
+        {
+          "label": "Claude Platform Docs Tool use",
+          "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "guardrail",
+      "term": "ガードレール",
+      "aliases": [
+        "guardrails"
+      ],
+      "description": "AI への入力や、AI の出力を検査し、困るものを止める仕組みです。1 つで全部は防げないので、ほかの守りと重ねます。",
+      "sources": [
+        {
+          "label": "OpenAI Agents SDK Guardrails",
+          "url": "https://openai.github.io/openai-agents-python/guardrails/"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "prompt-injection",
+      "term": "プロンプトインジェクション",
+      "aliases": [
+        "prompt injection"
+      ],
+      "description": "AI への入力に指示を混ぜて、動きを変える攻撃です。利用者が直接入れるものと、AI が読むページや文書に仕込むものがあります。",
+      "sources": [
+        {
+          "label": "OWASP LLM01:2026 Prompt Injection",
+          "url": "https://genai.owasp.org/llm2026/llm012026-prompt-injection/"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "mcp",
+      "term": "MCP",
+      "aliases": [
+        "Model Context Protocol"
+      ],
+      "description": "AI のアプリと、道具やデータをつなぐための共通の約束です。つなぐ相手ごとに専用のプログラムを書かずに済みます。",
+      "sources": [
+        {
+          "label": "MCP 仕様 2026-07-28 版 Specification",
+          "url": "https://modelcontextprotocol.io/specification/2026-07-28"
+        },
+        {
+          "label": "Anthropic Introducing the Model Context Protocol",
+          "url": "https://www.anthropic.com/news/model-context-protocol"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "json-rpc",
+      "term": "JSON-RPC",
+      "description": "離れた所にある機能を、JSON の文で呼び出す約束です。機能の名前と値を送り、同じ番号の付いた結果を受け取ります。",
+      "sources": [
+        {
+          "label": "JSON-RPC 2.0 Specification",
+          "url": "https://www.jsonrpc.org/specification"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "a2a",
+      "term": "A2A",
+      "aliases": [
+        "Agent2Agent Protocol",
+        "Agent2Agent"
+      ],
+      "description": "別々に作られた AI エージェントどうしが、互いを見つけ、仕事を頼み合うための約束です。",
+      "sources": [
+        {
+          "label": "A2A 仕様 1.0.0",
+          "url": "https://a2a-protocol.org/latest/specification/"
+        }
+      ],
+      "lessons": []
     }
   ]
 }

@@ -1,0 +1,193 @@
+{
+  "sections": [
+    {
+      "heading": "計画ができた頃には、欲しい物が変わっている",
+      "text": [
+        "1 年かけて作る計画を立て、半年たった頃に、競争相手が新しいサービスを出しました。欲しい機能は変わったのに、計画書は元のままです。直すには会議と書き直しが要り、その間も古い計画で作り続けます。",
+        "アジャイルは、計画どおりに進めることより、変化に合わせることを重んじます。短い周期で動くものを見せ、次に何を作るかをその都度決め直します。生まれた経緯は、ハンドブックの「開発の進め方の歴史」で説明しています。",
+        "この項目では、その後を追います。1 つの詰まりを直すと、次の詰まりが見えてきました。作る速さ、渡す速さ、動かし続ける力、という順です。"
+      ],
+      "code": {
+        "language": "text",
+        "text": "詰まった所              やり方         引き受けたもの\n途中で欲しい物が変わる  スクラム・XP   先の約束がしにくい\n作っても届かない        DevOps         自動化を作り、守る\n動かす手作業が増える    SRE            止まる時間を認める\nモデルが古くなる        MLOps          データを見張る"
+      },
+      "sources": [
+        {
+          "label": "Principles behind the Agile Manifesto",
+          "url": "https://agilemanifesto.org/principles.html"
+        }
+      ]
+    },
+    {
+      "heading": "スクラムと XP: 短く区切り、壊れにくく作る",
+      "text": [
+        "スクラムは、仕事の回し方を決めます。1 か月以内のスプリントという区切りで、計画し、作り、見せ、やり方を振り返ります。何を先に作るかはプロダクトオーナーが決め、スクラムマスターが回し方を支え、開発者が作ります。",
+        "スクラムの道具は 3 つの作成物です。作りたい物を並べたプロダクトバックログと、今回の分を選んだスプリントバックログです。でき上がった分はインクリメントと呼びます。毎日 15 分のデイリースクラムで、進みのずれを早く見つけます。",
+        "ただしスクラムは、プログラムの書き方までは決めません。見た目の機能ばかり急ぐと、中身が散らかり、やがて進みが遅くなります。Fowler は、技術の面の工夫を怠ったスクラムがこうなると書いています。",
+        "XP (エクストリームプログラミング) は、その技術の面まで決めます。テスト駆動開発は、先にテストを書き、通るように作り、整えることを繰り返します。ペアプログラミングは、2 人が 1 台の前に並んで書くことです。",
+        "継続的インテグレーション (CI) は、全員の変更を毎日 1 つに合わせ、自動のテストで確かめる習慣です。ためてから合わせると、どこで壊れたか分かりません。引き受けるのは、テストを書いて保つ手間と、途中の予定を約束しにくいことです。"
+      ],
+      "sources": [
+        {
+          "label": "The Scrum Guide (2020)",
+          "url": "https://scrumguides.org/scrum-guide.html"
+        },
+        {
+          "label": "Martin Fowler「Flaccid Scrum」",
+          "url": "https://martinfowler.com/bliki/FlaccidScrum.html"
+        },
+        {
+          "label": "Ron Jeffries「What is Extreme Programming?」",
+          "url": "https://ronjeffries.com/xprog/what-is-extreme-programming/"
+        },
+        {
+          "label": "Martin Fowler「Continuous Integration」",
+          "url": "https://martinfowler.com/articles/continuousIntegration.html"
+        },
+        {
+          "label": "Martin Fowler「Test Driven Development」",
+          "url": "https://martinfowler.com/bliki/TestDrivenDevelopment.html"
+        }
+      ]
+    },
+    {
+      "heading": "DevOps: 作る人と動かす人の壁をなくす",
+      "text": [
+        "毎週作れるようになっても、使う人に届くのは 3 か月に 1 度、ということが起きました。作る組は、新しい機能を早く出したいと考えます。動かす組は、止めたくないので変更を減らしたいと考えます。",
+        "別の組なので、渡すたびに書類と待ち時間が増えます。DevOps は、この壁をなくし、作る (Dev) と動かす (Ops) を同じ目標で進める考え方です。道具の名ではなく、協力の文化が中心です。",
+        "動かす組の知恵を、作り始めるときから借ります。例えば、故障の原因を探しやすい記録の出し方を、初めに決めておきます。作る組は、動いている様子を見て、次の改善の種を見つけます。",
+        "これを支えるのが継続的デリバリー (CD) です。CI で確かめた変更を、いつでも本番に出せる状態に保ちます。CD のうち、人の判断も挟まず自動で本番へ出すやり方は、継続的デプロイと呼びます。",
+        "引き受けるのは、自動化の仕組みを作って守り続ける仕事です。作る人も、夜中の故障と無関係ではいられません。「DevOps 係」を別に置くだけだと、壁がもう 1 枚増えます。"
+      ],
+      "sources": [
+        {
+          "label": "Google「Site Reliability Engineering」Introduction",
+          "url": "https://sre.google/sre-book/introduction/"
+        },
+        {
+          "label": "Rouan Wilsenach「DevOps Culture」(martinfowler.com)",
+          "url": "https://martinfowler.com/bliki/DevOpsCulture.html"
+        },
+        {
+          "label": "Martin Fowler「Continuous Delivery」",
+          "url": "https://martinfowler.com/bliki/ContinuousDelivery.html"
+        }
+      ]
+    },
+    {
+      "heading": "Four Keys: 速さと安定を数で見る",
+      "text": [
+        "壁がなくなったかどうかは、気分では分かりません。DORA という研究の取り組みは、届ける力を数で測ってきました。Four Keys (4 つの鍵) として広まった物差しです。",
+        "元の 4 つは、出す回数、変更が届くまでの時間、失敗の割合、直すまでの時間です。今の DORA は 5 つで測ります。2023 年に「直すまでの時間」の定義を変え、2024 年に「やり直しの割合」を足しました。",
+        "DORA の調査では、速いチームほど安定している傾向があります。速さと安定は、どちらかを諦めるものではない、という発見です。小さく出せば、壊れても原因を探しやすいからです。",
+        "数を目標にすると、数だけを良く見せる工夫が始まります。DORA も、チームどうしの競争に使わないよう注意しています。"
+      ],
+      "code": {
+        "language": "text",
+        "text": "今の名前                          何を見るか\n[速さ]\nChange lead time                  コミットが本番に届くまで\nDeployment frequency              本番に出す回数\nFailed deployment recovery time   失敗した変更から戻るまで\n[不安定さ]\nChange fail rate                  すぐ手当てが要った割合\nDeployment rework rate            故障が元の予定外の割合"
+      },
+      "note": "シラバスは、元の Four Keys の名前 (デプロイの頻度、変更のリードタイム、変更障害率、平均修復時間) を挙げています。",
+      "sources": [
+        {
+          "label": "DORA「software delivery performance metrics」",
+          "url": "https://dora.dev/guides/dora-metrics/"
+        },
+        {
+          "label": "DORA「A history of DORA's software delivery metrics」",
+          "url": "https://dora.dev/insights/dora-metrics-history/"
+        },
+        {
+          "label": "IPA「システム領域のシラバス案 Ver.0.2」",
+          "url": "https://www.ipa.go.jp/shiken/syllabus/henkou/2026/rcu1hd0000011v6g-att/syllabus_pd-s_ver0_2.pdf"
+        }
+      ]
+    },
+    {
+      "heading": "SRE: 動かし続ける仕事を、作って減らす",
+      "text": [
+        "サービスが育つと、再起動や設定の書き換えのような手作業も増えます。使う人が倍になるたびに、動かす人も倍にはできません。Google は、動かす仕事をソフトウェアの技術者に任せました。これが SRE です。",
+        "例えば、毎朝サーバーの空き容量を見て、古い記録を消す仕事があるとします。10 台なら 10 分でも、千台なら 1 日では終わりません。消す仕組みを 1 度作れば、台数が増えても手間はほぼ増えません。",
+        "手作業で、繰り返しで、後に何も残らない仕事を、トイルと呼びます。Google の SRE は、トイルを働く時間の半分より少なく抑えることを目標にし、残りで自動化を進めます。",
+        "速さと安定の対立には、エラーバジェット (失敗してよい量) で答えます。目標が 99.9% なら、残りの 0.1% は止まってよい時間です。余っていれば新しい機能を出し、使い切ったら新しい変更を止めて直します。",
+        "故障のあとは、ポストモーテム (振り返りの記録) を書きます。人を責めず、仕組みの原因を探します。引き受けるのは、100% を目指さないと決める勇気と、記録を書く時間です。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "python3 -c \"print(f'{30*24*60*(1-0.999):.1f}')\""
+      },
+      "output": "43.2",
+      "note": "30 日のうち 99.9% 動く目標なら、止まってよいのは約 43 分です。",
+      "sources": [
+        {
+          "label": "Google「Site Reliability Engineering」Introduction",
+          "url": "https://sre.google/sre-book/introduction/"
+        },
+        {
+          "label": "Google「Site Reliability Engineering」Eliminating Toil",
+          "url": "https://sre.google/sre-book/eliminating-toil/"
+        },
+        {
+          "label": "Google「The Site Reliability Workbook」Error Budget Policy",
+          "url": "https://sre.google/workbook/error-budget-policy/"
+        },
+        {
+          "label": "Google「Site Reliability Engineering」Postmortem Culture",
+          "url": "https://sre.google/sre-book/postmortem-culture/"
+        },
+        {
+          "label": "Google「Site Reliability Engineering」Availability Table",
+          "url": "https://sre.google/sre-book/availability-table/"
+        }
+      ]
+    },
+    {
+      "heading": "MLOps: 作った後に古くなるものを育てる",
+      "text": [
+        "機械学習のモデルは、データから規則を学んだプログラムです。去年の売れ行きで学んだモデルは、流行が変わると外れ始めます。プログラムは 1 文字も変わっていないのに、役に立たなくなるのです。",
+        "作り方にも壁があります。研究する人がモデルを作り、別の技術者が本番に載せると、年に数回しか更新できません。DevOps が壊した壁と、同じ形です。",
+        "MLOps は、DevOps の考えを機械学習へ広げます。CI と CD に、新しいデータで自動で学び直す継続的トレーニング (CT) を加えます。プログラムだけでなく、データとモデルもテストします。",
+        "通販のおすすめなら、毎週の売れ行きで自動で学び直します。学び直したモデルは、確かめて良ければ本番に出します。学び直しまで自動にするのが、ふつうの CI・CD との違いです。",
+        "引き受けるのは、見張る物が増えることです。モデルの当たり具合に加え、入ってくるデータの傾向も見続けます。めったに変わらないモデルなら、手作業で足りることもあります。"
+      ],
+      "sources": [
+        {
+          "label": "Google Cloud「MLOps: Continuous delivery and automation pipelines in machine learning」",
+          "url": "https://docs.cloud.google.com/architecture/mlops-continuous-delivery-and-automation-pipelines-in-machine-learning"
+        }
+      ]
+    },
+    {
+      "heading": "まとめと IPA のシラバスでの位置",
+      "text": [
+        "困りごとは、作る、届ける、動かす、の順に移ってきました。SRE は DevOps の敵ではなく、DevOps の考えを仕事の形にしたものと見られます。小さなチームなら、CI から始め、詰まった所を次に直せば十分です。",
+        "IPA の新試験制度のシラバス案では、システム (Ver.0.2) の中分類 21「開発・運用の方法論」に当たります。ベロシティは周期ごとに終えた仕事の量、CALMS は文化・自動化・リーン・測定・共有の頭文字です。トランクベース開発は、枝分かれを短くし、変更を本流へこまめに合わせる方法です。カオスエンジニアリングは、荒れた状況を試し、耐える力を確かめます。"
+      ],
+      "sources": [
+        {
+          "label": "IPA「システム領域のシラバス案 Ver.0.2」",
+          "url": "https://www.ipa.go.jp/shiken/syllabus/henkou/2026/rcu1hd0000011v6g-att/syllabus_pd-s_ver0_2.pdf"
+        },
+        {
+          "label": "IPA「応用情報技術者試験 シラバス Ver.7.2」",
+          "url": "https://www.ipa.go.jp/shiken/syllabus/omgdg50000005kq5-att/syllabus_ap_ver7_2.pdf"
+        },
+        {
+          "label": "Google「The Site Reliability Workbook」How SRE Relates to DevOps",
+          "url": "https://sre.google/workbook/how-sre-relates/"
+        },
+        {
+          "label": "Agile Alliance「Velocity」",
+          "url": "https://agilealliance.org/glossary/velocity/"
+        },
+        {
+          "label": "DORA「Trunk-based development」",
+          "url": "https://dora.dev/capabilities/trunk-based-development/"
+        },
+        {
+          "label": "Principles of Chaos Engineering",
+          "url": "https://principlesofchaos.org/"
+        }
+      ]
+    }
+  ]
+}
