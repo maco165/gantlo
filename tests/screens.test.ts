@@ -17,6 +17,7 @@ import CourseScreen from '../src/screens/CourseScreen';
 import Exam from '../src/screens/Exam';
 import { examBank, pickExam, seededRandom, toSavedExam } from '../src/lib/exam';
 import { EXAM_SAVE_KEY, saveExamRun } from '../src/lib/examSave';
+import { TOPICS } from '../src/content/handbook';
 import { COURSES } from '../src/lib/route';
 import { sitePages } from '../src/prerender/pages';
 
@@ -250,6 +251,15 @@ describe('コースの画面 (B-024)', () => {
     const sentence = new DOMParser().parseFromString(empty, 'text/html').querySelectorAll('p')[1]?.textContent ?? '';
     expect(sentence).not.toBe('');
     expect(host.textContent).toContain(sentence);
+  });
+
+  it('アーキテクチャのコースは「先に読むハンドブック」に、その分類の項目を目録の順に全部並べる。ほかのコースには出さない', async () => {
+    await act(async () => root.render(createElement(CourseScreen, { course: 'architecture', progress: emptyProgress() })));
+    const want = TOPICS.filter((t) => t.course === 'architecture').map((t) => `/gantlo/handbook/${t.id}/`);
+    expect(want).toHaveLength(16);
+    expect([...host.querySelectorAll('[data-testid="course-guide"] a')].map((a) => a.getAttribute('href'))).toEqual(want);
+    await act(async () => root.render(createElement(CourseScreen, { course: 'security', progress: emptyProgress() })));
+    expect(host.querySelector('[data-testid="course-guide"]')).toBeNull();
   });
 });
 

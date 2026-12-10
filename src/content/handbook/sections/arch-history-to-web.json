@@ -24,8 +24,8 @@
         "引き受けたものもあります。CTSS の機械には、時間を区切る時計と、他人の記憶を触らせない仕組みが足されました。仕事を入れ替える手間もかかります。時分割を唱えた McCarthy は、要る計算の能力を低く見積もっていたと書いています。"
       ],
       "code": {
-        "language": "python",
-        "text": "work = {\"A\": 60, \"B\": 1, \"C\": 1}\n\n# 一括処理: 来た順に、1 つが終わるまで続ける\nnow, batch = 0, {}\nfor name, sec in work.items():\n    now += sec\n    batch[name] = now\n\n# 時分割: 1 秒ずつ順番に回す\nnow, shared, left = 0, {}, dict(work)\nwhile left:\n    for name in list(left):\n        now += 1\n        left[name] -= 1\n        if left[name] == 0:\n            shared[name] = now\n            del left[name]\n\nfor name in work:\n    b, s = batch[name], shared[name]\n    print(name, \"batch\", b, \"shared\", s)"
+        "language": "bash",
+        "text": "python3 - <<'EOF'\nwork = {\"A\": 60, \"B\": 1, \"C\": 1}\n\n# 一括処理: 来た順に、1 つが終わるまで続ける\nnow, batch = 0, {}\nfor name, sec in work.items():\n    now += sec\n    batch[name] = now\n\n# 時分割: 1 秒ずつ順番に回す\nnow, shared, left = 0, {}, dict(work)\nwhile left:\n    for name in list(left):\n        now += 1\n        left[name] -= 1\n        if left[name] == 0:\n            shared[name] = now\n            del left[name]\n\nfor name in work:\n    b, s = batch[name], shared[name]\n    print(name, \"batch\", b, \"shared\", s)\nEOF"
       },
       "output": "A batch 60 shared 62\nB batch 61 shared 2\nC batch 62 shared 3",
       "note": "python3 だけで動く、仕組みをまねた計算です。数字は、仕事が終わった時刻 (秒) です。仕事を入れ替える手間は 0 秒としました。",

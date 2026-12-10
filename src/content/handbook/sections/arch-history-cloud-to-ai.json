@@ -72,8 +72,8 @@
         "見通しも悪くなります。1 つの要求がいくつもの機械を通るので、遅い所や失敗した所を探しにくくなります。"
       ],
       "code": {
-        "language": "python",
-        "text": "for calls in (1, 10, 30):\n    print(calls, \"calls:\", f\"{0.999 ** calls * 100:.1f}%\")"
+        "language": "bash",
+        "text": "python3 - <<'EOF'\nfor calls in (1, 10, 30):\n    print(calls, \"calls:\", f\"{0.999 ** calls * 100:.1f}%\")\nEOF"
       },
       "output": "1 calls: 99.9%\n10 calls: 99.0%\n30 calls: 97.0%",
       "note": "python3 だけで動きます。99.9% は説明のための数です。失敗は互いに関係なく起き、やり直しはしないものとしました。",
