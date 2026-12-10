@@ -264,7 +264,7 @@ export default function Settings({ progress, updateProgress }: Props) {
         cancelLabel="やめる"
         onAction={() => {
           updateProgress((p) => resetProgress(p));
-          // 模擬試験の解いている途中の回 (別のキー。本編とテスト設計の両方) も消す
+          // 模擬試験の解いている途中の回 (別のキー。全部の試験) も消す
           clearAllExamRuns();
           setConfirmReset(false);
           setOutcome({ card: 'records', status: RESET_DONE, request: 'DELETE /me' });
