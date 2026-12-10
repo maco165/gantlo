@@ -10,7 +10,7 @@
 //   4. メニューのコースには「準備中」が付かない (コースの画面がある)
 //   5. 横にはみ出さず、文が切れない。ページのエラーが無い
 //   6. 390x500 (メニューがスクロールする高さ) で、メニューを Tab で進むと、手元の行が下端に留めた 2 つの下に隠れない
-import { loadLessons, startLesson } from './e2e-lessons.mjs';
+import { COURSE_ORDER, loadLessons, startLesson } from './e2e-lessons.mjs';
 
 const MIN_TARGET = 44;
 /** レッスンの画面を見るのに使う、問題データの最初のレッスン */
@@ -97,8 +97,8 @@ export async function runAbout(browser, { base, check, noHorizontalOverflow }) {
       await target(gh, `${label} のメニューの「GitHub のリポジトリ」`);
       if (label === 'ホーム') {
         // 4. コースの画面があるので、コースに「準備中」が付かない
-        const courses = await menu.getByRole('link', { name: /本編 4 週|Spring Boot の流れ|技術の歴史|管理の歴史|セキュリティ|テスト設計 (初級|中級|応用)/ }).allInnerTexts();
-        check(courses.length === 8 && courses.every((t) => !t.includes('準備中')), `${where}: メニューのコースに「準備中」が付かない (${courses.map((t) => t.replace(/\s+/g, ' ')).join(' / ')})`);
+        const courses = await menu.getByRole('link', { name: /本編 4 週|Spring Boot の流れ|技術の歴史|管理の歴史|セキュリティ|テスト設計 (初級|中級|応用)|^アーキテクチャ(?!の)/ }).allInnerTexts();
+        check(courses.length === COURSE_ORDER.length && courses.every((t) => !t.includes('準備中')), `${where}: メニューのコースに「準備中」が付かない (${courses.map((t) => t.replace(/\s+/g, ' ')).join(' / ')})`);
       }
       await closeMenu();
       await noHorizontalOverflow(page, width, where);

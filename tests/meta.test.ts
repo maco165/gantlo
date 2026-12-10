@@ -10,7 +10,7 @@ import type { Lesson } from '../src/content/types';
 import { PASS_MARK_NOTE } from '../src/lib/exam';
 import { documentTitle, PAGE_TITLES, TITLE_MAX, titleOf } from '../src/lib/pageMeta';
 import { BASE, COURSES, lessonHref, parseRoute } from '../src/lib/route';
-import { LESSON_LIST_HEADING } from '../src/lib/courses';
+import { COURSE_GUIDES, LESSON_LIST_HEADING } from '../src/lib/courses';
 import { SITE_NAME, SITE_TAGLINE } from '../src/lib/site';
 import { renderPage, sitemapXml } from '../src/prerender/html';
 import { hasOwnOgImage, ogCard, ogCards } from '../src/prerender/og';
@@ -177,7 +177,8 @@ describe('ページごとの HTML (手元で組み立てる)', () => {
     for (const c of COURSES) {
       const page = pages.find((p) => p.path === `course/${c.id}/`)!;
       expect(courseLessonLinks(renderPage(template, page)), c.id).toEqual(LESSONS.filter((l) => l.course === c.id).map((l) => lessonHref(l.id)));
-      expect(courseHeadings(renderPage(template, page)), c.id).toEqual([LESSON_LIST_HEADING]);
+      const guide = COURSE_GUIDES[c.id];
+      expect(courseHeadings(renderPage(template, page)), c.id).toEqual([LESSON_LIST_HEADING, ...(guide ? [guide] : [])]);
     }
   });
 
@@ -477,7 +478,8 @@ describe.skipIf(!existsSync(join(DIST, 'sitemap.xml')))('npm run build のあと
   it('コースのページ (dist/course/<id>/index.html) にも、そのコースのレッスンの一覧が順に入る', () => {
     for (const c of COURSES) {
       const want = LESSONS.filter((l) => l.course === c.id).map((l) => lessonHref(l.id));
-      expect(want.length, c.id).toBeGreaterThan(0);
+      // レッスンをこれから足すコースは、代わりに先に読むハンドブックがある
+      if (want.length === 0) expect(COURSE_GUIDES[c.id], c.id).toBeDefined();
       expect(courseLessonLinks(read(`course/${c.id}/index.html`)), c.id).toEqual(want);
     }
   });

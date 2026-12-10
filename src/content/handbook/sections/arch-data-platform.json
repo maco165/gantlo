@@ -1,0 +1,190 @@
+{
+  "sections": [
+    {
+      "heading": "業務の DB で集計すると、業務が遅くなる",
+      "text": [
+        "お店の注文を受けるデータベースで、「3 年分の売上を月と店ごとに」と集計したとします。大量の行を読むあいだ、注文の受け付けまで遅くなりかねません。注文を 1 件ずつ速く書くことと、大量に読んで計算することは、求めるものが違います。",
+        "前者の仕事を OLTP、後者の仕事を OLAP と呼びます。Microsoft の設計の手引きも、OLTP の DB は分析向きに作られていない、と書いています。1 台で両方をこなそうとすると、どちらかが割を食うわけです。",
+        "そこで、分析用の置き場を別に作り、業務の DB から写すようになりました。これがデータウェアハウス (DWH、データの倉庫) です。業務を待たせずに集計できます。代わりに、写す手間と、写すまでの時間差を引き受けます。"
+      ],
+      "sources": [
+        {
+          "label": "Azure Architecture Center: OLAP",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/data-guide/relational-data/online-analytical-processing"
+        },
+        {
+          "label": "Armbrust ほか: Lakehouse (CIDR 2021)",
+          "url": "https://www.cidrdb.org/cidr2021/papers/cidr2021_paper17.pdf"
+        }
+      ]
+    },
+    {
+      "heading": "データウェアハウス: 整えてから入れる",
+      "text": [
+        "倉庫に入れる前に、形をそろえます。業務の DB から取り出し、直し、入れる、の 3 つの英語の頭文字から、ETL と呼びます。表の形 (スキーマ) を決めてから書くので、スキーマオンライトとも言います。",
+        "表の組み方の定番が、スタースキーマです。真ん中に、金額や個数などの数を並べたファクトの表を置きます。その周りに、いつ・どこで・何を、を説明するディメンションの表をつなぎます。図にすると、真ん中から周りへ線が伸びる形です。",
+        "集計では、多くの行から少しの列だけを読みます。そこで、同じ列の値をまとめて置く列指向の形が使われます。要る列だけを読めて、似た値が並ぶので縮めやすくもなります。代わりに、1 行を丸ごと読むときは、列を集め直す手間を引き受けます。"
+      ],
+      "code": {
+        "language": "text",
+        "text": "元の表    日    店  商品  金額\n          1 日  東  本     500\n          1 日  西  茶     200\n          2 日  東  茶     200\n\n行ごと  [1 日 東 本 500] [1 日 西 茶 200] [2 日 東 茶 200]\n列ごと  [1 日 1 日 2 日] [東 西 東] [本 茶 茶] [500 200 200]\n金額の合計に要るのは、列ごとなら最後の 1 かたまりだけ"
+      },
+      "sources": [
+        {
+          "label": "Azure Architecture Center: ETL",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/data-guide/relational-data/etl"
+        },
+        {
+          "label": "Kimball Group: Star Schemas and OLAP Cubes",
+          "url": "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/star-schema-olap-cube/"
+        },
+        {
+          "label": "Kimball Group: Fact Tables and Dimension Tables",
+          "url": "https://www.kimballgroup.com/2003/01/fact-tables-and-dimension-tables/"
+        },
+        {
+          "label": "Melnik ほか: Dremel (VLDB 2010)",
+          "url": "https://static.googleusercontent.com/media/research.google.com/en//pubs/archive/36632.pdf"
+        },
+        {
+          "label": "Armbrust ほか: Lakehouse (CIDR 2021)",
+          "url": "https://www.cidrdb.org/cidr2021/papers/cidr2021_paper17.pdf"
+        }
+      ]
+    },
+    {
+      "heading": "決めた形に収まらない: データレイク",
+      "text": [
+        "やがて、量と種類が倉庫の手に余るようになります。画像や音声や文書は、決めた表に入りません。先に決めた項目だけを残すので、後から浮かんだ疑問に答えられないこともあります。",
+        "量の面では、安い機械を大量に並べる方法が出てきました。Google の GFS の論文 (2003 年) は、機械は壊れるのが当たり前とみなします。ファイルを 64 MB ずつに切り、ふつうは 3 つの写しを持ちます。",
+        "MapReduce は、計算を多くの機械に分けて進め、途中で機械が壊れた分もやり直します。Hadoop のファイルの仕組みは、GFS に着想を得たものです。",
+        "後から浮かぶ疑問に答えるために、Pentaho 社の James Dixon は 2010 年、データレイク (湖) を提案しました。分析用に小分けにした置き場は、瓶詰めの水です。湖は、流れ込んだままの水です。使う人が、自分で潜ったり汲んだりします。",
+        "元のまま入れ、形は読むときに決めるので、スキーマオンリードと呼びます。入れた後に直す順番は、ELT と言います。代わりに、読む人が意味を読み解く手間を引き受けます。"
+      ],
+      "sources": [
+        {
+          "label": "Ghemawat ほか: The Google File System (SOSP 2003)",
+          "url": "https://research.google.com/archive/gfs-sosp2003.pdf"
+        },
+        {
+          "label": "Dean, Ghemawat: MapReduce (OSDI 2004)",
+          "url": "https://research.google/pubs/mapreduce-simplified-data-processing-on-large-clusters/"
+        },
+        {
+          "label": "Apache Hadoop Wiki: Project Description",
+          "url": "https://cwiki.apache.org/confluence/display/HADOOP2/ProjectDescription"
+        },
+        {
+          "label": "Dixon: Pentaho, Hadoop, and Data Lakes",
+          "url": "https://jamesdixon.wordpress.com/2010/10/14/pentaho-hadoop-and-data-lakes/"
+        },
+        {
+          "label": "Azure Architecture Center: ETL",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/data-guide/relational-data/etl"
+        }
+      ]
+    },
+    {
+      "heading": "何があるか分からない: 湖が沼になる",
+      "text": [
+        "何でも入る湖は、放っておくと濁ります。誰が、いつ、どこから入れたのか分からないファイルが積もります。質のばらばらなデータの捨て場になる、データの沼だという批判もあります。Fowler は、批判は当たっているが、生のデータを自分で確かめたい分析の専門家には問題にならない、と書いています。別に、すべてのデータに出どころと時刻を残すことも求めています。",
+        "湖の水をじかに読むには、腕が要ります。そこで Fowler は、少数の詳しい人が湖を読み、用途ごとに整えた置き場を岸辺に作る形を勧めます。ほかの人は、その置き場を使います。",
+        "更新も苦手です。湖の表は、たくさんのファイルの集まりです。途中まで書き換えた所で止まると、新旧のファイルが混ざります。ファイルの置き場だけでは、全部か無しかの更新ができないのです。",
+        "そこで、湖に集めてから、大事な分を倉庫へ写すやり方が広まりました。今度は、同じデータが 2 か所にあります。そろえ続ける手間と、倉庫の側が古くなる時間差を引き受けることになりました。この不便の指摘は、次の節で見る論文によります。"
+      ],
+      "sources": [
+        {
+          "label": "Fowler: DataLake",
+          "url": "https://martinfowler.com/bliki/DataLake.html"
+        },
+        {
+          "label": "Armbrust ほか: Lakehouse (CIDR 2021)",
+          "url": "https://www.cidrdb.org/cidr2021/papers/cidr2021_paper17.pdf"
+        }
+      ]
+    },
+    {
+      "heading": "レイクハウス: 湖のファイルを表として扱う",
+      "text": [
+        "湖のファイルを、そのまま倉庫のように扱えないか。これがレイクハウスの考え方です。この名を掲げた 2021 年の論文の著者は、全員が、この種の製品を売る Databricks 社に所属しています。製品の評判とは分けて、仕組みの部分を読むのがよいでしょう。",
+        "データは、Parquet のような公開された列指向のファイルで置きます。その上に、どのファイルが表の一部かを記す管理の層を足します。これがテーブル形式で、Apache Iceberg がその 1 つです。",
+        "Iceberg では、ある時点の表の姿をスナップショットと呼びます。どのファイルが含まれるかは、マニフェストという一覧に書きます。更新は新しい一覧を作り、最後に指す先を一度に切り替えます。だから、読む人に書きかけは見えません。",
+        "引き受けるのは、管理の手間です。同時に書いた人どうしがぶつかると、後の人はやり直します。古いスナップショットもたまるので、定期的に消します。"
+      ],
+      "code": {
+        "language": "text",
+        "text": "メタデータ (今はどれか)\n  |- スナップショット 1 --> マニフェスト A --> ファイル 1, 2\n  `- スナップショット 2 --> マニフェスト A --> ファイル 1, 2\n     (今の表)          `--> マニフェスト B --> ファイル 3"
+      },
+      "sources": [
+        {
+          "label": "Armbrust ほか: Lakehouse (CIDR 2021)",
+          "url": "https://www.cidrdb.org/cidr2021/papers/cidr2021_paper17.pdf"
+        },
+        {
+          "label": "Apache Iceberg: Table Spec",
+          "url": "https://iceberg.apache.org/spec/"
+        },
+        {
+          "label": "Apache Iceberg: Maintenance",
+          "url": "https://iceberg.apache.org/docs/latest/maintenance/"
+        },
+        {
+          "label": "Apache Parquet: Overview",
+          "url": "https://parquet.apache.org/docs/overview/"
+        }
+      ]
+    },
+    {
+      "heading": "中央の 1 チームに頼みが集まる: データメッシュ",
+      "text": [
+        "仕組みが整っても、人の問題が残ります。全社のデータを 1 つの専門チームが受け持つと、頼みがそこに集まります。しかもそのチームは、注文や物流の中身には詳しくありません。",
+        "たとえば音楽を配信する会社が、ポッドキャストの再生数を見たいとします。集める人、整える人、出す人が分かれていると、その全員が手を動かすまで待つことになります。",
+        "2019 年に Zhamak Dehghani が示したデータメッシュは、持ち主を業務の担当に戻します。注文のデータは注文のチームが、使う人のいる製品として整えて出します。柱は 4 つです。業務ごとの持ち主、製品としてのデータ、自分で使える共通の基盤、皆で決めて守る規則です。",
+        "引き受けるのは、各チームの負担と、データの重なりです。業務が単純で、データの使い道も限られた組織なら、中央にまとめる形で足りる、とも書かれています。データの形よりも、組織の分け方の話だと考えると分かりやすいでしょう。"
+      ],
+      "sources": [
+        {
+          "label": "Dehghani: How to Move Beyond a Monolithic Data Lake to a Distributed Data Mesh",
+          "url": "https://martinfowler.com/articles/data-monolith-to-mesh.html"
+        },
+        {
+          "label": "Dehghani: Data Mesh Principles and Logical Architecture",
+          "url": "https://martinfowler.com/articles/data-mesh-principles.html"
+        }
+      ]
+    },
+    {
+      "heading": "まとめと IPA のシラバスでの位置",
+      "text": [
+        "聞きたいことが決まっているなら倉庫、後で決めたいなら湖、湖の上で確かな更新もしたいならレイクハウスが候補です。3 つは置き換わるとは限らず、組み合わせても使われます。違いは下の表のとおりです。",
+        "IPA の新試験制度のシラバス案では、データ・AI (Ver.0.1) に並びます。中分類 8「データマネジメント」と中分類 9「データ分析・データ利活用」です。データマートは 1 部門向けの小さな倉庫、スノーフレークスキーマは説明の表をさらに分けた形です。変更データキャプチャ (CDC) は、表の変更の記録を取り、写し先で使えるようにする方法です。"
+      ],
+      "code": {
+        "language": "text",
+        "text": "            ウェアハウス    レイク          レイクハウス\n入れるもの  整えた表        元のまま        元のまま + 表\n形の決め方  書く前          読むとき        表ごとに決める\n更新        壊れない        壊れやすい      壊れない\n主な使い手  集計する人      分析の専門家    両方\n引き受ける  入れる前の手間  読み解く手間    管理の手間"
+      },
+      "sources": [
+        {
+          "label": "IPA プロフェッショナルデジタルスキル (データ・AI) 試験 シラバス案 Ver.0.1",
+          "url": "https://www.ipa.go.jp/shiken/syllabus/minaoshi/rqr7mi000000e2t4-att/syllabus_pd-d_ver0_1.pdf"
+        },
+        {
+          "label": "Fowler: DataLake",
+          "url": "https://martinfowler.com/bliki/DataLake.html"
+        },
+        {
+          "label": "Kimball Group: Snowflaked Dimensions",
+          "url": "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/snowflake-dimension/"
+        },
+        {
+          "label": "Microsoft Learn: What is change data capture (CDC)?",
+          "url": "https://learn.microsoft.com/en-us/sql/relational-databases/track-changes/about-change-data-capture-sql-server"
+        },
+        {
+          "label": "Armbrust ほか: Lakehouse (CIDR 2021)",
+          "url": "https://www.cidrdb.org/cidr2021/papers/cidr2021_paper17.pdf"
+        }
+      ]
+    }
+  ]
+}

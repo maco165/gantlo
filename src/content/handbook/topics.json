@@ -37,7 +37,8 @@
         "quic",
         "tcp-ip",
         "uri",
-        "json"
+        "json",
+        "idempotent"
       ]
     },
     {
@@ -82,7 +83,9 @@
         "test-condition",
         "error-guessing",
         "exploratory-testing",
-        "coverage"
+        "coverage",
+        "tdd",
+        "devops"
       ]
     },
     {
@@ -107,7 +110,8 @@
         "failure",
         "walkthrough",
         "inspection",
-        "acceptance-criteria"
+        "acceptance-criteria",
+        "continuous-integration"
       ]
     },
     {
@@ -164,7 +168,9 @@
         "test-pyramid",
         "acceptance-criteria",
         "exploratory-testing",
-        "container"
+        "container",
+        "devops",
+        "continuous-integration"
       ]
     },
     {
@@ -425,7 +431,8 @@
         "json",
         "409-conflict",
         "status-code",
-        "retry-after"
+        "retry-after",
+        "idempotent"
       ]
     },
     {
@@ -741,7 +748,284 @@
         "agile-manifesto",
         "scrum",
         "sprint",
-        "kanban"
+        "kanban",
+        "extreme-programming"
+      ]
+    },
+    {
+      "id": "arch-history-to-web",
+      "course": "architecture",
+      "title": "集中処理から Web の 3 層へ",
+      "summary": "1960 年代の大型計算機から Web の 3 層まで、システムの形の移り変わりをたどります。何が足りなくて形が変わり、代わりに何を引き受けたかを説明します。",
+      "lessons": [],
+      "terms": [
+        "time-sharing",
+        "client-server",
+        "sql",
+        "stateless",
+        "rest"
+      ]
+    },
+    {
+      "id": "arch-history-cloud-to-ai",
+      "course": "architecture",
+      "title": "クラウドから AI エージェントへ",
+      "summary": "機械を借りるクラウドから、アプリを分けるマイクロサービス、手順の判断を任せる AI エージェントまでをたどります。任せて楽になった分、何を引き受けたかを説明します。",
+      "lessons": [],
+      "terms": [
+        "cloud-computing",
+        "soa",
+        "microservices",
+        "eventual-consistency",
+        "container",
+        "kubernetes",
+        "serverless",
+        "llm"
+      ],
+      "noTermLinks": [
+        "failure"
+      ]
+    },
+    {
+      "id": "arch-scaling-cache",
+      "course": "architecture",
+      "title": "負荷分散とキャッシュ",
+      "summary": "1 台では足りなくなったとき、台を横に増やして割り振る方法と、同じ答えを写しから返す方法を見ます。代わりに引き受ける、状態の置き場と古い写しの問題もたどります。",
+      "lessons": [],
+      "terms": [
+        "horizontal-scaling",
+        "load-balancing",
+        "tcp-ip",
+        "cache-aside",
+        "http",
+        "header"
+      ],
+      "noTermLinks": [
+        "failure"
+      ]
+    },
+    {
+      "id": "arch-reliability",
+      "course": "architecture",
+      "title": "信頼性・可用性・復旧",
+      "summary": "機械は必ず壊れる、という前提から始めます。予備の持ち方と稼働率の計算、故障が広がるのを止める仕組み、どこまで目指すかの決め方、災害から戻す備えまでを順に見ます。",
+      "lessons": [],
+      "terms": [
+        "availability-ratio",
+        "circuit-breaker",
+        "slo",
+        "sre",
+        "rto",
+        "rpo"
+      ],
+      "noTermLinks": [
+        "failure"
+      ]
+    },
+    {
+      "id": "arch-patterns-ddd",
+      "course": "architecture",
+      "title": "設計の型とドメイン駆動設計",
+      "summary": "業務の決まりが画面やデータベースと混ざる困りごとから、層に分ける形、依存の向きを逆にする形へ進みます。言葉のずれを扱うドメイン駆動設計と、決めた理由を残す ADR も見ます。",
+      "lessons": [],
+      "terms": [
+        "layered-architecture",
+        "hexagonal-architecture",
+        "ddd",
+        "bounded-context"
+      ],
+      "noTermLinks": [
+        "port"
+      ]
+    },
+    {
+      "id": "arch-microservices-events",
+      "course": "architecture",
+      "title": "マイクロサービスとイベント",
+      "summary": "大きな 1 つのアプリを小さく分けると、何が楽になり、何を引き受けるのかを見ます。分けた後のデータのずれや、呼び出しの待ち時間を扱う Saga、メッセージキュー、CQRS まで進みます。",
+      "lessons": [],
+      "terms": [
+        "http",
+        "microservices",
+        "transaction",
+        "saga",
+        "message-queue",
+        "idempotent",
+        "cqrs",
+        "serverless"
+      ]
+    },
+    {
+      "id": "arch-dev-models",
+      "course": "architecture",
+      "title": "開発モデルの選び方",
+      "summary": "ウォーターフォール、プロトタイピング、段階的、進展的、スパイラル、アジャイルの 6 つを、何に困って生まれ、何を引き受けたかで比べます。",
+      "lessons": [],
+      "terms": [
+        "waterfall",
+        "prototyping-model",
+        "incremental-model",
+        "evolutionary-model",
+        "spiral-model"
+      ]
+    },
+    {
+      "id": "arch-agile-devops",
+      "course": "architecture",
+      "title": "アジャイルから DevOps・SRE へ",
+      "summary": "作る、届ける、動かす。詰まる所が移るたびに、スクラム・XP、DevOps、SRE、MLOps が何を変え、何を引き受けたかを追います。",
+      "lessons": [],
+      "terms": [
+        "scrum",
+        "sprint",
+        "extreme-programming",
+        "tdd",
+        "continuous-integration",
+        "devops",
+        "continuous-delivery",
+        "sre",
+        "mlops"
+      ],
+      "noTermLinks": [
+        "failure"
+      ]
+    },
+    {
+      "id": "arch-lifecycle-quality",
+      "course": "architecture",
+      "title": "ライフサイクルと品質",
+      "summary": "仕事の名前、組織の実力、「良い」の意味。人によって違うものを、SLCP、プロセス成熟度、品質特性でそろえる流れを追います。",
+      "lessons": [],
+      "terms": [
+        "slcp",
+        "waterfall",
+        "system-test",
+        "process-maturity",
+        "non-functional-requirement"
+      ]
+    },
+    {
+      "id": "arch-data-structures",
+      "course": "architecture",
+      "title": "データ構造と計算量",
+      "summary": "同じデータでも、並べ方で探す速さが変わります。配列からハッシュ表、木、グラフまで、何が速くなり、代わりに何を引き受けるかを見ます。",
+      "lessons": [],
+      "terms": [
+        "big-o-notation",
+        "linked-list",
+        "hash-table",
+        "database-index",
+        "transaction"
+      ]
+    },
+    {
+      "id": "arch-index-transaction",
+      "course": "architecture",
+      "title": "索引とトランザクション",
+      "summary": "探すのを速くする索引、同時に更新しても壊れない分離、止まっても消えないログ。データベースの中の工夫と、それぞれの代償をたどります。",
+      "lessons": [],
+      "terms": [
+        "database-index",
+        "b-tree",
+        "sql",
+        "orm",
+        "lsm-tree",
+        "transaction",
+        "acid-properties",
+        "isolation-level",
+        "mvcc",
+        "deadlock",
+        "two-phase-commit"
+      ]
+    },
+    {
+      "id": "arch-distributed-data",
+      "course": "architecture",
+      "title": "分散データベースと整合性",
+      "summary": "1 台では壊れたら止まり、あふれます。写して分けると、今度は食い違いが問題になります。CAP 定理と結果整合性、一緒に確定する手順までをたどります。",
+      "lessons": [],
+      "terms": [
+        "replication",
+        "sharding",
+        "cap-theorem",
+        "acid-properties",
+        "eventual-consistency",
+        "dns",
+        "two-phase-commit"
+      ]
+    },
+    {
+      "id": "arch-data-platform",
+      "course": "architecture",
+      "title": "データレイクとレイクハウス",
+      "summary": "分析用のデータの置き場は、倉庫 (ウェアハウス) から湖 (レイク) へ、さらにレイクハウスへと形を変えました。それぞれ何に困り、何を引き受けたかをたどります。",
+      "lessons": [],
+      "terms": [
+        "data-warehouse",
+        "etl",
+        "columnar-storage",
+        "data-lake",
+        "lakehouse",
+        "data-mesh"
+      ]
+    },
+    {
+      "id": "arch-ai-history-llm",
+      "course": "architecture",
+      "title": "AI の歴史と大規模言語モデル",
+      "summary": "人が規則を書く AI から、データから学ぶ AI、Transformer、大規模言語モデルまでをたどります。それぞれ何に困って形が変わり、代わりに何を引き受けたかを見ます。",
+      "lessons": [],
+      "terms": [
+        "neural-network",
+        "self-attention",
+        "transformer",
+        "llm",
+        "hallucination",
+        "rag",
+        "ai-agent"
+      ]
+    },
+    {
+      "id": "arch-rag-agents",
+      "course": "architecture",
+      "title": "RAG と AI エージェント",
+      "summary": "手元の資料を知らない AI に、資料を探して渡す RAG と、道具を使わせる AI エージェントを見ます。代わりに増える費用や危険と、その守り方もたどります。",
+      "lessons": [],
+      "terms": [
+        "llm",
+        "rag",
+        "hallucination",
+        "embedding-vector",
+        "vector-search",
+        "tool-calling",
+        "ai-agent",
+        "prompt-injection",
+        "guardrail"
+      ]
+    },
+    {
+      "id": "arch-mcp",
+      "course": "architecture",
+      "title": "MCP と A2A",
+      "summary": "AI と道具のつなぎ方をそろえる MCP を、つなぎを何個も書く困りごとから見ます。2026-07-28 版で状態を持たない形になった理由と、引き受けた危険、エージェントどうしをつなぐ A2A との違いもたどります。",
+      "lessons": [],
+      "terms": [
+        "rag",
+        "ai-agent",
+        "tool-calling",
+        "mcp",
+        "json-rpc",
+        "json",
+        "http",
+        "post",
+        "load-balancing",
+        "serverless",
+        "rest",
+        "a2a"
+      ],
+      "noTermLinks": [
+        "resource",
+        "session-id"
       ]
     }
   ]

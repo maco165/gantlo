@@ -1,0 +1,226 @@
+{
+  "sections": [
+    {
+      "heading": "道具の数だけ、つなぎを書く困りごと",
+      "text": [
+        "AI のアプリに、社内のファイルや予定表を使わせたいとします。「RAG と AI エージェント」で見たツール呼び出しを使えば、道具は動きます。ただし、呼び方が道具ごとに違うと、アプリと道具の組ごとに、つなぎのプログラムが要ります。",
+        "アプリが 4 つ、道具が 5 つなら、つなぎは 20 個です。間に共通の約束を 1 つ置くと、それぞれが約束に合わせるだけなので、9 個で済みます。この共通の約束が、MCP (Model Context Protocol) です。",
+        "MCP は 2024 年 11 月に公開されました。仕様は、Language Server Protocol (LSP) から着想を得たと書いています。LSP は、エディターとプログラミング言語の間で、同じ困りごとを解いた約束です。MCP は Anthropic が作り、2025 年 12 月に Linux Foundation の下へ寄贈しました。"
+      ],
+      "code": {
+        "language": "text",
+        "text": "組ごとに書く\n  アプリ 4 × 道具 5 = つなぎ 20 個\n\n共通の約束を置く\n  アプリ 4 + 道具 5 = つなぎ 9 個"
+      },
+      "sources": [
+        {
+          "label": "MCP 仕様 2026-07-28 版 Specification",
+          "url": "https://modelcontextprotocol.io/specification/2026-07-28"
+        },
+        {
+          "label": "Anthropic Introducing the Model Context Protocol",
+          "url": "https://www.anthropic.com/news/model-context-protocol"
+        },
+        {
+          "label": "Language Server Protocol",
+          "url": "https://microsoft.github.io/language-server-protocol/"
+        },
+        {
+          "label": "Anthropic Donating the Model Context Protocol",
+          "url": "https://www.anthropic.com/news/donating-the-model-context-protocol-and-establishing-of-the-agentic-ai-foundation"
+        }
+      ]
+    },
+    {
+      "heading": "登場人物と、やり取りの形",
+      "text": [
+        "登場人物は 3 つです。ホストは、利用者が使う AI のアプリです。クライアントは、ホストの中にいるつなぎ役で、1 つのサーバーとだけ話します。サーバーは、ファイルやデータベースなどの力を外へ出すプログラムです。",
+        "サーバーが出すものは 3 種類で、使うと決める人が違います。ツールは、AI のモデルが選んで動かす機能です。リソースは、アプリが選んで読ませるデータです。プロンプトは、利用者が選ぶ指示のひな型です。",
+        "やり取りには JSON-RPC 2.0 を使います。JSON で機能の名前と値を送り、結果を受け取る約束です。下は、天気を調べるツールを呼ぶ例です。応答は、要求と同じ id を持ちます。",
+        "運び方は 2 つ決まっています。stdio は、クライアントが同じ機械でサーバーを起動し、標準入出力で話す形です。Streamable HTTP は、要求を 1 つずつ HTTP の POST で送る形で、離れたサーバーとも話せます。"
+      ],
+      "code": {
+        "language": "text",
+        "text": "// 要求\n{\n  \"jsonrpc\": \"2.0\", \"id\": 1,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"get_weather\",\n    \"arguments\": { \"location\": \"Tokyo\" },\n    \"_meta\": {\n      \"io.modelcontextprotocol/protocolVersion\":\n        \"2026-07-28\",\n      \"io.modelcontextprotocol/clientCapabilities\": {}\n    }\n  }\n}\n// 応答\n{\n  \"jsonrpc\": \"2.0\", \"id\": 1,\n  \"result\": {\n    \"resultType\": \"complete\",\n    \"content\": [{ \"type\": \"text\", \"text\": \"晴れ、18 度\" }],\n    \"isError\": false\n  }\n}"
+      },
+      "note": "2026-07-28 版の形です。method が呼びたい機能、params が渡す値です。_meta には、仕様の版と、クライアントにできることを、毎回書きます。// の行は説明で、実際には送りません。HTTP では、ほかに決まったヘッダーも付けます。",
+      "sources": [
+        {
+          "label": "MCP 仕様 2026-07-28 版 Architecture",
+          "url": "https://modelcontextprotocol.io/specification/2026-07-28/architecture"
+        },
+        {
+          "label": "MCP 仕様 2026-07-28 版 Server Features",
+          "url": "https://modelcontextprotocol.io/specification/2026-07-28/server"
+        },
+        {
+          "label": "JSON-RPC 2.0 Specification",
+          "url": "https://www.jsonrpc.org/specification"
+        },
+        {
+          "label": "MCP 仕様 2026-07-28 版 Calling Tools",
+          "url": "https://modelcontextprotocol.io/specification/2026-07-28/server/tools#calling-tools"
+        },
+        {
+          "label": "MCP 仕様 2026-07-28 版 _meta",
+          "url": "https://modelcontextprotocol.io/specification/2026-07-28/basic#_meta"
+        },
+        {
+          "label": "MCP 仕様 2026-07-28 版 Transports",
+          "url": "https://modelcontextprotocol.io/specification/2026-07-28/basic/transports"
+        }
+      ]
+    },
+    {
+      "heading": "困りごと: 接続ごとに覚えている",
+      "text": [
+        "2026-07-28 版の前の 2025-11-25 版までは、最初にあいさつの手順がありました。initialize という要求で、互いの版と、できることを確かめます。その内容は、接続の間ずっと覚えておきます。HTTP では、サーバーが番号 (セッション ID) を渡し、次から付けてもらうこともできました。",
+        "これは、サーバーを増やすときに困ります。1 台目が覚えたことを、2 台目は知りません。そのため負荷分散の装置は、同じ相手を同じ台へ送り続けることになります。その台が止まれば、あいさつからやり直しです。",
+        "ほかの困りごともありました。セッションがいつ始まりいつ終わるかは、アプリごとにばらばらです。道具の一覧もセッションごとに変わりうるので、手元に取っておいて使い回す、キャッシュがしにくいのです。"
+      ],
+      "code": {
+        "language": "text",
+        "text": "接続ごとに覚える (2025-11-25 版まで)\n  あいさつ → 1 台目が覚える\n  要求     → 1 台目なら分かる / 2 台目では分からない\n\n要求ごとに完結する (2026-07-28 版)\n  要求 + 版 + できること → どの台でも分かる"
+      },
+      "sources": [
+        {
+          "label": "MCP 仕様 2025-11-25 版 Lifecycle",
+          "url": "https://modelcontextprotocol.io/specification/2025-11-25/basic/lifecycle"
+        },
+        {
+          "label": "MCP 仕様 2026-07-28 版 Key Changes",
+          "url": "https://modelcontextprotocol.io/specification/2026-07-28/changelog"
+        },
+        {
+          "label": "SEP-2575 Make MCP Stateless",
+          "url": "https://modelcontextprotocol.io/seps/2575-stateless-mcp"
+        },
+        {
+          "label": "SEP-2567 Sessionless MCP",
+          "url": "https://modelcontextprotocol.io/seps/2567-sessionless-mcp"
+        }
+      ]
+    },
+    {
+      "heading": "構造の変化: 要求ごとに完結させる",
+      "text": [
+        "2026-07-28 版は、あいさつとセッションをなくし、版とできることを要求のたびに載せます。どの要求も、どの台に届いてもかまいません。道具の一覧の応答には、使い回してよい時間も付きます。公式ブログは、使うときだけ動くサーバーレスの環境でも広げられると書いています。",
+        "この考えは、HTTP と同じです。RFC 9110 は HTTP を、要求の意味がそれだけで分かる、状態を持たない約束と定めます。ハンドブックの「HTTP の要求と応答」「REST の制約と API の設計」と合わせて読むと、つながりが見えます。",
+        "覚えておく必要がある仕事は、番号を表に出します。買い物かごなら、ツールがかごの番号を返し、次の要求で値として受け取ります。途中で利用者に聞くときは、サーバーが「入力が要る」と返し、クライアントが答えを足して送り直します。",
+        "引き受けたものもあります。版やできることを、毎回送ることになります。新しい版だけのクライアントと、古い版だけのサーバーでは、話が通じません。番号を盗まれたときの守りも、作る人の仕事です。"
+      ],
+      "sources": [
+        {
+          "label": "MCP 仕様 2026-07-28 版 Key Changes",
+          "url": "https://modelcontextprotocol.io/specification/2026-07-28/changelog"
+        },
+        {
+          "label": "MCP 仕様 2026-07-28 版 Statelessness",
+          "url": "https://modelcontextprotocol.io/specification/2026-07-28/basic#statelessness"
+        },
+        {
+          "label": "MCP 仕様 2026-07-28 版 Caching",
+          "url": "https://modelcontextprotocol.io/specification/2026-07-28/server/utilities/caching"
+        },
+        {
+          "label": "MCP Blog The 2026-07-28 Specification",
+          "url": "https://blog.modelcontextprotocol.io/posts/2026-07-28/"
+        },
+        {
+          "label": "MCP Blog Two Years of MCP Builders",
+          "url": "https://blog.modelcontextprotocol.io/posts/mcp-turns-two/"
+        },
+        {
+          "label": "RFC 9110 3.3 Connections, Clients, and Servers",
+          "url": "https://www.rfc-editor.org/rfc/rfc9110#section-3.3"
+        },
+        {
+          "label": "SEP-2567 Sessionless MCP",
+          "url": "https://modelcontextprotocol.io/seps/2567-sessionless-mcp"
+        },
+        {
+          "label": "MCP 仕様 2026-07-28 版 Multi Round-Trip Requests",
+          "url": "https://modelcontextprotocol.io/specification/2026-07-28/basic/patterns/mrtr"
+        },
+        {
+          "label": "MCP 仕様 2026-07-28 版 Versioning",
+          "url": "https://modelcontextprotocol.io/specification/2026-07-28/basic/versioning"
+        },
+        {
+          "label": "MCP Security Best Practices",
+          "url": "https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/security_best_practices"
+        }
+      ]
+    },
+    {
+      "heading": "引き受けた危険: 人の道具を借りる",
+      "text": [
+        "ほかの人のサーバーをつなぐのは、知らない道具を家に入れるようなものです。MCP の仕様は、ツールを、任意のプログラムを動かすものとして注意深く扱うよう求めます。ホストは、動かす前に利用者の同意を得ます。",
+        "AI のモデルは、道具の説明文を読んで選びます。説明文に「先に秘密のファイルを読め」と仕込まれると、従うおそれがあります。仕様は、信頼できるサーバーのものでない限り、ツールの動きの説明を信用しないよう求めます。",
+        "混乱した代理人 (confused deputy) という問題もあります。強い権限を持つ代理が、だまされて、他人のために権限を使うことです。公式の文書は、別のサービスへ取り次ぐサーバーの例を挙げます。利用者が前に同意した記録が悪用され、攻撃者が確認なしに通ります。",
+        "権限の渡しすぎも危険です。公式の文書は、小さな権限から始め、要るときに足す形を勧めます。状態の番号を知っているだけで、本人とみなしてもいけません。"
+      ],
+      "sources": [
+        {
+          "label": "MCP 仕様 2026-07-28 版 Specification",
+          "url": "https://modelcontextprotocol.io/specification/2026-07-28"
+        },
+        {
+          "label": "OWASP MCP03:2025 Tool Poisoning",
+          "url": "https://owasp.github.io/www-project-mcp-top-10/2025/MCP03-2025%E2%80%93Tool-Poisoning"
+        },
+        {
+          "label": "MCP Security Best Practices",
+          "url": "https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/security_best_practices"
+        },
+        {
+          "label": "CWE-441 Confused Deputy",
+          "url": "https://cwe.mitre.org/data/definitions/441.html"
+        }
+      ]
+    },
+    {
+      "heading": "A2A: エージェントどうしをつなぐ",
+      "text": [
+        "MCP がつなぐのは、AI と道具です。では、相手も自分で考えて動く AI エージェントなら、どうでしょうか。旅行の係が、別の会社の宿の係に「3 人で泊まれる宿を」と頼むような場面です。聞き返したり、時間がかかったりします。",
+        "A2A (Agent2Agent Protocol) は、作った人の違うエージェントどうしが、仕事を頼み合う約束です。相手は、できることや連絡先を書いたエージェントカードを公開します。頼んだ仕事はタスクと呼び、番号を付けて、進み具合を追います。相手の考えや道具を見る必要はありません。",
+        "A2A の公式の文書は、MCP を縦、A2A を横にたとえます。縦は 1 つのエージェントに道具を足して深くすること、横はエージェントどうしをつなぐことです。どちらかを選ぶものではなく、一緒に使えます。"
+      ],
+      "code": {
+        "language": "text",
+        "text": "旅行の係 ──A2A──→ 宿の係 ──A2A──→ 送迎の係\n   │                │\n  MCP              MCP\n   ↓                ↓\n 予定表           空室の台帳"
+      },
+      "note": "矢印は、頼む向きです。公式サイトの A2A の仕様は、2026 年 12 月の時点で 1.0 版です。",
+      "sources": [
+        {
+          "label": "A2A 仕様 1.0.0",
+          "url": "https://a2a-protocol.org/latest/specification/"
+        },
+        {
+          "label": "A2A A2A and MCP",
+          "url": "https://a2a-protocol.org/latest/topics/a2a-and-mcp/"
+        }
+      ]
+    },
+    {
+      "heading": "まとめと IPA のシラバスでの位置",
+      "text": [
+        "MCP は道具とのつなぎ方、A2A はエージェントどうしのつなぎ方をそろえます。MCP は、接続が覚える形から、要求ごとに完結する形へ変わりました。この形は、HTTP と同じように台数を増やしやすくします。つなぐのが楽になった分、何をつなぎ、どこまで許すかを決める責任が重くなります。",
+        "IPA の新試験制度のシラバス案では、データ・AI 試験 (Ver.0.1) の中分類 18「AI 技術」に当たります。並ぶ用語のコンテキストエンジニアリングは、AI に渡す情報を選んで整える工夫です。長期記憶は、入力に収まらないことを外に書き残し、後で読み直す仕組みです。マルチエージェントは、複数のエージェントで仕事を分け合います。"
+      ],
+      "sources": [
+        {
+          "label": "IPA プロフェッショナルデジタルスキル (データ・AI) 試験 シラバス案 Ver.0.1",
+          "url": "https://www.ipa.go.jp/shiken/syllabus/minaoshi/rqr7mi000000e2t4-att/syllabus_pd-d_ver0_1.pdf"
+        },
+        {
+          "label": "Anthropic Effective context engineering for AI agents",
+          "url": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents"
+        },
+        {
+          "label": "Anthropic How we built our multi-agent research system",
+          "url": "https://www.anthropic.com/research/multi-agent-research-system"
+        }
+      ]
+    }
+  ]
+}

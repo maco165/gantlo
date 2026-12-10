@@ -1,0 +1,168 @@
+{
+  "sections": [
+    {
+      "heading": "画面を直したら、割引の計算が壊れた",
+      "text": [
+        "文房具の通販サイトで、注文ボタンの見た目を直しました。すると、なぜか割引の金額が合わなくなりました。割引の決まりが、ボタンを押したときの画面の処理の中に書かれていたのです。",
+        "業務の決まりが画面に混ざると、困りごとは広がります。割引だけを自動で試したくても、画面を動かさないと試せません。夜中にまとめて計算したくても、人がボタンを押す前提なので動かせません。ほかのシステムから呼ぶこともできません。",
+        "そこで、役割ごとに分けて段に積みます。見せ方の層、業務の決まりの層、データの出し入れの層の 3 つに分けるのが定番です。Martin Fowler は、いちばんの利点を、一度に考える範囲が狭くなることだと書いています。割引を直すときは、画面のことをほぼ忘れていられるのです。"
+      ],
+      "sources": [
+        {
+          "label": "Alistair Cockburn: Hexagonal Architecture (2005)",
+          "url": "https://alistair.cockburn.us/hexagonal-architecture/"
+        },
+        {
+          "label": "Martin Fowler: Presentation Domain Data Layering",
+          "url": "https://martinfowler.com/bliki/PresentationDomainDataLayering.html"
+        }
+      ]
+    },
+    {
+      "heading": "層を積むときの決まり",
+      "text": [
+        "このように役割の段に分ける形を、レイヤードアーキテクチャと呼びます。決まりは 1 つで、上の層は下の層を使えますが、下から上は使えません。業務の決まりの層が画面のことを知らなければ、画面をいくら変えても影響しません。",
+        "すぐ下の層しか呼べないようにするのが、閉じた層です。下ならどの層でも呼べるのが、開いた層です。閉じた層は、直したときの影響が隣で止まります。代わりに、右から左へ渡すだけの中身の無い層ができがちです。",
+        "層 (layer) と似た言葉に、ティア (tier) があります。層はコードの役割の分け方で、ティアは動かす機械の分け方です。3 つの層を 1 台のノートパソコンで動かしても構いません。機械を分けると増やしやすくなりますが、通信の待ち時間が加わります。",
+        "層ごとに担当のチームを分けるのは、よくある失敗だと Fowler は書いています。1 つの機能を直すにも層を行き来するので、チームの間のやり取りばかり増えるからです。"
+      ],
+      "code": {
+        "language": "text",
+        "text": " 見せ方        画面を作り、入力を受け取る\n    |\n    v\n 業務の決まり  割引、注文できるかの判断\n    |\n    v\n データ        データベースへの出し入れ"
+      },
+      "sources": [
+        {
+          "label": "Martin Fowler: Presentation Domain Data Layering",
+          "url": "https://martinfowler.com/bliki/PresentationDomainDataLayering.html"
+        },
+        {
+          "label": "Microsoft Azure Architecture Center: N-tier architecture style",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/guide/architecture-styles/n-tier"
+        }
+      ]
+    },
+    {
+      "heading": "矢印の向きを、業務の決まりへ向ける",
+      "text": [
+        "層に分けても、業務の決まりの層は、下のデータの層を頼りにしています。データベースを替えると業務の層まで直すことになり、無ければ試すこともできません。いちばん大事な決まりが、いちばん替わりやすい道具に振り回されています。",
+        "そこで、業務の側が「在庫の数を答える口が欲しい」と、口の形だけを決めます。データベースの側が、その形に合わせて作ります。具体的な道具が大事な決まりに合わせるので、頼る向きが逆になります。これを依存性逆転の原則と呼びます。",
+        "この考えで全体を組むのが、ヘキサゴナルアーキテクチャです。口をポート、口に合わせてつなぐ部品をアダプターと呼びます。本物のデータベースも、試験用の偽物も、同じ口に差し替えられます。クリーンアーキテクチャも、コードの依存は内側にだけ向ける、という同じ決まりです。",
+        "六角形 (ヘキサゴン) の 6 に意味はなく、口を描き足す場所を取るための絵です。引き受けるのは、口と部品を余分に書く手間です。替える予定も、試しにくさの悩みも無いなら、遠回りになるだけです。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "python3 - <<'EOF'\nfrom typing import Protocol\n\nclass StockPort(Protocol):          # 内側: 口の形を決める\n    def count(self, item: str) -> int: ...\n\ndef can_order(item: str, n: int, stock: StockPort) -> bool:\n    return stock.count(item) >= n   # 業務の決まりだけ\n\nclass MemoryStock:                  # 外側: 試験用の部品\n    def __init__(self, data):\n        self.data = data\n    def count(self, item):\n        return self.data.get(item, 0)\n\nstock = MemoryStock({\"pen\": 3})     # 本番は DB 用に替える\nfor n in (2, 5):\n    print(n, \"本:\", can_order(\"pen\", n, stock))\nEOF"
+      },
+      "output": "2 本: True\n5 本: False",
+      "note": "Python 3.14.4 で試しました。can_order は、相手がメモリかデータベースかを知りません。Protocol は、持つべきメソッドの形だけを書くための Python の仕組みです。",
+      "sources": [
+        {
+          "label": "Alistair Cockburn: Hexagonal Architecture (2005)",
+          "url": "https://alistair.cockburn.us/hexagonal-architecture/"
+        },
+        {
+          "label": "Robert C. Martin: The Clean Architecture",
+          "url": "https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html"
+        },
+        {
+          "label": "Robert C. Martin: Solid Relevance",
+          "url": "https://blog.cleancoder.com/uncle-bob/2020/10/18/Solid-Relevance.html"
+        }
+      ]
+    },
+    {
+      "heading": "同じ言葉なのに、話がかみ合わない",
+      "text": [
+        "コードの形が整っても、言葉がずれていると間違ったものができます。営業の人が言う「お客さま」は、まだ買っていない人も含みます。発送の人が言う「お客さま」は、荷物の届け先のことです。",
+        "ドメイン駆動設計 (DDD) は、業務の理解をコードの形の中心に置く進め方です。ドメインとは、そのソフトが扱う業務の世界のことです。まず、業務の人と作る人が、同じ言葉を会話でもコードでも使います。これをユビキタス言語と呼びます。",
+        "Fowler が関わった電力会社では、「メーター」の意味が部署ごとに違っていました。ある人には電力網と場所のつなぎ目、別の人には取り替えのきく機械そのものでした。",
+        "とはいえ、会社じゅうの言葉を 1 つの意味にそろえるのは無理があります。そこで、言葉の意味が 1 つに決まる範囲で区切ります。この範囲が、境界づけられたコンテキストです。代わりに、境目をまたぐときは、言葉を訳してつなぐ手間を引き受けます。"
+      ],
+      "code": {
+        "language": "text",
+        "text": " [営業の範囲]                [発送の範囲]\n  顧客                        届け先\n   - 氏名                      - 氏名\n   - 見込みの度合い            - 住所\n   - 担当者                    - 置き配の希望\n        |                        ^\n        +--- 会員番号でつなぐ ---+"
+      },
+      "sources": [
+        {
+          "label": "Martin Fowler: Bounded Context",
+          "url": "https://martinfowler.com/bliki/BoundedContext.html"
+        },
+        {
+          "label": "Martin Fowler: Ubiquitous Language",
+          "url": "https://martinfowler.com/bliki/UbiquitousLanguage.html"
+        }
+      ]
+    },
+    {
+      "heading": "業務のものを、3 つに見分ける",
+      "text": [
+        "区切りの中では、業務に出てくるものをコードの部品にします。エンティティは、中身が変わっても同じものだと追いかける部品です。会員は、引っ越して住所が変わっても同じ会員です。",
+        "値オブジェクトは、中身が同じなら区別しない部品です。1,000 円という金額に、どの 1,000 円かは問いません。後から書き換えず、変えるときは新しいものに取り替えます。",
+        "集約は、まとめて 1 つとして扱う部品の集まりです。注文と、その明細がよい例です。外からは代表の「注文」だけを呼ぶので、合計が明細とずれるのを防げます。",
+        "部品には、データだけでなく決まりも持たせます。決まりが全部外に出て、ただの入れ物になった形もよく見かけます。Fowler はこれをドメインモデル貧血症と呼び、避けるべき形に挙げています。"
+      ],
+      "code": {
+        "language": "text",
+        "text": "種類            見分け方              例\n--------------  --------------------  ----------------\nエンティティ    番号が同じなら同じ    会員、注文\n値オブジェクト  中身が同じなら同じ    金額、日付、住所\n集約            まとめて正しさを守る  注文 + 注文の明細"
+      },
+      "sources": [
+        {
+          "label": "Martin Fowler: Evans Classification",
+          "url": "https://martinfowler.com/bliki/EvansClassification.html"
+        },
+        {
+          "label": "Martin Fowler: DDD Aggregate",
+          "url": "https://martinfowler.com/bliki/DDD_Aggregate.html"
+        },
+        {
+          "label": "Martin Fowler: Anemic Domain Model",
+          "url": "https://martinfowler.com/bliki/AnemicDomainModel.html"
+        }
+      ]
+    },
+    {
+      "heading": "なぜそう決めたかを、残しておく",
+      "text": [
+        "1 年後に入った人が、在庫の口を見て首をかしげました。直接データベースを読めば早いのに、なぜ回り道をするのでしょう。理由が分からないと、黙って従うか、黙って壊すかの二択になります。",
+        "そこで、決めたことを短い文書に残します。これを ADR (Architecture Decision Record) と呼びます。",
+        "Michael Nygard が 2011 年の文章で示した形は、題・背景・決定・状態・結果の 5 つです。1 つの決定を 1〜2 ページに収め、コードと同じ場所に置きます。そうすれば、後から入った人もコードと一緒に読めます。",
+        "結果には、良いことだけでなく、困ることも書きます。決定が変わっても古いものは消さず、置き換えられたと印を付けます。考えの移り変わりまで残るので、状況が変わったときに見直せます。"
+      ],
+      "code": {
+        "language": "text",
+        "text": "ADR 7: 在庫は StockPort を通して調べる\n状態: 採用\n背景: 在庫の管理を、来年ほかの会社の仕組みに移す。\n決定: 注文の処理からは StockPort だけを呼ぶ。\n結果: 移すときに直すのは、外側の部品だけで済む。\n      その代わり、部品を 1 つ多く作ることになる。"
+      },
+      "sources": [
+        {
+          "label": "Michael Nygard: Documenting Architecture Decisions",
+          "url": "https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions"
+        }
+      ]
+    },
+    {
+      "heading": "まとめと IPA のシラバスでの位置",
+      "text": [
+        "登録と一覧だけの小さなアプリなら、3 つの層で足ります。業務の決まりが増えて試しにくくなったら、依存の向きを内側へ変えます。言葉がぶつかり始めたら、DDD の区切りを考えます。どれも部品や約束事が増えるので、困っていないうちは急がなくて構いません。",
+        "IPA の新試験制度のシラバス案では、システム (Ver.0.2) の中分類 21「開発・運用の方法論」に当たります。MVC は、業務の中身 (モデル) を、表示 (ビュー) と入力の受け付け (コントローラー) から分ける形です。SOLID は 5 つの設計の原則で、依存性逆転はその 1 つです。コンテキストマップは、区切りどうしの関係を描いた図です。"
+      ],
+      "sources": [
+        {
+          "label": "IPA プロフェッショナルデジタルスキル (システム) 試験 (仮称) シラバス案 Ver.0.2",
+          "url": "https://www.ipa.go.jp/shiken/syllabus/henkou/2026/rcu1hd0000011v6g-att/syllabus_pd-s_ver0_2.pdf"
+        },
+        {
+          "label": "Martin Fowler: GUI Architectures",
+          "url": "https://martinfowler.com/eaaDev/uiArchs.html"
+        },
+        {
+          "label": "Robert C. Martin: Solid Relevance",
+          "url": "https://blog.cleancoder.com/uncle-bob/2020/10/18/Solid-Relevance.html"
+        },
+        {
+          "label": "Martin Fowler: Bounded Context",
+          "url": "https://martinfowler.com/bliki/BoundedContext.html"
+        }
+      ]
+    }
+  ]
+}

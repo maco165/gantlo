@@ -8,7 +8,7 @@ export const XP_PER_LAB = 10;
 
 const COURSES_DIR = new URL('../src/content/courses/', import.meta.url);
 // 本編 → 追加のコース (src/lib/route.ts の COURSES と同じ順)。計画が無いときのホームの順
-export const COURSE_ORDER = ['main', 'spring', 'tech-history', 'mgmt-history', 'security', 'test-basics', 'test-techniques', 'test-practice'];
+export const COURSE_ORDER = ['main', 'spring', 'tech-history', 'mgmt-history', 'security', 'test-basics', 'test-techniques', 'test-practice', 'architecture'];
 
 /** 問題データを、ホームと同じ順 (コースの順 → ファイル名の順 → ファイルの中の順) に読む */
 export function loadLessons() {

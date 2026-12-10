@@ -107,6 +107,7 @@ describe('問題ごとの到達', () => {
       ['test-basics', 0],
       ['test-techniques', 0],
       ['test-practice', 0],
+      ['architecture', 0],
     ]);
   });
   it('正解のあと間違えると、直近の誤りに戻る。古い記録も推して分ける', () => {
