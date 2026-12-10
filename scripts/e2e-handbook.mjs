@@ -18,11 +18,11 @@ const read = (p) => JSON.parse(readFileSync(new URL(`../src/content/handbook/${p
 const MEANINGS = new Map(JSON.parse(readFileSync(new URL('../src/content/glossary.json', import.meta.url), 'utf8')).terms.map((t) => [t.id, t.description]));
 
 /**
- * 用語集の語が見える位置にあるか。ふつうは画面の上半分。一覧の終わり近くの語は、ページの下端より先へは送れないので、
- * 下端まで送ってあり、語の行の全体が画面の中に見えていればよい
+ * # で送った先 (用語集の語・ハンドブックの節) が見える位置にあるか。ふつうは画面の上半分。終わり近くの語や短い最後の節は、
+ * ページの下端より先へは送れないので、下端まで送ってあり、その全体が画面の中に見えていればよい
  */
-async function termInView(page, term, height) {
-  const box = await page.locator(`#term-${term}`).boundingBox();
+async function targetInView(page, id, height) {
+  const box = await page.locator(`#${id}`).boundingBox();
   // スクロールするのはページ (window) ではなく、本文の箱 (.astryx-layout-content)。箱が無ければ window で測る
   const atBottom = await page.evaluate(() => {
     const c = document.querySelector('.astryx-layout-content');
@@ -90,7 +90,7 @@ export async function runHandbook(browser, { base, check, noHorizontalOverflow }
       await page.locator(`#term-${term}`).waitFor();
       check(new URL(page.url()).hash === `#term-${term}`, `${tag} ${t.id}: 用語集の ${term} の位置へ移る (${page.url()})`);
       await page.waitForTimeout(300);
-      const top = await termInView(page, term, height);
+      const top = await targetInView(page, `term-${term}`, height);
       check(top.ok, `${tag} ${t.id}: 用語集の ${term} が画面の上半分に見える (終わり近くの語は、下端まで送って全体が見える) (y=${top.y})`);
       // その語が選ばれる (PC は右の枠にその語の説明、スマホはその行が開く)
       const chosen = phone
@@ -104,7 +104,7 @@ export async function runHandbook(browser, { base, check, noHorizontalOverflow }
       await page.goForward();
       await page.locator(`#term-${term}`).waitFor();
       await page.waitForTimeout(300);
-      const again = await termInView(page, term, height);
+      const again = await targetInView(page, `term-${term}`, height);
       check(again.ok, `${tag} ${t.id}: 戻って進んでも ${term} が画面の上半分に見える (終わり近くの語は、下端まで送って全体が見える) (y=${again.y})`);
 
       // 節の # 付きの URL を直に開くと、その節の位置へ送る (最後の節で見る)
@@ -112,8 +112,8 @@ export async function runHandbook(browser, { base, check, noHorizontalOverflow }
       await page.goto(`${base}handbook/${t.id}/#${last}`);
       await page.locator(`#${last}`).waitFor();
       await page.waitForTimeout(300);
-      const sy = (await page.locator(`#${last}`).boundingBox())?.y ?? -1;
-      check(sy >= 0 && sy < height / 2, `${tag} ${t.id}: #${last} を直に開くと、その節が画面の上半分に見える (y=${Math.round(sy)})`);
+      const at = await targetInView(page, last, height);
+      check(at.ok, `${tag} ${t.id}: #${last} を直に開くと、その節が画面の上半分に見える (短い最後の節は、下端まで送って全体が見える) (y=${at.y})`);
     }
 
     // 4. 知らない項目
