@@ -1,0 +1,161 @@
+{
+  "sections": [
+    {
+      "heading": "1 台が止まると、全部が止まる: 複製",
+      "text": [
+        "お店の注文を、1 台のデータベースに入れているとします。その 1 台が壊れれば、店じゅうの仕事が止まります。そこで、同じデータを別の機械にも置きます。これをレプリケーション (複製) と呼びます。",
+        "よくある形では、書き込みを受ける 1 台 (主) から、控えの機械へ変更を送ります。控えは、主が壊れたときに代わりを務めます。これがフェイルオーバーです。PostgreSQL では、ふだんの読み取りを控えに分けることもできます。",
+        "難しいのは、送るタイミングです。非同期なら、主で確定してから送ります。速い代わりに、主が急に壊れると、まだ送っていない分が消えます。控えから読むと、少し古い値が見えることもあります。",
+        "同期なら、控えに届くまで確定を待ちます。消えにくい代わりに、少なくとも 1 往復分は返事が遅くなります。複製で引き受けるのは、この速さと確かさの引き換えです。"
+      ],
+      "code": {
+        "language": "text",
+        "text": "非同期: 主に書く --> 返事 --> 控えに送る  (速い)\n同期  : 主に書く --> 控えに届く --> 返事  (消えにくい)"
+      },
+      "sources": [
+        {
+          "label": "PostgreSQL 26.2 Log-Shipping Standby Servers",
+          "url": "https://www.postgresql.org/docs/current/warm-standby.html"
+        },
+        {
+          "label": "PostgreSQL 26.4 Hot Standby",
+          "url": "https://www.postgresql.org/docs/current/hot-standby.html"
+        }
+      ]
+    },
+    {
+      "heading": "1 台に収まらない: 分割",
+      "text": [
+        "複製しても、どの機械も同じ全部を持ちます。データが増えて 1 台に入らなくなったら、行を分けて別々の機械に置きます。これがシャーディングです。",
+        "どの行をどこに置くかを決める列を、シャードキーと呼びます。値の種類が多く、偏らず、後で変わらない列が向きます。",
+        "分け方の 1 つは、範囲です。「10 月の注文は A、11 月は B」と決めれば、ある月の注文をまとめて取り出せます。代わりに、新しい月の機械だけが忙しくなります。",
+        "もう 1 つは、キーから計算した値で散らすハッシュです。混み具合はならせますが、範囲で取り出すのは苦手です。",
+        "下の例は、客の番号を台数で割った余りで分けたものです。3 台を 4 台に増やすと、12 人のうち 9 人の置き場所が変わります。引っ越しを減らすには、コンシステントハッシュ法という工夫を使います。",
+        "引き受けるのは、機械をまたぐ仕事の重さです。またがる問い合わせは、いちばん遅い機械に合わせて遅くなります。キーを後で変えるのも、全部を移し直す大仕事です。"
+      ],
+      "code": {
+        "language": "text",
+        "text": "客の番号       1  2  3  4  5  6  7  8  9 10 11 12\n3 台 (余り)    1  2  0  1  2  0  1  2  0  1  2  0\n4 台 (余り)    1  2  3  0  1  2  3  0  1  2  3  0\n動かずに済む   o  o                             o"
+      },
+      "sources": [
+        {
+          "label": "Azure Architecture Center: Sharding pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/sharding"
+        }
+      ]
+    },
+    {
+      "heading": "通信が切れる: CAP 定理",
+      "text": [
+        "機械を分けると、新しい困りごとが生まれます。機械どうしの通信が切れる、分断です。東京と大阪に同じデータを置き、間の線が切れたとします。東京に「残り 1 席を予約」という書き込みが来ました。",
+        "東京だけで受け付ければ、大阪と食い違います。食い違いを避けるなら、片方は断るしかありません。一貫性 (C) か、使い続けられること (可用性 A) かを選びます。これに分断への強さ (P) を加えた 3 つは同時に満たせない、というのが CAP 定理です。",
+        "実際には、相手の返事を待つ時間で決まります。一定の時間が過ぎたら、やめて断るか、食い違いを承知で進めるかを決めます。いつまでも待ち続けるのは、使えることより一貫性を選んだのと同じです。",
+        "「3 つから 2 つを選ぶ」という覚え方には注意が要ります。提唱した Brewer は後の記事で、この言い方はいつも誤解を招いてきたと書いています。分断はまれなので、ふだんは C も A も捨てる理由がほとんどありません。しかも選び方は、操作やデータごとに変えられます。",
+        "なお、CAP の C は「どこで読んでも同じ 1 つの値」の意味です。ACID 特性の C とは違います。"
+      ],
+      "sources": [
+        {
+          "label": "Brewer: CAP Twelve Years Later",
+          "url": "https://www.infoq.com/articles/cap-twelve-years-later-how-the-rules-have-changed/"
+        }
+      ]
+    },
+    {
+      "heading": "あとでそろえる: BASE と結果整合性",
+      "text": [
+        "ACID 特性を守るデータベースは、食い違わないことを優先します。世界中に広がるサービスでは、止まらないことの方が大事な場合もあります。そこで Brewer らは、反対の端にある考え方に、BASE という名を付けました。",
+        "BASE は、基本は使える・状態は確定していない・いずれそろう、という 3 つの英語の頭文字です。この「いずれそろう」が結果整合性です。新しい更新が無ければ、やがて誰が読んでも最後の値になります。身近な例は DNS で、名前の変更は時間をかけて行き渡ります。",
+        "引き受けるのは、そろうまでの間、古い値が見えることです。写真の「いいね」の数なら困りませんが、席の予約では困ります。何が食い違ってはいけないかを、作る人が考えておく必要があります。"
+      ],
+      "sources": [
+        {
+          "label": "Brewer: CAP Twelve Years Later",
+          "url": "https://www.infoq.com/articles/cap-twelve-years-later-how-the-rules-have-changed/"
+        },
+        {
+          "label": "Vogels: Eventually Consistent - Revisited",
+          "url": "https://www.allthingsdistributed.com/2008/12/eventually_consistent.html"
+        }
+      ]
+    },
+    {
+      "heading": "Dynamo の例: 買い物かごを断らない",
+      "text": [
+        "結果整合性を選んだ例が、Amazon の論文にある Dynamo です。論文は、ディスクが壊れても回線が不安定でも、客がかごに品物を入れられるべきだ、と書いています。書き込みを断らないことを、最優先にしたわけです。",
+        "Dynamo は、同じデータを N 台に置きます。書くときは W 台、読むときは R 台の返事がそろえばよしとします。よく使う設定は N = 3、R = 2、W = 2 です。R と W の和が N より大きいので、ふだんは読む側と書く側が 1 台以上重なります。",
+        "障害のときは、本来の置き場所でない機械にも書きます。すると、かごの中身が食い違うことがあります。後で見つけたら、2 つのかごを合わせます。",
+        "こうすると、入れた品物は消えませんが、消したはずの品物が戻ることがあります。これが、断らないことの代償です。"
+      ],
+      "sources": [
+        {
+          "label": "DeCandia ほか: Dynamo (SOSP 2007)",
+          "url": "https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf"
+        },
+        {
+          "label": "Vogels: Eventually Consistent - Revisited",
+          "url": "https://www.allthingsdistributed.com/2008/12/eventually_consistent.html"
+        }
+      ]
+    },
+    {
+      "heading": "複数の場所で一緒に確定する: 2 相コミットメント",
+      "text": [
+        "食い違いが許されない仕事もあります。1 つの会社の中の、分けて置いた 2 つのデータベースで、口座 A から引き、口座 B に足すとします。両方とも行うか、両方ともやめるかです。片方だけでは、お金が消えてしまいます。",
+        "2 相コミットメントは、調整役を 1 人置きます。第 1 段階で、調整役が全員に「確定する準備はできたか」と聞きます。全員が「できた」と答えたら、第 2 段階で「確定せよ」と伝えます。1 人でも「できない」と答えるか、返事が無ければ、全員に「やめよ」と伝えます。",
+        "弱いのは調整役です。全員が「できた」と答えた直後に調整役が止まると、参加者は確定かどうかを決められません。Gray と Lamport の論文も、この点を問題に挙げています。しかも準備を終えた側は、その間ロックを持ち続けます。",
+        "通信の回数も増え、返事は遅くなります。そのため、分割したシステムの多くは、またがる確定を避けて結果整合性を選びます。"
+      ],
+      "code": {
+        "language": "text",
+        "text": "調整役            口座 A      口座 B\n  |-- 準備は? ---->|            |\n  |-- 準備は? ----------------->|\n  |<-- できた -----|            |\n  |<-- できた ------------------|\n  (ここで調整役が止まると、A も B も動けない)\n  |-- 確定せよ --->|            |\n  |-- 確定せよ ---------------->|"
+      },
+      "sources": [
+        {
+          "label": "Gray, Lamport: Consensus on Transaction Commit",
+          "url": "https://arxiv.org/pdf/cs/0408036"
+        },
+        {
+          "label": "PostgreSQL PREPARE TRANSACTION",
+          "url": "https://www.postgresql.org/docs/current/sql-prepare-transaction.html"
+        },
+        {
+          "label": "Azure Architecture Center: Sharding pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/sharding"
+        }
+      ]
+    },
+    {
+      "heading": "まとめと IPA のシラバスでの位置",
+      "text": [
+        "止まるのが困るなら複製、収まらないなら分割です。どちらも、通信が切れたときの選び方が付いてきます。食い違うと困るものは一貫性の側、かごや表示の数はあとでそろえる側、と仕事ごとに決めます。お金なら必ず前者、とも限りません。Brewer によれば、銀行の ATM は、通信が切れても引き出し額に上限を付けて動き、後で帳尻を合わせます。1 台で足りるうちは、分けないのがいちばん簡単です。",
+        "IPA の新試験制度のシラバス案では、中分類 17「データベース」に当たります。システム (Ver.0.2) とデータ・AI (Ver.0.1) の両方に並びます。スプリットブレインは、2 台がどちらも自分を主だと思い込む状態です。HDFS は大きなファイルを、Apache Spark は計算を、多くの機械に分ける仕組みです。"
+      ],
+      "sources": [
+        {
+          "label": "IPA プロフェッショナルデジタルスキル (システム) 試験 シラバス案 Ver.0.2",
+          "url": "https://www.ipa.go.jp/shiken/syllabus/henkou/2026/rcu1hd0000011v6g-att/syllabus_pd-s_ver0_2.pdf"
+        },
+        {
+          "label": "IPA プロフェッショナルデジタルスキル (データ・AI) 試験 シラバス案 Ver.0.1",
+          "url": "https://www.ipa.go.jp/shiken/syllabus/minaoshi/rqr7mi000000e2t4-att/syllabus_pd-d_ver0_1.pdf"
+        },
+        {
+          "label": "PostgreSQL 26.3 Failover",
+          "url": "https://www.postgresql.org/docs/current/warm-standby-failover.html"
+        },
+        {
+          "label": "HDFS Architecture",
+          "url": "https://hadoop.apache.org/docs/stable/hadoop-project-dist/hadoop-hdfs/HdfsDesign.html"
+        },
+        {
+          "label": "Apache Spark",
+          "url": "https://spark.apache.org/"
+        },
+        {
+          "label": "Brewer「CAP Twelve Years Later」",
+          "url": "https://www.infoq.com/articles/cap-twelve-years-later-how-the-rules-have-changed/"
+        }
+      ]
+    }
+  ]
+}

@@ -8,7 +8,7 @@ import TermTipArea from '../components/TermTip';
 import { findLessonMeta } from '../content/catalog';
 import { findTopic, loadSections, TOPICS } from '../content/handbook';
 import { TERMS } from '../content/glossary';
-import { groupTopics, HANDBOOK_HOWTO, HANDBOOK_LEAD, type HandbookGroupId, type HandbookSection, type HandbookTopicMeta } from '../lib/handbook';
+import { groupTopics, HANDBOOK_HOWTO, HANDBOOK_LEAD, isFigure, type HandbookGroupId, type HandbookSection, type HandbookTopicMeta } from '../lib/handbook';
 import { HANDBOOK_TITLE } from '../lib/pageMeta';
 import { termNames, topicTermLinker, type TermPiece } from '../lib/termLinks';
 import { COURSES, handbookHref, lessonHref, pageHref } from '../lib/route';
@@ -88,11 +88,12 @@ function Index() {
  * コマンドと出力の枠。Astryx の CodeBlock は使わない (この画面で使うと、Rolldown がテーマの処理を入口の JS に引き上げ、
  * 入口が 172 KB の予算を超えるため。色付けとコピーのボタンは無くし、折り返す <pre> にする)
  */
-function Code({ title, text }: { title: string; text: string }) {
+function Code({ title, text, figure = false }: { title: string; text: string; figure?: boolean }) {
   return (
     <figure className="hb-code">
       <figcaption className="hb-code__title">{title}</figcaption>
-      <pre className="hb-code__body">
+      {/* 図と表は枠の中で横に送るので、キーボードでも送れるようにする */}
+      <pre className={figure ? 'hb-code__body hb-code__body--figure' : 'hb-code__body'} {...(figure ? { tabIndex: 0, role: 'region', 'aria-label': title } : {})}>
         <code>{text}</code>
       </pre>
     </figure>
@@ -110,7 +111,7 @@ function Section({ s, index, texts }: { s: HandbookSection; index: number; texts
       {texts.map((pieces, i) => (
         <Prose key={s.text[i]} pieces={pieces} />
       ))}
-      {s.code && <Code title={`試すコマンド (${s.code.language})`} text={s.code.text} />}
+      {s.code && (isFigure(s.code) ? <Code title="図・表" text={s.code.text} figure /> : <Code title={`試すコマンド (${s.code.language})`} text={s.code.text} />)}
       {s.output && <Code title="出力の例" text={s.output} />}
       {s.note && <Text type="supporting">{s.note}</Text>}
       <p className="hb-section__sources tap-links">

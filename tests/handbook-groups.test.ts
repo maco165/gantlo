@@ -10,7 +10,7 @@ import Handbook from '../src/screens/Handbook';
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 describe('ハンドブックの一覧の分類', () => {
-  it('規格の項目と本編は本編、テスト設計の 3 コースはテスト設計、セキュリティと Spring はそれぞれ、歴史の 2 コースは歴史', () => {
+  it('規格の項目と本編は本編、テスト設計の 3 コースはテスト設計、セキュリティと Spring はそれぞれ、歴史の 2 コースは歴史、アーキテクチャはアーキテクチャ', () => {
     expect(topicGroup({ standard: 'http' })).toBe('main');
     expect(topicGroup({ course: 'main' })).toBe('main');
     expect(topicGroup({ course: 'test-basics' })).toBe('test');
@@ -20,6 +20,7 @@ describe('ハンドブックの一覧の分類', () => {
     expect(topicGroup({ course: 'spring' })).toBe('spring');
     expect(topicGroup({ course: 'tech-history' })).toBe('history');
     expect(topicGroup({ course: 'mgmt-history' })).toBe('history');
+    expect(topicGroup({ course: 'architecture' })).toBe('architecture');
   });
 
   it('全項目がちょうど 1 つの分類に入り、分類は決めた順で、項目の無い分類は出さず、分類の中は目録の順', () => {

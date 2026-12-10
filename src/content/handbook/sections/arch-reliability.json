@@ -1,0 +1,202 @@
+{
+  "sections": [
+    {
+      "heading": "つなぐと下がり、並べると上がる",
+      "text": [
+        "予約サイトが、ある朝から開かなくなりました。調べると、データベースの機械のディスクが壊れていました。機械はいつか必ず壊れます。だから「壊れないように」だけでなく「壊れても困らないように」作ります。",
+        "まず、どれくらい使えるかを数で表します。使えた時間の割合が稼働率です。動き出してから次に故障するまでの平均を MTBF、直すのにかかる平均を MTTR と呼びます。稼働率は MTBF ÷ (MTBF + MTTR) で見積もれます。",
+        "99% と聞くと立派ですが、1 年に 3 日半以上も止まる計算です。99.9% でも、9 時間近く止まります。",
+        "下の計算では、どれか 1 つでも止まると全体が止まるつなぎ方を、直列と呼びます。直列は掛け算なので、つなぐほど下がります。どれか 1 つ動いていればよい並列では、全部が同時に止まるときだけ止まります。だから、並べるほど上がります。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "python3 - <<'EOF'\nmtbf, mttr = 150 * 24, 1  # 時間: 150 日動き、1 時間で直す\nprint(f\"1 台      {mtbf / (mtbf + mttr):.4%}\")\nprint(f\"直列 3 つ {0.9999 ** 3:.4%}\")  # 99.99% を 3 つ\nprint(f\"並列 2 つ {1 - 0.001 ** 2:.4%}\")  # 99.9% を 2 つ\nEOF"
+      },
+      "output": "1 台      99.9722%\n直列 3 つ 99.9700%\n並列 2 つ 99.9999%",
+      "note": "Python 3.14.4 で試しました。並列の計算は、片方の故障がもう片方と無関係に起きる、という前提です。同じ電源や同じバグで両方が止まるなら、この値にはなりません。",
+      "sources": [
+        {
+          "label": "Google SRE Book: Availability Table",
+          "url": "https://sre.google/sre-book/availability-table/"
+        },
+        {
+          "label": "AWS Availability and Beyond: Understanding availability",
+          "url": "https://docs.aws.amazon.com/whitepapers/latest/availability-and-beyond-improving-resilience/understanding-availability.html"
+        },
+        {
+          "label": "AWS Availability and Beyond: dependencies",
+          "url": "https://docs.aws.amazon.com/whitepapers/latest/availability-and-beyond-improving-resilience/availability-with-dependencies.html"
+        },
+        {
+          "label": "AWS Availability and Beyond: redundancy",
+          "url": "https://docs.aws.amazon.com/whitepapers/latest/availability-and-beyond-improving-resilience/availability-with-redundancy.html"
+        }
+      ]
+    },
+    {
+      "heading": "予備を持ち、ずれを引き受ける",
+      "text": [
+        "並列にするとは、予備を持つことです。これを冗長化と呼びます。アプリの台なら、同じものを並べて手前で割り振れば済みます。難しいのは、中身が変わり続けるデータベースの予備です。",
+        "PostgreSQL では、主系の変更の記録を待機系へ送り続けて、予備を作れます。既定は、送り終わるのを待たない非同期です。速い代わりに、主系が急に壊れると、確定したはずの変更が届いていないことがあります。",
+        "待機系に書けたと確かめてから確定する、同期の方式も選べます。失う心配は大きく減りますが、確定のたびに往復の時間だけ待ちます。",
+        "主系が止まったとき、待機系に役目を移すことをフェイルオーバーと呼びます。怖いのは、古い主系が生き返り、両方が自分を主系だと思い込むことです。データが食い違って失われるので、古いほうを確実に止める仕組みも要ります。",
+        "予備は、置き場所も離しておかないと、同じ停電で一緒に止まります。クラウドのアベイラビリティゾーンは、そのために離して作られた区画です。"
+      ],
+      "sources": [
+        {
+          "label": "PostgreSQL 文書: Log-Shipping Standby Servers",
+          "url": "https://www.postgresql.org/docs/current/warm-standby.html"
+        },
+        {
+          "label": "PostgreSQL 文書: Failover",
+          "url": "https://www.postgresql.org/docs/current/warm-standby-failover.html"
+        },
+        {
+          "label": "AWS Fault Isolation Boundaries: Availability Zones",
+          "url": "https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/availability-zones.html"
+        }
+      ]
+    },
+    {
+      "heading": "1 つの遅れが、全体を止める",
+      "text": [
+        "予備があっても、全体が止まることがあります。2 か所で受けていた注文のうち、片方が壊れたとします。その分が残った側に流れ込み、今度はそちらが耐えきれずに倒れます。こうして故障が広がっていくのが、故障の連鎖です。",
+        "返事の遅い相手を待ち続けるのも危険です。待っている間、メモリや接続を握ったままになり、待つ側まで力尽きるからです。そこで、待つ時間に上限を決めます。これがタイムアウトです。",
+        "一時的な失敗なら、もう一度頼む再試行が効きます。けれども相手が混雑で倒れかけているなら、再試行は追い打ちになります。そこで間隔を倍々に延ばし、回数にも上限を付けます。",
+        "全員が同じ時刻に頼み直さないよう、待ち時間をばらつかせるのがジッターです。返事が来なくても、相手では処理が済んでいることもあります。注文のような操作は、2 回届いても 1 回分になる作りにしてから再試行します。"
+      ],
+      "code": {
+        "language": "text",
+        "text": "3 つの層が、それぞれ 3 回ずつ再試行すると\n\n画面 --x4--> 窓口 --x4--> 裏方 --x4--> データベース\n\n最初の 1 回 + 再試行 3 回 = 4 回\n4 x 4 x 4 = 64 回   (利用者の操作は 1 回だけ)"
+      },
+      "note": "Google の SRE の本にある計算です。再試行は、いくつもの層で重ねず、どこか 1 か所に絞ります。",
+      "sources": [
+        {
+          "label": "Google SRE Book: Addressing Cascading Failures",
+          "url": "https://sre.google/sre-book/addressing-cascading-failures/"
+        },
+        {
+          "label": "Amazon Builders' Library: Timeouts, retries, and backoff with jitter",
+          "url": "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/"
+        }
+      ]
+    },
+    {
+      "heading": "広がる前に、仕切りで止める",
+      "text": [
+        "連鎖を断つ道具の 1 つが、サーキットブレーカーです。家の分電盤のように、失敗が続いたら呼び出しの線を切ります。切れている間は相手を呼ばず、すぐに失敗を返します。しばらくしたら少しだけ通し、成功すれば元に戻します。",
+        "良いことばかりではありません。切れたときの動きは試しにくく、戻りが遅くなることもあると、Amazon の技術者は書いています。",
+        "船は、底に穴が開いても沈まないよう、仕切りの壁で区切られています。これをまねて、使う資源を分けておくのがバルクヘッドです。たとえば接続を相手ごとに分けておきます。1 つの相手が固まっても、ほかの相手への接続は残ります。",
+        "それでも混みすぎたら、一部の要求をわざと断ります。これを負荷の切り捨てと呼びます。全員を待たせて共倒れになるより、断った残りに確実に返すほうがましだからです。どの道具も、代わりに「断られた側をどう扱うか」を決めておく必要があります。"
+      ],
+      "code": {
+        "language": "text",
+        "text": "        失敗が決めた数を超えた\n [閉] ---------------------------> [開] すぐに失敗を返す\n  ^ 普通に通す                      |  ^\n  |                                 |  |\n  | 成功が続いた       時間がたった |  | 1 つでも失敗\n  |                                 v  |\n  +------------------------------- [半開] 少しだけ通す"
+      },
+      "sources": [
+        {
+          "label": "Microsoft Azure Architecture Center: Circuit Breaker pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker"
+        },
+        {
+          "label": "Amazon Builders' Library: Timeouts, retries, and backoff with jitter",
+          "url": "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/"
+        },
+        {
+          "label": "Microsoft Azure Architecture Center: Bulkhead pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/bulkhead"
+        },
+        {
+          "label": "Google SRE Book: Addressing Cascading Failures",
+          "url": "https://sre.google/sre-book/addressing-cascading-failures/"
+        }
+      ]
+    },
+    {
+      "heading": "どこまで目指すかを、先に決める",
+      "text": [
+        "予備を増やすほど止まりにくくなりますが、費用も手間も増えます。そこで、どれだけ動けば十分かを先に決めます。測るものが SLI、その目標の値が SLO です。利用者と結ぶ、守れなければ返金などがある約束は SLA と呼びます。",
+        "SLI は、成功した要求の割合や、返事にかかった時間などです。SLO が 99.9% なら、ひと月に止まってよいのは約 43 分です。99.99% にすると約 4 分に縮みます。人が気付いて駆けつけていては、間に合わない長さです。",
+        "100% は目指しません。Google の SRE の本は、100% はおそらく正しい目標ではないと書いています。100% から目標を引いた残り、99.9% が目標なら 0.1% が、失敗してよい枠です。これをエラーバジェットと呼び、残っていれば新しい版を出し、尽きたら安定を優先します。"
+      ],
+      "sources": [
+        {
+          "label": "Google SRE Book: Service Level Objectives",
+          "url": "https://sre.google/sre-book/service-level-objectives/"
+        },
+        {
+          "label": "Google SRE Book: Embracing Risk",
+          "url": "https://sre.google/sre-book/embracing-risk/"
+        },
+        {
+          "label": "Google SRE Book: Availability Table",
+          "url": "https://sre.google/sre-book/availability-table/"
+        }
+      ]
+    },
+    {
+      "heading": "災害から戻す、新しい版を安全に出す",
+      "text": [
+        "予備ごと失う災害に備えて、2 つの目標を決めます。RTO は、どれくらいの時間で再開するかです。RPO は、どの時点までのデータを戻すかです。毎日 1 回の写ししか無ければ、最大で約 1 日分のデータを失います。",
+        "短くしたければ、離れた場所に小さな予備を動かしておく、両方を常に動かす、と進みます。短いほど高く、複雑になります。写しは、戻す練習をして、初めて当てにできます。",
+        "止まる原因は、災害だけでなく、自分たちの変更でもあります。ブルーグリーンデプロイメントは、同じ環境を 2 つ用意し、新しい側へ一気に切り替えます。まずければ、すぐ元へ戻せます。カナリアリリースは、まず一部の人にだけ新しい版を出し、様子を見て広げます。",
+        "どちらも、しばらく新旧の版が同居する手間を引き受けます。特にデータベースは、両方の版で読み書きできる形に先に変えておきます。"
+      ],
+      "code": {
+        "language": "text",
+        "text": " 0:00             15:00            17:00\n 前夜の写し       ここで故障       再開\n |----------------|----------------|\n   失うデータ       止まる時間\n   15 時間分        2 時間\n   (RPO と比べる)   (RTO と比べる)"
+      },
+      "sources": [
+        {
+          "label": "NIST CSRC Glossary: Recovery Time Objective",
+          "url": "https://csrc.nist.gov/glossary/term/recovery_time_objective"
+        },
+        {
+          "label": "NIST CSRC Glossary: Recovery Point Objective",
+          "url": "https://csrc.nist.gov/glossary/term/recovery_point_objective"
+        },
+        {
+          "label": "AWS: Disaster recovery options in the cloud",
+          "url": "https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html"
+        },
+        {
+          "label": "Martin Fowler: Blue Green Deployment",
+          "url": "https://martinfowler.com/bliki/BlueGreenDeployment.html"
+        },
+        {
+          "label": "Danilo Sato: Canary Release",
+          "url": "https://martinfowler.com/bliki/CanaryRelease.html"
+        }
+      ]
+    },
+    {
+      "heading": "まとめと IPA のシラバスでの位置",
+      "text": [
+        "止まる前の備えは冗長化、広がるのを防ぐのはタイムアウトや仕切りです。失ったものを戻す備えは、予備とは別に要ります。誤って消したデータは、予備にもすぐ写ってしまうからです。どこまでやるかは、SLO と RTO・RPO で先に決めます。",
+        "IPA の新試験制度のシラバス案では、システム (Ver.0.2) の中分類 14「システムの種類・構成」に当たります。復旧の目標は、中分類 15「クラウド」に並びます。RASIS は信頼性・可用性・保守性・完全性・安全性、RLO はどの水準まで戻すかの目標です。マルチ AZ 構成とマルチリージョン構成は、区画や地域をまたいで動かし、1 か所が止まっても続ける形です。"
+      ],
+      "sources": [
+        {
+          "label": "IPA プロフェッショナルデジタルスキル (システム) 試験 (仮称) シラバス案 Ver.0.2",
+          "url": "https://www.ipa.go.jp/shiken/syllabus/henkou/2026/rcu1hd0000011v6g-att/syllabus_pd-s_ver0_2.pdf"
+        },
+        {
+          "label": "IPA 応用情報技術者試験 シラバス Ver.7.2",
+          "url": "https://www.ipa.go.jp/shiken/syllabus/omgdg50000005kq5-att/syllabus_ap_ver7_2.pdf"
+        },
+        {
+          "label": "内閣府 事業継続ガイドライン (令和 5 年 3 月)",
+          "url": "https://www.bousai.go.jp/kyoiku/kigyou/pdf/guideline202303.pdf"
+        },
+        {
+          "label": "AWS: Disaster recovery options in the cloud",
+          "url": "https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html"
+        },
+        {
+          "label": "AWS Availability Zones",
+          "url": "https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/availability-zones.html"
+        }
+      ]
+    }
+  ]
+}

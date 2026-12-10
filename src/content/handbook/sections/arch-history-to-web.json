@@ -1,0 +1,166 @@
+{
+  "sections": [
+    {
+      "heading": "1 台の高い計算機に、みんなで並ぶ",
+      "text": [
+        "職場に印刷機が 1 台しか無く、前の人が 1,000 枚を刷っていると想像してください。あなたの 1 枚は、それが終わるまで出てきません。1960 年代の計算機でも、同じことが起きていました。",
+        "当時の大きな計算機 IBM 7094 は、約 350 万ドルでした。MIT (マサチューセッツ工科大学) の計算機センターは、1 日を 3 つに分けて使いました。MIT、近くの大学、IBM で 8 時間ずつです。IBM が計算機を寄付したり値引きしたりする代わりの、取り決めでした。",
+        "仕事はカードで預け、磁気テープにためて 1 件ずつ動かします。これを一括処理 (バッチ処理) と呼びます。",
+        "1 件の仕事が、動く間は計算機の全部を独り占めします。機械を休ませない代わりに、人が結果を待ちました。MIT の教授たちは、もっと早く結果が欲しいと望みます。"
+      ],
+      "sources": [
+        {
+          "label": "Van Vleck The IBM 7094 and CTSS",
+          "url": "https://www.multicians.org/thvv/7094.html"
+        }
+      ]
+    },
+    {
+      "heading": "時分割: 計算機の時間を細かく分ける",
+      "text": [
+        "そこで考えられたのが、時分割 (タイムシェアリング) です。計算機が短い時間ごとに相手を替え、何人もの仕事を少しずつ進めます。使う人には、計算機を独り占めしているように見えます。MIT の CTSS は、1961 年 11 月に 4 人で分け合う形を実演しました。",
+        "下の例は、60 秒の仕事 A の後に、1 秒の仕事 B と C を預けた場合です。一括処理 (batch) では、B が終わるのは 61 秒後です。1 秒ずつ順に回す時分割 (shared) なら、2 秒後に終わります。",
+        "一方、A は 60 秒から 62 秒に延びました。計算機が速くなったのではなく、待ち時間の配り方が変わったのです。",
+        "引き受けたものもあります。CTSS の機械には、時間を区切る時計と、他人の記憶を触らせない仕組みが足されました。仕事を入れ替える手間もかかります。時分割を唱えた McCarthy は、要る計算の能力を低く見積もっていたと書いています。"
+      ],
+      "code": {
+        "language": "python",
+        "text": "work = {\"A\": 60, \"B\": 1, \"C\": 1}\n\n# 一括処理: 来た順に、1 つが終わるまで続ける\nnow, batch = 0, {}\nfor name, sec in work.items():\n    now += sec\n    batch[name] = now\n\n# 時分割: 1 秒ずつ順番に回す\nnow, shared, left = 0, {}, dict(work)\nwhile left:\n    for name in list(left):\n        now += 1\n        left[name] -= 1\n        if left[name] == 0:\n            shared[name] = now\n            del left[name]\n\nfor name in work:\n    b, s = batch[name], shared[name]\n    print(name, \"batch\", b, \"shared\", s)"
+      },
+      "output": "A batch 60 shared 62\nB batch 61 shared 2\nC batch 62 shared 3",
+      "note": "python3 だけで動く、仕組みをまねた計算です。数字は、仕事が終わった時刻 (秒) です。仕事を入れ替える手間は 0 秒としました。",
+      "sources": [
+        {
+          "label": "Van Vleck The IBM 7094 and CTSS",
+          "url": "https://www.multicians.org/thvv/7094.html"
+        },
+        {
+          "label": "McCarthy Reminiscences on the History of Time Sharing",
+          "url": "https://www-formal.stanford.edu/jmc/history/timesharing/timesharing.html"
+        }
+      ]
+    },
+    {
+      "heading": "端末: 離れた机から電話回線で使う",
+      "text": [
+        "次に困ったのは、計算機のある所まで行かないと使えないことです。文字を打ち、結果を受け取る装置だけを手元に置き、計算は遠くの 1 台に任せます。この装置を端末と呼びます。CTSS は 1963 年までに、電話回線の先の端末からも使えるようになりました。",
+        "IBM は航空会社と、座席の予約の仕組み Sabre を作りました。全国の予約の窓口を、1 か所の計算機に電話の線でつなぎます。平均 90 分だった予約の処理は、数秒になりました。中央に 1 つだけ記録があるので、どの窓口も同じ席の数を見られます。",
+        "このように、計算もデータも 1 か所に置く形を集中処理と呼びます。管理は 1 か所で済みますが、そこが止まると全員が止まります。CTSS でも、ある誤った命令でシステムが固まると、全員が作業の内容を失いました。"
+      ],
+      "sources": [
+        {
+          "label": "Van Vleck The IBM 7094 and CTSS",
+          "url": "https://www.multicians.org/thvv/7094.html"
+        },
+        {
+          "label": "IBM Sabre",
+          "url": "https://www.ibm.com/history/sabre"
+        }
+      ]
+    },
+    {
+      "heading": "クライアントサーバー: 画面を手元の機械へ",
+      "text": [
+        "やがて、個人で買える安い計算機 (パソコン) が現れました。画面の仕事まで中央で受け持つと、混んだときに重くなります。手元の機械も計算できるなら、任せきりにする必要はありません。",
+        "そこで、頼む側 (クライアント) と、応える側 (サーバー) に役割を分けます。これがクライアントサーバーです。",
+        "Fielding は、画面の仕事をクライアントへ移すとサーバーを単純にできる、と説明しています。1990 年代の開発ツールの多くは、画面のソフトが SQL のデータベースを直接使う形でした。手元とデータベースの 2 つに分かれるので、2 層と呼びます。",
+        "困りごとは、知識とソフトが手元に散らばることです。画面のソフトが、データの構造を知っていなければなりません。すると、サーバーの表を 1 つ変えるだけで、何百台ものソフトの入れ直しになりえます。Graham は、パソコンの利用者が機械の管理まで背負わされていると書きました。"
+      ],
+      "sources": [
+        {
+          "label": "Fielding 学位論文 第 3 章 (ネットワークの構造の型)",
+          "url": "https://ics.uci.edu/~fielding/pubs/dissertation/net_arch_styles.htm"
+        },
+        {
+          "label": "Fowler GUI Architectures",
+          "url": "https://martinfowler.com/eaaDev/uiArchs.html"
+        },
+        {
+          "label": "Graham The Other Road Ahead (2001)",
+          "url": "https://www.paulgraham.com/road.html"
+        }
+      ]
+    },
+    {
+      "heading": "Web の 3 層: 配る手間をサーバーへ戻す",
+      "text": [
+        "配る手間を消したのが Web でした。1995 年、Graham たちは店を作るソフトを、ふつうのパソコン用に作るつもりでした。ある日、サーバーで動かしてブラウザーを画面にする案を思いつきます。手元に入れるのはブラウザーだけで済みます。",
+        "利用者は何も入れ直さずに、いつも全員が同じ版を使えます。パソコン用のソフトの会社が新しい版を出すのは、年に 1〜2 回でした。Graham の会社は、1 日に 3〜5 回出すことも多かったそうです。",
+        "中身は 3 つに分かれます。画面の層、業務の規則を受け持つ層、データの層です。これを 3 層と呼びます。",
+        "データベースを知るのは真ん中だけにできます。一方、層をまたぐたびに通信が増え、その分だけ遅くなります。手元の機械は端末のような画面の係に戻り、計算とデータはまた中央に集まりました。"
+      ],
+      "code": {
+        "language": "text",
+        "text": "集中処理  [端末: 入力と表示] --- [計算機: 規則 + データ]\n\n2 層      [画面 + 規則] --- SQL --- [データ]\n\n3 層      [画面] --- HTTP --- [規則] --- SQL --- [データ]\n           手元                サーバー        サーバー"
+      },
+      "note": "規則は、割引の計算や入力の検査など、業務の決まりを表すプログラムです。2 層では、規則の一部をデータベースに置く作り方もあります。",
+      "sources": [
+        {
+          "label": "Graham The Other Road Ahead (2001)",
+          "url": "https://www.paulgraham.com/road.html"
+        },
+        {
+          "label": "Microsoft N-tier architecture style",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/guide/architecture-styles/n-tier"
+        }
+      ]
+    },
+    {
+      "heading": "状態を持たず、サーバーを横に並べる",
+      "text": [
+        "Web では、相手の人数が読めません。1 台で足りなければ、同じサーバーを並べ、要求を振り分けます。振り分け役をロードバランサーと呼びます。ところが、買い物かごを 1 台目の記憶に置くと、2 台目に届いた要求では中身が分かりません。",
+        "そこで、要求だけを見れば処理できるようにします。前のやり取りをサーバーに覚えさせない、ステートレスな形です。Fielding は、失敗から立ち直りやすく、台数も増やしやすいと説明しています。この制約は、ハンドブックの「REST の制約と API の設計」でも扱っています。",
+        "代わりに、要求のたびに同じ情報を送ります。かごのような残したい情報は、データベースなどの外の置き場所へ移します。困りごとが消えたのではなく、データの層へ移ったのです。",
+        "データの層の増やし方にも、選択があります。記憶やディスクを全員で分け合うと、台数を増やすほど取り合いになります。機械ごとに分けて持てば、数百台、おそらく数千台にも増やせると、DeWitt と Gray の論文は書いています。"
+      ],
+      "sources": [
+        {
+          "label": "Fielding 学位論文 第 5 章 (REST)",
+          "url": "https://ics.uci.edu/~fielding/pubs/dissertation/rest_arch_style.htm"
+        },
+        {
+          "label": "nginx Using nginx as HTTP load balancer",
+          "url": "https://nginx.org/en/docs/http/load_balancing.html"
+        },
+        {
+          "label": "The Twelve-Factor App Processes",
+          "url": "https://12factor.net/processes"
+        },
+        {
+          "label": "DeWitt・Gray Parallel Database Systems (PDF)",
+          "url": "https://pages.cs.wisc.edu/~dewitt/includes/paralleldb/cacm.pdf"
+        }
+      ]
+    },
+    {
+      "heading": "まとめと IPA のシラバスでの位置",
+      "text": [
+        "足りないものは、計算機の時間、人の待ち時間、配る手間、と変わりました。変わらない問いは、計算とデータをどこに置き、どこで待つかです。新しい形を見たら、何が楽になり、待ちや手間がどこへ移ったかを探してください。",
+        "IPA の新試験制度のシラバス案では、システム (Ver.0.2) の中分類 14「システムの種類・構成」に当たります。上下に役割を分けるのが垂直機能分散、対等な機械で別の仕事を持つのが水平機能分散です。同じ仕事の機械を並べるのが水平負荷分散です。",
+        "記憶とディスクを機械ごとに分けるシェアードナッシングと、ディスクなどを全員で分け合うシェアードエブリシングも並びます。案なので、変わることがあります。"
+      ],
+      "code": {
+        "language": "text",
+        "text": "形              足りなかったもの      待つ所\n一括処理        計算機の台数          自分の順番\n時分割と端末    人の待ち時間          仕事の入れ替え\n2 層            中央の計算の力        入れ直しと通信\n3 層            配る手間              層の間の通信"
+      },
+      "sources": [
+        {
+          "label": "IPA プロフェッショナルデジタルスキル (システム) 試験 シラバス案 Ver.0.2",
+          "url": "https://www.ipa.go.jp/shiken/syllabus/henkou/2026/rcu1hd0000011v6g-att/syllabus_pd-s_ver0_2.pdf"
+        },
+        {
+          "label": "IPA 応用情報技術者試験 シラバス Ver.7.2",
+          "url": "https://www.ipa.go.jp/shiken/syllabus/omgdg50000005kq5-att/syllabus_ap_ver7_2.pdf"
+        },
+        {
+          "label": "DeWitt・Gray Parallel Database Systems (PDF)",
+          "url": "https://pages.cs.wisc.edu/~dewitt/includes/paralleldb/cacm.pdf"
+        },
+        {
+          "label": "Oracle RAC の概要",
+          "url": "https://docs.oracle.com/en/database/oracle/oracle-database/19/racad/introduction-to-oracle-rac.html"
+        }
+      ]
+    }
+  ]
+}

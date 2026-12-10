@@ -1972,6 +1972,17 @@ code {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+/* 図と表 (等幅の文字で書いたもの)。折り返すと崩れるので、枠の中で横に送る。日本語が英数字の 2 倍の幅になる書体を先に並べて、縦の線をそろえる */
+.hb-code__body--figure {
+  white-space: pre;
+  overflow-x: auto;
+  overflow-wrap: normal;
+  font-family: 'Noto Sans Mono CJK JP', 'BIZ UDGothic', 'MS Gothic', 'Osaka-Mono', monospace;
+  font-size: 0.8125rem;
+}
+.hb-code__body--figure code {
+  font-family: inherit;
+}
 
 /* ハンドブックの本文の中の用語集の語。本文の文字の色のまま、点線の下線で語だと分かるようにする */
 .hb-term {
