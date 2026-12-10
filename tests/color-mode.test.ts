@@ -122,6 +122,18 @@ describe('テーマ (src/themes/gantlo)', () => {
     expect(changed).toEqual(gothicTheme.components);
   });
 
+  it('ライトのコードの色は、枠の地と 4.5:1 以上 (色付けは CSS の ::highlight で、e2e-contrast の要素ごとの測り方では見えないため、値で見る)', () => {
+    const light = (k: string) => built[k].replace(/light-dark\(([^(),]+), ([^(),]+)\)/g, '$1');
+    const lum = (hex: string) => {
+      const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    const ground = lum(light('--color-syntax-background'));
+    const names = Object.keys(built).filter((k) => /^--color-syntax-/.test(k) && !/-(background|added|removed|diff-header|added-marker|removed-marker)$/.test(k));
+    expect(names.length).toBeGreaterThan(10);
+    for (const k of names) expect((ground + 0.05) / (lum(light(k)) + 0.05), k).toBeGreaterThanOrEqual(4.5);
+  });
+
   it('組み立てた出力 (gantlo.js・gantlo.css) の色は、元 (gantloTheme.ts) と同じ (組み立て直しの忘れが無い)', () => {
     const flat = (v: unknown) => (Array.isArray(v) ? `light-dark(${v[0]}, ${v[1]})` : v);
     const css = readFileSync(join(__dirname, '../src/themes/gantlo/gantlo.css'), 'utf8');
