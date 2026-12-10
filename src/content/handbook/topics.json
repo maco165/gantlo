@@ -953,7 +953,8 @@
       "title": "索引とトランザクション",
       "summary": "探すのを速くする索引、同時に更新しても壊れない分離、止まっても消えないログ。データベースの中の工夫と、それぞれの代償をたどります。",
       "lessons": [
-        "architecture-data-l2"
+        "architecture-data-l2",
+        "architecture-system-l3"
       ],
       "terms": [
         "database-index",
