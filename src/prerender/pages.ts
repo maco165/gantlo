@@ -9,8 +9,8 @@ import type { Lesson } from '../content/types';
 import type { GlossaryTerm } from '../lib/glossary';
 import { documentTitle, HANDBOOK_TITLE, lessonDocumentTitle, PAGE_TITLES } from '../lib/pageMeta';
 import { termNames, topicTermLinker } from '../lib/termLinks';
-import { BASE, COURSES, courseHref, handbookHref, homeHref, lessonHref, pageHref, parseRoute, type PageName } from '../lib/route';
-import { COURSE_EMPTY, COURSE_LEADS, LESSON_LIST_HEADING } from '../lib/courses';
+import { BASE, COURSES, courseHref, handbookHref, homeHref, lessonHref, pageHref, parseRoute, type CourseId, type PageName } from '../lib/route';
+import { COURSE_EMPTY, COURSE_GUIDES, COURSE_LEADS, LESSON_LIST_HEADING } from '../lib/courses';
 import { ABOUT_ISSUE, ABOUT_LEAD, ABOUT_NOTES, ABOUT_SOURCE, LICENSE_NAME } from '../lib/about';
 import { NEW_ISSUE_URL, ORIGIN, REPO_URL, SITE_NAME, SITE_TAGLINE } from '../lib/site';
 import { breadcrumbs, type Crumb } from '../lib/breadcrumbs';
@@ -182,6 +182,13 @@ function termHandbook(t: GlossaryTerm, topics: readonly HandbookTopic[]): string
 export function lessonHandbookHtml(lessonId: string, topics: readonly HandbookTopic[] = HANDBOOK): string[] {
   const ts = topicsForLesson(topics, lessonId);
   return ts.length ? ['<h2>ハンドブック</h2>', `<ul>${ts.map((t) => `<li>${a(handbookHref(t.id), t.title)}</li>`).join('')}</ul>`] : [];
+}
+
+/** コースのページの、先に読むハンドブックの一覧 (画面の CourseScreen と同じ見出しと並び。無いコースは空) */
+export function courseGuideHtml(course: CourseId): string[] {
+  const heading = COURSE_GUIDES[course];
+  if (!heading) return [];
+  return [`<h2>${esc(heading)}</h2>`, `<ul>${HANDBOOK.filter((t) => t.course === course).map((t) => `<li>${a(handbookHref(t.id), t.title)}: ${esc(t.summary)}</li>`).join('')}</ul>`];
 }
 
 /** ハンドブックの一覧の本文 */
@@ -388,6 +395,7 @@ export function sitePages(lessons: readonly Lesson[] = LESSONS): SitePage[] {
         ls.length > 0
           ? `<ol>${ls.map((l) => `<li>${a(lessonHref(l.id), l.title)} (${esc(kindSummary(l.questions))})<br>最初の問題: ${esc(l.questions[0].prompt)}</li>`).join('')}</ol>`
           : `<p>${esc(COURSE_EMPTY)}</p>`,
+        ...courseGuideHtml(c.id),
         back,
       ].join('\n'),
     });

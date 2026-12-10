@@ -22,3 +22,11 @@ export const LESSON_LIST_HEADING = 'Network';
 
 /** レッスンがまだ無いコースの文 (画面と書き出しで同じ) */
 export const COURSE_EMPTY = 'このコースのレッスンは、これから足します。';
+
+/**
+ * レッスンの一覧の下に、ハンドブックの項目の一覧を出すコースと、その見出し。読み物が先にあり、解く前に読むことを勧めるコースだけに付ける。
+ * 並ぶのは、目録 (content/handbook/topics.json) でこのコースを扱う項目 (画面と書き出しで同じ)
+ */
+export const COURSE_GUIDES: Partial<Record<CourseId, string>> = {
+  architecture: '先に読むハンドブック',
+};
