@@ -81,6 +81,7 @@ type Saved = RestoredExam<ExamQuestionItem>;
 const FILES: Record<ExamSpec['id'], Record<string, () => Promise<LessonFile>>> = {
   main: import.meta.glob<LessonFile>('../content/courses/main/*.json', { import: 'default' }),
   test: import.meta.glob<LessonFile>(['../content/courses/test-basics/*.json', '../content/courses/test-techniques/*.json'], { import: 'default' }),
+  arch: import.meta.glob<LessonFile>('../content/courses/architecture/*.json', { import: 'default' }),
 };
 
 /** 問題データと、そこから作った出題の元 */

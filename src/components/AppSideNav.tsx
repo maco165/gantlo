@@ -1,6 +1,6 @@
 import { MobileNav } from '@astryxdesign/core/MobileNav';
 import { SideNav, SideNavHeading, SideNavItem, SideNavSection } from '@astryxdesign/core/SideNav';
-import { AdjustmentsHorizontalIcon, ArrowPathIcon, BookOpenIcon, ChartBarIcon, ClipboardDocumentCheckIcon, ClipboardDocumentListIcon, DocumentTextIcon, InformationCircleIcon, QueueListIcon, TableCellsIcon } from '@heroicons/react/24/outline';
+import { AdjustmentsHorizontalIcon, ArrowPathIcon, BookOpenIcon, ChartBarIcon, ClipboardDocumentCheckIcon, ClipboardDocumentListIcon, ClipboardIcon, DocumentTextIcon, InformationCircleIcon, QueueListIcon, TableCellsIcon } from '@heroicons/react/24/outline';
 import { useLayoutEffect, useRef } from 'react';
 import { COURSES, courseHref, handbookHref, homeHref, pageHref, type Route } from '../lib/route';
 import { REPO_URL, SITE_NAME, SITE_TAGLINE } from '../lib/site';
@@ -20,6 +20,7 @@ function NavItems({ route }: { route: Route }) {
         <SideNavItem label="復習" icon={ArrowPathIcon} href={pageHref('review')} isSelected={isPage('review')} />
         <SideNavItem label="模擬試験" icon={ClipboardDocumentCheckIcon} href={pageHref('exam')} isSelected={isPage('exam')} />
         <SideNavItem label="テスト設計の模擬試験" icon={ClipboardDocumentListIcon} href={pageHref('test-exam')} isSelected={isPage('test-exam')} />
+        <SideNavItem label="アーキテクチャの模擬試験" icon={ClipboardIcon} href={pageHref('arch-exam')} isSelected={isPage('arch-exam')} />
         <SideNavItem label="進捗" icon={ChartBarIcon} href={pageHref('progress')} isSelected={isPage('progress')} />
         <SideNavItem label="ハンドブック" icon={DocumentTextIcon} href={handbookHref()} isSelected={route.name === 'handbook'} />
         <SideNavItem label="用語集" icon={BookOpenIcon} href={pageHref('glossary')} isSelected={isPage('glossary')} />

@@ -6,7 +6,7 @@
 import type { Lesson, Question, QuestionKind } from '../content/types';
 import { XP_PER_CORRECT } from './grade';
 import { shuffleItems } from './order';
-import { EXAM_SAVE_KEY, TEST_EXAM_SAVE_KEY, migrateExamSave, type ExamStorage, type SavedExam, type SavedExamItem } from './examSave';
+import { ARCH_EXAM_SAVE_KEY, EXAM_SAVE_KEY, TEST_EXAM_SAVE_KEY, migrateExamSave, type ExamStorage, type SavedExam, type SavedExamItem } from './examSave';
 import { MAX_EXAM_RECORDS, completeReview, recordAnswer, safeLocalStorage, type ExamField, type ExamRecord, type Progress } from './progress';
 import type { PageName } from './route';
 import { shuffleChoices, shuffled } from './shuffle';
@@ -56,14 +56,14 @@ export type ExamSection = {
 
 /** 試験の定義。画面 (Exam.tsx)・書き出す HTML (prerender/pages.ts)・計算 (このファイル) が同じものを見る */
 export type ExamSpec = {
-  id: 'main' | 'test';
+  id: 'main' | 'test' | 'arch';
   /** 画面の見出し・帯の名前 (src/lib/pageMeta.ts の PAGE_TITLES[page] と同じ。tests/test-exam.test.ts が見る) */
   title: string;
   page: PageName;
   /** 解いている途中の回を残す localStorage のキー (試験ごとに別) */
   saveKey: string;
   /**
-   * 回の記録を置く進捗の一番外の欄 (本編は exams、テスト設計は testExams)。回の中に印を置かず欄を分けるのは、
+   * 回の記録を置く進捗の一番外の欄 (本編は exams、テスト設計は testExams、アーキテクチャは archExams)。回の中に印を置かず欄を分けるのは、
    * 新しい欄を知らない古い版のタブが保存しても、一番外の知らない欄として残るため (lib/progress.ts の normalizeProgress)
    */
   record: ExamField;
@@ -137,7 +137,33 @@ export const TEST_EXAM: ExamSpec = {
   jsonKey: 'bySection',
 };
 
-export const EXAM_SPECS: readonly ExamSpec[] = [MAIN_EXAM, TEST_EXAM];
+/** アーキテクチャの模擬試験で、ソフトウェア・システムのそれぞれから出す数 */
+export const ARCH_EXAM_PER_SECTION = 20;
+
+/** アーキテクチャの模擬試験 (/gantlo/arch-exam/)。ソフトウェア 20 問・システム 20 問。区分はレッスンの id の頭で決める */
+export const ARCH_EXAM: ExamSpec = {
+  id: 'arch',
+  title: 'アーキテクチャの模擬試験',
+  page: 'arch-exam',
+  saveKey: ARCH_EXAM_SAVE_KEY,
+  record: 'archExams',
+  minutes: EXAM_MINUTES,
+  sections: [
+    { key: 'software', name: 'ソフトウェア', title: '層・依存の向き・ドメイン駆動設計・マイクロサービス・イベント', count: ARCH_EXAM_PER_SECTION, json: { section: 'software' }, match: (l) => l.course === 'architecture' && l.id.startsWith('architecture-software-') },
+    { key: 'system', name: 'システム', title: '拡張・キャッシュ・データ・メッセージ・壊れにくさ・可用性', count: ARCH_EXAM_PER_SECTION, json: { section: 'system' }, match: (l) => l.course === 'architecture' && l.id.startsWith('architecture-system-') },
+  ],
+  unit: '区分',
+  scope: 'アーキテクチャのコース',
+  lead: `アーキテクチャのコースの総まとめです。ソフトウェアとシステムから ${ARCH_EXAM_PER_SECTION} 問ずつ、合わせて ${ARCH_EXAM_PER_SECTION * 2} 問を開くたびに選び直します。`,
+  kindsNote: '4 択・並べ替え・数値入力を出します。',
+  pageScope: `ソフトウェアから ${ARCH_EXAM_PER_SECTION} 問・システムから ${ARCH_EXAM_PER_SECTION} 問、重ならずに選ぶ`,
+  pageKinds: '問題の種類は 4 択・並べ替え・数値入力 (整数を 1 つ答える)。選択肢と項目の並びは毎回混ぜる',
+  api: '/arch-exam',
+  meApi: '/me/arch-exams',
+  jsonKey: 'bySection',
+};
+
+export const EXAM_SPECS: readonly ExamSpec[] = [MAIN_EXAM, TEST_EXAM, ARCH_EXAM];
 
 /** 試験の問題の数 (区分ごとの数の和) */
 export const examTotal = (spec: ExamSpec): number => spec.sections.reduce((n, s) => n + s.count, 0);

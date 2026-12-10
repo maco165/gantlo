@@ -203,6 +203,7 @@ export async function runReviewAndSettings(browser, { base, check, noHorizontalO
       localStorage.setItem('gantlo.exam.v2', JSON.stringify({ v: 2, runId: 'e2e', items: [], answers: [], deadline: 0 }));
       localStorage.setItem('gantlo.exam.v1', JSON.stringify({ v: 1, runId: 'e2e-old', items: [], answers: [], deadline: 0 }));
       localStorage.setItem('gantlo.test-exam.v1', JSON.stringify({ v: 2, runId: 'e2e-test', items: [], answers: [], deadline: 0 }));
+      localStorage.setItem('gantlo.arch-exam.v1', JSON.stringify({ v: 2, runId: 'e2e-arch', items: [], answers: [], deadline: 0 }));
     });
     await del.click();
     await dialog.waitFor();
@@ -214,8 +215,8 @@ export async function runReviewAndSettings(browser, { base, check, noHorizontalO
       `${tag} 消すと 204 で、記録は空で目標は残る`,
     );
     check(
-      (await page.evaluate(() => ['gantlo.exam.v2', 'gantlo.exam.v1', 'gantlo.test-exam.v1'].map((k) => localStorage.getItem(k)))).every((v) => v === null),
-      `${tag} 記録を消すと模擬試験の途中の回 (gantlo.exam.v2 と前の版の v1、テスト設計の gantlo.test-exam.v1) も消える`,
+      (await page.evaluate(() => ['gantlo.exam.v2', 'gantlo.exam.v1', 'gantlo.test-exam.v1', 'gantlo.arch-exam.v1'].map((k) => localStorage.getItem(k)))).every((v) => v === null),
+      `${tag} 記録を消すと模擬試験の途中の回 (gantlo.exam.v2 と前の版の v1、テスト設計の gantlo.test-exam.v1、アーキテクチャの gantlo.arch-exam.v1) も消える`,
     );
     check(dialogs === 0, `${tag} ブラウザの confirm() を使わない`);
 
