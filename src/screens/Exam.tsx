@@ -55,7 +55,7 @@ import { examShare } from '../lib/share';
 import { examDone, examIntroStatus, examReviewStatus, examResumeStatus, type Status } from '../lib/status';
 import { WIDE_QUERY, useMediaQuery } from '../lib/useMediaQuery';
 
-/** spec はどの試験か (既定は本編の模擬試験。テスト設計の模擬試験は 'test') */
+/** spec はどの試験か (既定は本編の模擬試験。テスト設計の模擬試験は 'test'、アーキテクチャの模擬試験は 'arch') */
 type Props = { progress: Progress; updateProgress: (fn: (p: Progress) => Progress) => void; spec?: ExamSpec['id'] };
 
 const pct = (rate: number) => `${Math.round(rate * 100)}%`;
@@ -105,7 +105,8 @@ function loadContent(spec: ExamSpec): Promise<Content> {
 }
 
 /**
- * 模擬試験の画面。本編 (/gantlo/exam/) は本編 4 週から週ごとに 10 問ずつ、テスト設計 (/gantlo/test-exam/) は初級 24 問・中級 16 問を選んで
+ * 模擬試験の画面。本編 (/gantlo/exam/) は本編 4 週から週ごとに 10 問ずつ、テスト設計 (/gantlo/test-exam/) は初級 24 問・中級 16 問、
+ * アーキテクチャ (/gantlo/arch-exam/) は 6 区分から 40 問を選んで
  * 60 分で解き、最後にまとめて採点する。試験ごとの違い (範囲・種類・保存のキー・文) は lib/exam.ts の ExamSpec が持つ。
  * 解いている間は正誤を見せない。時間が切れたら、答えていない問題を不正解として採点する。
  * 解いている途中の回 (回の id・出題・答え・期限) は localStorage の別のキー (gantlo.exam.v2) に残し、読み直したり閉じて開き直したりすると

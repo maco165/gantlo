@@ -343,7 +343,7 @@ code {
   overflow-wrap: anywhere;
 }
 .btn:hover:not(:disabled) {
-  background: var(--color-tint-hover);
+  background: var(--color-background-muted);
 }
 .btn:focus-visible {
   outline: 2px solid var(--color-accent);
@@ -1214,7 +1214,7 @@ code {
   cursor: pointer;
 }
 .gloss-filter:hover {
-  background: var(--color-tint-hover);
+  background: var(--color-background-muted);
 }
 .gloss-filter[aria-pressed='true'] {
   background: var(--color-accent);
@@ -1278,7 +1278,7 @@ code {
   cursor: pointer;
 }
 .gloss-index__item:hover {
-  background: var(--color-tint-hover);
+  background: var(--color-background-muted);
 }
 .gloss-index__item[aria-current='true'] {
   background: var(--color-background-muted);
@@ -2171,13 +2171,6 @@ code {
 
 .hb-section {
   scroll-margin-top: var(--spacing-4);
-}
-
-/* 画面の色がライトのとき: hover の地。--color-tint-hover はライトでは黒なので、そのまま敷くと字が読めない (ダークは今のまま) */
-.btn:hover:not(:disabled, .btn--primary),
-.gloss-filter:hover:not([aria-pressed='true']),
-.gloss-index__item:hover:not([aria-current='true']) {
-  background: light-dark(var(--color-background-muted), var(--color-tint-hover));
 }
 
 /* 設定: 画面の色。3 つの字の長さが違うので、幅を等分せず字の長さに合わせる (320 幅でも「端末に合わせる」が「…」に切れない) */

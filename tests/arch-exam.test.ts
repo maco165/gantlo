@@ -18,7 +18,16 @@ describe('アーキテクチャのコースと出題の元', () => {
     for (const l of own) expect(ARCH_EXAM.sections.filter((x) => x.match(l)), l.id).toHaveLength(1);
     expect(own.flatMap((l) => l.questions)).toHaveLength(174);
     expect(bank).toHaveLength(174);
-    expect(Object.fromEntries(ARCH_EXAM.sections.map((x) => [x.key, bank.filter((b) => b.section === x.key).length]))).toEqual({ structure: 30, design: 47, dev: 20, data: 37, ai: 20, history: 20 });
+    // 区分の名前・出す数・出題の元の数・入るレッスンを、ここに固定で書いて比べる (名前やレッスンの取り違えに気づくため)
+    const lessonIds = (key: string) => [...new Set(bank.filter((b) => b.section === key).map((b) => b.lesson.id.replace('architecture-', '')))].sort();
+    expect(ARCH_EXAM.sections.map((x) => [x.name, x.count, bank.filter((b) => b.section === x.key).length, lessonIds(x.key)])).toEqual([
+      ['システム構成と信頼性', 8, 30, ['system-l1', 'system-l2', 'system-l5', 'system-l6']],
+      ['設計の方法', 10, 47, ['software-l1', 'software-l2', 'software-l3', 'software-l4', 'software-l5', 'software-l6', 'system-l4']],
+      ['開発モデル', 6, 20, ['dev-l1', 'dev-l2', 'dev-l3']],
+      ['データ', 8, 37, ['data-l1', 'data-l2', 'data-l3', 'data-l4', 'system-l3']],
+      ['AI と MCP', 4, 20, ['ai-l1', 'ai-l2', 'ai-l3']],
+      ['歴史と構造の変化', 4, 20, ['history-l1', 'history-l2', 'history-l3']],
+    ]);
   });
 
   it('ハンドブックのアーキテクチャの項目は、どれもコースのレッスンにつながり、どのレッスンにも項目がある', () => {
@@ -43,6 +52,7 @@ describe('アーキテクチャの模擬試験の定義', () => {
 
   it('書き出す HTML に、範囲のレッスンへのリンクと出題の元の数がある', () => {
     const page = sitePages().find((p) => p.path === 'arch-exam/')!;
+    for (const x of ARCH_EXAM.sections) expect(page.description, x.name).toContain(x.name);
     for (const l of own) expect(page.body, l.id).toContain(`/lesson/${l.id}/`);
     for (const n of [30, 47, 20, 37]) expect(page.body).toContain(`出題の元 ${n} 問`);
   });
@@ -86,5 +96,7 @@ describe('アーキテクチャの出題・採点・記録', () => {
     expect(isRecordedRun(p, 'run-a')).toBe(true);
     expect(recordExam(p, items, answers, result, now, 'run-a', ARCH_EXAM)).toBe(p);
     expect(normalizeProgress(JSON.parse(JSON.stringify(p)))!.archExams).toEqual(p.archExams);
+    // 形の合わない回 (正解が問題の数より多い・文字列) は落とす
+    expect(normalizeProgress({ ...emptyProgress(), archExams: [...p.archExams!, { at: now.toISOString(), correct: 41, total: 40, timeUp: false }, 'broken'] })!.archExams).toEqual(p.archExams);
   });
 });

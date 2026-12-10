@@ -6,6 +6,8 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type { Lesson } from '../src/content/types';
 import { CALENDAR_WEEKS, levelOf, reviewForecast, studyCalendar } from '../src/lib/calendar';
 import { freezeText, weekStart, weekStudied, weeklyTargetText } from '../src/lib/habits';
+import { LESSONS } from '../src/content/index';
+import { COURSES } from '../src/lib/route';
 import { countMastery, courseMastery, masteryOf } from '../src/lib/mastery';
 import { completeReview, emptyProgress, parseProgressText, recordAnswer, setProfile, type Progress } from '../src/lib/progress';
 import { drawSummary, summaryOf, type CardTheme } from '../src/lib/summaryCard';
@@ -142,8 +144,21 @@ describe('学習のまとめのカード', () => {
     const { ctx, texts } = fakeCtx();
     drawSummary(ctx, s, theme);
     const all = texts.join('\n');
-    for (const t of ['6 日', '2 日', '1 問', '1 日', '本編 4 週', '2 回続けて 1 / 3 (33%)', 'maco165.github.io/gantlo/']) expect(all).toContain(t);
+    for (const t of ['6 日', '2 日', '1 問', '1 日', '本編 4 週', '1 / 3 (33%)', '2 回続けて正解 / 全部', 'maco165.github.io/gantlo/']) expect(all).toContain(t);
     expect(all).not.toMatch(/m1|2026-11|@/);
+  });
+
+  it('今あるコースを全部並べても、行の字どうしと、下の凡例の字が重ならない', () => {
+    const rows: { text: string; x: number; y: number; size: number }[] = [];
+    let size = 0;
+    const ctx = { fillRect() {}, strokeRect() {}, measureText: () => ({ width: 100 }), set font(f: string) { size = Number(/(\d+)px/.exec(f)![1]); }, fillText: (text: string, x: number, y: number) => rows.push({ text, x, y, size }) };
+    drawSummary(ctx as unknown as CanvasRenderingContext2D, summaryOf(emptyProgress(), now, LESSONS), theme);
+    const left = rows.filter((r) => r.x === 80 && r.y > 850).sort((a, b) => a.y - b.y);
+    expect(left.length).toBeGreaterThanOrEqual(COURSES.length + 1);
+    for (const [i, r] of left.entries()) if (i > 0) expect(r.y - left[i - 1].y, `${left[i - 1].text} と ${r.text}`).toBeGreaterThanOrEqual(r.size);
+    const legendTop = Math.min(...rows.filter((r) => r.text === 'まだ解いていない').map((r) => r.y - r.size));
+    const lastRow = Math.max(...rows.filter((r) => COURSES.some((c) => c.title === r.text)).map((r) => r.y));
+    expect(lastRow).toBeLessThan(legendTop);
   });
 });
 
