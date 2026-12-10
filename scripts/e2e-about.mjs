@@ -84,7 +84,9 @@ export async function runAbout(browser, { base, check, noHorizontalOverflow }) {
       const menu = await openMenu();
       const about = menu.getByRole('link', { name: 'このサイトについて', exact: true });
       const gh = menu.getByRole('link', { name: 'GitHub のリポジトリ', exact: true });
-      const lastCourse = menu.getByRole('link', { name: /^セキュリティ/ });
+      // 一覧が画面より長いとき (スマホ) は、下端の 2 つを留めたまま一覧だけが動く。最後のコースまで送ると、2 つの下に隠れずに見える
+      const lastCourse = menu.getByRole('link', { name: /^アーキテクチャ(?!の)/ });
+      await lastCourse.evaluate((el) => el.scrollIntoView({ block: 'end', behavior: 'instant' }));
       const [ab, gb, cb] = [await about.boundingBox(), await gh.boundingBox(), await lastCourse.boundingBox()];
       const bottomOk = ab !== null && gb !== null && cb !== null && ab.y >= cb.y + cb.height && gb.y >= ab.y && gb.y + gb.height <= height && gb.y + gb.height >= height - NEAR_BOTTOM;
       check(
