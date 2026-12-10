@@ -5,11 +5,11 @@ import type { CourseId } from './route';
 
 /** 一覧の画面と書き出す HTML の説明の文 (同じ文を使う) */
 export const HANDBOOK_LEAD =
-  '規格・テスト設計・セキュリティ・Spring の考え方と、管理と技術の歴史を、実例で流れから説明する読み物です。API と HTTP の項目は curl で実際のやり取りを見ながら、テスト設計の項目は小さな例で、セキュリティの項目は手元で試せるコマンドで、Spring の項目は docker の中で動かす小さなアプリで、歴史の項目は原典を読みながら手順を追います。問題を解く前の下調べにも、間違えたあとの見直しにも使えます。どの節にも、一次情報の出典を節まで付けています。';
+  '規格・テスト設計・セキュリティ・Spring・アーキテクチャの考え方と、管理と技術の歴史を、実例で流れから説明する読み物です。API と HTTP の項目は curl で実際のやり取りを見ながら、テスト設計の項目は小さな例で、セキュリティの項目は手元で試せるコマンドで、Spring の項目は docker の中で動かす小さなアプリで、歴史の項目は原典を読みながら手順を追い、アーキテクチャの項目は「何に困って、構造がどう変わったか」をたどります。問題を解く前の下調べにも、間違えたあとの見直しにも使えます。どの節にも、一次情報の出典を節まで付けています。';
 
 /** 読み方の文 (一覧の画面と書き出す HTML で同じ文を使う) */
 export const HANDBOOK_HOWTO =
-  '各節は、説明・試すコマンド・出力の例・出典の順に並びます (テスト設計の項目は、説明と出典だけです)。コマンドは手元の端末にそのまま貼って試せます。外へ送るのは example.com・httpbin.org など、試しに使うための公開のサーバーだけです (Spring の項目は、雛形を Spring Initializr から、Java を docker の公式のイメージから取り寄せます)。攻撃の例は、手元のメモリーの中のデータベースなど、自分の端末の中だけで完結する形にしています。出力の日付やヘッダーの並びは、試す日と経路で変わります。';
+  '各節は、説明・試すコマンド・出力の例・出典の順に並びます (テスト設計とアーキテクチャの項目は、説明と出典が中心です)。コマンドは手元の端末にそのまま貼って試せます。外へ送るのは example.com・httpbin.org など、試しに使うための公開のサーバーだけです (Spring の項目は、雛形を Spring Initializr から、Java を docker の公式のイメージから取り寄せます)。攻撃の例は、手元のメモリーの中のデータベースなど、自分の端末の中だけで完結する形にしています。出力の日付やヘッダーの並びは、試す日と経路で変わります。';
 
 /** 一覧の分類。項目の standard か course から決める (並びはこの順) */
 export const HANDBOOK_GROUPS = [
@@ -18,15 +18,16 @@ export const HANDBOOK_GROUPS = [
   { id: 'security', title: 'セキュリティ' },
   { id: 'spring', title: 'Spring' },
   { id: 'history', title: '歴史' },
+  { id: 'architecture', title: 'アーキテクチャ' },
 ] as const;
 
 export type HandbookGroupId = (typeof HANDBOOK_GROUPS)[number]['id'];
 
-/** 項目の分類。規格の項目と本編のコースは本編、テスト設計の 3 コースはテスト設計、歴史の 2 コースは歴史 */
+/** 項目の分類。規格の項目と本編のコースは本編、テスト設計の 3 コースはテスト設計、歴史の 2 コースは歴史、アーキテクチャはアーキテクチャ */
 export function topicGroup(t: Pick<HandbookTopicMeta, 'standard' | 'course'>): HandbookGroupId {
   if (t.standard !== undefined || t.course === undefined || t.course === 'main') return 'main';
   if (t.course.startsWith('test-')) return 'test';
-  if (t.course === 'security' || t.course === 'spring') return t.course;
+  if (t.course === 'security' || t.course === 'spring' || t.course === 'architecture') return t.course;
   return 'history';
 }
 

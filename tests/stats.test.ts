@@ -59,7 +59,7 @@ describe('courseProgress (コースごとの進み具合)', () => {
     let p = completeLesson(emptyProgress(), 'main-w1-l1', { correct: 2, total: 2 }, 6, now);
     p = answer(p, 'main-w1-l1-q1', true);
     const rows = courseProgress(p, lessons);
-    expect(rows.map((r) => r.course)).toEqual(['main', 'spring', 'tech-history', 'mgmt-history', 'security', 'test-basics', 'test-techniques', 'test-practice']);
+    expect(rows.map((r) => r.course)).toEqual(['main', 'spring', 'tech-history', 'mgmt-history', 'security', 'test-basics', 'test-techniques', 'test-practice', 'architecture']);
     expect(rows[0]).toMatchObject({ done: 1, total: 2 });
     expect(rows[0].accuracy.rate).toBe(1);
     expect(rows[1]).toMatchObject({ done: 0, total: 1 });
