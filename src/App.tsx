@@ -3,7 +3,6 @@ import { InternationalizationProvider } from '@astryxdesign/core/i18n';
 import jaJP from '@astryxdesign/core/locales/ja-JP.generated.js';
 import { Text } from '@astryxdesign/core/Text';
 import { Theme } from '@astryxdesign/core/theme';
-import { gothicTheme } from '@astryxdesign/theme-gothic/built';
 import { lazy, Suspense, useEffect } from 'react';
 import AppSideNav, { AppMobileNav } from './components/AppSideNav';
 import Breadcrumbs from './components/Breadcrumbs';
@@ -11,11 +10,14 @@ import ChunkErrorBoundary from './components/ChunkErrorBoundary';
 import MobileBar from './components/MobileBar';
 import { findLessonMeta } from './content/catalog';
 import { documentTitle, PAGE_TITLES, titleOf } from './lib/pageMeta';
+import { colorMode } from './lib/progress';
 import { useRoute } from './lib/route';
 import { NOT_FOUND, NOT_IMPLEMENTED } from './lib/status';
+import { useThemeColor } from './lib/themeColor';
 import { useMobileNav } from './lib/useMobileNav';
 import { useProgress } from './lib/useProgress';
 import StatusPage from './screens/StatusPage';
+import { gantloTheme } from './themes/gantlo/gantlo';
 
 // 画面は開いたときに読む (最初の JS を軽くするため。用語集はそのデータ content/glossary.json も)。
 // ホームも lazy にして、上の帯と「読み込んでいます」を先に描き、画面の描画は Suspense の読み直し (React が手を離しながら描く) に回す
@@ -38,6 +40,8 @@ export default function App() {
   const title = titleOf(route);
   const [navOpen, setNavOpen] = useMobileNav(close);
   const [progress, updateProgress] = useProgress();
+  const mode = colorMode(progress);
+  useThemeColor(mode);
   const docTitle = documentTitle(route);
   useEffect(() => {
     document.title = docTitle;
@@ -69,7 +73,7 @@ export default function App() {
 
   return (
     <InternationalizationProvider locale="ja-JP" messages={{ 'ja-JP': jaJP }}>
-      <Theme theme={gothicTheme} mode="dark">
+      <Theme theme={gantloTheme} mode={mode}>
         <AppShell
           contentPadding={0}
           variant="section"

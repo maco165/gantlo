@@ -20,7 +20,7 @@ const SLOTS = {
 } as const;
 
 /** JS を動かさない読み手向けの本文の箱。CSS を読む前でも読めるよう、色と幅は index.html の頃と同じものを直に書く */
-const MAIN_OPEN = '<main style="max-width: 720px; margin: 0 auto; padding: 24px 16px; line-height: 1.7; color: #e8f1f6; background: #101314">';
+const MAIN_OPEN = '<main style="max-width: 720px; margin: 0 auto; padding: 24px 16px; line-height: 1.7; color: light-dark(#1c252c, #e8f1f6); background: light-dark(#f5f4f0, #101314)">';
 
 /** 置き換えは関数で渡す (説明や本文の $1・$& を、置き換えの記号として読ませない) */
 export function renderPage(template: string, page: SitePage): string {

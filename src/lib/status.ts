@@ -102,6 +102,11 @@ export function weeklyGoalSaved(days: number | null): Status {
   return { code: 200, reason: 'OK', ja: days === null ? '週の目標を外しました' : `週の目標を ${days} 日にしました` };
 }
 
+/** 画面の色を変えた (PATCH /me/profile) */
+export function colorModeSaved(label: string): Status {
+  return { code: 200, reason: 'OK', ja: `画面の色を「${label}」にしました` };
+}
+
 /** 学ぶ予定の .ics を作った (GET /me/calendar.ics) */
 export const ICS_DONE: Status = { code: 200, reason: 'OK', ja: '学ぶ予定のファイル (.ics) を作りました。カレンダーのアプリで開くと予定に入ります' };
 
