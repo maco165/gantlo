@@ -137,10 +137,18 @@ export const TEST_EXAM: ExamSpec = {
   jsonKey: 'bySection',
 };
 
-/** アーキテクチャの模擬試験で、ソフトウェア・システムのそれぞれから出す数 */
-export const ARCH_EXAM_PER_SECTION = 20;
+/** アーキテクチャの模擬試験の区分と、レッスンの id (architecture- の後ろ) の頭。どのレッスンもちょうど 1 つの区分に入る */
+const ARCH_SECTIONS = [
+  { key: 'structure', name: 'システム構成と信頼性', title: '拡張・キャッシュ・壊れにくさ・可用性', count: 8, heads: ['system-l1', 'system-l2', 'system-l5', 'system-l6'] },
+  { key: 'design', name: '設計の方法', title: '層・依存の向き・ドメイン駆動設計・マイクロサービス・メッセージ', count: 10, heads: ['software-', 'system-l4'] },
+  { key: 'dev', name: '開発モデル', title: 'ウォーターフォール・アジャイル・DevOps・品質', count: 6, heads: ['dev-'] },
+  { key: 'data', name: 'データ', title: 'データ構造・索引・トランザクション・分散・データレイク', count: 8, heads: ['system-l3', 'data-'] },
+  { key: 'ai', name: 'AI と MCP', title: 'LLM・RAG・エージェント・MCP', count: 4, heads: ['ai-'] },
+  { key: 'history', name: '歴史と構造の変化', title: '計算機・Web・クラウドで、構造がどう変わったか', count: 4, heads: ['history-'] },
+];
+const ARCH_SECTIONS_TEXT = ARCH_SECTIONS.map((s) => `${s.name} ${s.count} 問`).join('・');
 
-/** アーキテクチャの模擬試験 (/gantlo/arch-exam/)。ソフトウェア 20 問・システム 20 問。区分はレッスンの id の頭で決める */
+/** アーキテクチャの模擬試験 (/gantlo/arch-exam/)。6 区分から 40 問。区分はレッスンの id の頭で決める */
 export const ARCH_EXAM: ExamSpec = {
   id: 'arch',
   title: 'アーキテクチャの模擬試験',
@@ -148,15 +156,16 @@ export const ARCH_EXAM: ExamSpec = {
   saveKey: ARCH_EXAM_SAVE_KEY,
   record: 'archExams',
   minutes: EXAM_MINUTES,
-  sections: [
-    { key: 'software', name: 'ソフトウェア', title: '層・依存の向き・ドメイン駆動設計・マイクロサービス・イベント', count: ARCH_EXAM_PER_SECTION, json: { section: 'software' }, match: (l) => l.course === 'architecture' && l.id.startsWith('architecture-software-') },
-    { key: 'system', name: 'システム', title: '拡張・キャッシュ・データ・メッセージ・壊れにくさ・可用性', count: ARCH_EXAM_PER_SECTION, json: { section: 'system' }, match: (l) => l.course === 'architecture' && l.id.startsWith('architecture-system-') },
-  ],
+  sections: ARCH_SECTIONS.map(({ heads, ...s }) => ({
+    ...s,
+    json: { section: s.key },
+    match: (l) => l.course === 'architecture' && heads.some((h) => l.id.startsWith(`architecture-${h}`)),
+  })),
   unit: '区分',
   scope: 'アーキテクチャのコース',
-  lead: `アーキテクチャのコースの総まとめです。ソフトウェアとシステムから ${ARCH_EXAM_PER_SECTION} 問ずつ、合わせて ${ARCH_EXAM_PER_SECTION * 2} 問を開くたびに選び直します。`,
+  lead: `アーキテクチャのコースの総まとめです。${ARCH_SECTIONS.length} つの区分から、合わせて ${ARCH_SECTIONS.reduce((n, s) => n + s.count, 0)} 問を開くたびに選び直します。`,
   kindsNote: '4 択・並べ替え・数値入力を出します。',
-  pageScope: `ソフトウェアから ${ARCH_EXAM_PER_SECTION} 問・システムから ${ARCH_EXAM_PER_SECTION} 問、重ならずに選ぶ`,
+  pageScope: `${ARCH_SECTIONS_TEXT}を、重ならずに選ぶ`,
   pageKinds: '問題の種類は 4 択・並べ替え・数値入力 (整数を 1 つ答える)。選択肢と項目の並びは毎回混ぜる',
   api: '/arch-exam',
   meApi: '/me/arch-exams',

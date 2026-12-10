@@ -2,6 +2,7 @@
 // 画面と共通の動きは tests/exam.test.ts・tests/test-exam.test.ts が見る (同じ関数に定義だけを渡す)。
 import { describe, expect, it } from 'vitest';
 import { LESSONS } from '../src/content/index';
+import { TOPICS } from '../src/content/handbook';
 import { ARCH_EXAM, EXAM_SPECS, MAIN_EXAM, TEST_EXAM, examBankFor, examTotal, gradeExamFor, isRecordedRun, pickExam, recordExam, seededRandom } from '../src/lib/exam';
 import { ARCH_EXAM_SAVE_KEY } from '../src/lib/examSave';
 import { emptyProgress, normalizeProgress } from '../src/lib/progress';
@@ -12,12 +13,18 @@ const bank = examBankFor(ARCH_EXAM, LESSONS);
 const own = LESSONS.filter((l) => l.course === 'architecture');
 
 describe('アーキテクチャのコースと出題の元', () => {
-  it('12 レッスン・80 問で、ソフトウェアとシステムに 40 問ずつ。どのレッスンもどちらかの区分に入る', () => {
-    expect(own).toHaveLength(12);
-    expect(own.flatMap((l) => l.questions)).toHaveLength(80);
-    expect(bank).toHaveLength(80);
-    expect(bank.filter((b) => b.section === 'software')).toHaveLength(40);
-    expect(bank.filter((b) => b.section === 'system')).toHaveLength(40);
+  it('25 レッスン・174 問で、どのレッスンもちょうど 1 つの区分に入る', () => {
+    expect(own).toHaveLength(25);
+    for (const l of own) expect(ARCH_EXAM.sections.filter((x) => x.match(l)), l.id).toHaveLength(1);
+    expect(own.flatMap((l) => l.questions)).toHaveLength(174);
+    expect(bank).toHaveLength(174);
+    expect(Object.fromEntries(ARCH_EXAM.sections.map((x) => [x.key, bank.filter((b) => b.section === x.key).length]))).toEqual({ structure: 30, design: 47, dev: 20, data: 37, ai: 20, history: 20 });
+  });
+
+  it('ハンドブックのアーキテクチャの項目は、どれもコースのレッスンにつながり、どのレッスンにも項目がある', () => {
+    const topics = TOPICS.filter((t) => t.course === 'architecture');
+    for (const t of topics) expect(t.lessons.length, t.id).toBeGreaterThan(0);
+    for (const l of own) expect(topics.some((t) => t.lessons.includes(l.id)), l.id).toBe(true);
   });
 
   it('ほかの試験の出題の元には入らない', () => {
@@ -37,27 +44,25 @@ describe('アーキテクチャの模擬試験の定義', () => {
   it('書き出す HTML に、範囲のレッスンへのリンクと出題の元の数がある', () => {
     const page = sitePages().find((p) => p.path === 'arch-exam/')!;
     for (const l of own) expect(page.body, l.id).toContain(`/lesson/${l.id}/`);
-    expect(page.body.match(/出題の元 40 問/g)).toHaveLength(2);
+    for (const n of [30, 47, 20, 37]) expect(page.body).toContain(`出題の元 ${n} 問`);
   });
 });
 
 describe('アーキテクチャの出題・採点・記録', () => {
   const items = pickExam(bank, seededRandom(3), ARCH_EXAM);
 
-  it('区分ごとに 20 問、重ならずに 40 問を選び、種が違えば出題が変わる', () => {
+  it('区分ごとの数を、重ならずに 40 問選び、種が違えば出題が変わる', () => {
     for (const seed of [1, 2, 3, 4, 5]) {
       const x = pickExam(bank, seededRandom(seed), ARCH_EXAM);
-      expect(x.filter((b) => b.section === 'software')).toHaveLength(20);
-      expect(x.filter((b) => b.section === 'system')).toHaveLength(20);
+      expect(Object.fromEntries(ARCH_EXAM.sections.map((c) => [c.key, x.filter((b) => b.section === c.key).length]))).toEqual({ structure: 8, design: 10, dev: 6, data: 8, ai: 4, history: 4 });
       expect(new Set(x.map((b) => b.question.id)).size).toBe(40);
     }
     expect(pickExam(bank, seededRandom(1), ARCH_EXAM).map((b) => b.question.id)).not.toEqual(items.map((b) => b.question.id));
   });
 
-  it('75% (30 問) で合格し、低いほうの区分を挙げる', () => {
-    const grade = (software: number, system: number) => {
+  it('75% (30 問) で合格し、いちばん低い区分を挙げる', () => {
+    const grade = (plan: Record<string, number>) => {
       const used: Record<string, number> = {};
-      const plan: Record<string, number> = { software, system };
       const answers = items.map((it) => {
         used[it.section] = (used[it.section] ?? 0) + 1;
         const ok = used[it.section] <= plan[it.section];
@@ -65,9 +70,9 @@ describe('アーキテクチャの出題・採点・記録', () => {
       });
       return gradeExamFor(ARCH_EXAM, items, answers, false);
     };
-    expect(grade(18, 12)).toMatchObject({ correct: 30, passed: true, weakest: { key: 'system', correct: 12, total: 20 } });
-    expect(grade(17, 12)).toMatchObject({ correct: 29, passed: false });
-    expect(grade(5, 20).weakest?.key).toBe('software');
+    expect(grade({ structure: 7, design: 9, dev: 5, data: 5, ai: 1, history: 3 })).toMatchObject({ correct: 30, passed: true, weakest: { key: 'ai', correct: 1, total: 4 } });
+    expect(grade({ structure: 7, design: 9, dev: 5, data: 5, ai: 0, history: 3 })).toMatchObject({ correct: 29, passed: false });
+    expect(grade({ structure: 1, design: 10, dev: 6, data: 8, ai: 4, history: 4 }).weakest?.key).toBe('structure');
   });
 
   it('回は archExams だけに残り、読み直しても残る。同じ回は 2 回記録しない', () => {

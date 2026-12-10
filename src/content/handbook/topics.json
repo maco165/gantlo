@@ -757,7 +757,10 @@
       "course": "architecture",
       "title": "集中処理から Web の 3 層へ",
       "summary": "1960 年代の大型計算機から Web の 3 層まで、システムの形の移り変わりをたどります。何が足りなくて形が変わり、代わりに何を引き受けたかを説明します。",
-      "lessons": [],
+      "lessons": [
+        "architecture-history-l1",
+        "architecture-history-l2"
+      ],
       "terms": [
         "time-sharing",
         "client-server",
@@ -771,7 +774,9 @@
       "course": "architecture",
       "title": "クラウドから AI エージェントへ",
       "summary": "機械を借りるクラウドから、アプリを分けるマイクロサービス、手順の判断を任せる AI エージェントまでをたどります。任せて楽になった分、何を引き受けたかを説明します。",
-      "lessons": [],
+      "lessons": [
+        "architecture-history-l3"
+      ],
       "terms": [
         "cloud-computing",
         "soa",
@@ -789,7 +794,10 @@
       "course": "architecture",
       "title": "負荷分散とキャッシュ",
       "summary": "1 台では足りなくなったとき、台を横に増やして割り振る方法と、同じ答えを写しから返す方法を見ます。代わりに引き受ける、状態の置き場と古い写しの問題もたどります。",
-      "lessons": [],
+      "lessons": [
+        "architecture-system-l1",
+        "architecture-system-l2"
+      ],
       "terms": [
         "horizontal-scaling",
         "load-balancing",
@@ -805,7 +813,10 @@
       "course": "architecture",
       "title": "信頼性・可用性・復旧",
       "summary": "機械は必ず壊れる、という前提から始めます。予備の持ち方と稼働率の計算、故障が広がるのを止める仕組み、どこまで目指すかの決め方、災害から戻す備えまでを順に見ます。",
-      "lessons": [],
+      "lessons": [
+        "architecture-system-l5",
+        "architecture-system-l6"
+      ],
       "terms": [
         "availability-ratio",
         "failure",
@@ -821,7 +832,12 @@
       "course": "architecture",
       "title": "設計の型とドメイン駆動設計",
       "summary": "業務の決まりが画面やデータベースと混ざる困りごとから、層に分ける形、依存の向きを逆にする形へ進みます。言葉のずれを扱うドメイン駆動設計と、決めた理由を残す ADR も見ます。",
-      "lessons": [],
+      "lessons": [
+        "architecture-software-l1",
+        "architecture-software-l2",
+        "architecture-software-l3",
+        "architecture-software-l4"
+      ],
       "terms": [
         "layered-architecture",
         "hexagonal-architecture",
@@ -837,7 +853,11 @@
       "course": "architecture",
       "title": "マイクロサービスとイベント",
       "summary": "大きな 1 つのアプリを小さく分けると、何が楽になり、何を引き受けるのかを見ます。分けた後のデータのずれや、呼び出しの待ち時間を扱う Saga、メッセージキュー、CQRS まで進みます。",
-      "lessons": [],
+      "lessons": [
+        "architecture-software-l5",
+        "architecture-software-l6",
+        "architecture-system-l4"
+      ],
       "terms": [
         "http",
         "microservices",
@@ -854,7 +874,9 @@
       "course": "architecture",
       "title": "開発モデルの選び方",
       "summary": "ウォーターフォール、プロトタイピング、段階的、進展的、スパイラル、アジャイルの 6 つを、何に困って生まれ、何を引き受けたかで比べます。",
-      "lessons": [],
+      "lessons": [
+        "architecture-dev-l1"
+      ],
       "terms": [
         "waterfall",
         "prototyping-model",
@@ -868,7 +890,9 @@
       "course": "architecture",
       "title": "アジャイルから DevOps・SRE へ",
       "summary": "作る、届ける、動かす。詰まる所が移るたびに、スクラム・XP、DevOps、SRE、MLOps が何を変え、何を引き受けたかを追います。",
-      "lessons": [],
+      "lessons": [
+        "architecture-dev-l2"
+      ],
       "terms": [
         "scrum",
         "sprint",
@@ -887,7 +911,10 @@
       "course": "architecture",
       "title": "ライフサイクルと品質",
       "summary": "仕事の名前、組織の実力、「良い」の意味。人によって違うものを、SLCP、プロセス成熟度、品質特性でそろえる流れを追います。",
-      "lessons": [],
+      "lessons": [
+        "architecture-dev-l3",
+        "architecture-software-l1"
+      ],
       "terms": [
         "slcp",
         "waterfall",
@@ -901,7 +928,9 @@
       "course": "architecture",
       "title": "データ構造と計算量",
       "summary": "同じデータでも、並べ方で探す速さが変わります。配列からハッシュ表、木、グラフまで、何が速くなり、代わりに何を引き受けるかを見ます。",
-      "lessons": [],
+      "lessons": [
+        "architecture-data-l1"
+      ],
       "terms": [
         "big-o-notation",
         "linked-list",
@@ -915,7 +944,9 @@
       "course": "architecture",
       "title": "索引とトランザクション",
       "summary": "探すのを速くする索引、同時に更新しても壊れない分離、止まっても消えないログ。データベースの中の工夫と、それぞれの代償をたどります。",
-      "lessons": [],
+      "lessons": [
+        "architecture-data-l2"
+      ],
       "terms": [
         "database-index",
         "b-tree",
@@ -935,7 +966,10 @@
       "course": "architecture",
       "title": "分散データベースと整合性",
       "summary": "1 台では壊れたら止まり、あふれます。写して分けると、今度は食い違いが問題になります。CAP 定理と結果整合性、一緒に確定する手順までをたどります。",
-      "lessons": [],
+      "lessons": [
+        "architecture-data-l3",
+        "architecture-system-l3"
+      ],
       "terms": [
         "replication",
         "sharding",
@@ -951,7 +985,9 @@
       "course": "architecture",
       "title": "データレイクとレイクハウス",
       "summary": "分析用のデータの置き場は、倉庫 (ウェアハウス) から湖 (レイク) へ、さらにレイクハウスへと形を変えました。それぞれ何に困り、何を引き受けたかをたどります。",
-      "lessons": [],
+      "lessons": [
+        "architecture-data-l4"
+      ],
       "terms": [
         "data-warehouse",
         "etl",
@@ -966,7 +1002,9 @@
       "course": "architecture",
       "title": "AI の歴史と大規模言語モデル",
       "summary": "人が規則を書く AI から、データから学ぶ AI、Transformer、大規模言語モデルまでをたどります。それぞれ何に困って形が変わり、代わりに何を引き受けたかを見ます。",
-      "lessons": [],
+      "lessons": [
+        "architecture-ai-l1"
+      ],
       "terms": [
         "neural-network",
         "self-attention",
@@ -982,7 +1020,9 @@
       "course": "architecture",
       "title": "RAG と AI エージェント",
       "summary": "手元の資料を知らない AI に、資料を探して渡す RAG と、道具を使わせる AI エージェントを見ます。代わりに増える費用や危険と、その守り方もたどります。",
-      "lessons": [],
+      "lessons": [
+        "architecture-ai-l2"
+      ],
       "terms": [
         "llm",
         "rag",
@@ -1000,7 +1040,9 @@
       "course": "architecture",
       "title": "MCP と A2A",
       "summary": "AI と道具のつなぎ方をそろえる MCP を、つなぎを何個も書く困りごとから見ます。2026-07-28 版で状態を持たない形になった理由と、引き受けた危険、エージェントどうしをつなぐ A2A との違いもたどります。",
-      "lessons": [],
+      "lessons": [
+        "architecture-ai-l3"
+      ],
       "terms": [
         "rag",
         "ai-agent",

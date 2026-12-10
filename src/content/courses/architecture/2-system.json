@@ -255,6 +255,37 @@
           "sources": [
             "https://sre.google/sre-book/addressing-cascading-failures/"
           ]
+        },
+        {
+          "id": "architecture-system-l1-q8",
+          "kind": "choice",
+          "prompt": "アプリの台を 4 台から 8 台に増やしても、返事の速さが変わりません。どの台も CPU に余裕があり、時間のほとんどを、データベースの返事を待つことに使っています。次に何をしますか。",
+          "choices": [
+            {
+              "id": "a",
+              "text": "データベースの処理の力を見直す"
+            },
+            {
+              "id": "b",
+              "text": "アプリの台を、さらに 16 台まで増やす",
+              "why": "台には余裕があります。詰まっていない所を増やしても、速くなりません。"
+            },
+            {
+              "id": "c",
+              "text": "1 台ごとの性能を、もっと高いものに替える",
+              "why": "アプリの台は足りています。待たされているのは、その奥です。"
+            },
+            {
+              "id": "d",
+              "text": "振り分け方を、least-connected に替える",
+              "why": "どの台に渡しても、最後は同じデータベースで待ちます。"
+            }
+          ],
+          "answer": "a",
+          "explanation": "台を増やして速くなるのは、その台が詰まっているときだけです。奥のデータベースの力は、台数とは別に見積もります。",
+          "sources": [
+            "https://learn.microsoft.com/en-us/azure/architecture/best-practices/auto-scaling"
+          ]
         }
       ]
     },
@@ -512,6 +543,37 @@
           "explanation": "noeviction は追い出しをせず、エラーを返します。キャッシュとして使うなら、Redis の文書は、特に理由が無ければ allkeys-lru を勧めています。",
           "sources": [
             "https://redis.io/docs/latest/develop/reference/eviction/"
+          ]
+        },
+        {
+          "id": "architecture-system-l2-q8",
+          "kind": "choice",
+          "prompt": "5 台のサーバーが、商品の値段の写しを、それぞれ自分のメモリーに持っています。画面を開き直すたびに、新しい値段と古い値段が入れ替わって見えます。この食い違いを無くすには、どうしますか。",
+          "choices": [
+            {
+              "id": "a",
+              "text": "5 台で 1 つのキャッシュを分け合う"
+            },
+            {
+              "id": "b",
+              "text": "写しの期限を、今より長くする",
+              "why": "古い写しが残る時間が延び、食い違いも長く続きます。"
+            },
+            {
+              "id": "c",
+              "text": "サーバーを、10 台に増やす",
+              "why": "写しの数が増え、食い違う組み合わせも増えます。"
+            },
+            {
+              "id": "d",
+              "text": "写しを入れるメモリーの量を、5 台とも増やす",
+              "why": "写しの置き場所が広がるだけで、台ごとに別なのは同じです。"
+            }
+          ],
+          "answer": "a",
+          "explanation": "台ごとに写しを持つと、新しくなる時がずれます。1 つのキャッシュを分け合えば、どの台も同じ写しを見ます。代わりに、手元のメモリーより少し遅くなります。",
+          "sources": [
+            "https://learn.microsoft.com/en-us/azure/architecture/best-practices/caching"
           ]
         }
       ]
@@ -1266,6 +1328,32 @@
           "sources": [
             "https://sre.google/sre-book/addressing-cascading-failures/"
           ]
+        },
+        {
+          "id": "architecture-system-l5-q7",
+          "kind": "number",
+          "prompt": "画面が窓口を、窓口が裏方を、裏方がデータベースを呼びます。3 つの層はどれも、失敗すると 2 回まで再試行します (最初の 1 回は別)。データベースがずっと失敗するとき、利用者の 1 回の操作で、データベースは最大何回呼ばれますか。",
+          "answer": 27,
+          "unit": "回",
+          "wrong": [
+            {
+              "answer": 8,
+              "why": "2 × 2 × 2 です。どの層も、最初の 1 回を足した 3 回ずつ呼びます。"
+            },
+            {
+              "answer": 9,
+              "why": "層を 2 つだけ数えています (3 × 3)。画面の層も呼び直します。"
+            },
+            {
+              "answer": 6,
+              "why": "再試行の回数を足しています。下の層は、呼ばれるたびに 3 回ずつ呼ぶので、掛け算です。"
+            }
+          ],
+          "explanation": "どの層も、最初の 1 回と再試行 2 回で、3 回呼びます。3 × 3 × 3 = 27 回です。弱った相手への追い打ちになるので、再試行はどこか 1 か所に絞ります。",
+          "sources": [
+            "https://sre.google/sre-book/addressing-cascading-failures/",
+            "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/"
+          ]
         }
       ]
     },
@@ -1488,6 +1576,37 @@
           "explanation": "ほぼ同じ環境を 2 つ持ち、片方だけを公開します。切り替えはルーターの向きを変えるだけなので、すばやく戻せます。ただし、緑で受けた取引をどう扱うかは、別に考えておきます。",
           "sources": [
             "https://martinfowler.com/bliki/BlueGreenDeployment.html"
+          ]
+        },
+        {
+          "id": "architecture-system-l6-q7",
+          "kind": "choice",
+          "prompt": "主のデータベースの変更を、予備へすぐに写し続けています。担当者が、顧客の表を誤って消しました。予備から戻せないのは、なぜですか。",
+          "choices": [
+            {
+              "id": "a",
+              "text": "誤って消した操作も、予備にそのまま写るから"
+            },
+            {
+              "id": "b",
+              "text": "予備は、主が動いている間は止まっているから",
+              "why": "写し続けているので、予備も動いています。"
+            },
+            {
+              "id": "c",
+              "text": "予備には、最後に増えた行しか届いていないから",
+              "why": "予備は、主と同じ中身になるように写しています。"
+            },
+            {
+              "id": "d",
+              "text": "切り替えると、予備の中身が消えるから",
+              "why": "切り替えは役目を移すだけで、中身は消しません。"
+            }
+          ],
+          "answer": "a",
+          "explanation": "写し続ける予備は、機械の故障への備えです。誤った操作も、そのまま写してしまいます。ある時点の写しを、バックアップとして別に持っておきます。",
+          "sources": [
+            "https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html"
           ]
         }
       ]

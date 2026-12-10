@@ -1,8 +1,8 @@
 // アーキテクチャの模擬試験の画面の、ブラウザでの通しの検査 (#109)。scripts/e2e.mjs (npm run e2e) から呼ぶ。
 // 共通の動き (やめる・続きから・時間切れ・2 つのタブ) は scripts/e2e-exam.mjs に任せ、この試験に固有のことを 390 幅と 1280 幅で確かめる:
-//   1. /gantlo/arch-exam/ が 200 で、メニューの項目だけが選ばれ、問題の数・制限時間・合格の目安・2 つの区分が出る
-//   2. ソフトウェア 20 問・システム 20 問が重ならずに出る。解いている間は正誤の枠と AI に聞くリンクを出さない
-//   3. 30 問正解 (18・12) で、201 Created・合格・区分ごとの正答率・いちばん低いシステムの読み直すレッスンが出る
+//   1. /gantlo/arch-exam/ が 200 で、メニューの項目だけが選ばれ、問題の数・制限時間・合格の目安・6 つの区分が出る
+//   2. 6 つの区分から決まった数 (合わせて 40 問) が重ならずに出る。解いている間は正誤の枠と AI に聞くリンクを出さない
+//   3. 30 問正解で、201 Created・合格・区分ごとの正答率・いちばん低い AI と MCP の読み直すレッスンが出る
 //   4. 記録は archExams だけに残り、ほかの試験の欄と画面には出ない。横にはみ出さず、外へ何も送らない
 import { EXAM_SEED, arrangeOrder, choiceRadio, loadLessons, orderIds, unsortedTarget } from './e2e-lessons.mjs';
 
@@ -12,11 +12,18 @@ const OTHER_SAVE_KEYS = ['gantlo.exam.v2', 'gantlo.exam.v1', 'gantlo.test-exam.v
 const SUBMIT = 'POST 答えを送って次へ';
 const TITLE = 'アーキテクチャの模擬試験';
 const TOTAL = 40;
-const COUNTS = { software: 20, system: 20 };
-/** 区分ごとに先頭から正解にする数 (合わせて 30 問で合格。システムがいちばん低い) */
-const PLAN = { software: 18, system: 12 };
+/** 区分ごとの名前・出る数・先頭から正解にする数 (合わせて 30 問で合格。AI と MCP がいちばん低い)・レッスンの id の形 */
+const SECTIONS = {
+  structure: { name: 'システム構成と信頼性', count: 8, right: 7, ids: /^architecture-system-l[1256]$/ },
+  design: { name: '設計の方法', count: 10, right: 9, ids: /^architecture-(software-l\d|system-l4)$/ },
+  dev: { name: '開発モデル', count: 6, right: 5, ids: /^architecture-dev-/ },
+  data: { name: 'データ', count: 8, right: 5, ids: /^architecture-(data-l\d|system-l3)$/ },
+  ai: { name: 'AI と MCP', count: 4, right: 1, ids: /^architecture-ai-/ },
+  history: { name: '歴史と構造の変化', count: 4, right: 3, ids: /^architecture-history-/ },
+};
+const WEAKEST = 'ai';
 
-const sectionOf = (lesson) => /^architecture-(software|system)-/.exec(lesson.id)?.[1];
+const sectionOf = (lesson) => Object.keys(SECTIONS).find((k) => SECTIONS[k].ids.test(lesson.id));
 const byId = new Map();
 for (const l of loadLessons()) {
   if (l.course !== 'architecture') continue;
@@ -64,7 +71,7 @@ export async function runArchExam(browser, { base, check, noHorizontalOverflow }
     check((await statusCode()) === '200', `${tag} 始める前は 200 OK`);
     const intro = await page.locator('#astryx-app-shell-main').innerText();
     check(intro.includes('40 問') && intro.includes('60 分') && intro.includes('75% 以上') && intro.includes('このサイトが決めた目安'), `${tag} 問題の数・制限時間・合格の目安が出る`);
-    check(['ソフトウェア · ', 'システム · ', '20 問'].every((t) => intro.includes(t)), `${tag} 出題の範囲にソフトウェアとシステムの 20 問ずつが出る`);
+    check(Object.values(SECTIONS).every((x) => intro.includes(`${x.name} · `)), `${tag} 出題の範囲に 6 つの区分が出る`);
     check(intro.includes('まだ受けていません'), `${tag} 空の記録では「まだ受けていません」`);
     let menu = page.locator('nav.astryx-side-nav');
     if (phone) {
@@ -84,7 +91,7 @@ export async function runArchExam(browser, { base, check, noHorizontalOverflow }
 
     // 2〜3. 40 問を解く
     await page.getByRole('button', { name: `${TITLE}を始める` }).click();
-    const used = { software: 0, system: 0 };
+    const used = Object.fromEntries(Object.keys(SECTIONS).map((k) => [k, 0]));
     const seen = [];
     const wrongIds = [];
     let leaked = 0;
@@ -101,7 +108,7 @@ export async function runArchExam(browser, { base, check, noHorizontalOverflow }
       if ((await page.getByRole('link', { name: /Claude|ChatGPT/ }).count()) > 0) leaked++;
       if (i === 0) await noHorizontalOverflow(page, width, `${tag} 解いている途中`);
       used[ref.section]++;
-      const right = used[ref.section] <= PLAN[ref.section];
+      const right = used[ref.section] <= SECTIONS[ref.section].right;
       if (!right) wrongIds.push(id);
       await answerExam(page, ref.q, right);
       if (i < TOTAL - 1) {
@@ -112,8 +119,9 @@ export async function runArchExam(browser, { base, check, noHorizontalOverflow }
     await page.getByTestId('exam-review').waitFor();
     await page.getByRole('button', { name: 'POST 採点する' }).click();
     check(unknown === 0 && seen.length === TOTAL, `${tag} 40 問すべてがアーキテクチャの問題 (${seen.length} 問)`);
-    const per = Object.keys(COUNTS).map((c) => seen.filter((s) => s.section === c).length);
-    check(per.join('・') === '20・20', `${tag} ソフトウェア 20 問・システム 20 問 (${per.join('・')})`);
+    const per = Object.keys(SECTIONS).map((c) => seen.filter((s) => s.section === c).length);
+    const wantPer = Object.values(SECTIONS).map((x) => x.count);
+    check(per.join('・') === wantPer.join('・'), `${tag} 区分ごとの問題の数が ${wantPer.join('・')} (${per.join('・')})`);
     check(new Set(seen.map((s) => s.q.id)).size === TOTAL, `${tag} 同じ問題は 2 回出ない`);
     check(leaked === 0, `${tag} 解いている間は正誤の枠と AI に聞くリンクを出さない (${leaked} か所)`);
 
@@ -124,11 +132,11 @@ export async function runArchExam(browser, { base, check, noHorizontalOverflow }
     check(h1.includes('合格') && !h1.includes('不合格'), `${tag} 30 / 40 は合格 (${h1})`);
     const resultText = await page.locator('#astryx-app-shell-main').innerText();
     check(resultText.includes('30 / 40') && resultText.includes('区分ごとの正答率'), `${tag} 正答 30 / 40 と区分ごとの正答率が出る`);
-    check(resultText.includes('18 / 20 (90%)') && resultText.includes('12 / 20 (60%)'), `${tag} ソフトウェア 18 / 20 (90%)・システム 12 / 20 (60%) が出る`);
-    check(resultText.includes('いちばん低いのはシステム'), `${tag} いちばん低い区分はシステム`);
-    const wantReread = [...new Set(seen.filter((s) => s.section === 'system' && wrongIds.includes(s.q.id)).map((s) => s.lesson.title))];
+    check(resultText.includes('9 / 10 (90%)') && resultText.includes('1 / 4 (25%)'), `${tag} 設計の方法 9 / 10 (90%)・AI と MCP 1 / 4 (25%) が出る`);
+    check(resultText.includes(`いちばん低いのは${SECTIONS[WEAKEST].name}`), `${tag} いちばん低い区分は ${SECTIONS[WEAKEST].name}`);
+    const wantReread = [...new Set(seen.filter((s) => s.section === WEAKEST && wrongIds.includes(s.q.id)).map((s) => s.lesson.title))];
     const gotReread = await page.locator('.exam-reread a').allInnerTexts();
-    check(wantReread.length > 0 && gotReread.length === wantReread.length && wantReread.every((t) => gotReread.includes(t)), `${tag} 読み直すレッスンはシステムで間違えた問題のレッスン (${gotReread.join('・')})`);
+    check(wantReread.length > 0 && gotReread.length === wantReread.length && wantReread.every((t) => gotReread.includes(t)), `${tag} 読み直すレッスンはいちばん低い区分で間違えた問題のレッスン (${gotReread.join('・')})`);
     check((await page.locator('.result__code--wrong').count()) === 10, `${tag} 問題ごとの結果に不正解が 10 行`);
     await noHorizontalOverflow(page, width, `${tag} 結果`);
 
