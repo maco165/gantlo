@@ -1,0 +1,126 @@
+{
+  "sections": [
+    {
+      "heading": "デファクトとは: 決まりではなく、実際の多数派",
+      "text": [
+        "デファクトスタンダードは、誰かが決めた規格ではなく、多くの人が使ううちに標準のようになったものです。HTTP のように正式な規格でもあり、実際にも使われているものもあります。",
+        "多数派を選ぶ利点は、技術の良し悪しだけではありません。困ったときの答えが見つかり、経験のある人を探しやすく、ほかの道具もそれに合わせて作られます。",
+        "この項目の数字は、どれも調査に答えた人の中での割合です。調査ごとに、答えた人も聞き方も違います。世の中の全部のシステムの割合ではありません。"
+      ],
+      "sources": [
+        {
+          "label": "CNCF Annual Cloud Native Survey 2025 の発表",
+          "url": "https://www.cncf.io/announcements/2026/01/20/kubernetes-established-as-the-de-facto-operating-system-for-ai-as-production-use-hits-82-in-2025-cncf-annual-cloud-native-survey/"
+        },
+        {
+          "label": "Stack Overflow Developer Survey 2026 Technology",
+          "url": "https://survey.stackoverflow.co/2026/technology"
+        },
+        {
+          "label": "Postman 2025 State of the API",
+          "url": "https://www.postman.com/state-of-api/2025/"
+        }
+      ]
+    },
+    {
+      "heading": "API の形: 土台は REST、足りない所に別の形",
+      "text": [
+        "Postman の 2025 年の調査 (5,700 人あまり) では、REST を使う人が 93% でした。続くのが Webhook 50%、WebSocket 35%、GraphQL 33% です。",
+        "合計が 100% を超えるのは、1 人がいくつも使うからです。REST をやめてほかに移ったのではなく、REST を土台に、知らせる所は Webhook、すぐに届けたい所は WebSocket、と足しています。",
+        "出発点は REST と OpenAPI の文書です。別の形は、REST で困ってから足します。"
+      ],
+      "sources": [
+        {
+          "label": "Postman 2025 State of the API",
+          "url": "https://www.postman.com/state-of-api/2025/"
+        }
+      ]
+    },
+    {
+      "heading": "データベース: まず PostgreSQL",
+      "text": [
+        "Stack Overflow の 2026 年の調査では、データベースの問いに答えた約 1 万 2,000 人のうち、この 1 年に本格的に使った人が最も多いのは PostgreSQL で、57.9% でした。SQLite 42.1%、MySQL 35.1%、Redis 28.3% と続きます。",
+        "1 位から 3 位までは、どれも表でデータを持つリレーショナルデータベースです。Redis は、多くの場合、その横に置いてキャッシュなどに使います。",
+        "新しく作るなら、リレーショナルデータベースを 1 つ選ぶのが出発点です。別の種類を足すのは、全文の検索が重い、書き込みが 1 台に収まらない、のような理由が出てからで間に合います。種類が増えるほど、見張りも控えも増えます。"
+      ],
+      "sources": [
+        {
+          "label": "Stack Overflow Developer Survey 2026 Technology",
+          "url": "https://survey.stackoverflow.co/2026/technology"
+        }
+      ]
+    },
+    {
+      "heading": "動かし方: コンテナと Kubernetes",
+      "text": [
+        "CNCF の 2025 年の調査では、コンテナを使う組織の 82% が、Kubernetes を本番で動かしていました。2023 年は 66% でした。",
+        "この数字の読み方に気をつけます。「82% の会社が Kubernetes を使う」ではなく、「コンテナを使っていて、この調査に答えた組織のうち 82%」と読みます。",
+        "アプリをコンテナの形で配るのは、広く使われる出発点です。その先に Kubernetes を選ぶかは別の話です。サービスが数個なら、コンテナを預けるだけで動くクラウドのサービスのほうが、世話が少なく済みます。"
+      ],
+      "sources": [
+        {
+          "label": "CNCF Annual Cloud Native Survey 2025 の発表",
+          "url": "https://www.cncf.io/announcements/2026/01/20/kubernetes-established-as-the-de-facto-operating-system-for-ai-as-production-use-hits-82-in-2025-cncf-annual-cloud-native-survey/"
+        }
+      ]
+    },
+    {
+      "heading": "アプリの形: 1 つで始める",
+      "text": [
+        "アプリを 1 つで作るか、マイクロサービスに分けるかは、同じ条件で比べた数字がなかなかありません。そこで、経験からの意見を紹介します。",
+        "Martin Fowler は 2015 年に、うまくいったマイクロサービスの話のほとんどは、1 つのアプリが大きくなってから分けたものだと書きました。初めから分けた話は、多くが深刻な困りごとに行き着いたといいます。分ける線は、作ってみないと分からないからです。",
+        "ただし、中がごちゃごちゃの 1 つのアプリは、後から分けられません。1 つのアプリの中を、業務ごとの部品に区切っておきます。この形をモジュラーモノリスと呼び、Shopify などが選んでいます。一方で Fowler は、きれいに区切った 1 つのアプリから順に分けてうまくいった話は、まだ多く聞いていないとも書いています。"
+      ],
+      "sources": [
+        {
+          "label": "Martin Fowler MonolithFirst",
+          "url": "https://martinfowler.com/bliki/MonolithFirst.html"
+        },
+        {
+          "label": "Shopify Deconstructing the Monolith",
+          "url": "https://shopify.engineering/deconstructing-monolith-designing-software-maximizes-developer-productivity"
+        }
+      ]
+    },
+    {
+      "heading": "迷ったときの出発点",
+      "text": [
+        "下の表は、ここまでの数字と意見から組んだ、1 つの出発点です。正解の表ではありません。どれも、外れてよい理由が言えれば外れてかまいません。",
+        "認証は、自分で作らず、OpenID Connect に対応したサービスかライブラリーに任せます。設定を環境変数で渡し、記録を標準出力に流すやり方は、The Twelve-Factor App という文書にまとまっていて、コンテナとよく合います。",
+        "外れる理由の例は、「チームが別の技術に慣れている」「法律でデータの場所が決まっている」「遅れが 1 ミリ秒でも困る」です。「新しいから」「有名な会社が使うから」は、理由になりません。その会社と同じ困りごとがあるとは限らないからです。"
+      ],
+      "sources": [
+        {
+          "label": "The Twelve-Factor App",
+          "url": "https://12factor.net/"
+        },
+        {
+          "label": "Martin Fowler MonolithFirst",
+          "url": "https://martinfowler.com/bliki/MonolithFirst.html"
+        }
+      ]
+    },
+    {
+      "heading": "流行を読むときの 4 つの問い",
+      "text": [
+        "新しい技術の記事を読んだら、4 つを確かめます。何に困って作られたか。自分も同じことに困っているか。引き換えに何を引き受けるか。やめたくなったら戻れるか。",
+        "数字を見たら、誰に聞いたか、いくつ選べたか、いつの調査かを見ます。道具を売る会社の調査なら、その道具の利用者に答えが偏っていないかも気にします。",
+        "デファクトは変わります。この項目の数字も、1 年たてば古くなります。出典を開き、新しい年の調査があれば、そちらを見てください。"
+      ],
+      "sources": [
+        {
+          "label": "CNCF Annual Cloud Native Survey 2025 の発表",
+          "url": "https://www.cncf.io/announcements/2026/01/20/kubernetes-established-as-the-de-facto-operating-system-for-ai-as-production-use-hits-82-in-2025-cncf-annual-cloud-native-survey/"
+        },
+        {
+          "label": "Stack Overflow Developer Survey 2026 Technology",
+          "url": "https://survey.stackoverflow.co/2026/technology"
+        },
+        {
+          "label": "Postman 2025 State of the API",
+          "url": "https://www.postman.com/state-of-api/2025/"
+        }
+      ]
+    }
+  ]
+}

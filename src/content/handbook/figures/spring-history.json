@@ -1,0 +1,285 @@
+{
+  "figures": [
+    {
+      "section": 1,
+      "kind": "flow",
+      "title": "Spring の 20 年あまり",
+      "caption": "色の付いた段が、作り方の大きく変わった所です。",
+      "alt": "2003 年に Spring が公開、2.5 で注釈、3.0 で Java での設定、2014 年に Spring Boot 1.0、2018 年に 2.0、2022 年に 3.0 で Java 17 と jakarta、2025 年に 4.0。",
+      "steps": [
+        {
+          "label": "Spring を公開",
+          "note": "J2EE の重さへの答え",
+          "tone": "accent",
+          "tag": "2003"
+        },
+        {
+          "label": "Spring 2.5",
+          "note": "注釈で部品を見つける"
+        },
+        {
+          "label": "Spring 3.0",
+          "note": "設定を Java で書く"
+        },
+        {
+          "label": "Spring Boot 1.0",
+          "note": "設定を引き受ける",
+          "tone": "accent",
+          "tag": "2014"
+        },
+        {
+          "label": "Spring Boot 2.0",
+          "tag": "2018"
+        },
+        {
+          "label": "Spring Boot 3.0",
+          "note": "Java 17 と jakarta",
+          "tone": "accent",
+          "tag": "2022"
+        },
+        {
+          "label": "Spring Boot 4.0",
+          "note": "Spring Framework 7",
+          "tag": "2025"
+        }
+      ],
+      "thumb": true
+    },
+    {
+      "section": 2,
+      "kind": "graph",
+      "title": "相手を作らず、外から受け取る",
+      "caption": "注文の部品は、どのデータベースかを知りません。テストでは偽物を渡せます。",
+      "alt": "Spring が注文の部品を作り、データベースの部品を渡す。テストでは同じ注文の部品に偽物を渡す。",
+      "nodes": [
+        {
+          "id": "s",
+          "label": "Spring",
+          "row": 1,
+          "col": 1,
+          "note": "組み立てる",
+          "tone": "accent"
+        },
+        {
+          "id": "t",
+          "label": "テスト",
+          "row": 1,
+          "col": 3
+        },
+        {
+          "id": "o",
+          "label": "注文の部品",
+          "row": 2,
+          "col": 2
+        },
+        {
+          "id": "d",
+          "label": "本物の DB",
+          "row": 3,
+          "col": 1
+        },
+        {
+          "id": "f",
+          "label": "偽物",
+          "row": 3,
+          "col": 3
+        }
+      ],
+      "edges": [
+        {
+          "from": "s",
+          "to": "o",
+          "label": "作る"
+        },
+        {
+          "from": "t",
+          "to": "o",
+          "label": "作る"
+        },
+        {
+          "from": "s",
+          "to": "d"
+        },
+        {
+          "from": "t",
+          "to": "f"
+        },
+        {
+          "from": "o",
+          "to": "d",
+          "label": "使う",
+          "dashed": true
+        },
+        {
+          "from": "o",
+          "to": "f",
+          "label": "使う",
+          "dashed": true
+        }
+      ]
+    },
+    {
+      "section": 3,
+      "kind": "table",
+      "title": "部品のつなぎ方の移り変わり",
+      "caption": "下へ行くほど、書く量が減ります。",
+      "alt": "XML は部品ごとに全部書く。注釈はクラスに印を付ける。Java の設定は組み立てをクラスに書く。Boot は足した部品を見て自動で入る。",
+      "head": [
+        "方法",
+        "書くもの",
+        "困ったこと"
+      ],
+      "rows": [
+        [
+          "XML",
+          "部品とつなぎ方の全部",
+          {
+            "text": "長い・直し忘れる",
+            "tone": "warn"
+          }
+        ],
+        [
+          "注釈 (2.5)",
+          "クラスに印",
+          "ほかの人の部品には付けられない"
+        ],
+        [
+          "Java の設定 (3.0)",
+          "組み立てるクラス",
+          "決まりきった用意が残る"
+        ],
+        [
+          "Boot の自動設定",
+          {
+            "text": "変えたい所だけ",
+            "tone": "ok"
+          },
+          "中が見えにくい"
+        ]
+      ]
+    },
+    {
+      "section": 4,
+      "kind": "layers",
+      "title": "サーバーとアプリの、入れ子が逆になった",
+      "caption": "上が前の形、下が Spring Boot の形です。",
+      "alt": "前の形は、アプリケーションサーバーの中にアプリ A と B を載せる。Spring Boot の形は、アプリの jar の中にサーバーと自分のコードが入る。",
+      "layers": [
+        {
+          "label": "前: 動いているサーバー",
+          "inner": [
+            {
+              "label": "アプリ A"
+            },
+            {
+              "label": "アプリ B"
+            }
+          ]
+        },
+        {
+          "label": "Boot: アプリの jar",
+          "tone": "accent",
+          "inner": [
+            {
+              "label": "Tomcat"
+            },
+            {
+              "label": "自分のコード"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section": 4,
+      "kind": "flow",
+      "title": "自動設定の決め方",
+      "caption": "自分で書いたものが、いつも優先されます。",
+      "alt": "部品が足されているか見て、自分で設定を書いたか見て、無ければよくある設定を入れる。",
+      "steps": [
+        {
+          "label": "部品が足されているか",
+          "note": "例: データベースの部品",
+          "next": "ある"
+        },
+        {
+          "label": "自分で設定を書いたか",
+          "note": "書いてあれば、それを使う",
+          "next": "無い",
+          "tone": "accent"
+        },
+        {
+          "label": "よくある設定を入れる",
+          "tone": "ok"
+        }
+      ]
+    },
+    {
+      "section": 5,
+      "kind": "table",
+      "title": "2 から 3 で変わったもの",
+      "caption": "名前の変更は小さく見えて、触る所が多い変更です。",
+      "alt": "Spring Boot 2 と 3 の比較。Java は 8 以上から 17 以上へ。import は javax から jakarta へ。土台は Spring Framework 5 から 6 へ。",
+      "head": [
+        "",
+        "Boot 2",
+        "Boot 3"
+      ],
+      "rows": [
+        [
+          "必要な Java",
+          "8 以上",
+          {
+            "text": "17 以上",
+            "tone": "accent"
+          }
+        ],
+        [
+          "import の頭",
+          "javax.servlet",
+          {
+            "text": "jakarta.servlet",
+            "tone": "accent"
+          }
+        ],
+        [
+          "土台",
+          "Spring 5",
+          "Spring 6"
+        ]
+      ]
+    },
+    {
+      "section": 5,
+      "kind": "flow",
+      "title": "段を分けて上がる",
+      "caption": "1 段ごとにテストを通すと、壊れた原因を絞れます。",
+      "alt": "Boot を 2.7 に上げ、Java を 17 に上げ、Boot 3 に上げて jakarta に直し、Boot 3.5 に上げてから、Boot 4 へ進む。",
+      "steps": [
+        {
+          "label": "Boot 2.7 へ",
+          "note": "非推奨の警告を消す",
+          "next": "テスト"
+        },
+        {
+          "label": "Java を 17 へ",
+          "next": "テスト"
+        },
+        {
+          "label": "Boot 3 へ",
+          "note": "規格の javax を jakarta に直す",
+          "next": "テスト",
+          "tone": "accent"
+        },
+        {
+          "label": "Boot 3.5 へ",
+          "next": "テスト"
+        },
+        {
+          "label": "Boot 4 へ",
+          "tone": "ok"
+        }
+      ]
+    }
+  ]
+}

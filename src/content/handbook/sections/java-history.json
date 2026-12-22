@@ -1,0 +1,128 @@
+{
+  "sections": [
+    {
+      "heading": "始まりは、ネットワークにつながる家電",
+      "text": [
+        "Java の土台は、ネットワークにつながる消費者向けの機器のソフトウェアを作るために生まれました。機器ごとに CPU が違うので、どの機械でも動くことが要ります。ネットワークから届くプログラムなので、安全に動くことも要ります。",
+        "この 2 つは、広まり始めた Web にもぴったりでした。HotJava というブラウザが、ページの中で小さなプログラムを動かして見せ、Java は知られるようになりました。仕様書の版の表は、1996 年 5 月の 1.0.2 から始まります。",
+        "文法は C や C++ に似せ、間違いのもとになりやすい機能は省きました。当時の開発者が、すぐに読めるようにするためです。"
+      ],
+      "sources": [
+        {
+          "label": "Java Virtual Machine Specification 25 1.1・1.2",
+          "url": "https://docs.oracle.com/javase/specs/jvms/se25/html/jvms-1.html"
+        }
+      ]
+    },
+    {
+      "heading": "どの機械でも動く仕組み",
+      "text": [
+        "C のプログラムは、機械ごとに翻訳し直します。Java は、いったんバイトコードという中間の形 (class ファイル) に翻訳します。それを、機械ごとに用意した JVM が動かします。",
+        "機械の違いは JVM が引き受けるので、同じ class ファイルが、Windows でも Linux でも動きます。引き換えに、動かす側に JVM が要ります。",
+        "class ファイルには版の番号があります。新しい Java で作ったファイルを古い JVM で動かすと、版が合わないというエラーになります。下の例では、番号が Java の版とともに上がります。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "mkdir -p gantlo-java && echo 'class Hello { }' > gantlo-java/Hello.java\ndocker run --rm -v \"$PWD/gantlo-java\":/app -w /tmp eclipse-temurin:21-jdk sh -c '\n  for v in 8 11 17 21; do\n    javac -Xlint:-options --release $v -d out$v /app/Hello.java\n    echo \"Java $v → $(javap -v -cp out$v Hello | grep major)\"\n  done'"
+      },
+      "output": "Java 8 →   major version: 52\nJava 11 →   major version: 55\nJava 17 →   major version: 61\nJava 21 →   major version: 65",
+      "note": "Java は docker の公式のイメージ (eclipse-temurin) で動かしています。手元に Java を入れる必要はありません。",
+      "sources": [
+        {
+          "label": "Java Virtual Machine Specification 25 1.2",
+          "url": "https://docs.oracle.com/javase/specs/jvms/se25/html/jvms-1.html"
+        }
+      ]
+    },
+    {
+      "heading": "次の版を、何年も待った時代",
+      "text": [
+        "初めの 20 年、Java は「入れたい機能がそろったら出す」形で版を出していました。大きな機能が 1 つ遅れると、できあがっているほかの機能も待たされます。Java 6 から 7 までは 4 年 7 か月、8 から 9 までは 3 年半かかりました。",
+        "2014 年の Java 8 は、大きな節目です。ラムダ式とストリームが入り、「どう回すか」ではなく「何がほしいか」を書けるようになりました。",
+        "2017 年の Java 9 では、モジュールの仕組みが入りました。大きくなった土台を、部品に分けて使うためです。"
+      ],
+      "sources": [
+        {
+          "label": "Java Virtual Machine Specification 25 表 1.2-A",
+          "url": "https://docs.oracle.com/javase/specs/jvms/se25/html/jvms-1.html"
+        },
+        {
+          "label": "JEP 126 Lambda Expressions",
+          "url": "https://openjdk.org/jeps/126"
+        },
+        {
+          "label": "JEP 261 Module System",
+          "url": "https://openjdk.org/jeps/261"
+        },
+        {
+          "label": "Mark Reinhold Moving Java Forward Faster",
+          "url": "https://mreinhold.org/blog/forward-faster"
+        }
+      ]
+    },
+    {
+      "heading": "2018 年から、半年ごとに出す",
+      "text": [
+        "2017 年に、開発の中心にいた Mark Reinhold が、半年ごとに版を出す案を示しました。列車のように時刻どおりに出し、間に合わない機能は次の便に回します。1 つの遅れで全体が止まらなくなりました。",
+        "代わりに、版の数が増えます。安定を大事にする会社は、長く直してもらえる版 (LTS) を選べます。8・11・17・21・25 が LTS です。間の版は、新しい機能を早く試したい人のものです。",
+        "大きな機能は、プレビューとして何回か出し、使った人の声で直してから正式にします。仮想スレッドは、2 回のプレビューを経て Java 21 で正式になりました。"
+      ],
+      "sources": [
+        {
+          "label": "Mark Reinhold Moving Java Forward Faster",
+          "url": "https://mreinhold.org/blog/forward-faster"
+        },
+        {
+          "label": "Oracle Java SE Support Roadmap",
+          "url": "https://www.oracle.com/java/technologies/java-se-support-roadmap.html"
+        },
+        {
+          "label": "JEP 444 Virtual Threads",
+          "url": "https://openjdk.org/jeps/444"
+        }
+      ]
+    },
+    {
+      "heading": "書き方はどう変わったか",
+      "text": [
+        "下のプログラムは、18 歳以上の会員の名前を集めます。上の書き方は、箱を作り、1 人ずつ回し、条件に合えば足します。下の書き方は、「18 歳以上を選び、名前を取り出し、一覧にする」と書きます。結果は同じです。",
+        "1 行目の record は、データを入れるだけのクラスを短く書く形で、Java 16 で正式になりました。値を受け取る所や、中身を文字にする所を、自分で書かずに済みます。",
+        "古い書き方も、そのまま動きます。Java は、前に書いたプログラムを動かし続けることを大事にしてきました。だから、会社のコードには、いろいろな時代の書き方が混ざっています。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "mkdir -p gantlo-java && cat > gantlo-java/Names.java <<'JAVA'\nimport java.util.*;\nimport java.util.stream.Collectors;\n\npublic class Names {\n    record Member(String name, int age) {}                       // Java 16 から\n\n    public static void main(String[] args) {\n        List<Member> members = List.of(new Member(\"山田\", 34), new Member(\"鈴木\", 17), new Member(\"佐藤\", 52));\n\n        List<String> old = new ArrayList<String>();              // Java 7 までの書き方\n        for (Member m : members) {\n            if (m.age() >= 18) {\n                old.add(m.name());\n            }\n        }\n\n        var now = members.stream()                               // Java 8 からの書き方 (var は 10 から)\n            .filter(m -> m.age() >= 18).map(Member::name).collect(Collectors.toList());\n\n        System.out.println(old + \" \" + now + \" \" + old.equals(now));\n        System.out.println(members.get(0));\n    }\n}\nJAVA\ndocker run --rm -v \"$PWD/gantlo-java\":/app -w /app eclipse-temurin:21-jdk java Names.java"
+      },
+      "output": "[山田, 佐藤] [山田, 佐藤] true\nMember[name=山田, age=34]",
+      "note": "1 つ目が古い書き方、2 つ目が新しい書き方の結果です。最後の true は、2 つが同じという印です。",
+      "sources": [
+        {
+          "label": "JEP 126 Lambda Expressions",
+          "url": "https://openjdk.org/jeps/126"
+        },
+        {
+          "label": "JEP 286 Local-Variable Type Inference",
+          "url": "https://openjdk.org/jeps/286"
+        },
+        {
+          "label": "JEP 395 Records",
+          "url": "https://openjdk.org/jeps/395"
+        }
+      ]
+    },
+    {
+      "heading": "仮想スレッド: 待つ間、席を空ける",
+      "text": [
+        "Web のサーバーでは、1 つの要求に 1 本のスレッドを付けると、上から順に読める素直なプログラムになります。ところが、前からあるスレッドは OS のスレッドを 1 本ずつ使うので、数に限りがあります。データベースの返事を待つだけの間も、席を占めたままです。",
+        "Java 21 の仮想スレッドは、通信などを待っている間、ふつうは OS のスレッドを手放します。返事が来たら、続きから動きます。ただし Java 21 では、synchronized の中で待つと手放せません。素直な書き方のまま、たくさんの要求を同時に受けられます。",
+        "速く計算できるようになるわけではありません。効くのは、通信やデータベースを待つ時間が長いプログラムです。"
+      ],
+      "sources": [
+        {
+          "label": "JEP 444 Virtual Threads",
+          "url": "https://openjdk.org/jeps/444"
+        }
+      ]
+    }
+  ]
+}

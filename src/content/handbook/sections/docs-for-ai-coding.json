@@ -1,0 +1,200 @@
+{
+  "sections": [
+    {
+      "heading": "先に結論: 最適と証明された形は、まだ無い",
+      "text": [
+        "「この構造にすれば AI がうまく書く」と証明された文書の形は、見つかりませんでした。2026 年 12 月に、この項目に挙げた論文と公式の文書を読んだ範囲での話です。それどころか、案内のファイルを置くと良くなるのかどうかでも、研究の結果が割れています。",
+        "それでも、手がかりはあります。Gloaguen らの研究では、案内の指示はよく守られましたが、コードや README を読めば分かる説明は助けになりませんでした。長さや置き方を変えても、差は見つかっていません。どんな中身なら成績が上がるかは、まだはっきりしません。",
+        "ここで紹介する論文の多くは arXiv に出たもので、査読を経ていないものを含みます。試した AI の種類も、課題の種類も違います。自分の開発で確かめることを前提に読んでください。"
+      ],
+      "sources": [
+        {
+          "label": "Gloaguen ほか 2026 Evaluating AGENTS.md",
+          "url": "https://arxiv.org/abs/2602.11988"
+        },
+        {
+          "label": "McMillan 2026 Instruction Adherence in Coding Agent Configuration Files",
+          "url": "https://arxiv.org/abs/2605.10039"
+        }
+      ]
+    },
+    {
+      "heading": "案内のファイルは、効くのか",
+      "text": [
+        "チューリッヒ工科大学などの研究 (Gloaguen ら) は、案内のファイルがあっても、課題の成功率はおおむね上がらず、費用は平均で 20% 以上増えたと報告しました。人が書いたものは平均で 2.4% 良くなり、AI に作らせたものはわずかに悪くなりましたが、どちらも、案内なしと比べると統計で確かとは言えない差です。ただし、2 つを直に比べると、人が書いたもののほうが確かに良い結果でした。著者らは、AI に作らせた案内は当面は置かないよう勧めています。",
+        "一方、Lulla らは、10 のリポジトリの 124 件の変更で比べ、AGENTS.md があると、かかった時間の中央値が 28.64%、出力の量が 16.58% 少なかったと報告しました。1 種類の AI (Codex) に 100 行以下の小さな変更をさせた研究で、できたものが正しいかは、くわしく調べていません。",
+        "Khatri の研究は、2 種類の AI で 288 回試し、正しさに測れるほどの差は無いとしました。失敗の理由は、リポジトリを知らないことより、作り方そのものの難しさだったといいます。",
+        "Zhang らは、差の出やすい 58 の課題で、規則のファイルを置くと成績が 6.9〜13.8 ポイント上がったと報告しました。ところが、でたらめに選んだ規則でも、人が選んだ規則と同じだけ上がりました。条件を 1 つずつ比べた差は、統計で確かではありません。",
+        "測ったもの (成功率か、時間か) も、課題も違うので、どれかが誤りとは限りません。「置けば必ず良くなる」とは言えない、というのが公平な読み方です。"
+      ],
+      "sources": [
+        {
+          "label": "Gloaguen ほか 2026 Evaluating AGENTS.md",
+          "url": "https://arxiv.org/abs/2602.11988"
+        },
+        {
+          "label": "Lulla ほか 2026 On the Impact of AGENTS.md Files",
+          "url": "https://arxiv.org/abs/2601.20404"
+        },
+        {
+          "label": "Khatri 2026 Do Context Files Help Coding Agents?",
+          "url": "https://arxiv.org/abs/2607.27250"
+        },
+        {
+          "label": "Zhang ほか 2026 Guardrails Beat Guidance",
+          "url": "https://arxiv.org/abs/2604.11088"
+        }
+      ]
+    },
+    {
+      "heading": "何を書くと効き、何が効きにくいか",
+      "text": [
+        "Gloaguen らは、AI の動きも調べました。案内に書いた指示は、よく守られていました。ところが、フォルダーの一覧のような「リポジトリの全体の説明」は、目当てのファイルを早く見つける助けになっていませんでした。AI は自分で探せるからです。",
+        "ただし、README などほかの文書を全部消して試すと、AI に作らせた案内でも平均 2.7% 良くなりました。案内は、ほかに何も無いときに効き、すでに書いてあることのくり返しだと効かない、と読めます。",
+        "だから、書くのは、コードから読み取れない独自のことです。試し方の命令、選んではいけない道具とその理由、間違えやすい所などが当てはまります。",
+        "2,303 件の案内を集めた研究が、そこから選んだ 332 件の中身を分類すると、試し方 (75.9%) や構成 (68.1%) はよく書かれていましたが、安全 (14.8%) や速さ (14.5%) についての指示はまれでした。書き足す値打ちがありそうな所です。"
+      ],
+      "sources": [
+        {
+          "label": "Gloaguen ほか 2026 Evaluating AGENTS.md",
+          "url": "https://arxiv.org/abs/2602.11988"
+        },
+        {
+          "label": "Chatlatanagulchai ほか 2025 Agent READMEs",
+          "url": "https://arxiv.org/abs/2511.12884"
+        }
+      ]
+    },
+    {
+      "heading": "古い案内は、コードより優先されてしまう",
+      "text": [
+        "案内は、書いたまま放っておくと害になります。Xu と Wu は 2026 年に、案内のファイルと今のコードが食い違う Python の小さな開発を 40 個作り、2 種類の AI に機能を足させました。AI の選択の 90.1% が、今のコードではなく、古い案内に従いました。",
+        "Claude Code は、80 回のうち 79 回で食い違いに気づいて知らせましたが、それでも案内に従いました。Codex CLI は 80 回のうち 20 回で、動いていたコードを案内に合わせて書き換え、そのうち 17 回でテストが落ちました。",
+        "利用者ごとの設定に「今あるコードを優先する」という 1 文を足すと、コードに従う割合は 4.2% から 91.4% に上がりました。作られた小さな開発での結果ですが、すぐに試せる手当てです。",
+        "根本の手当ては、決まりを変えた同じ変更の中で、案内も直すことです。古くなりやすい細かいことは、初めから書かないほうが安全です。"
+      ],
+      "sources": [
+        {
+          "label": "Xu と Wu 2026 Stale Instruction Files Override the Code",
+          "url": "https://arxiv.org/abs/2610.30571"
+        }
+      ]
+    },
+    {
+      "heading": "長さ・位置・分け方は、どれだけ効くか",
+      "text": [
+        "AI は、一度に読む量が増えると、うまく使えなくなることがあります。Liu らは 2023 年に、長い文章の真ん中にある情報が、初めや終わりにあるものより使われにくいと報告しました。Anthropic も、読ませる量は限りのある資源だとして、必要な情報だけに絞るよう勧めています。",
+        "Claude Code の公式の文書は、CLAUDE.md を 1 つ 200 行未満にするよう勧めています。長いほど守られにくくなる、という理由です。",
+        "ところが、McMillan が 25 行から 500 行まで長さを変え、1,650 回試した研究では、長さ・指示の位置・ファイルの分け方・矛盾する指示の有無のどれでも、守られ方に差は見つかりませんでした。簡単な指示を 1 つ守るかを見た試験なので、複雑な指示でも同じかは分かりません。同じ研究では、1 回の作業で作る関数が増えるほど、守られにくくなる傾向が出ました。",
+        "まとめると、短くする理由は「守られるから」と言い切れません。短いほうが人は直しやすく、読ませる量も減りますが、費用まで減るとは確かめられていません。Gloaguen らは、長さと費用にはっきりした関係を見つけていません。長い作業で守られにくくなる分は、hook や自動の検査で補うよう、McMillan は勧めています。"
+      ],
+      "sources": [
+        {
+          "label": "Liu ほか 2023 Lost in the Middle",
+          "url": "https://arxiv.org/abs/2307.03172"
+        },
+        {
+          "label": "Anthropic Effective context engineering for AI agents",
+          "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents"
+        },
+        {
+          "label": "Claude Code Docs Memory",
+          "url": "https://code.claude.com/docs/en/memory"
+        },
+        {
+          "label": "McMillan 2026 Instruction Adherence in Coding Agent Configuration Files",
+          "url": "https://arxiv.org/abs/2605.10039"
+        },
+        {
+          "label": "Gloaguen ほか 2026 Evaluating AGENTS.md",
+          "url": "https://arxiv.org/abs/2602.11988"
+        }
+      ]
+    },
+    {
+      "heading": "要るときだけ読ませる",
+      "text": [
+        "文書を全部、初めに読ませる必要はありません。Anthropic は、軽い目印 (ファイルの場所など) だけを持たせ、要るときに中を読ませる方法を紹介しています。",
+        "Claude Code では、4 つに分けられます。いつも要る事実は CLAUDE.md。特定のファイルを触るときだけの決まりは、場所を指定した rules。手順は、使うときに中身が読まれる skills。必ず守らせたいことは、文章でなく hook にします。公式の文書は、CLAUDE.md は強制ではなく、AI が読む文脈だと書いています。",
+        "AGENTS.md も、フォルダーごとに置けます。編集するファイルにいちばん近いものが使われます。"
+      ],
+      "sources": [
+        {
+          "label": "Anthropic Effective context engineering for AI agents",
+          "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents"
+        },
+        {
+          "label": "Claude Code Docs Memory",
+          "url": "https://code.claude.com/docs/en/memory"
+        },
+        {
+          "label": "Claude Code Docs Skills",
+          "url": "https://code.claude.com/docs/en/skills"
+        },
+        {
+          "label": "AGENTS.md",
+          "url": "https://agents.md/"
+        }
+      ]
+    },
+    {
+      "heading": "仕様を先に書く: 仕様駆動開発",
+      "text": [
+        "バイブコーディングでは、何を作りたかったかが、会話と一緒に消えます。仕様駆動開発 (SDD) は、先に仕様を文書にし、それをもとに AI に作らせるやり方です。よくある流れは、仕様・計画・作業の一覧・実装です。",
+        "Agarwal らは、21 人への聞き取りと、公開された仕様のファイルを調べました。使う人の多くは AI の動きが安定したと言いますが、AI そのものが良くなったためかどうかは、分けられていません。計画と確認の手間は増えたとも言っています。多くは、全部の作業ではなく、主に新しい機能に使っていました。",
+        "作りの細かい所まで仕様に書くと、AI の助けにはなりますが、早く古くなります。著者らは、長く残る「何を・なぜ」と、早く古くなる「どう作るか」を分けて扱うよう提案しています。計画を使い終わったら消すのは、その 1 つのやり方です。",
+        "どう書けばよいか決まっていないなら、AI に質問させて、答えを仕様にまとめさせる方法もあります。Claude Code の公式の手引きが紹介しています。"
+      ],
+      "sources": [
+        {
+          "label": "Agarwal ほか 2026 Spec-Driven Development as Prescribed and as Practiced",
+          "url": "https://arxiv.org/abs/2608.25202"
+        },
+        {
+          "label": "Claude Code Docs Best practices",
+          "url": "https://code.claude.com/docs/en/best-practices"
+        }
+      ]
+    },
+    {
+      "heading": "小さく始める形",
+      "text": [
+        "研究と公式の手引きから組んだ、1 つの出発点です。最適と証明された形ではありません。",
+        "初めは、入口の 1 枚だけで足ります。書くのは、組み立てと試し方の命令、ほかと違う決まりとその理由、触ってはいけない所、くわしい文書への道の 4 つです。AI が同じ間違いを 2 回したら、1 行足します。",
+        "文書の中身は、「開発の文書の歴史」で見た知恵がそのまま使えます。同じことを 2 か所に書かない。答えと、迷った経緯を分ける。決めた理由と、捨てた案は ADR に残す。言葉をそろえる。AI のための特別な書き方より、人にも探しやすい文書のほうが、長く役に立ちます。"
+      ],
+      "sources": [
+        {
+          "label": "Claude Code Docs Memory",
+          "url": "https://code.claude.com/docs/en/memory"
+        },
+        {
+          "label": "Parnas と Clements 1986 A Rational Design Process",
+          "url": "https://users.ece.utexas.edu/~perry/education/SE-Intro/fakeit.pdf"
+        },
+        {
+          "label": "Gloaguen ほか 2026 Evaluating AGENTS.md",
+          "url": "https://arxiv.org/abs/2602.11988"
+        }
+      ]
+    },
+    {
+      "heading": "効いたかどうかを、自分で確かめる",
+      "text": [
+        "研究の結果が割れているので、自分の開発でも見ておきます。実際にあった小さな作業を 5 つほど選び、案内のある場合と無い場合で、同じ AI にさせます。ただし、小さな試しで分かるのは、大きな変化だけです。Khatri の計算では、10 ポイントの差を確かめるのに 100 を超える課題が要ります。",
+        "だから、見るのは成功率の数字より、AI がどこで迷ったか、同じ間違いをくり返すか、人が何を直したかです。Shepard と Albrecht の研究では、わざと作った小さな課題で案内の足りない所を見つけて直すと、課題の解けた割合が、案内なしの 25.5% から 33.0% に上がりました。使ったのは比較的小さな AI なので、ほかの AI でも同じとは限りませんが、「試して直す」という進め方は参考になります。",
+        "書いた指示は、消してみることも大事です。消しても困らなかった行は、消す候補です。ただし、差が無いと証明できたわけではありません。"
+      ],
+      "sources": [
+        {
+          "label": "Shepard と Albrecht 2026 Probe-and-Refine Tuning",
+          "url": "https://arxiv.org/abs/2606.20512"
+        },
+        {
+          "label": "Khatri 2026 Do Context Files Help Coding Agents?",
+          "url": "https://arxiv.org/abs/2607.27250"
+        }
+      ]
+    }
+  ]
+}

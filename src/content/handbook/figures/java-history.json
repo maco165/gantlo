@@ -1,0 +1,335 @@
+{
+  "figures": [
+    {
+      "section": 1,
+      "kind": "flow",
+      "title": "Java の 30 年",
+      "caption": "色の付いた 2 つが、書き方と出し方の大きな節目です。",
+      "alt": "1996 年に JDK 1.0.2、2004 年に 5.0、2014 年に 8 でラムダ式、2017 年に 9 でモジュール、2018 年から半年ごと、2021 年に 17、2023 年に 21 で仮想スレッド、2025 年に 25。",
+      "steps": [
+        {
+          "label": "JDK 1.0.2",
+          "note": "ブラウザの中で動くと話題に",
+          "tag": "1996"
+        },
+        {
+          "label": "Java 5",
+          "note": "大きな言語の変更",
+          "tag": "2004"
+        },
+        {
+          "label": "Java 8",
+          "note": "ラムダ式とストリーム",
+          "tone": "accent",
+          "tag": "2014"
+        },
+        {
+          "label": "Java 9",
+          "note": "モジュール",
+          "tag": "2017"
+        },
+        {
+          "label": "Java 10",
+          "note": "ここから半年ごと",
+          "tone": "accent",
+          "tag": "2018"
+        },
+        {
+          "label": "Java 17 (LTS)",
+          "note": "後の Spring Boot 3 の土台",
+          "tag": "2021"
+        },
+        {
+          "label": "Java 21 (LTS)",
+          "note": "仮想スレッド",
+          "tag": "2023"
+        },
+        {
+          "label": "Java 25 (LTS)",
+          "tag": "2025"
+        }
+      ],
+      "thumb": true
+    },
+    {
+      "section": 2,
+      "kind": "graph",
+      "title": "翻訳は 1 回、動かす所で違いを吸収",
+      "caption": "機械ごとに違うのは、JVM だけです。",
+      "alt": "Java のソースを class ファイルに翻訳し、同じ class ファイルを Windows、Linux、Mac の JVM がそれぞれ動かす。",
+      "nodes": [
+        {
+          "id": "s",
+          "label": "ソース\n.java",
+          "row": 1,
+          "col": 2
+        },
+        {
+          "id": "c",
+          "label": "class\nファイル",
+          "row": 2,
+          "col": 2,
+          "tone": "accent"
+        },
+        {
+          "id": "w",
+          "label": "Windows の\nJVM",
+          "row": 3,
+          "col": 1
+        },
+        {
+          "id": "l",
+          "label": "Linux の\nJVM",
+          "row": 3,
+          "col": 2
+        },
+        {
+          "id": "m",
+          "label": "Mac の\nJVM",
+          "row": 3,
+          "col": 3
+        }
+      ],
+      "edges": [
+        {
+          "from": "s",
+          "to": "c",
+          "label": "翻訳"
+        },
+        {
+          "from": "c",
+          "to": "w"
+        },
+        {
+          "from": "c",
+          "to": "l"
+        },
+        {
+          "from": "c",
+          "to": "m"
+        }
+      ]
+    },
+    {
+      "section": 3,
+      "kind": "bars",
+      "title": "前の版から、何か月待ったか",
+      "caption": "Java 10 から先は、どれも 6 か月です。",
+      "alt": "前の版からの月数。Java 5 は 31、6 は 27、7 は 55、8 は 32、9 は 42、10 は 6、11 は 6。",
+      "items": [
+        {
+          "label": "Java 5",
+          "value": 31
+        },
+        {
+          "label": "Java 6",
+          "value": 27
+        },
+        {
+          "label": "Java 7",
+          "value": 55,
+          "tone": "warn"
+        },
+        {
+          "label": "Java 8",
+          "value": 32
+        },
+        {
+          "label": "Java 9",
+          "value": 42
+        },
+        {
+          "label": "Java 10",
+          "value": 6,
+          "tone": "ok"
+        },
+        {
+          "label": "Java 11",
+          "value": 6,
+          "tone": "ok"
+        }
+      ],
+      "unit": " か月"
+    },
+    {
+      "section": 4,
+      "kind": "table",
+      "title": "出し方の 2 つの考え",
+      "caption": "遅れたときに、何が待たされるかが違います。",
+      "alt": "機能に合わせると、1 つの遅れで全部が待つ。時刻に合わせると、遅れた機能だけが次の便に回る。",
+      "head": [
+        "",
+        "機能がそろったら",
+        "半年ごと"
+      ],
+      "rows": [
+        [
+          "次の版まで",
+          "数年",
+          {
+            "text": "6 か月",
+            "tone": "ok"
+          }
+        ],
+        [
+          "1 つ遅れると",
+          {
+            "text": "全部が待つ",
+            "tone": "warn"
+          },
+          {
+            "text": "それだけ次の便",
+            "tone": "ok"
+          }
+        ],
+        [
+          "選び方",
+          "出たものを使う",
+          "安定が大事なら LTS"
+        ]
+      ]
+    },
+    {
+      "section": 4,
+      "kind": "gantt",
+      "title": "LTS は、この 3 回が 2 年おき",
+      "caption": "◆ が LTS です。1 マスが半年で、1 は 2021 年 9 月です。",
+      "alt": "2021 年 9 月から半年を 1 マスにした図。17 が 1 マス目、21 が 5 マス目、25 が 9 マス目で LTS。間に LTS でない版が 3 つずつ入る。",
+      "unit": "半年",
+      "to": 9,
+      "rows": [
+        {
+          "label": "LTS (17・21・25)",
+          "bars": [
+            {
+              "from": 2,
+              "to": 4,
+              "tone": "muted"
+            },
+            {
+              "from": 6,
+              "to": 8,
+              "tone": "muted"
+            }
+          ],
+          "marks": [
+            1,
+            5,
+            9
+          ]
+        },
+        {
+          "label": "間の版",
+          "bars": [
+            {
+              "from": 2,
+              "to": 4,
+              "label": "18〜20"
+            },
+            {
+              "from": 6,
+              "to": 8,
+              "label": "22〜24"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section": 5,
+      "kind": "table",
+      "title": "同じ処理の、2 つの書き方",
+      "caption": "右は、したいことが上から順に並びます。",
+      "alt": "古い書き方は箱を作り、回し、if で見て、足す。新しい書き方は filter、map、collect。",
+      "head": [
+        "すること",
+        "Java 7 まで",
+        "Java 8 から"
+      ],
+      "rows": [
+        [
+          "1 人ずつ見る",
+          "for で回す",
+          "stream()"
+        ],
+        [
+          "選ぶ",
+          "if",
+          "filter"
+        ],
+        [
+          "名前を取り出す",
+          "m.name() を呼ぶ",
+          "map"
+        ],
+        [
+          "集める",
+          "箱に add",
+          "collect"
+        ]
+      ]
+    },
+    {
+      "section": 6,
+      "kind": "gantt",
+      "title": "待つ間に、ほかの要求が座る",
+      "caption": "上は 1 本が待つ間も席を占めます。下は同じ席を、要求 1・2・3 が使います。",
+      "alt": "OS のスレッド 1 本の使われ方。前からのスレッドは、要求 1 の計算、待ち、計算で全部を占める。仮想スレッドは、要求 1 の待ちの間に要求 2 と 3 の計算が入る。",
+      "unit": "こま",
+      "to": 8,
+      "rows": [
+        {
+          "label": "前からのスレッド",
+          "bars": [
+            {
+              "from": 1,
+              "to": 1,
+              "label": "1",
+              "tone": "accent"
+            },
+            {
+              "from": 2,
+              "to": 7,
+              "label": "待つ",
+              "tone": "muted"
+            },
+            {
+              "from": 8,
+              "to": 8,
+              "label": "1",
+              "tone": "accent"
+            }
+          ]
+        },
+        {
+          "label": "仮想スレッド",
+          "bars": [
+            {
+              "from": 1,
+              "to": 1,
+              "label": "1",
+              "tone": "accent"
+            },
+            {
+              "from": 2,
+              "to": 3,
+              "label": "2",
+              "tone": "ok"
+            },
+            {
+              "from": 4,
+              "to": 6,
+              "label": "3"
+            },
+            {
+              "from": 8,
+              "to": 8,
+              "label": "1",
+              "tone": "accent"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
