@@ -1,0 +1,146 @@
+{
+  "sections": [
+    {
+      "heading": "キャッシュは 2 か所にある",
+      "text": [
+        "キャッシュには、1 人の利用者だけが使うもの (ブラウザの中など) と、何人もで分け合うもの (CDN やプロキシ) があります。前のものを private キャッシュ、後のものを共有キャッシュと呼びます。",
+        "下の例では、example.com の応答に age が付いています。age は、元のサーバーが応答を作るか確かめ直すかしてからの秒数です。これがあれば、その応答はこの要求のために元のサーバーが作ったものではなく、途中のキャッシュから来たと分かります。",
+        "反対に、age が無くても、元のサーバーに届いたとは言い切れません。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "curl -s -o /dev/null -D - https://example.com | grep -i -E '^HTTP|^age|^last-modified|cache'"
+      },
+      "output": "HTTP/2 200\nlast-modified: Mon, 21 Dec 2026 18:01:55 GMT\nage: 10\ncf-cache-status: HIT",
+      "note": "cf-cache-status は、example.com の前にいる CDN が付ける独自のヘッダーです。HIT は、CDN が持っていた応答を返した印です。age の値は試すたびに変わります。",
+      "sources": [
+        {
+          "label": "RFC 9111 1",
+          "url": "https://www.rfc-editor.org/rfc/rfc9111#section-1"
+        },
+        {
+          "label": "RFC 9111 5.1",
+          "url": "https://www.rfc-editor.org/rfc/rfc9111#section-5.1"
+        }
+      ]
+    },
+    {
+      "heading": "新しさの期限: max-age",
+      "text": [
+        "応答は、作られてからの時間 (age) が期限より短い間は新しい (fresh) とみなされ、元のサーバーに聞かずに使えます。期限を過ぎると古い (stale) とみなされ、ふつうは確かめ直してから使います。",
+        "期限は、次の順で最初に見つかったもので決まります。共有キャッシュなら s-maxage、次に max-age、次に Expires と Date の差です。s-maxage を使うと、「ブラウザは 60 秒、CDN は 10 分」のように分けられます。",
+        "どれも書かないと、キャッシュが期限を見積もることがあります。Last-Modified からの経過時間の 10% が、よくある決め方です。思わぬ使い回しを避けるには、期限をはっきり書きます。"
+      ],
+      "sources": [
+        {
+          "label": "RFC 9111 4.2",
+          "url": "https://www.rfc-editor.org/rfc/rfc9111#section-4.2"
+        },
+        {
+          "label": "RFC 9111 4.2.1",
+          "url": "https://www.rfc-editor.org/rfc/rfc9111#section-4.2.1"
+        },
+        {
+          "label": "RFC 9111 4.2.2",
+          "url": "https://www.rfc-editor.org/rfc/rfc9111#section-4.2.2"
+        },
+        {
+          "label": "RFC 9111 5.2.2.10",
+          "url": "https://www.rfc-editor.org/rfc/rfc9111#section-5.2.2.10"
+        }
+      ]
+    },
+    {
+      "heading": "期限が切れたら確かめ直す: ETag と 304",
+      "text": [
+        "ETag は、応答の中身の版を表す目印です。期限が切れた応答を持つキャッシュは、If-None-Match に ETag を入れて「この版から変わったか」と聞きます。",
+        "変わっていなければ、サーバーは 304 Not Modified を本文なしで返します。キャッシュは持っている本文を使い、ヘッダーを 304 のものに更新します。変わっていれば、200 で新しい本文が届きます。",
+        "往復は 1 回かかりますが、本文は送らずに済みます。本文が大きいほど効きます。"
+      ],
+      "sources": [
+        {
+          "label": "RFC 9110 8.8.3",
+          "url": "https://www.rfc-editor.org/rfc/rfc9110#section-8.8.3"
+        },
+        {
+          "label": "RFC 9110 13.1.2",
+          "url": "https://www.rfc-editor.org/rfc/rfc9110#section-13.1.2"
+        },
+        {
+          "label": "RFC 9111 4.3",
+          "url": "https://www.rfc-editor.org/rfc/rfc9111#section-4.3"
+        },
+        {
+          "label": "RFC 9111 4.3.4",
+          "url": "https://www.rfc-editor.org/rfc/rfc9111#section-4.3.4"
+        }
+      ]
+    },
+    {
+      "heading": "no-cache と no-store は違う",
+      "text": [
+        "no-cache は「取っておいてよいが、使う前に毎回確かめ直す」です。名前に反して、保存は禁じません。no-store は「保存しない」です。",
+        "private は、共有キャッシュに保存させない指示です。ブラウザの中には残せます。must-revalidate は、期限が切れたら確かめ直すまで使わせません。元のサーバーにつながらないときも、古い応答ではなくエラーを返します。",
+        "no-store も、秘密を守る仕組みとしては足りません。仕様は、従わないキャッシュや盗み聞きがありうると断っています。見せてよい相手かどうかは、サーバーが要求ごとに調べます。"
+      ],
+      "sources": [
+        {
+          "label": "RFC 9111 5.2.2.2",
+          "url": "https://www.rfc-editor.org/rfc/rfc9111#section-5.2.2.2"
+        },
+        {
+          "label": "RFC 9111 5.2.2.4",
+          "url": "https://www.rfc-editor.org/rfc/rfc9111#section-5.2.2.4"
+        },
+        {
+          "label": "RFC 9111 5.2.2.5",
+          "url": "https://www.rfc-editor.org/rfc/rfc9111#section-5.2.2.5"
+        },
+        {
+          "label": "RFC 9111 5.2.2.7",
+          "url": "https://www.rfc-editor.org/rfc/rfc9111#section-5.2.2.7"
+        }
+      ]
+    },
+    {
+      "heading": "Vary: 要求のヘッダーごとに分ける",
+      "text": [
+        "キャッシュは、ふつうメソッドと URI で応答を探します。同じ URI でも、Accept-Language によって日本語と英語を返し分けるなら、それだけでは足りません。",
+        "応答に Vary: Accept-Language を付けると、キャッシュは、そのヘッダーの値が前と同じ要求にだけ使い回します。付け忘れると、日本語の利用者に英語の応答が届くことがあります。",
+        "値の種類が多いヘッダーを Vary に書くと、使い回しがほとんど起きなくなります。Vary: * は、いつも一致しない印です。"
+      ],
+      "sources": [
+        {
+          "label": "RFC 9110 12.5.5",
+          "url": "https://www.rfc-editor.org/rfc/rfc9110#section-12.5.5"
+        },
+        {
+          "label": "RFC 9111 4.1",
+          "url": "https://www.rfc-editor.org/rfc/rfc9111#section-4.1"
+        }
+      ]
+    },
+    {
+      "heading": "API の応答に何を書くか",
+      "text": [
+        "Authorization の付いた要求への応答は、共有キャッシュでは使い回せません。ただし public・s-maxage・must-revalidate のどれかがあれば、使い回しが許されます。個人の情報にこの 3 つのどれかを付けると、ほかの人に届くおそれがあります。must-revalidate も例外ではありません。",
+        "Cookie でログインを見分ける API には、この守りがありません。個人の応答には、private か no-store を自分で書きます。",
+        "PUT・POST・DELETE が成功すると、通り道のキャッシュは、その URI の保存した応答を無効にします。ただし効くのは、その要求が通ったキャッシュだけです。ほかの場所の CDN に残ったものは、期限が切れるまで使われることがあります。すぐに変わる値には、長い期限を付けないようにします。"
+      ],
+      "sources": [
+        {
+          "label": "RFC 9111 3.5",
+          "url": "https://www.rfc-editor.org/rfc/rfc9111#section-3.5"
+        },
+        {
+          "label": "RFC 9111 4.4",
+          "url": "https://www.rfc-editor.org/rfc/rfc9111#section-4.4"
+        },
+        {
+          "label": "RFC 9111 5.2.2.7",
+          "url": "https://www.rfc-editor.org/rfc/rfc9111#section-5.2.2.7"
+        }
+      ]
+    }
+  ]
+}

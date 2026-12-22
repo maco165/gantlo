@@ -38,7 +38,8 @@
         "tcp-ip",
         "uri",
         "json",
-        "idempotent"
+        "idempotent",
+        "etag"
       ]
     },
     {
@@ -254,7 +255,49 @@
         "branch-coverage",
         "static-testing",
         "exploratory-testing",
-        "error-guessing"
+        "error-guessing",
+        "test-charter",
+        "checklist-based-testing"
+      ]
+    },
+    {
+      "id": "white-box-coverage",
+      "course": "test-techniques",
+      "title": "網羅率: コードをどれだけ通したか",
+      "summary": "ホワイトボックステストは、コードの作りをもとにテストを足す技法です。文・分かれ道・条件の 3 つの細かさの網羅率を、駐車料金の小さなプログラムで数え、100% でも見つからない欠陥と、目標の決め方までをたどります。",
+      "lessons": [
+        "test-basics-l22",
+        "test-basics-l4",
+        "test-basics-l21"
+      ],
+      "terms": [
+        "white-box-testing",
+        "coverage",
+        "statement-coverage",
+        "branch-coverage",
+        "mc-dc",
+        "failure",
+        "defect"
+      ]
+    },
+    {
+      "id": "experience-based-testing",
+      "course": "test-basics",
+      "title": "経験ベースのテスト: 探索・推測・チェック",
+      "summary": "仕様からも、コードからも出てこない欠陥を、経験を手がかりに探す技法です。エラー推測、探索的テスト、チェックリストの 3 つを、会員登録の画面を例に、始める前の用意・記録の取り方・使い分けまでたどります。",
+      "lessons": [
+        "test-basics-l23",
+        "test-basics-l10",
+        "test-basics-l4"
+      ],
+      "terms": [
+        "error-guessing",
+        "exploratory-testing",
+        "checklist-based-testing",
+        "defect",
+        "equivalence-partitioning",
+        "test-charter",
+        "error"
       ]
     },
     {
@@ -294,7 +337,36 @@
         "system-test",
         "state-transition-testing",
         "acceptance-test",
-        "acceptance-criteria"
+        "acceptance-criteria",
+        "stub"
+      ]
+    },
+    {
+      "id": "api-testing",
+      "course": "test-practice",
+      "title": "API のテスト: スタブと契約テスト",
+      "summary": "画面を通さずに、要求と応答で確かめるテストです。1 つの操作で見る所、相手の API の代わりに置くスタブ、スタブと本物のずれを見つける契約テストを、手元で動く小さな例で順にたどります。",
+      "lessons": [
+        "test-practice-l2",
+        "test-practice-l7",
+        "main-w3-l4"
+      ],
+      "terms": [
+        "get",
+        "post",
+        "status-code",
+        "header",
+        "equivalence-partitioning",
+        "boundary-value-analysis",
+        "json",
+        "defect",
+        "openapi",
+        "test-double",
+        "stub",
+        "http",
+        "uri",
+        "contract-testing",
+        "component-test"
       ]
     },
     {
@@ -487,6 +559,265 @@
         "json",
         "csrf",
         "hmac"
+      ]
+    },
+    {
+      "id": "cors",
+      "course": "main",
+      "title": "CORS: 別のオリジンの API を呼ぶ",
+      "summary": "ブラウザの JavaScript が、別のオリジンの API の応答を読むには、サーバーの許しが要ります。オリジンの数え方、許しのヘッダー、プリフライト、Cookie を送るときの決まりを、curl で応答を見ながらたどり、エラーの直し方を整理します。",
+      "lessons": [
+        "main-w1-l3",
+        "main-w1-l1",
+        "security-l3"
+      ],
+      "terms": [
+        "origin",
+        "uri",
+        "scheme",
+        "port",
+        "cors",
+        "header",
+        "curl",
+        "preflight",
+        "method",
+        "get",
+        "head",
+        "post",
+        "content-type",
+        "json",
+        "authorization",
+        "cookie",
+        "csrf"
+      ]
+    },
+    {
+      "id": "http-cache",
+      "course": "main",
+      "title": "HTTP キャッシュ: 使い回しと確かめ直し",
+      "summary": "キャッシュは、前の応答を取っておいて使い回す仕組みです。Cache-Control で新しさの期限を決め、切れたら ETag で確かめ直します。no-cache と no-store の違い、Vary、共有のキャッシュに個人の情報を残さない書き方までをたどります。",
+      "lessons": [
+        "architecture-system-l2",
+        "main-w3-l5",
+        "main-w1-l3"
+      ],
+      "terms": [
+        "etag",
+        "header",
+        "method",
+        "uri",
+        "authorization",
+        "cookie",
+        "put",
+        "post",
+        "delete"
+      ],
+      "noTermLinks": [
+        "error"
+      ]
+    },
+    {
+      "id": "pagination-idempotency",
+      "course": "main",
+      "title": "ページ分けと冪等キー",
+      "summary": "一覧の API は少しずつ返し、作る API は送り直しに耐えるようにします。番号で飛ばす方法と続きの目印の違いを手元のデータベースで確かめ、二重の注文を防ぐ Idempotency-Key の動きを、小さなプログラムで見ます。",
+      "lessons": [
+        "main-w3-l2",
+        "main-w3-l5",
+        "architecture-system-l4"
+      ],
+      "terms": [
+        "sql",
+        "header",
+        "uri",
+        "rest",
+        "post",
+        "get",
+        "put",
+        "delete",
+        "idempotent",
+        "idempotency-key"
+      ],
+      "noTermLinks": [
+        "error"
+      ]
+    },
+    {
+      "id": "api-versioning",
+      "course": "main",
+      "title": "API の版と後方互換",
+      "summary": "API を変えても、今ある呼び出し元を壊さないための考え方です。壊す変更と壊さない変更の見分け方、版の付け方、Deprecation と Sunset のヘッダーでの終わりの知らせ方を、Google と GitHub の実際の決まりを例にたどります。",
+      "lessons": [
+        "main-w3-l3",
+        "main-w3-l1",
+        "main-w3-l5"
+      ],
+      "terms": [
+        "http",
+        "rest",
+        "header"
+      ],
+      "noTermLinks": [
+        "error"
+      ]
+    },
+    {
+      "id": "timeout-retry",
+      "course": "main",
+      "title": "タイムアウトと再試行",
+      "summary": "相手が遅いとき、どこで待つのをやめ、どう送り直すかを決めます。時間切れの意味、送り直してよい失敗の見分け方、間を伸ばしてばらす待ち方、重ねた再試行が負荷を何倍にもするわけを、curl と小さなプログラムで見ます。",
+      "lessons": [
+        "main-w3-l4",
+        "architecture-system-l5",
+        "main-w3-l2"
+      ],
+      "terms": [
+        "curl",
+        "get",
+        "put",
+        "delete",
+        "idempotent",
+        "post",
+        "idempotency-key",
+        "status-code",
+        "retry-after",
+        "exponential-backoff",
+        "jitter",
+        "circuit-breaker"
+      ]
+    },
+    {
+      "id": "graphql-grpc",
+      "course": "main",
+      "title": "GraphQL と gRPC: REST 以外の形",
+      "summary": "REST のほかに、欲しい欄を呼ぶ側が書く GraphQL と、手続きを呼ぶ形の gRPC があります。要求と応答の形、エラーの返し方、Protocol Buffers が小さい理由を見て、何を得て何を引き受けるのかを比べます。",
+      "lessons": [
+        "main-w3-l1",
+        "tech-history-l7",
+        "main-w3-l2"
+      ],
+      "terms": [
+        "rest",
+        "uri",
+        "graphql",
+        "grpc",
+        "json",
+        "http",
+        "post",
+        "get",
+        "method",
+        "status-code",
+        "protocol-buffers",
+        "curl"
+      ],
+      "noTermLinks": [
+        "query"
+      ]
+    },
+    {
+      "id": "realtime-webhook",
+      "course": "main",
+      "title": "WebSocket・SSE・Webhook",
+      "summary": "HTTP は、クライアントが聞いてサーバーが答える形です。サーバーの側から知らせたいときの 4 つの方法 (ポーリング・SSE・WebSocket・Webhook) を比べ、切れたときの再開、つなぐときのやり取り、Webhook の署名の確かめ方を手元で試します。",
+      "lessons": [
+        "main-w1-l1",
+        "architecture-system-l4",
+        "security-l1"
+      ],
+      "terms": [
+        "http",
+        "sse",
+        "websocket",
+        "webhook",
+        "get",
+        "content-type",
+        "utf-8",
+        "header",
+        "tcp-ip",
+        "cors",
+        "origin",
+        "uri",
+        "post",
+        "hmac",
+        "json"
+      ]
+    },
+    {
+      "id": "http2-http3",
+      "course": "main",
+      "title": "HTTP/2 と HTTP/3: 運び方の変化",
+      "summary": "メソッドやステータスコードの意味はそのままで、運び方だけが変わりました。1 本の接続で要求を混ぜて送る HTTP/2、TCP の詰まりを避けて QUIC に載る HTTP/3 を、何に困って何を変えたかの順にたどり、curl で使われた版を確かめます。",
+      "lessons": [
+        "tech-history-l6",
+        "main-w1-l5",
+        "main-w2-l3"
+      ],
+      "terms": [
+        "get",
+        "http",
+        "tcp-ip",
+        "request-line",
+        "host",
+        "header",
+        "cookie",
+        "authorization",
+        "head-of-line-blocking",
+        "quic",
+        "tls",
+        "port"
+      ]
+    },
+    {
+      "id": "api-credentials",
+      "course": "main",
+      "title": "API キーと OpenID Connect",
+      "summary": "API を呼ぶ相手を確かめる方法を比べます。API キーが示すのは何か、Basic 認証はなぜ TLS が要るか、OAuth 2.0 だけではログインに足りない理由、OpenID Connect の ID トークンで確かめる欄を、手元の例でたどります。",
+      "lessons": [
+        "main-w4-l1",
+        "tech-history-l13",
+        "main-w4-l4"
+      ],
+      "terms": [
+        "http",
+        "authorization",
+        "header",
+        "api-key",
+        "uri",
+        "tls",
+        "oauth2",
+        "access-token",
+        "openid-connect",
+        "id-token",
+        "jwt"
+      ]
+    },
+    {
+      "id": "api-troubleshooting",
+      "course": "main",
+      "title": "API につながらないときの切り分け",
+      "summary": "「API が動かない」を、名前解決・TCP・TLS・HTTP・本文の 5 つの段に分けて調べます。curl の終了コードでどの段まで進んだかを知り、段ごとの時間を測り、ステータスコードから次に見る所を決めるまでを、手元で試します。",
+      "lessons": [
+        "main-w2-l5",
+        "main-w1-l5",
+        "main-w2-l2"
+      ],
+      "terms": [
+        "tcp-ip",
+        "tls",
+        "http",
+        "status-code",
+        "curl",
+        "resolver",
+        "port",
+        "dns",
+        "uri",
+        "header",
+        "cors",
+        "container",
+        "authorization"
+      ],
+      "noTermLinks": [
+        "error"
       ]
     },
     {
@@ -806,7 +1137,8 @@
         "tcp-ip",
         "cache-aside",
         "http",
-        "header"
+        "header",
+        "cache-control"
       ],
       "noTermLinks": [
         "failure"
@@ -827,7 +1159,8 @@
         "slo",
         "sre",
         "rto",
-        "rpo"
+        "rpo",
+        "jitter"
       ],
       "noTermLinks": [
         "failure"

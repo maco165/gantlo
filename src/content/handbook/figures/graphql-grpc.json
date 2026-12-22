@@ -1,0 +1,145 @@
+{
+  "figures": [
+    {
+      "section": 1,
+      "kind": "table",
+      "title": "3 つの形の違い",
+      "caption": "応答の形を誰が決めるかを、先に見ます。",
+      "alt": "REST は資源の URL に送り、応答の形はサーバーが決める。GraphQL は 1 つの URL に問い合わせを送り、呼ぶ側が欄を選ぶ。gRPC は手続きを呼び、proto の型で決まる。",
+      "head": [
+        "",
+        "REST",
+        "GraphQL",
+        "gRPC"
+      ],
+      "rows": [
+        [
+          "呼ぶ相手",
+          "資源の URL",
+          "1 つの URL",
+          "手続き"
+        ],
+        [
+          "応答の形",
+          "サーバーが決める",
+          {
+            "text": "呼ぶ側が選ぶ",
+            "tone": "accent"
+          },
+          ".proto の型"
+        ],
+        [
+          "データ",
+          "JSON が多い",
+          "JSON",
+          "バイナリー"
+        ],
+        [
+          "失敗の印",
+          "4xx・5xx",
+          {
+            "text": "本文の errors",
+            "tone": "accent"
+          },
+          "grpc-status"
+        ]
+      ],
+      "thumb": true
+    },
+    {
+      "section": 2,
+      "kind": "table",
+      "title": "頼んだ欄だけが、同じ形で届く",
+      "caption": "左の行に書いた欄が、右の応答に同じ形で並びます。",
+      "alt": "問い合わせの book の id 42 と title と author の name に対し、応答は data の中に title と author の name だけを返す。",
+      "head": [
+        "問い合わせ",
+        "応答"
+      ],
+      "rows": [
+        [
+          "book(id: 42)",
+          "data の中の book"
+        ],
+        [
+          "title",
+          "\"title\": \"HTTP 入門\""
+        ],
+        [
+          "author の name",
+          "\"author\": {\"name\": \"山田\"}"
+        ],
+        [
+          {
+            "text": "書かなかった price",
+            "tone": "muted"
+          },
+          {
+            "text": "届かない",
+            "tone": "muted"
+          }
+        ]
+      ]
+    },
+    {
+      "section": 3,
+      "kind": "table",
+      "title": "data と errors の組で、見分ける",
+      "caption": "ステータスコードだけでは、一部の失敗に気づけません。",
+      "alt": "data だけなら成功。null でない data と errors なら一部だけ失敗。data が null で errors があれば実行中にまるごと失敗。data が無く errors だけなら実行の前に失敗。",
+      "head": [
+        "本文",
+        "意味"
+      ],
+      "rows": [
+        [
+          "data だけ",
+          {
+            "text": "成功",
+            "tone": "ok"
+          }
+        ],
+        [
+          "data と errors",
+          {
+            "text": "一部だけ失敗",
+            "tone": "accent"
+          }
+        ],
+        [
+          "null の data と errors",
+          {
+            "text": "実行中に、まるごと失敗",
+            "tone": "warn"
+          }
+        ],
+        [
+          "errors だけ",
+          {
+            "text": "実行の前に失敗",
+            "tone": "warn"
+          }
+        ]
+      ]
+    },
+    {
+      "section": 5,
+      "kind": "bars",
+      "title": "150 を送るときの大きさ",
+      "caption": "短い数を 1 つ送る例での差です。",
+      "alt": "Protocol Buffers は 3 バイト、JSON は 10 バイト。",
+      "items": [
+        {
+          "label": "Protocol Buffers",
+          "value": 3,
+          "tone": "accent"
+        },
+        {
+          "label": "JSON",
+          "value": 10
+        }
+      ],
+      "unit": " バイト"
+    }
+  ]
+}

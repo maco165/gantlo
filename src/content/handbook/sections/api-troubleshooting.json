@@ -1,0 +1,152 @@
+{
+  "sections": [
+    {
+      "heading": "どの段で止まったかを、先に決める",
+      "text": [
+        "API の呼び出しは、名前を IP アドレスに直し、TCP でつなぎ、TLS で暗号の用意をし、HTTP で要求を送って応答を読む、という順に進みます。前の段が失敗すると、次の段は始まりません。",
+        "だから、原因を当てずっぽうに探すより、どこまで進んだかを見るほうが早く着きます。ステータスコードが返ってきたなら、名前も TCP も TLS も通っています。証明書を疑う必要はもうありません。",
+        "画面のエラーの文だけでは、段が分からないことがあります。同じ要求を curl で送り、画面やプログラムを通さずに確かめます。"
+      ],
+      "sources": [
+        {
+          "label": "curl man page",
+          "url": "https://curl.se/docs/manpage.html"
+        },
+        {
+          "label": "RFC 9110 4.2.2",
+          "url": "https://www.rfc-editor.org/rfc/rfc9110#section-4.2.2"
+        },
+        {
+          "label": "RFC 9110 15",
+          "url": "https://www.rfc-editor.org/rfc/rfc9110#section-15"
+        }
+      ]
+    },
+    {
+      "heading": "curl の終了コードで、段を知る",
+      "text": [
+        "curl は、失敗した段を終了コードで伝えます。6 は名前を直せなかった、7 はつなげなかった、35 は TLS の用意の失敗、60 は証明書を確かめられなかった、です。",
+        "28 は時間切れで、どの段でも出ます。どこまで進んだかは、-w の time_connect (TCP) と time_appconnect (TLS) を見ます。0 でなければ、その段は通っています。",
+        "4xx や 5xx が返っても、終了コードは 0 です。やり取りそのものは成功したからです。スクリプトで失敗として扱うには、-f を付けます。400 以上のときに、終了コードが 22 になります。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "for u in https://no-such-host.invalid http://localhost:9 \\\n         https://expired.badssl.com https://httpbin.org/status/500; do\n  curl -s -o /dev/null -w '%{http_code}' $u\n  echo \" 終了コード $? $u\"\ndone"
+      },
+      "output": "000 終了コード 6 https://no-such-host.invalid\n000 終了コード 7 http://localhost:9\n000 終了コード 60 https://expired.badssl.com\n500 終了コード 0 https://httpbin.org/status/500",
+      "note": "000 は、HTTP の応答が無かった印です。expired.badssl.com は、期限の切れた証明書を試すための公開のサイトです。-k で確かめを切ると通りますが、相手が本物か分からなくなるので、直したことにはなりません。",
+      "sources": [
+        {
+          "label": "libcurl error codes",
+          "url": "https://curl.se/libcurl/c/libcurl-errors.html"
+        },
+        {
+          "label": "curl man page",
+          "url": "https://curl.se/docs/manpage.html"
+        }
+      ]
+    },
+    {
+      "heading": "段ごとに、次に見るもの",
+      "text": [
+        "名前で止まったら、つづりと、dig での答えを見ます。自分の端末だけで起きるなら、使っているリゾルバや hosts ファイルの違いを疑います。",
+        "TCP で止まったら、断られたのか、返事が無いのかを分けます。すぐに断られたなら、相手の機械には届いていて、そのポートで待っているプログラムが無いことが多いです。黙ったまま時間切れになるなら、途中のファイアウォールが捨てているか、相手の機械が止まっていることを考えます。",
+        "TLS で止まったら、証明書の期限・名前・つながりを見ます。openssl s_client で、届いた証明書を読めます。自分の時計がずれていても、期限の確かめは失敗します。"
+      ],
+      "sources": [
+        {
+          "label": "RFC 9293 3.10.7.1",
+          "url": "https://www.rfc-editor.org/rfc/rfc9293#section-3.10.7.1"
+        },
+        {
+          "label": "RFC 5280 6.1.3",
+          "url": "https://www.rfc-editor.org/rfc/rfc5280#section-6.1.3"
+        },
+        {
+          "label": "RFC 9110 4.3.4",
+          "url": "https://www.rfc-editor.org/rfc/rfc9110#section-4.3.4"
+        },
+        {
+          "label": "libcurl error codes",
+          "url": "https://curl.se/libcurl/c/libcurl-errors.html"
+        }
+      ]
+    },
+    {
+      "heading": "遅いときは、段ごとの時間を測る",
+      "text": [
+        "つながるけれど遅いなら、どの段に時間がかかっているかを測ります。curl の -w に変数を書くと、始めてからその段が終わるまでの秒数が出ます。",
+        "数は足し算の途中の値なので、隣との差を見ます。TLS から最初の 1 バイトまでの差が大きいなら、サーバーの処理が遅いと考えます。DNS だけが遅いなら、名前解決です。最初の 1 バイトから全部までが長いなら、本文が大きいか回線が細いかです。",
+        "1 回の値だけで決めず、何回か測ります。2 回目からは DNS の答えがキャッシュに残り、速くなることがあります。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "curl -s -o /dev/null https://example.com -w 'DNS            %{time_namelookup}\nTCP            %{time_connect}\nTLS            %{time_appconnect}\n最初の 1 バイト %{time_starttransfer}\n全部           %{time_total}\n'"
+      },
+      "output": "DNS            0.001431\nTCP            0.007924\nTLS            0.033659\n最初の 1 バイト 0.046422\n全部           0.046530",
+      "note": "単位は秒です。値は、試す場所と時刻で大きく変わります。",
+      "sources": [
+        {
+          "label": "curl man page",
+          "url": "https://curl.se/docs/manpage.html"
+        }
+      ]
+    },
+    {
+      "heading": "HTTP まで進んだら、コードで分ける",
+      "text": [
+        "4xx は、要求の側を直します。401 は資格情報が無いか正しくない、403 は分かったうえで断られた、404 は場所が違うか、あることを隠している、です。応答の本文に理由が書いてあることが多いので、捨てずに読みます。",
+        "5xx は、サーバーの側です。500 はプログラムの中の予想外の失敗です。502 と 504 は、手前のサーバー (ゲートウェイやプロキシ) が返していて、奥のサーバーからまともな応答が来なかった印です。503 は、混雑か手入れの最中です。",
+        "自分が 5xx を直せないときも、いつ・どの URL に・何を送り・何が返ったかをそろえれば、相手がすぐ調べられます。応答に要求の番号のヘッダーがあれば、一緒に伝えます。トークンやパスワードは消してから渡します。"
+      ],
+      "sources": [
+        {
+          "label": "RFC 9110 15.5.2",
+          "url": "https://www.rfc-editor.org/rfc/rfc9110#section-15.5.2"
+        },
+        {
+          "label": "RFC 9110 15.5.4",
+          "url": "https://www.rfc-editor.org/rfc/rfc9110#section-15.5.4"
+        },
+        {
+          "label": "RFC 9110 15.5.5",
+          "url": "https://www.rfc-editor.org/rfc/rfc9110#section-15.5.5"
+        },
+        {
+          "label": "RFC 9110 15.6.1",
+          "url": "https://www.rfc-editor.org/rfc/rfc9110#section-15.6.1"
+        },
+        {
+          "label": "RFC 9110 15.6.3",
+          "url": "https://www.rfc-editor.org/rfc/rfc9110#section-15.6.3"
+        },
+        {
+          "label": "RFC 9110 15.6.4",
+          "url": "https://www.rfc-editor.org/rfc/rfc9110#section-15.6.4"
+        },
+        {
+          "label": "RFC 9110 15.6.5",
+          "url": "https://www.rfc-editor.org/rfc/rfc9110#section-15.6.5"
+        }
+      ]
+    },
+    {
+      "heading": "手元では動くのに、本番で動かない",
+      "text": [
+        "curl では動き、画面では動かないなら、CORS を疑います。確かめるのはブラウザだけだからです。",
+        "手元では動き、サーバーの上では動かないなら、その機械の中から同じ curl を送ります。外へ出る通信の制限、使うリゾルバ、プロキシの環境変数、証明書の一覧が、機械ごとに違います。コンテナの中の localhost は、外の機械ではなくコンテナ自身です。",
+        "動く要求と動かない要求を並べ、違いを 1 つずつ消していきます。curl の -v は、送ったヘッダーを > の行に出すので、比べる材料になります。Authorization の値も出るので、そのまま人に渡さないようにします。"
+      ],
+      "sources": [
+        {
+          "label": "Fetch Standard 3.3 CORS protocol",
+          "url": "https://fetch.spec.whatwg.org/#http-cors-protocol"
+        },
+        {
+          "label": "curl man page",
+          "url": "https://curl.se/docs/manpage.html"
+        }
+      ]
+    }
+  ]
+}
