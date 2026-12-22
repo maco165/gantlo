@@ -4364,7 +4364,7 @@
         "長期サポート",
         "Long-Term Support"
       ],
-      "description": "長い間、直してもらえると決められた版です。Java では 11・17・21・25 などが当たります。",
+      "description": "長い間、直してもらえると決められた版です。Java では 8・11・17・21・25 が当たります。",
       "sources": [
         {
           "label": "Oracle Java SE Support Roadmap",
@@ -4523,11 +4523,11 @@
       "aliases": [
         "modular monolith"
       ],
-      "description": "1 つのアプリのまま、中を業務ごとの部品に区切った形です。必要になった部品だけを、後から分けやすくなります。",
+      "description": "1 つのアプリのまま、中を業務ごとの部品に区切った形です。必要になった部品だけを、後から分けることもできます。",
       "sources": [
         {
-          "label": "Martin Fowler MonolithFirst",
-          "url": "https://martinfowler.com/bliki/MonolithFirst.html"
+          "label": "Shopify Deconstructing the Monolith",
+          "url": "https://shopify.engineering/deconstructing-monolith-designing-software-maximizes-developer-productivity"
         }
       ],
       "lessons": []
@@ -4558,6 +4558,61 @@
         {
           "label": "AWS Well-Architected Framework Shared responsibility",
           "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/shared-responsibility.html"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "docs-as-code",
+      "term": "Docs as Code",
+      "description": "文書を、プログラムと同じ道具 (Git・レビュー・自動の検査) で書いて直すやり方です。",
+      "sources": [
+        {
+          "label": "Write the Docs Docs as Code",
+          "url": "https://www.writethedocs.org/guide/docs-as-code/"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "agents-md",
+      "term": "AGENTS.md",
+      "description": "AI に向けて、組み立て方・試し方・決まりを書く、リポジトリの案内のファイルです。",
+      "sources": [
+        {
+          "label": "AGENTS.md",
+          "url": "https://agents.md/"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "vibe-coding",
+      "term": "バイブコーディング",
+      "aliases": [
+        "vibe coding"
+      ],
+      "description": "AI に話しながら作らせ、細かいコードはあまり見ずに進める開発のやり方です。2025 年 2 月に Andrej Karpathy が名付けました。",
+      "sources": [
+        {
+          "label": "Wikipedia Vibe coding",
+          "url": "https://en.wikipedia.org/wiki/Vibe_coding"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "spec-driven-development",
+      "term": "仕様駆動開発",
+      "aliases": [
+        "SDD",
+        "Spec-Driven Development"
+      ],
+      "description": "先に仕様を文書にし、それをもとに AI に作らせる開発のやり方です。",
+      "sources": [
+        {
+          "label": "Agarwal ほか 2026 Spec-Driven Development as Prescribed and as Practiced",
+          "url": "https://arxiv.org/abs/2608.25202"
         }
       ],
       "lessons": []

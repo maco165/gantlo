@@ -256,7 +256,7 @@ describe('コースの画面 (B-024)', () => {
   it('アーキテクチャのコースは「先に読むハンドブック」に、その分類の項目を目録の順に全部並べる。ほかのコースには出さない', async () => {
     await act(async () => root.render(createElement(CourseScreen, { course: 'architecture', progress: emptyProgress() })));
     const want = TOPICS.filter((t) => t.course === 'architecture').map((t) => `/gantlo/handbook/${t.id}/`);
-    expect(want).toHaveLength(21);
+    expect(want).toHaveLength(22);
     expect([...host.querySelectorAll('[data-testid="course-guide"] a')].map((a) => a.getAttribute('href'))).toEqual(want);
     await act(async () => root.render(createElement(CourseScreen, { course: 'security', progress: emptyProgress() })));
     expect(host.querySelector('[data-testid="course-guide"]')).toBeNull();

@@ -254,22 +254,26 @@
       "kind": "flow",
       "title": "段を分けて上がる",
       "caption": "1 段ごとにテストを通すと、壊れた原因を絞れます。",
-      "alt": "Java を 17 に上げ、Boot 2 の最後の版に上げ、Boot 3 に上げて jakarta に直し、Boot 4 へ進む。",
+      "alt": "Boot を 2.7 に上げ、Java を 17 に上げ、Boot 3 に上げて jakarta に直し、Boot 3.5 に上げてから、Boot 4 へ進む。",
       "steps": [
         {
-          "label": "Java を 17 に上げる",
-          "next": "テスト"
-        },
-        {
-          "label": "Boot 2 の最後の版へ",
+          "label": "Boot 2.7 へ",
           "note": "非推奨の警告を消す",
           "next": "テスト"
         },
         {
+          "label": "Java を 17 へ",
+          "next": "テスト"
+        },
+        {
           "label": "Boot 3 へ",
-          "note": "javax を jakarta に直す",
+          "note": "規格の javax を jakarta に直す",
           "next": "テスト",
           "tone": "accent"
+        },
+        {
+          "label": "Boot 3.5 へ",
+          "next": "テスト"
         },
         {
           "label": "Boot 4 へ",

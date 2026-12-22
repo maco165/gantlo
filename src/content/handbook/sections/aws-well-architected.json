@@ -89,22 +89,18 @@
     {
       "heading": "柱は、ぶつかる",
       "text": [
-        "6 本を全部最高にはできません。予備を増やせば信頼性は上がり、コストも上がります。データを圧縮すれば通信は減り、計算は増えます。",
+        "6 本を全部最高にはできません。予備を増やせば信頼性は上がり、コストも上がります。データを圧縮すれば通信は減り、計算は増えます。ただし AWS は、セキュリティと運用上の優秀性は、ふつう、ほかの柱と引き換えにしないとしています。",
         "大事なのは、理由を持って選ぶことです。開発用の環境なら、信頼性を下げてコストを取れます。支払いの処理なら、コストが上がっても信頼性を取ります。同じ会社の中でも、答えは仕組みごとに違います。",
         "選んだ理由は、「アーキテクチャの考え方」の項目で見た ADR に残しておきます。"
       ],
       "sources": [
         {
-          "label": "AWS Well-Architected Framework Reliability",
-          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/reliability.html"
+          "label": "AWS Well-Architected Framework Definitions",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/definitions.html"
         },
         {
           "label": "AWS Well-Architected Framework Performance efficiency",
           "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/performance-efficiency.html"
-        },
-        {
-          "label": "AWS Well-Architected Framework Security",
-          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/security.html"
         }
       ]
     },

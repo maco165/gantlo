@@ -46,7 +46,7 @@
         },
         {
           "label": "Spring Framework 3.0 New Features",
-          "url": "https://docs.spring.io/spring-framework/docs/3.0.x/spring-framework-reference/html/new-in-3.0.html"
+          "url": "https://docs.spring.io/spring-framework/docs/3.0.x/spring-framework-reference/html/new-in-3.html"
         }
       ]
     },
@@ -72,8 +72,8 @@
       "heading": "3.0 の大きな段差: javax から jakarta へ",
       "text": [
         "企業向けの Java の規格は、Oracle から Eclipse Foundation に移り、名前が Jakarta EE になりました。Jakarta EE 9 で、部品の名前の頭が javax から jakarta に変わりました。",
-        "2022 年 11 月の Spring Boot 3.0 は、これに合わせました。同時に、必要な Java を 17 以上にしました。名前が変わっただけでも、import の行を全部直し、使っているほかの部品も対応した版に上げる必要があります。",
-        "2 から 3 へ上げるのに手間がかかるのは、このためです。先に Java を 17 に上げ、次に Spring Boot 2 の最後の版に上げ、それから 3 に移ると、一度に変わるものを減らせます。"
+        "2022 年 11 月の Spring Boot 3.0 は、これに合わせました。同時に、必要な Java を 17 以上にしました。名前が変わっただけでも、javax.servlet や javax.persistence のような規格の import を直し、使っているほかの部品も対応した版に上げる必要があります。javax.sql のような Java 本体のものは、そのままです。",
+        "2 から 3 へ上げるのに手間がかかるのは、このためです。公式の移行ガイドは、先に Spring Boot 2 の最後の版 (2.7) に上げるよう勧めています。次に Java を 17 に上げ、それから 3 に移ると、一度に変わるものを減らせます。4 に移るときも、先に 3.5 の最新に上げます。"
       ],
       "sources": [
         {
@@ -83,6 +83,14 @@
         {
           "label": "Spring Boot 3.0 Goes GA",
           "url": "https://spring.io/blog/2022/11/24/spring-boot-3-0-goes-ga"
+        },
+        {
+          "label": "Spring Boot 3.0 Migration Guide",
+          "url": "https://github.com/spring-projects/spring-boot/wiki/Spring-Boot-3.0-Migration-Guide"
+        },
+        {
+          "label": "Spring Boot 4.0 Migration Guide",
+          "url": "https://github.com/spring-projects/spring-boot/wiki/Spring-Boot-4.0-Migration-Guide"
         },
         {
           "label": "Spring Framework Overview",

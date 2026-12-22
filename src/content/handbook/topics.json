@@ -1085,6 +1085,24 @@
       ]
     },
     {
+      "id": "doc-history",
+      "course": "tech-history",
+      "title": "開発の文書の歴史",
+      "summary": "開発の文書は、厚い仕様書、読み物としてのプログラム、動くものを優先する流れ、コードと同じ道具で書く形へと変わり、今は AI も読み手になりました。1970 年から 2026 年までを原典でたどり、どの時代にも残った「古くなる」という困りごとと、文書の並べ方を図でまとめます。",
+      "lessons": [
+        "tech-history-l20",
+        "mgmt-history-l4",
+        "mgmt-history-l6"
+      ],
+      "terms": [
+        "agile-manifesto",
+        "adr",
+        "docs-as-code",
+        "vibe-coding",
+        "agents-md"
+      ]
+    },
+    {
       "id": "schedule-charts",
       "course": "mgmt-history",
       "title": "計画の図の歴史: ガントチャートと PERT",
@@ -1249,7 +1267,7 @@
       "id": "oop-basics",
       "course": "architecture",
       "title": "オブジェクト指向の考え方",
-      "summary": "オブジェクト指向は、データとそれを扱う処理をひとまとめにし、部品どうしが頼み合って動くと考える方法です。1960 年代の Simula と Smalltalk の 2 つの源から、カプセル化・継承・ポリモーフィズムまでを、図と動く例でたどります。",
+      "summary": "オブジェクト指向は、データとそれを扱う処理をひとまとめにし、部品どうしが頼み合って動くと考える方法です。1960 年代の Simula と、1970 年代の Smalltalk の 2 つの源から、カプセル化・継承・ポリモーフィズムまでを、図と動く例でたどります。",
       "lessons": [
         "tech-history-l15",
         "tech-history-l1",
@@ -1533,6 +1551,23 @@
       "noTermLinks": [
         "resource",
         "session-id"
+      ]
+    },
+    {
+      "id": "docs-for-ai-coding",
+      "course": "architecture",
+      "title": "AI に書かせる開発の文書の作り方",
+      "summary": "バイブコーディングで、CLAUDE.md や AGENTS.md はどう書くと効くのか。2025〜2026 年の研究は、結論が割れています。何が分かり、何がまだ分からないかを数字で並べ、公式の手引きと合わせて、小さく始める文書の形と、効いたかの確かめ方をまとめます。",
+      "lessons": [
+        "architecture-ai-l2",
+        "architecture-ai-l1",
+        "architecture-dev-l2"
+      ],
+      "terms": [
+        "agents-md",
+        "vibe-coding",
+        "spec-driven-development",
+        "adr"
       ]
     }
   ]

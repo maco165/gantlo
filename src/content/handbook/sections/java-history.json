@@ -64,7 +64,7 @@
       "heading": "2018 年から、半年ごとに出す",
       "text": [
         "2017 年に、開発の中心にいた Mark Reinhold が、半年ごとに版を出す案を示しました。列車のように時刻どおりに出し、間に合わない機能は次の便に回します。1 つの遅れで全体が止まらなくなりました。",
-        "代わりに、版の数が増えます。多くの会社は、長く直してもらえる版 (LTS) を選んで使います。11・17・21・25 が LTS です。間の版は、新しい機能を早く試したい人のものです。",
+        "代わりに、版の数が増えます。安定を大事にする会社は、長く直してもらえる版 (LTS) を選べます。8・11・17・21・25 が LTS です。間の版は、新しい機能を早く試したい人のものです。",
         "大きな機能は、プレビューとして何回か出し、使った人の声で直してから正式にします。仮想スレッドは、2 回のプレビューを経て Java 21 で正式になりました。"
       ],
       "sources": [
@@ -91,7 +91,7 @@
       ],
       "code": {
         "language": "bash",
-        "text": "mkdir -p gantlo-java && cat > gantlo-java/Names.java <<'JAVA'\nimport java.util.*;\n\npublic class Names {\n    record Member(String name, int age) {}                       // Java 16 から\n\n    public static void main(String[] args) {\n        List<Member> members = List.of(new Member(\"山田\", 34), new Member(\"鈴木\", 17), new Member(\"佐藤\", 52));\n\n        List<String> old = new ArrayList<String>();              // Java 7 までの書き方\n        for (Member m : members) {\n            if (m.age() >= 18) {\n                old.add(m.name());\n            }\n        }\n\n        var now = members.stream()                               // Java 8 からの書き方 (var は 10 から)\n            .filter(m -> m.age() >= 18).map(Member::name).toList();\n\n        System.out.println(old + \" \" + now + \" \" + old.equals(now));\n        System.out.println(members.get(0));\n    }\n}\nJAVA\ndocker run --rm -v \"$PWD/gantlo-java\":/app -w /app eclipse-temurin:21-jdk java Names.java"
+        "text": "mkdir -p gantlo-java && cat > gantlo-java/Names.java <<'JAVA'\nimport java.util.*;\nimport java.util.stream.Collectors;\n\npublic class Names {\n    record Member(String name, int age) {}                       // Java 16 から\n\n    public static void main(String[] args) {\n        List<Member> members = List.of(new Member(\"山田\", 34), new Member(\"鈴木\", 17), new Member(\"佐藤\", 52));\n\n        List<String> old = new ArrayList<String>();              // Java 7 までの書き方\n        for (Member m : members) {\n            if (m.age() >= 18) {\n                old.add(m.name());\n            }\n        }\n\n        var now = members.stream()                               // Java 8 からの書き方 (var は 10 から)\n            .filter(m -> m.age() >= 18).map(Member::name).collect(Collectors.toList());\n\n        System.out.println(old + \" \" + now + \" \" + old.equals(now));\n        System.out.println(members.get(0));\n    }\n}\nJAVA\ndocker run --rm -v \"$PWD/gantlo-java\":/app -w /app eclipse-temurin:21-jdk java Names.java"
       },
       "output": "[山田, 佐藤] [山田, 佐藤] true\nMember[name=山田, age=34]",
       "note": "1 つ目が古い書き方、2 つ目が新しい書き方の結果です。最後の true は、2 つが同じという印です。",
@@ -114,7 +114,7 @@
       "heading": "仮想スレッド: 待つ間、席を空ける",
       "text": [
         "Web のサーバーでは、1 つの要求に 1 本のスレッドを付けると、上から順に読める素直なプログラムになります。ところが、前からあるスレッドは OS のスレッドを 1 本ずつ使うので、数に限りがあります。データベースの返事を待つだけの間も、席を占めたままです。",
-        "Java 21 の仮想スレッドは、待っている間、OS のスレッドを手放します。返事が来たら、続きから動きます。素直な書き方のまま、たくさんの要求を同時に受けられます。",
+        "Java 21 の仮想スレッドは、通信などを待っている間、ふつうは OS のスレッドを手放します。返事が来たら、続きから動きます。ただし Java 21 では、synchronized の中で待つと手放せません。素直な書き方のまま、たくさんの要求を同時に受けられます。",
         "速く計算できるようになるわけではありません。効くのは、通信やデータベースを待つ時間が長いプログラムです。"
       ],
       "sources": [
