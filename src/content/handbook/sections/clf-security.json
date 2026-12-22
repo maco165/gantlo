@@ -1,0 +1,156 @@
+{
+  "sections": [
+    {
+      "heading": "責任の境目は、サービスで動く",
+      "text": [
+        "AWS は、建物・機械・ネットワークのような、クラウドそのものを守ります。使う側は、クラウドの中に置いたものを守ります。この分け方を、責任共有モデルと呼びます。",
+        "境目は、任せる量で動きます。Amazon EC2 は機械を借りるだけなので、OS の更新も自分です。Amazon RDS では、データベースの更新や控えを AWS に任せられます。AWS Lambda では、コードと権限のほかは、ほとんど任せます。",
+        "どのサービスでも自分に残るのは、データと、誰に何を許すかです。",
+        "両方が受け持つものもあります。更新、設定、社員の教育です。AWS は自分の持ち分を、使う側は自分の持ち分を行います。"
+      ],
+      "sources": [
+        {
+          "label": "AWS Shared Responsibility Model",
+          "url": "https://aws.amazon.com/compliance/shared-responsibility-model/"
+        },
+        {
+          "label": "Amazon RDS User Guide",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Welcome.html"
+        },
+        {
+          "label": "AWS Lambda Developer Guide",
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/welcome.html"
+        }
+      ]
+    },
+    {
+      "heading": "ルートユーザーは、しまっておく",
+      "text": [
+        "AWS のアカウントを作ると、最初にルートユーザーができます。何でもできるので、盗まれると全部を失います。",
+        "守り方は 4 つです。強いパスワードにする。多要素認証 (MFA) を付ける。アクセスキーを作らない。ふだんの仕事に使わない。",
+        "ルートユーザーでしかできないことは、少しだけです。組織に入っていない 1 つだけのアカウントを閉じる、ルートユーザーのメールアドレスやパスワードを変える、などです。"
+      ],
+      "sources": [
+        {
+          "label": "Root user best practices",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/root-user-best-practices.html"
+        },
+        {
+          "label": "Tasks that require root user credentials",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_root-user.html"
+        }
+      ]
+    },
+    {
+      "heading": "IAM: 誰が、何を、してよいか",
+      "text": [
+        "IAM は、誰が何をしてよいかを決めるサービスです。出てくる言葉は 4 つです。ユーザーは 1 人の人やプログラム。グループはユーザーの集まり。ロールは、借りて使う役割。ポリシーは、してよいことを書いた文書です。",
+        "IAM ロールは、決まった持ち主のいない権限です。人やサービスが、要る間だけ借ります。渡されるのは期限のある鍵なので、漏れても使える時間が限られます。EC2 の中のプログラムに長く使える鍵を置く代わりに、ロールを付けます。",
+        "AWS は、人にも一時的な鍵を使わせるよう勧めています。社員の共通のログイン (IAM Identity Center) から入る形です。1 人ずつ IAM ユーザーを作るのは、それができない時の方法になりました。",
+        "渡す権限は、仕事に要る分だけにします。これを最小権限の原則と呼びます。"
+      ],
+      "sources": [
+        {
+          "label": "Security best practices in IAM",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html"
+        },
+        {
+          "label": "IAM Identities",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id.html"
+        }
+      ]
+    },
+    {
+      "heading": "許可と拒否は、どう決まるか",
+      "text": [
+        "決まりは 3 つです。何も書いていなければ拒否。Allow があれば許可。ただし、Deny が 1 つでもあれば、必ず拒否。",
+        "下の見本では、report の下を読む許可と書く許可があり、report/secret の下だけ Deny があります。消す操作は、どこにも書いていないので断られます。secret の下は、読む許可があっても断られます。",
+        "ポリシーには、AWS が用意したもの (AWS 管理ポリシー) と、自分で作るもの (カスタマー管理ポリシー) があります。用意されたものは広めなので、慣れたら自分で狭めます。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "python3 - <<'PY'\nfrom fnmatch import fnmatch\npolicies = [\n    {\"Effect\": \"Allow\", \"Action\": \"s3:Get*\",    \"Resource\": \"report/*\"},\n    {\"Effect\": \"Allow\", \"Action\": \"s3:Put*\",    \"Resource\": \"report/*\"},\n    {\"Effect\": \"Deny\",  \"Action\": \"s3:*\",       \"Resource\": \"report/secret/*\"},\n]\ndef decide(action, resource):\n    hit = [p[\"Effect\"] for p in policies if fnmatch(action, p[\"Action\"]) and fnmatch(resource, p[\"Resource\"])]\n    if \"Deny\" in hit: return \"拒否 (Deny がある)\"\n    return \"許可\" if \"Allow\" in hit else \"拒否 (許可が無い)\"\nfor action, resource in [(\"s3:GetObject\", \"report/may.csv\"), (\"s3:DeleteObject\", \"report/may.csv\"), (\"s3:GetObject\", \"report/secret/pay.csv\")]:\n    print(f\"{action:<16} {resource:<22} {decide(action, resource)}\")\nPY"
+      },
+      "output": "s3:GetObject     report/may.csv         許可\ns3:DeleteObject  report/may.csv         拒否 (許可が無い)\ns3:GetObject     report/secret/pay.csv  拒否 (Deny がある)",
+      "note": "決まり方だけをまねた見本で、AWS にはつなぎません。本物の IAM には、条件や、組織ごとの上限など、もっと多くの段があります。",
+      "sources": [
+        {
+          "label": "How AWS enforcement code logic evaluates requests",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic_policy-eval-denyallow.html"
+        },
+        {
+          "label": "Managed policies and inline policies",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_managed-vs-inline.html"
+        }
+      ]
+    },
+    {
+      "heading": "守りのサービスを、役目で見分ける",
+      "text": [
+        "名前だけでは役目が分かりにくく、混ざりやすい所です。「何を見つけるか」で分けます。怪しい動きを見つけるのが GuardDuty、弱い所 (古いソフトウェアなど) を見つけるのが Inspector、S3 の中の個人情報を見つけるのが Macie です。Security Hub は、それらの知らせを 1 か所に集めます。",
+        "止める側は 2 つです。WAF は、おかしな HTTP の要求を断ります。Shield は、大量の通信で止める攻撃 (DDoS) から守ります。基本の守りは追加の料金なしで付き、Shield Advanced は有料です。",
+        "鍵を扱うものも 2 つあります。KMS は暗号の鍵を作って管理し、Secrets Manager はパスワードや API キーをしまって、入れ替えます。暗号は、置いてある時と、送っている時の両方にかけます。"
+      ],
+      "sources": [
+        {
+          "label": "Amazon GuardDuty",
+          "url": "https://docs.aws.amazon.com/guardduty/latest/ug/what-is-guardduty.html"
+        },
+        {
+          "label": "Amazon Inspector",
+          "url": "https://docs.aws.amazon.com/inspector/latest/user/what-is-inspector.html"
+        },
+        {
+          "label": "Amazon Macie",
+          "url": "https://docs.aws.amazon.com/macie/latest/user/what-is-macie.html"
+        },
+        {
+          "label": "AWS Security Hub",
+          "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/what-is-securityhub-v2.html"
+        },
+        {
+          "label": "AWS WAF",
+          "url": "https://docs.aws.amazon.com/waf/latest/developerguide/waf-chapter.html"
+        },
+        {
+          "label": "AWS Shield",
+          "url": "https://docs.aws.amazon.com/waf/latest/developerguide/shield-chapter.html"
+        },
+        {
+          "label": "AWS KMS",
+          "url": "https://docs.aws.amazon.com/kms/latest/developerguide/overview.html"
+        },
+        {
+          "label": "AWS Secrets Manager",
+          "url": "https://docs.aws.amazon.com/secretsmanager/latest/userguide/intro.html"
+        }
+      ]
+    },
+    {
+      "heading": "記録と証明: CloudTrail・Config・CloudWatch・Artifact",
+      "text": [
+        "「誰が、いつ、何をしたか」は CloudTrail。「設定が、いつ、どう変わったか」は Config。「今、元気に動いているか」は CloudWatch です。",
+        "たとえば、公開してはいけない保管場所が公開されていたとします。今の設定と、いつ変わったかは Config で、変えた人は CloudTrail で調べます。",
+        "AWS そのものが安全の基準を満たしているという報告書は、Artifact から取れます。取引先や監査の人に「クラウドの側は大丈夫か」と聞かれた時に使います。自分の使い方が基準に合っているかは、別に確かめます。"
+      ],
+      "sources": [
+        {
+          "label": "AWS CloudTrail",
+          "url": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-user-guide.html"
+        },
+        {
+          "label": "AWS Config",
+          "url": "https://docs.aws.amazon.com/config/latest/developerguide/WhatIsConfig.html"
+        },
+        {
+          "label": "Amazon CloudWatch",
+          "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/WhatIsCloudWatch.html"
+        },
+        {
+          "label": "AWS Artifact",
+          "url": "https://docs.aws.amazon.com/artifact/latest/ug/what-is-aws-artifact.html"
+        }
+      ]
+    }
+  ]
+}

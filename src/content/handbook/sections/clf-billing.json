@@ -1,0 +1,166 @@
+{
+  "sections": [
+    {
+      "heading": "EC2 の買い方: 約束と、止まってよいか",
+      "text": [
+        "オンデマンドは、約束なしで使った分だけ払います。1 年か 3 年の約束をすると安くなるのが、Savings Plans とリザーブドインスタンスです。リザーブドインスタンスと、機械の系列と地域を決める EC2 Instance Savings Plans は最大 72%、種類も地域も変えられる Compute Savings Plans は最大 66% 安くなるとされています。",
+        "違いは、約束する相手です。リザーブドインスタンスは「この種類の機械を使う」と約束し、Savings Plans は「1 時間にこれだけの金額を使う」と約束します。AWS は、今は Savings Plans のほうを勧めています。",
+        "スポットインスタンスは、余っている機械を安く借ります。その代わり、AWS の都合で途中で止まることがあります。知らせが来るのは 2 分前です。止まってもやり直せる仕事だけに使います。",
+        "機械を丸ごと 1 台占有するのが Dedicated Host です。機械に結び付いた、手持ちのソフトウェアの使用権を持ち込む時などに使います。長く使うなら、Savings Plans も合わせられます。"
+      ],
+      "sources": [
+        {
+          "label": "Amazon EC2 billing and purchasing options",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-purchasing-options.html"
+        },
+        {
+          "label": "Reserved Instances",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-reserved-instances.html"
+        },
+        {
+          "label": "Savings Plans types",
+          "url": "https://docs.aws.amazon.com/savingsplans/latest/userguide/plan-types.html"
+        },
+        {
+          "label": "Spot Instances",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/using-spot-instances.html"
+        }
+      ]
+    },
+    {
+      "heading": "約束は、どこから得になるか",
+      "text": [
+        "約束した分は、使わなくても払います。だから、使う割合が低いと、かえって高くつきます。",
+        "下の計算は、約束すると 4 割引きになる見本です。1 年のうち 60% より長く動かすなら約束が得で、それより短ければ、使った分だけ払うほうが安くなりました。境目は、割引の大きさで変わります。",
+        "実際には、混ぜて使います。いつも動いている分は約束し、混む時の上乗せはオンデマンドかスポットにします。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "python3 - <<'PY'\n# 見本の数字: ふつうの料金は 1 時間 100 円、1 年の約束なら 60 円 (使わなくても払う)\non_demand, committed, year = 100, 60, 24 * 365\nprint(\"使う割合  使った分だけ     約束する   安いほう\")\nfor used in (20, 40, 60, 80, 100):\n    a, b = on_demand * year * used // 100, committed * year\n    print(f\"{used:>6}%  {a:>9,} 円  {b:>9,} 円  {'同じ' if a == b else '使った分だけ' if a < b else '約束する'}\")\nPY"
+      },
+      "output": "使う割合  使った分だけ     約束する   安いほう\n    20%    175,200 円    525,600 円  使った分だけ\n    40%    350,400 円    525,600 円  使った分だけ\n    60%    525,600 円    525,600 円  同じ\n    80%    700,800 円    525,600 円  約束する\n   100%    876,000 円    525,600 円  約束する",
+      "note": "料金は、考え方を見るための作り物です。実際の料金は、種類と地域ごとに違います。",
+      "sources": [
+        {
+          "label": "Savings Plans",
+          "url": "https://docs.aws.amazon.com/savingsplans/latest/userguide/what-is-savings-plans.html"
+        }
+      ]
+    },
+    {
+      "heading": "通信の料金: 入りは無料、出は有料",
+      "text": [
+        "AWS に入ってくるデータには、料金がかかりません。AWS からインターネットに出ていくデータには、かかります。全部のサービスを合わせて、毎月 100 GB までは無料です。",
+        "中どうしの通信もあります。同じ AZ の中は、プライベートの IP アドレスを使えば無料です。AZ をまたぐと、多くの場合かかります。リージョンをまたぐ時も同じです。",
+        "見落としやすい費用です。画像や動画を配るサービスでは、機械より通信のほうが高くなることもあります。"
+      ],
+      "sources": [
+        {
+          "label": "AWS Architecture Blog Overview of Data Transfer Costs",
+          "url": "https://aws.amazon.com/blogs/architecture/overview-of-data-transfer-costs-for-common-architectures/"
+        },
+        {
+          "label": "Amazon EC2 On-Demand Pricing",
+          "url": "https://aws.amazon.com/ec2/pricing/on-demand/"
+        }
+      ]
+    },
+    {
+      "heading": "費用を見る 4 つの道具",
+      "text": [
+        "使う前に見積もるのが Pricing Calculator。使った後に、グラフで調べるのが Cost Explorer。決めた額を超えそうな時に知らせるのが Budgets。いちばん細かい明細が Cost and Usage Reports です。",
+        "Budgets は、知らせるのが基本です。置いただけで、使いすぎが止まるわけではありません。止めたいなら、超えた時にする動作を自分で決めておきます。",
+        "部署や製品ごとに分けて見たいなら、機械などに札 (コスト配分タグ) を付けます。付けるだけでなく、請求の画面で有効にすると、明細に出るようになります。"
+      ],
+      "sources": [
+        {
+          "label": "AWS Pricing Calculator",
+          "url": "https://docs.aws.amazon.com/pricing-calculator/latest/userguide/what-is-pricing-calculator.html"
+        },
+        {
+          "label": "AWS Cost Explorer",
+          "url": "https://docs.aws.amazon.com/cost-management/latest/userguide/ce-what-is.html"
+        },
+        {
+          "label": "AWS Budgets",
+          "url": "https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-managing-costs.html"
+        },
+        {
+          "label": "AWS Cost and Usage Reports",
+          "url": "https://docs.aws.amazon.com/cur/latest/userguide/what-is-cur.html"
+        },
+        {
+          "label": "Cost allocation tags",
+          "url": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/cost-alloc-tags.html"
+        }
+      ]
+    },
+    {
+      "heading": "アカウントをまとめる: Organizations",
+      "text": [
+        "部署や、本番と開発で、アカウントを分けるのはよいやり方です。片方の事故が、もう片方に広がりにくくなります。",
+        "AWS Organizations は、分けたアカウントを束ねます。請求は 1 つにまとまり、使った量も合わせて数えるので、量が増えるほど安くなる割引に届きやすくなります。余ったリザーブドインスタンスや Savings Plans の割引も、分け合えます。まとめ払いそのものに、追加の料金はかかりません。",
+        "アカウントごとに「ここまでしか許さない」という上限 (サービスコントロールポリシー、SCP) を付けることもできます。管理アカウントには効かないので、そこでは仕事を動かさないようにします。"
+      ],
+      "sources": [
+        {
+          "label": "Consolidated billing",
+          "url": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/consolidated-billing.html"
+        },
+        {
+          "label": "Service control policies",
+          "url": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps.html"
+        }
+      ]
+    },
+    {
+      "heading": "無料枠: 初めの 6 か月に気をつける",
+      "text": [
+        "AWS を初めて使う人には 100 ドル分のクレジットが付き、課題をこなすとさらに 100 ドル分まで増えます。無料プランと有料プランのどちらかを選びます。これとは別に、毎月いつも無料で使える枠もあります。",
+        "無料プランは、料金がかからない代わりに終わりがあります。6 か月たつか、クレジットを使い切ると終わり、アカウントは自動で閉じます。続けるなら、その前に有料プランへ切り替えます。閉じた後も 90 日は中身が残り、その間に有料プランへ変えれば戻せます。過ぎると消えます。",
+        "気をつけたいのは、AWS Organizations に入ると、自動で有料プランに変わることです。そこからは、クレジットを超えた分に料金がかかります。",
+        "前の「12 か月無料」の説明が残っている教材もあります。この項目は、2026 年 12 月の公式の文書で確かめました。"
+      ],
+      "sources": [
+        {
+          "label": "AWS Free Tier",
+          "url": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/free-tier.html"
+        },
+        {
+          "label": "Choosing a Free Tier plan",
+          "url": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/free-tier-plans.html"
+        }
+      ]
+    },
+    {
+      "heading": "サポートの種類は、2027 年 1 月に変わる",
+      "text": [
+        "2026 年 12 月の公式の文書では、種類は 4 つです。Basic、Business Support+、Enterprise Support、Unified Operations。前からあった Developer、Business、Enterprise On-Ramp は、2027 年 1 月 1 日に終わります (米国の政府向けの地域を除く)。古い教材の表は、そのままでは使えません。",
+        "Basic は全員に付き、料金と請求の質問ができます。技術の相談ができるのは Business Support+ からで、いつでも電話やチャットで聞けます。Enterprise からは、担当の技術者 (TAM) が付きます。",
+        "助けてくれる道具も覚えます。Trusted Advisor は、費用や安全の直し所を教えます。全部の検査を使えるのは Business Support+ からです。Health Dashboard は、自分に関わる障害や予定の変更を知らせます。使い方の質問は re:Post、AWS を悪用した迷惑な通信の通報は Trust and Safety の窓口です。"
+      ],
+      "sources": [
+        {
+          "label": "AWS Support Plans",
+          "url": "https://docs.aws.amazon.com/awssupport/latest/user/aws-support-plans.html"
+        },
+        {
+          "label": "AWS Trusted Advisor",
+          "url": "https://docs.aws.amazon.com/awssupport/latest/user/trusted-advisor.html"
+        },
+        {
+          "label": "AWS Health",
+          "url": "https://docs.aws.amazon.com/health/latest/ug/what-is-aws-health.html"
+        },
+        {
+          "label": "AWS Support plans",
+          "url": "https://aws.amazon.com/premiumsupport/plans/"
+        },
+        {
+          "label": "CLF-C02 試験ガイド 分野 4",
+          "url": "https://docs.aws.amazon.com/aws-certification/latest/cloud-practitioner-02/cloud-practitioner-02-domain4.html"
+        }
+      ]
+    }
+  ]
+}

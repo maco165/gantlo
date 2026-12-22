@@ -1,0 +1,266 @@
+{
+  "figures": [
+    {
+      "section": 1,
+      "kind": "table",
+      "title": "任せるほど、自分の持ち分が減る",
+      "caption": "データと権限は、どこまで任せても自分に残ります。",
+      "alt": "EC2 では OS もデータベースの更新も自分。RDS では OS とデータベースの更新を AWS に任せる。Lambda ではコードと権限とデータだけが自分。建物と機械はどれも AWS。",
+      "head": [
+        "",
+        "EC2",
+        "RDS",
+        "Lambda"
+      ],
+      "rows": [
+        [
+          "データと権限",
+          {
+            "text": "自分",
+            "tone": "accent"
+          },
+          {
+            "text": "自分",
+            "tone": "accent"
+          },
+          {
+            "text": "自分",
+            "tone": "accent"
+          }
+        ],
+        [
+          "自分のコード",
+          {
+            "text": "自分",
+            "tone": "accent"
+          },
+          "—",
+          {
+            "text": "自分",
+            "tone": "accent"
+          }
+        ],
+        [
+          "データベースの更新",
+          {
+            "text": "自分",
+            "tone": "accent"
+          },
+          "AWS",
+          "—"
+        ],
+        [
+          "OS の更新",
+          {
+            "text": "自分",
+            "tone": "accent"
+          },
+          "AWS",
+          "AWS"
+        ],
+        [
+          "建物と機械",
+          "AWS",
+          "AWS",
+          "AWS"
+        ]
+      ],
+      "thumb": true
+    },
+    {
+      "section": 2,
+      "kind": "flow",
+      "title": "アカウントを作ったら、初めにすること",
+      "caption": "ルートユーザーを使うのは、3 段目までです。",
+      "alt": "ルートユーザーに強いパスワードと MFA を付け、アクセスキーが無いことを確かめ、管理用の利用者を作り、以後はそちらで入る。",
+      "steps": [
+        {
+          "label": "ルートユーザーに MFA",
+          "note": "強いパスワードも"
+        },
+        {
+          "label": "アクセスキーが無いか見る",
+          "note": "あれば消す"
+        },
+        {
+          "label": "管理用の利用者を作る",
+          "note": "IAM Identity Center",
+          "tone": "accent"
+        },
+        {
+          "label": "以後は、そちらで入る",
+          "note": "ルートユーザーはしまう",
+          "tone": "ok"
+        }
+      ]
+    },
+    {
+      "section": 3,
+      "kind": "graph",
+      "title": "IAM の 4 つの言葉",
+      "caption": "ポリシーは、グループやロールに付けると管理が楽です。",
+      "alt": "ユーザーがグループに入り、グループにポリシーが付く。EC2 のプログラムはロールを借り、ロールにポリシーが付く。",
+      "nodes": [
+        {
+          "id": "u",
+          "label": "ユーザー",
+          "row": 1,
+          "col": 1
+        },
+        {
+          "id": "g",
+          "label": "グループ",
+          "row": 2,
+          "col": 1
+        },
+        {
+          "id": "p",
+          "label": "ポリシー",
+          "row": 3,
+          "col": 1.5,
+          "note": "許すことの文書",
+          "tone": "accent"
+        },
+        {
+          "id": "s",
+          "label": "EC2 の\nプログラム",
+          "row": 1,
+          "col": 2
+        },
+        {
+          "id": "r",
+          "label": "ロール",
+          "row": 2,
+          "col": 2,
+          "note": "借りる役割"
+        }
+      ],
+      "edges": [
+        {
+          "from": "u",
+          "to": "g",
+          "label": "入る"
+        },
+        {
+          "from": "s",
+          "to": "r",
+          "label": "借りる"
+        },
+        {
+          "from": "g",
+          "to": "p",
+          "label": "付く"
+        },
+        {
+          "from": "r",
+          "to": "p",
+          "label": "付く"
+        }
+      ]
+    },
+    {
+      "section": 4,
+      "kind": "flow",
+      "title": "許可か拒否かが決まる順",
+      "caption": "Deny は、いつも勝ちます。",
+      "alt": "初めは拒否。当てはまる Deny があれば拒否で終わり。無ければ Allow を探し、あれば許可、無ければ拒否。",
+      "steps": [
+        {
+          "label": "Deny があるか",
+          "note": "あれば、拒否で終わり",
+          "next": "無い",
+          "tone": "warn"
+        },
+        {
+          "label": "Allow があるか",
+          "note": "無ければ、拒否で終わり",
+          "next": "ある"
+        },
+        {
+          "label": "許可",
+          "tone": "ok"
+        }
+      ]
+    },
+    {
+      "section": 5,
+      "kind": "table",
+      "title": "守りのサービスを、1 行で",
+      "caption": "「見つける」「止める」「しまう」の 3 つに分けます。",
+      "alt": "GuardDuty は怪しい動き、Inspector は弱い所、Macie は個人情報を見つける。Security Hub は知らせを集める。WAF は HTTP の要求、Shield は DDoS を止める。KMS は暗号の鍵、Secrets Manager はパスワードをしまう。",
+      "head": [
+        "サービス",
+        "役目"
+      ],
+      "rows": [
+        [
+          "GuardDuty",
+          "見つける: 怪しい動き"
+        ],
+        [
+          "Inspector",
+          "見つける: 弱い所"
+        ],
+        [
+          "Macie",
+          "見つける: S3 の個人情報"
+        ],
+        [
+          "Security Hub",
+          "知らせを 1 か所に集める"
+        ],
+        [
+          "WAF",
+          {
+            "text": "止める: おかしな HTTP",
+            "tone": "accent"
+          }
+        ],
+        [
+          "Shield",
+          {
+            "text": "止める: DDoS",
+            "tone": "accent"
+          }
+        ],
+        [
+          "KMS",
+          "しまう: 暗号の鍵"
+        ],
+        [
+          "Secrets Manager",
+          "しまう: パスワードなど"
+        ]
+      ]
+    },
+    {
+      "section": 6,
+      "kind": "table",
+      "title": "知りたいことから、記録を選ぶ",
+      "caption": "「誰が」なら CloudTrail、と覚えます。",
+      "alt": "誰が何をしたかは CloudTrail。設定がどう変わったかは Config。今動いているかは CloudWatch。AWS の証明書は Artifact。",
+      "head": [
+        "知りたいこと",
+        "見る所"
+      ],
+      "rows": [
+        [
+          "誰が、何をしたか",
+          "CloudTrail"
+        ],
+        [
+          "設定が、どう変わったか",
+          "Config"
+        ],
+        [
+          "今、元気に動いているか",
+          "CloudWatch"
+        ],
+        [
+          "AWS が基準を満たす証拠",
+          "Artifact"
+        ]
+      ]
+    }
+  ]
+}
