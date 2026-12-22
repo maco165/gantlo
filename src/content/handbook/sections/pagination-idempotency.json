@@ -86,10 +86,10 @@
         "text": "python3 - <<'PY'\nimport json, uuid\nsaved, orders = {}, []\n\ndef post_order(key, body):\n    mark = json.dumps(body, sort_keys=True)      # 中身の見分け\n    if key in saved:\n        old_mark, response = saved[key]\n        return response if old_mark == mark else (422, \"キーを別の中身に使った\")\n    orders.append(body)                          # 本当の処理は初めの 1 回だけ\n    saved[key] = (mark, (201, f\"注文 {len(orders)} を作った\"))\n    return saved[key][1]\n\nkey = str(uuid.uuid4())\nprint(post_order(key, {\"item\": \"本\", \"qty\": 1}))\nprint(post_order(key, {\"item\": \"本\", \"qty\": 1}))  # 応答が届かず送り直した\nprint(post_order(key, {\"item\": \"本\", \"qty\": 9}))  # 同じキーで中身が違う\nprint(\"注文の数:\", len(orders))\nPY"
       },
       "output": "(201, '注文 1 を作った')\n(201, '注文 1 を作った')\n(422, 'キーを別の中身に使った')\n注文の数: 1",
-      "note": "動きを見るための小さな模型です。本物では、キーの保存と注文の作成を、同じトランザクションで行うなどして、途中で止まっても食い違わないようにします。同時に届いた 2 つの要求も考えます。",
+      "note": "動きを見るための小さな模型です。本物では、キーの保存と注文の作成を、同じトランザクションで行うなどして、途中で止まっても食い違わないようにします。同時に届いた 2 つの要求も考えます。キーは、利用者や契約の番号と組にして覚えます。キーだけで探すと、ほかの人の応答を返すおそれがあります。",
       "sources": [
         {
-          "label": "Idempotency-Key (IETF の草案) 2.4・2.6・2.7",
+          "label": "Idempotency-Key (IETF の草案) 2.4・2.6・2.7・5",
           "url": "https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/"
         },
         {

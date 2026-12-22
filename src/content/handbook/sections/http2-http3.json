@@ -54,7 +54,7 @@
       "heading": "ヘッダーの圧縮: HPACK",
       "text": [
         "ヘッダーは、同じ相手への要求で、ほとんど同じ内容をくり返します。HTTP/2 は、これを HPACK で縮めます。一度送ったヘッダーを両方が表に覚え、次からは表の番号だけを送ります。",
-        "Cookie や Authorization のような長いヘッダーを何度も送る API で、特に効きます。",
+        "User-Agent のように、毎回同じ内容を送るヘッダーで効きます。Cookie や Authorization のような秘密の値は、推測される攻撃を避けるために、表に入れずに送る実装もあります。",
         "表を両方で同じに保つには、届く順番が大事です。この前提が、次の HTTP/3 で問題になります。"
       ],
       "sources": [
@@ -69,6 +69,10 @@
         {
           "label": "RFC 7541 1.1",
           "url": "https://www.rfc-editor.org/rfc/rfc7541#section-1.1"
+        },
+        {
+          "label": "RFC 7541 7.1.3",
+          "url": "https://www.rfc-editor.org/rfc/rfc7541#section-7.1.3"
         }
       ]
     },
@@ -135,6 +139,10 @@
       "output": "--http1.1 → 1.1\n--http2 → 2\nalt-svc: h3=\":443\"; ma=86400",
       "note": "curl で HTTP/3 を試すには --http3 を使います。ただし、HTTP/3 に対応して作られた curl が要ります。curl -V の Features に HTTP3 があれば使えます。",
       "sources": [
+        {
+          "label": "RFC 9114 3.1",
+          "url": "https://www.rfc-editor.org/rfc/rfc9114#section-3.1"
+        },
         {
           "label": "RFC 9114 3.1.1",
           "url": "https://www.rfc-editor.org/rfc/rfc9114#section-3.1.1"

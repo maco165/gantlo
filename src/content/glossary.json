@@ -4198,6 +4198,10 @@
       "description": "どの契約やプロジェクトからの呼び出しかを見分けるために、サービスが発行する文字列です。使っている人の証明にはなりません。",
       "sources": [
         {
+          "label": "Google Cloud API keys",
+          "url": "https://docs.cloud.google.com/docs/authentication/api-keys"
+        },
+        {
           "label": "OWASP API2:2023 Broken Authentication",
           "url": "https://owasp.org/API-Security/editions/2023/en/0xa2-broken-authentication/"
         }

@@ -87,7 +87,7 @@
       "heading": "Webhook: 相手のサーバーを呼ぶ",
       "text": [
         "Webhook は、出来事が起きたときに、あらかじめ登録された URL へ HTTP で POST する方法です。「支払いが済んだ」などを、サービスからサービスへ知らせます。受け取る側も、HTTP のサーバーを動かします。",
-        "つなぎっぱなしにしないので、まれな出来事に向きます。その代わり、受け取る側が止まっていると届きません。送る側は、失敗したら間を空けて送り直します。",
+        "つなぎっぱなしにしないので、まれな出来事に向きます。その代わり、受け取る側が止まっていると届きません。多くの送り手は、失敗したら間を空けて送り直します。ただし GitHub のように、自動では送り直さないものもあります。そのときは、受け取る側が送り直しを頼みます。",
         "だから、同じ知らせが 2 回届くことがあります。受け取る側は、知らせに付いた id を覚え、同じ id なら 2 回目は処理しません。重い処理は後に回し、先に 2xx を返します。GitHub の Webhook は、10 秒以内に 2xx を返すよう求めています。"
       ],
       "sources": [
@@ -98,6 +98,10 @@
         {
           "label": "GitHub Docs Best practices for using webhooks",
           "url": "https://docs.github.com/en/webhooks/using-webhooks/best-practices-for-using-webhooks"
+        },
+        {
+          "label": "GitHub Docs Handling failed webhook deliveries",
+          "url": "https://docs.github.com/en/webhooks/using-webhooks/handling-failed-webhook-deliveries"
         }
       ]
     },

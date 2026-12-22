@@ -86,7 +86,7 @@
       "kind": "table",
       "title": "data と errors の組で、見分ける",
       "caption": "ステータスコードだけでは、一部の失敗に気づけません。",
-      "alt": "data だけなら成功。data と errors の両方なら一部だけ失敗。errors だけで data が無ければ、実行の前に失敗。",
+      "alt": "data だけなら成功。null でない data と errors なら一部だけ失敗。data が null で errors があれば実行中にまるごと失敗。data が無く errors だけなら実行の前に失敗。",
       "head": [
         "本文",
         "意味"
@@ -104,6 +104,13 @@
           {
             "text": "一部だけ失敗",
             "tone": "accent"
+          }
+        ],
+        [
+          "null の data と errors",
+          {
+            "text": "実行中に、まるごと失敗",
+            "tone": "warn"
           }
         ],
         [
