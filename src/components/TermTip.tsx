@@ -67,7 +67,8 @@ export default function TermTipArea({ as: Tag = 'article', meanings, children, .
     const padL = parseFloat(style.paddingLeft);
     const inner = box.width - padL - parseFloat(style.paddingRight);
     el.style.width = `${Math.min(TIP_WIDTH, inner)}px`;
-    const h = el.offsetHeight;
+    // offsetHeight は整数に丸めるので、境目で 1px 未満はみ出す
+    const h = el.getBoundingClientRect().height;
     // 上に留まる帯 (.mobile-bar) に隠れるので、その下からを画面とみなす (上に入らなければ下に出す)
     const bar = document.querySelector('.mobile-bar')?.getBoundingClientRect();
     const top = bar && bar.height > 0 ? bar.bottom : 0;
