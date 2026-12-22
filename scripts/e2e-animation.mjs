@@ -55,26 +55,47 @@ export async function runAnimation(browser, { base, check, noHorizontalOverflow 
     const links = await page.locator('.anim-card a').evaluateAll((els) => els.map((e) => e.href));
     check(links.length >= 2, `${tag} 一覧に 2 本以上ある (${links.length})`);
 
+    /** ページの頭へ戻す (1 段目になる)。送っている途中の行き先が消える 1.5 秒を待つ */
+    const toTop = async () => {
+      await page.waitForTimeout(1600);
+      await page.evaluate(() => (document.getElementById('astryx-app-shell-main') ?? document.scrollingElement).scrollTo({ top: 0, behavior: 'instant' }));
+      await page.waitForFunction(() => /^1 /.test(document.querySelector('.anim-count').textContent.trim()));
+    };
     for (const href of links) {
       const id = new URL(href).pathname.split('/').at(-2);
       await page.goto(`${base}animation/${id}/`);
       await page.locator('.anim-stage .as-svg').waitFor();
       await page.evaluate(() => document.fonts.ready);
-      // 速く回すため、滑らかなスクロールと図の動きだけ止める (配置は同じ)
+      // 速く回すため、図の動きを止める (配置は同じ)
       await page.addStyleTag({ content: '.as,.as *,.as-slide,.as-box,.anim-bar span{transition:none!important;animation:none!important}' });
+      // 自動で流れ始める (題を見る間のあと 1 段目へ送り、続けて 2 段目へ)。止めてから、手で全部の段を回る
+      const flowed = await page.waitForFunction(() => /^2 /.test(document.querySelector('.anim-count').textContent.trim()), null, { timeout: 40_000 }).then(() => true, () => false);
+      check(flowed, `${tag} ${id}: 開くと自動で流れる`);
+      await page.getByRole('button', { name: '止める' }).click();
+      check((await page.getByRole('button', { name: '再生' }).count()) === 1, `${tag} ${id}: 「止める」で止まる`);
+      await toTop();
+      // 滑らかなスクロールのまま送っても、図は前の段へ戻らない (下で scrollBy を差し替えると見えないので、先に見る)
+      const seen = await page.evaluate(async () => {
+        const el = document.querySelector('.anim-count');
+        const out = [];
+        const o = new MutationObserver(() => out.push(parseInt(el.textContent, 10)));
+        o.observe(el, { characterData: true, childList: true, subtree: true });
+        const next = [...document.querySelectorAll('.anim-controls button')].at(-1);
+        for (const wait of [1200, 1200, 150, 150, 1800]) {
+          next.click();
+          await new Promise((r) => setTimeout(r, wait));
+        }
+        o.disconnect();
+        return out;
+      });
+      check(seen.length > 0 && seen.every((n, i) => i === 0 || n >= seen[i - 1]) && seen.at(-1) === 6, `${tag} ${id}: 滑らかに送っても段が戻らず、5 回で 6 段目に着く (${seen.join(' → ')})`);
+      await toTop();
       await page.evaluate(() => {
         const by = Element.prototype.scrollBy;
         Element.prototype.scrollBy = function (o) {
           return by.call(this, { ...o, behavior: 'instant' });
         };
       });
-      // 自動で流れ始める (題を見る間のあと 1 段目へ送り、続けて 2 段目へ)。止めてから、手で全部の段を回る
-      const flowed = await page.waitForFunction(() => /^2 /.test(document.querySelector('.anim-count').textContent.trim()), null, { timeout: 40_000 }).then(() => true, () => false);
-      check(flowed, `${tag} ${id}: 開くと自動で流れる`);
-      await page.getByRole('button', { name: '止める' }).click();
-      check((await page.getByRole('button', { name: '再生' }).count()) === 1, `${tag} ${id}: 「止める」で止まる`);
-      await page.getByRole('button', { name: '前へ' }).click();
-      await page.waitForTimeout(100);
       const total = await page.locator('.anim-step').count();
       const next = page.getByRole('button', { name: '次へ' });
       const bad = [];

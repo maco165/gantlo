@@ -149,6 +149,15 @@ describe('アニメーションの画面', () => {
       await act(async () => void window.dispatchEvent(new Event('wheel')));
     }
     expect(count()).toBe(at);
+    // 開いた枠を見ている間も送らない。閉じると続く
+    const box = host.querySelector<HTMLDetailsElement>('.anim-toc')!;
+    vi.mocked(Element.prototype.getBoundingClientRect).mockImplementation(function (this: Element) {
+      return { top: this.tagName === 'DETAILS' || this.classList.contains('is-now') ? 0 : 10_000, bottom: 10_000 } as DOMRect;
+    });
+    box.open = true;
+    await pass(40_000);
+    expect(count()).toBe(at);
+    box.open = false;
     await act(async () => button('止める').click());
     await pass(60_000);
     expect(count()).toBe(at);

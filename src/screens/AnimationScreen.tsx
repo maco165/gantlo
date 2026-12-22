@@ -19,6 +19,15 @@ const INTRO_MS = 5000;
 /** スクロールする箱。AppShell では main の箱 (route.ts の scrollToTop と同じ) */
 const scroller = (): HTMLElement => document.getElementById('astryx-app-shell-main') ?? (document.scrollingElement as HTMLElement);
 
+/** 読む人が、流れとは別のことをしているか: ほかのタブを見ている・字を選んでいる・開いた枠 (章の一覧・手元で試す) が見えている */
+function busy(): boolean {
+  if (document.hidden || window.getSelection()?.isCollapsed === false) return true;
+  return [...document.querySelectorAll('.anim details[open]')].some((d) => {
+    const r = d.getBoundingClientRect();
+    return r.bottom > 0 && r.top < window.innerHeight;
+  });
+}
+
 function Index() {
   return (
     <div className="page anim-index">
@@ -80,6 +89,8 @@ function Player({ meta }: { meta: AnimationMeta }) {
   /** 読む人が動かした回数。増えたら、その段の時間を数え直す */
   const [moved, setMoved] = useState(0);
   const stage = useRef<HTMLDivElement>(null);
+  /** ボタンか自動再生で送っている途中の行き先。着くまでは、通り過ぎる段で図を替えない (前の段へ一瞬戻るため) */
+  const goal = useRef<{ i: number; until: number } | null>(null);
   const cur = steps[at];
 
   /** 今の段を決める線。図が横にあれば画面の中ほど、上にあれば (スマホ) 図の下の、残りの 3 割 */
@@ -97,6 +108,7 @@ function Player({ meta }: { meta: AnimationMeta }) {
     (i: number) => {
       const el = elOf(i);
       if (!el) return;
+      goal.current = { i, until: Date.now() + 1500 };
       setAt(i);
       scroller().scrollBy?.({ top: el.getBoundingClientRect().top - lineY() + 32, behavior: still ? 'auto' : 'smooth' });
     },
@@ -114,6 +126,10 @@ function Player({ meta }: { meta: AnimationMeta }) {
       steps.forEach((_, i) => {
         if ((elOf(i)?.getBoundingClientRect().top ?? Infinity) <= y) now = i;
       });
+      if (goal.current) {
+        if (now !== goal.current.i && Date.now() < goal.current.until) return;
+        goal.current = null;
+      }
       setAt(now);
     };
     const onScroll = () => {
@@ -143,8 +159,8 @@ function Player({ meta }: { meta: AnimationMeta }) {
     const timer = setTimeout(
       () => {
         const el = elOf(at);
-        // 章の終わりの出典などを読んでいる間と、ほかのタブを見ている間は送らない
-        if (document.hidden || (el && el.getBoundingClientRect().bottom < lineY())) setMoved((n) => n + 1);
+        // 章の終わりの出典などを読んでいる間と、ほかのことをしている間は送らない
+        if (busy() || (el && el.getBoundingClientRect().bottom < lineY())) setMoved((n) => n + 1);
         else if (intro) {
           go(0);
           setMoved((n) => n + 1);
@@ -154,18 +170,18 @@ function Player({ meta }: { meta: AnimationMeta }) {
     );
     return () => clearTimeout(timer);
   }, [playing, at, moved, steps, go, elOf, lineY]);
+  // 読む人が触ったら、送っている途中でもやめて、その段の時間を数え直す
   useEffect(() => {
-    if (!playing) return;
-    const wait = () => setMoved((n) => n + 1);
-    window.addEventListener('wheel', wait, { passive: true });
-    window.addEventListener('touchmove', wait, { passive: true });
-    window.addEventListener('keydown', wait);
-    return () => {
-      window.removeEventListener('wheel', wait);
-      window.removeEventListener('touchmove', wait);
-      window.removeEventListener('keydown', wait);
+    const touched = (e: Event) => {
+      if (e.type !== 'pointerdown') goal.current = null;
+      setMoved((n) => n + 1);
     };
-  }, [playing]);
+    const events = ['wheel', 'touchmove', 'keydown', 'pointerdown'] as const;
+    for (const e of events) window.addEventListener(e, touched, { passive: true });
+    return () => {
+      for (const e of events) window.removeEventListener(e, touched);
+    };
+  }, []);
 
   const others = ANIMATIONS.filter((x) => x.id !== meta.id);
   return (

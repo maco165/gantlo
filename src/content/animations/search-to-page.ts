@@ -54,7 +54,7 @@ const tree = (x0: number, t: Tone): Part[] => [...TREE.filter((n) => n[4]).map((
 
 const PAGE: Part[] = [box('img', 120, 78, 120, 46, '絵', 'ok'), box('q', 60, 142, 240, 32, '検索の言葉', 'plain'), box('btn', 140, 190, 80, 30, '検索', 'accent')];
 const RESULTS = ['ねこの飼い方', 'ねこの病気', 'ねこの写真'];
-const results = (on: number): Part[] => RESULTS.map((t, i) => box(`r${i}`, 34, 68 + i * 62, 292, 50, t, i === on ? 'accent' : 'plain', i === on ? 'www.example.com' : undefined));
+const results = (on: number): Part[] => RESULTS.map((t, i) => box(`r${i}`, 34, 68 + i * 62, 292, 50, t, i === on ? 'accent' : 'plain', `www.example.${['com', 'net', 'org'][i]}`));
 
 const TIMES: [string, number][] = [['DNS に聞く', 11], ['TCP でつなぐ', 9], ['TLS で鍵を決める', 63], ['頼んで待つ', 101], ['HTML をもらう', 19]];
 const SECOND = [3, 9, 31, 88, 22];
@@ -91,7 +91,7 @@ const animation: Animation = {
     },
     {
       title: 'DNS に、住所を聞く',
-      sources: [src('RFC 1034 2.2', 'https://www.rfc-editor.org/rfc/rfc1034#section-2.2'), src('RFC 1034 5.3.1', 'https://www.rfc-editor.org/rfc/rfc1034#section-5.3.1'), src('MDN How browsers work', 'https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/How_browsers_work')],
+      sources: [src('RFC 1034 3.6', 'https://www.rfc-editor.org/rfc/rfc1034#section-3.6'), src('RFC 1034 5.3.1', 'https://www.rfc-editor.org/rfc/rfc1034#section-5.3.1'), src('RFC 1034 5.3.3', 'https://www.rfc-editor.org/rfc/rfc1034#section-5.3.3'), src('MDN How browsers work', 'https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/How_browsers_work')],
       code: { text: 'dig +noall +answer www.google.com A', output: 'www.google.com.\t\t84\tIN\tA\t142.251.152.119\nwww.google.com.\t\t84\tIN\tA\t142.251.153.119\n(ほか 6 行)', note: '左の 84 は、覚えておいてよい残りの秒数です。番号と秒数は、試す時と場所で変わります。' },
       steps: [
         step('まず、手元のメモを見る', 'ブラウザと OS は、前に調べた番号をしばらく覚えています (キャッシュ)。あれば、外へ聞かずに済みます。今日は、まだ無いとします。', map(['pc'], ['goo', 'site']), box('memo', 10, 190, 110, 50, 'メモ', 'warn', '載っていない'), line('l', [[44, 154], [44, 188]], 'warn', { flow: true, arrow: true })),
@@ -176,15 +176,15 @@ const animation: Animation = {
       },
       steps: [
         step('HTML が届くまで、約 0.2 秒', '家の回線で 1 回測ると、Google の初めのページの HTML が届くまで 202 ミリ秒でした。いちばん長いのは、頼んでから最初の返事が来るまでの 101 です。', bars(TIMES.map((t) => t[1]), 'accent'), label('s', 180, 240, '合わせて 202 ミリ秒', 'accent', 15)),
-        step('すぐ 2 回目は、152 ミリ秒', 'DNS は 11 から 3 に縮みました。近くのサーバーが、答えを覚えていたためと考えられます。1 回ずつの値なので、たまたまの差も入っています。', bars(SECOND, 'ok'), label('s', 180, 240, '合わせて 152 ミリ秒', 'ok', 15)),
-        step('手元の写しがあれば、もっと速い', 'ブラウザは、絵や CSS の写しも手元に残します。期限の内なら、取りに行かずに使います。2 度目に開いたページが速いのは、このためです。', map(['pc'], ['dns', 'site']), box('memo', 10, 190, 130, 50, '手元の写し', 'ok', '絵・CSS'), line('l', [[44, 188], [44, 156]], 'ok', { flow: true, arrow: true }), label('n', 240, 214, '取りに行かない', 'ok')),
+        step('すぐ 2 回目は、152 ミリ秒', 'いちばん縮んだのは TLS の 32 ですが、1 回ずつの値なので、理由までは分かりません。DNS の 8 は、近くのサーバーが答えを覚えていたためと考えられます。四捨五入のため、図の数字を足すと 1 ずれます。', bars(SECOND, 'ok'), label('s', 180, 240, '合わせて 152 ミリ秒', 'ok', 15)),
+        step('手元の写しがあれば、もっと速い', 'ブラウザは、絵や CSS の写しも手元に残します。期限の内なら、取りに行かずに使います。2 度目に開いたページが速い、大きな理由の 1 つです。', map(['pc'], ['dns', 'site']), box('memo', 10, 190, 130, 50, '手元の写し', 'ok', '絵・CSS'), line('l', [[44, 188], [44, 156]], 'ok', { flow: true, arrow: true }), label('n', 240, 214, '取りに行かない', 'ok')),
       ],
     },
     {
       title: '全部を、つなげて見る',
       sources: [src('MDN How browsers work', 'https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/How_browsers_work')],
       steps: [
-        step('聞く・つなぐ・頼む・描く', 'DNS で番号を聞く。つないで鍵を決める。頼んで HTML をもらう。木にして描く。検索でも、サイトを開く時でも、この 4 つのくり返しです。', ...(['聞く', 'つなぐ', '頼む', '描く'] as const).flatMap((t, i): Part[] => [box(`s${i}`, 12 + i * 88, 96, 72, 60, t, 'accent', ['DNS', 'TCP・TLS', 'HTTP', '木 → 点'][i]), ...(i ? [line(`l${i}`, [[-4 + i * 88, 126], [10 + i * 88, 126]], 'accent', { arrow: true })] : [])]), line('b', [[312, 156], [312, 210], [48, 210], [48, 158]], 'ok', { flow: true, arrow: true }), label('n', 180, 228, '次のサイトへ', 'ok')),
+        step('聞く・つなぐ・頼む・描く', 'DNS で番号を聞く。つないで鍵を決める。頼んで HTML をもらう。木にして描く。新しい相手なら、この 4 つを初めから。同じ相手なら、頼む・描くだけで済むことが多くあります。', ...(['聞く', 'つなぐ', '頼む', '描く'] as const).flatMap((t, i): Part[] => [box(`s${i}`, 12 + i * 88, 96, 72, 60, t, 'accent', ['DNS', 'TCP・TLS', 'HTTP', '木 → 点'][i]), ...(i ? [line(`l${i}`, [[-4 + i * 88, 126], [10 + i * 88, 126]], 'accent', { arrow: true })] : [])]), line('b', [[312, 156], [312, 210], [48, 210], [48, 158]], 'ok', { flow: true, arrow: true }), label('n', 180, 228, '次のサイトへ', 'ok')),
         step('地図の上を、もう一度', 'DNS へ行って戻る。Google へ行って戻る。もう一度 DNS へ、そしてサイトへ。次に検索する時は、この包みの動きを思い浮かべてみてください。', map(['pc', 'dns', 'goo', 'site']), move('m', ride([...TO_DNS, ...back(TO_DNS), ...TO_GOO, ...back(TO_GOO), ...TO_DNS, ...back(TO_DNS), ...TO_SITE, ...back(TO_SITE)]), '包み', 'accent', 14)),
       ],
     },
