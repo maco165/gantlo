@@ -1,0 +1,119 @@
+{
+  "sections": [
+    {
+      "heading": "呼び出しは、積み重なる",
+      "text": [
+        "関数を呼ぶと、その呼び出しだけの変数の置き場が積まれます。中からまた呼べば、その上に積まれます。帰る時は、上から順に降ろします。エラーの時に出る「呼び出しの一覧」は、この積み重なりを写したものです。",
+        "自分を呼ぶ関数 (再帰) は、止まる条件を忘れると積み続けます。Python は、初めの設定では 1,000 くらいで止めてエラーにします。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "python3 - <<'PY'\nimport sys\ndef f(n):\n    print(\"  \" * n + f\"f({n}) に入る\")\n    if n < 2: f(n + 1)\n    print(\"  \" * n + f\"f({n}) から帰る\")\nf(0)\ndef forever(n): return forever(n + 1)\ntry:\n    forever(0)\nexcept RecursionError as e:\n    print(\"RecursionError\", \"上限\", sys.getrecursionlimit())\nPY"
+      },
+      "output": "f(0) に入る\n  f(1) に入る\n    f(2) に入る\n    f(2) から帰る\n  f(1) から帰る\nf(0) から帰る\nRecursionError 上限 1000",
+      "sources": [
+        {
+          "label": "Python Execution model",
+          "url": "https://docs.python.org/3/reference/executionmodel.html"
+        },
+        {
+          "label": "Python sys",
+          "url": "https://docs.python.org/3/library/sys.html"
+        }
+      ]
+    },
+    {
+      "heading": "関数も、値として渡せる",
+      "text": [
+        "多くの言語では、関数を変数に入れ、別の関数に渡し、関数から返せます。第一級関数と呼びます。",
+        "「並べ替えの決まり」や「終わったらすること」を、後から差し込めます。一覧から選ぶ filter、1 つずつ変える map は、この形です。くり返しの骨組みを 1 度だけ書き、中身だけを取り替えられます。"
+      ],
+      "sources": [
+        {
+          "label": "MDN First-class Function",
+          "url": "https://developer.mozilla.org/en-US/docs/Glossary/First-class_Function"
+        },
+        {
+          "label": "JEP 126 Lambda Expressions",
+          "url": "https://openjdk.org/jeps/126"
+        }
+      ]
+    },
+    {
+      "heading": "クロージャ: 外の変数を、持ち歩く",
+      "text": [
+        "下の makeCounter は、count を持ったまま、内側の関数を返します。makeCounter はもう終わっているのに、count は消えません。内側の関数が、まだ使うからです。関数と、その関数が見ている外の変数の組を、クロージャと呼びます。",
+        "a と b は、別々の count を持っています。外から count に触る方法はありません。オブジェクト指向のカプセル化と、同じことができています。",
+        "count は、呼び出しが終わっても残るので、スタックではなくヒープに置かれると考えると、つじつまが合います。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "docker run --rm node:24 node -e '\nfunction makeCounter() {\n  let count = 0;                 // 外からは触れない\n  return () => ++count;          // count を覚えたまま外へ出る\n}\nconst a = makeCounter(), b = makeCounter();\nconsole.log(a(), a(), a(), b());'"
+      },
+      "output": "1 2 3 1",
+      "sources": [
+        {
+          "label": "MDN Closures",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Closures"
+        }
+      ]
+    },
+    {
+      "heading": "有名な誤り: くり返しの中のクロージャ",
+      "text": [
+        "0、1、2 を返す関数を 3 つ作ったつもりが、Python では全部 2 になりました。クロージャが覚えるのは、値ではなく変数だからです。呼ばれた時に見に行くと、i はもう 2 です。",
+        "JavaScript も、var で書くと同じことが起きます。let は、くり返しの 1 回ごとに新しい変数を作るので、思ったとおりになります。",
+        "Python では、引数の初めの値に入れて、作った時の値を写しておくのが、よく使われる直し方です。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "python3 - <<'PY'\nfs = [lambda: i for i in range(3)]\nprint([f() for f in fs])                 # i を後で見に行く\ngs = [lambda i=i: i for i in range(3)]\nprint([g() for g in gs])                 # 作る時の値を写しておく\nPY\ndocker run --rm node:24 node -e '\nconst f = [], g = [];\nfor (var i = 0; i < 3; i++) f.push(() => i);\nfor (let j = 0; j < 3; j++) g.push(() => j);\nconsole.log(f.map(x => x()), g.map(x => x()));'"
+      },
+      "output": "[2, 2, 2]\n[0, 1, 2]\n[ 3, 3, 3 ] [ 0, 1, 2 ]",
+      "sources": [
+        {
+          "label": "Python Programming FAQ",
+          "url": "https://docs.python.org/3/faq/programming.html"
+        },
+        {
+          "label": "MDN Closures",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Closures"
+        }
+      ]
+    },
+    {
+      "heading": "言語ごとの、覚え方の違い",
+      "text": [
+        "Java のラムダ式が使える外の変数は、一度決めたら変えないものだけです (実質的に final)。変わる変数を覚えた時の、前の節のような混乱を避けています。",
+        "Rust は、中での使い方から、借りるか、持ち主ごと引き取るかを決めます。必ず引き取らせたい時は move を付けます。Go は、2024 年の 1.22 から、くり返しの変数を 1 回ごとに新しくするように変えました。効くのは、go.mod に書いた版が 1.22 以上の時だけです。古い版のままなら、新しい Go で動かしても前の動きです。どの言語も、同じ誤りに困ってきたことが分かります。"
+      ],
+      "sources": [
+        {
+          "label": "Java Language Specification 25 15.27.2",
+          "url": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.27.2"
+        },
+        {
+          "label": "The Rust Book 13.1 Closures",
+          "url": "https://doc.rust-lang.org/book/ch13-01-closures.html"
+        },
+        {
+          "label": "Go Blog Fixing For Loops in Go 1.22",
+          "url": "https://go.dev/blog/loopvar-preview"
+        }
+      ]
+    },
+    {
+      "heading": "読みやすい関数にする",
+      "text": [
+        "外の変数を読み書きする関数は、引数だけを見ても動きが分かりません。同じ引数なら同じ答えを返し、外を変えない関数を、純粋な関数と呼びます。試すのも、並べて動かすのも楽です。",
+        "全部を純粋にはできません。画面に出す、保存する、といった仕事は外を変えます。計算は純粋に、外とのやり取りは端に寄せる、と分けるのが、どの言語でも使える形です。"
+      ],
+      "sources": [
+        {
+          "label": "Python Functional Programming HOWTO",
+          "url": "https://docs.python.org/3/howto/functional.html"
+        }
+      ]
+    }
+  ]
+}

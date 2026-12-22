@@ -4765,6 +4765,280 @@
         }
       ],
       "lessons": []
+    },
+    {
+      "id": "machine-code",
+      "term": "機械語",
+      "aliases": [
+        "machine code"
+      ],
+      "description": "CPU がそのまま実行できる、数の並びで書いた命令です。CPU の種類ごとに違います。",
+      "sources": [
+        {
+          "label": "Intel 64 and IA-32 Architectures Software Developer Manuals",
+          "url": "https://cdrdv2.intel.com/v1/dl/getContent/671200"
+        }
+      ],
+      "lessons": [
+        "tech-history-l17"
+      ]
+    },
+    {
+      "id": "assembly-language",
+      "term": "アセンブリ言語",
+      "aliases": [
+        "アセンブリ",
+        "assembly language"
+      ],
+      "description": "機械語の命令に、人が読める名前を付けた言語です。1 行が、ほぼ 1 つの命令に当たります。",
+      "sources": [
+        {
+          "label": "Intel 64 and IA-32 Architectures Software Developer Manuals",
+          "url": "https://cdrdv2.intel.com/v1/dl/getContent/671200"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "register",
+      "term": "レジスター",
+      "aliases": [
+        "レジスタ",
+        "register"
+      ],
+      "description": "CPU の中にある、とても速くて数の少ない置き場です。計算は、ここに値を載せて行います。",
+      "sources": [
+        {
+          "label": "Intel 64 and IA-32 Architectures Software Developer Manuals",
+          "url": "https://cdrdv2.intel.com/v1/dl/getContent/671200"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "compiler",
+      "term": "コンパイラー",
+      "aliases": [
+        "コンパイラ",
+        "compiler"
+      ],
+      "description": "ソースコードを、機械語や中間の形へ、動かす前に翻訳する道具です。",
+      "sources": [
+        {
+          "label": "GCC Overall Options",
+          "url": "https://gcc.gnu.org/onlinedocs/gcc/Overall-Options.html"
+        }
+      ],
+      "lessons": [
+        "architecture-dev-l1",
+        "tech-history-l4",
+        "tech-history-l15"
+      ]
+    },
+    {
+      "id": "jit",
+      "term": "JIT",
+      "aliases": [
+        "実行時コンパイル",
+        "just-in-time compilation"
+      ],
+      "description": "プログラムを動かしながら、よく通る所だけを機械語に翻訳する方法です。",
+      "sources": [
+        {
+          "label": "Java Virtual Machine Technology Overview",
+          "url": "https://docs.oracle.com/en/java/javase/25/vm/java-virtual-machine-technology-overview.html"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "call-stack",
+      "term": "スタック",
+      "aliases": [
+        "コールスタック",
+        "call stack"
+      ],
+      "description": "関数を呼ぶたびに、帰る場所とその関数の変数を積み、帰る時に降ろすメモリーの使い方です。",
+      "sources": [
+        {
+          "label": "The Rust Book 4.1 What Is Ownership?",
+          "url": "https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "heap-memory",
+      "term": "ヒープ",
+      "aliases": [
+        "ヒープ領域"
+      ],
+      "description": "好きな時に好きな大きさを借りるメモリーの使い方です。いつ返すかを、人か処理系が決めます。",
+      "sources": [
+        {
+          "label": "The Rust Book 4.1 What Is Ownership?",
+          "url": "https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "pointer",
+      "term": "ポインター",
+      "aliases": [
+        "ポインタ",
+        "pointer"
+      ],
+      "description": "メモリーの番地を、値として持つものです。その番地にある物を読んだり書いたりできます。",
+      "sources": [
+        {
+          "label": "The Rust Book 4.1 What Is Ownership?",
+          "url": "https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "static-typing",
+      "term": "静的型付け",
+      "aliases": [
+        "静的な型付け",
+        "static typing"
+      ],
+      "description": "型の約束を、プログラムを動かす前に確かめるやり方です。",
+      "sources": [
+        {
+          "label": "Java Language Specification 25 4",
+          "url": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "type-inference",
+      "term": "型推論",
+      "aliases": [
+        "type inference"
+      ],
+      "description": "書かれていない型を、コンパイラーなどが前後から割り出すことです。",
+      "sources": [
+        {
+          "label": "JEP 286 Local-Variable Type Inference",
+          "url": "https://openjdk.org/jeps/286"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "ownership",
+      "term": "所有権",
+      "aliases": [
+        "ownership"
+      ],
+      "description": "Rust で、値の持ち主を 1 人に決め、持ち主の持ち場が終わる所でメモリーを返す決まりです。",
+      "sources": [
+        {
+          "label": "The Rust Book 4.1 What Is Ownership?",
+          "url": "https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "closure",
+      "term": "クロージャ",
+      "aliases": [
+        "クロージャー",
+        "closure"
+      ],
+      "description": "関数と、その関数が使う外の変数の組です。外の関数が終わっても、変数を覚えています。",
+      "sources": [
+        {
+          "label": "MDN Closures",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Closures"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "exception",
+      "term": "例外",
+      "aliases": [
+        "exception"
+      ],
+      "description": "失敗した所から、受け止める所まで、途中の関数を飛び越えて知らせる仕組みです。",
+      "sources": [
+        {
+          "label": "Python Tutorial Errors and Exceptions",
+          "url": "https://docs.python.org/3/tutorial/errors.html"
+        }
+      ],
+      "lessons": [
+        "spring-l4",
+        "tech-history-l3"
+      ]
+    },
+    {
+      "id": "event-loop",
+      "term": "イベントループ",
+      "aliases": [
+        "event loop"
+      ],
+      "description": "今の仕事を終わりまで行い、列から次の仕事を取ることをくり返す仕組みです。JavaScript はこれで動きます。",
+      "sources": [
+        {
+          "label": "MDN JavaScript execution model",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Execution_model"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "data-race",
+      "term": "データ競合",
+      "aliases": [
+        "data race"
+      ],
+      "description": "同じデータを、同時に動く 2 つの流れが触り、少なくとも片方が書き換えるために、結果が狂うことです。",
+      "sources": [
+        {
+          "label": "Go Data Race Detector",
+          "url": "https://go.dev/doc/articles/race_detector"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "semver",
+      "term": "セマンティック バージョニング",
+      "aliases": [
+        "SemVer",
+        "Semantic Versioning"
+      ],
+      "description": "版を「壊す変更・機能の追加・不具合の直し」の 3 つの数で表す決まりです。",
+      "sources": [
+        {
+          "label": "Semantic Versioning 2.0.0",
+          "url": "https://semver.org/"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "lockfile",
+      "term": "ロックファイル",
+      "aliases": [
+        "lockfile",
+        "package-lock.json"
+      ],
+      "description": "実際に入った部品の版と指紋を、部品の部品まで書き残すファイルです。次も同じものを入れられます。",
+      "sources": [
+        {
+          "label": "npm package-lock.json",
+          "url": "https://docs.npmjs.com/cli/v11/configuring-npm/package-lock-json"
+        }
+      ],
+      "lessons": []
     }
   ]
 }

@@ -1,0 +1,223 @@
+{
+  "figures": [
+    {
+      "section": 1,
+      "kind": "table",
+      "title": "3 つの道を並べる",
+      "caption": "翻訳を「いつ」するかの違いです。",
+      "alt": "先に翻訳する道は C、Go、Rust。中間の形を読み取る道は Python。動かしながら翻訳する道は Java と JavaScript。",
+      "head": [
+        "",
+        "先に翻訳",
+        "読み取る",
+        "JIT"
+      ],
+      "rows": [
+        [
+          "言語の例",
+          "C・Go・Rust",
+          "Python",
+          "Java・JavaScript"
+        ],
+        [
+          "動き始め",
+          {
+            "text": "速い",
+            "tone": "ok"
+          },
+          {
+            "text": "速い",
+            "tone": "ok"
+          },
+          {
+            "text": "温まるまで遅い",
+            "tone": "warn"
+          }
+        ],
+        [
+          "動いた後",
+          {
+            "text": "速い",
+            "tone": "ok"
+          },
+          {
+            "text": "遅め",
+            "tone": "warn"
+          },
+          {
+            "text": "速くなる",
+            "tone": "ok"
+          }
+        ],
+        [
+          "試すまで",
+          {
+            "text": "翻訳を待つ",
+            "tone": "warn"
+          },
+          {
+            "text": "すぐ",
+            "tone": "ok"
+          },
+          "Java は翻訳が要る"
+        ]
+      ],
+      "thumb": true
+    },
+    {
+      "section": 2,
+      "kind": "flow",
+      "title": "C が動くファイルになるまで",
+      "caption": "エラーの文を読む時は、どの段かを先に見ます。",
+      "alt": "前処理で include を広げ、コンパイルでアセンブリにし、アセンブルで機械語にし、リンクで部品をつなぐ。",
+      "steps": [
+        {
+          "label": "前処理",
+          "note": "#include を広げる"
+        },
+        {
+          "label": "コンパイル",
+          "note": "アセンブリにする。型の誤りはここ",
+          "tone": "accent"
+        },
+        {
+          "label": "アセンブル",
+          "note": "機械語にする"
+        },
+        {
+          "label": "リンク",
+          "note": "部品をつなぐ。「見つからない」はここ"
+        },
+        {
+          "label": "動くファイル",
+          "tone": "ok"
+        }
+      ]
+    },
+    {
+      "section": 3,
+      "kind": "seq",
+      "title": "命令を実行するのは、Python の処理系",
+      "caption": "CPU から見えるのは、処理系の機械語だけです。",
+      "alt": "ソースをバイトコードに翻訳し、処理系が命令を 1 つ読み、種類を確かめ、CPU に計算を頼む。これをくり返す。",
+      "actors": [
+        {
+          "id": "b",
+          "label": "バイトコード"
+        },
+        {
+          "id": "p",
+          "label": "処理系",
+          "tone": "accent"
+        },
+        {
+          "id": "c",
+          "label": "CPU"
+        }
+      ],
+      "messages": [
+        {
+          "from": "p",
+          "to": "b",
+          "label": "次の命令は?"
+        },
+        {
+          "from": "b",
+          "to": "p",
+          "label": "+",
+          "dashed": true
+        },
+        {
+          "from": "p",
+          "to": "p",
+          "label": "数か文字かを確かめる"
+        },
+        {
+          "from": "p",
+          "to": "c",
+          "label": "足し算を頼む"
+        },
+        {
+          "from": "c",
+          "to": "p",
+          "label": "答え",
+          "dashed": true
+        }
+      ]
+    },
+    {
+      "section": 4,
+      "kind": "table",
+      "title": "同じ a + b の、3 つの姿",
+      "caption": "下へ行くほど、先に決まっていることが増えます。",
+      "alt": "Python は BINARY_OP で、動かす時に型を確かめる。Java は iadd で、int と決まっている。機械語は add で、レジスターまで決まっている。",
+      "head": [
+        "",
+        "命令",
+        "決まっていること"
+      ],
+      "rows": [
+        [
+          "Python",
+          "BINARY_OP +",
+          "足すことだけ"
+        ],
+        [
+          "Java",
+          "iadd",
+          "int どうし"
+        ],
+        [
+          "機械語",
+          "add eax, ecx",
+          "型と、置き場まで"
+        ]
+      ]
+    },
+    {
+      "section": 5,
+      "kind": "bars",
+      "title": "JIT のありなしの時間",
+      "caption": "同じ計算を 1 回ずつ測った目安です。短いほど速い。",
+      "alt": "JIT ありは 596 ミリ秒、読み取りだけは 3470 ミリ秒。",
+      "items": [
+        {
+          "label": "JIT あり",
+          "value": 596,
+          "tone": "ok"
+        },
+        {
+          "label": "読み取りだけ",
+          "value": 3470,
+          "tone": "warn"
+        }
+      ],
+      "unit": " ミリ秒"
+    },
+    {
+      "section": 5,
+      "kind": "flow",
+      "title": "よく通る所だけ、翻訳する",
+      "caption": "全部を翻訳しないので、動き始められます。",
+      "alt": "読み取って動かし、通った回数を数え、多い所を機械語に翻訳し、次からは機械語で動かす。",
+      "steps": [
+        {
+          "label": "読み取って動かす",
+          "note": "すぐ始まる"
+        },
+        {
+          "label": "通った回数を数える",
+          "note": "よく通る所を探す",
+          "tone": "accent"
+        },
+        {
+          "label": "そこだけ機械語に翻訳"
+        },
+        {
+          "label": "次からは機械語で動く",
+          "tone": "ok"
+        }
+      ]
+    }
+  ]
+}

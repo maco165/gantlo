@@ -1,0 +1,148 @@
+{
+  "sections": [
+    {
+      "heading": "型は、何のためにあるか",
+      "text": [
+        "メモリーの中身は、ただの数の並びです。同じ並びでも、数として読むか、文字として読むかで意味が変わります。型は「これは何として読むか、何をしてよいか」の約束です。",
+        "目的は 3 つあります。間違いを早く見つけること。読む人に意図を伝えること。機械に、速い命令を選ばせることです。",
+        "言語の違いは、この約束を、いつ、どれだけ厳しく確かめるかの違いです。"
+      ],
+      "sources": [
+        {
+          "label": "Java Language Specification 25 4",
+          "url": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html"
+        },
+        {
+          "label": "TypeScript Handbook The Basics",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/basic-types.html"
+        }
+      ]
+    },
+    {
+      "heading": "文字と数を足すと、どうなるか",
+      "text": [
+        "文字の \"1\" と、数の 1 を足してみます。答えは言語で分かれました。Python は、動かしてからエラー。Java は、数の変数に入れようとした所で、翻訳の時にエラー。JavaScript は、数を文字に直して \"11\" にします。",
+        "JavaScript は、掛け算では逆に、文字を数に直しました。空の一覧と空の物を足すと、意味のない文字になります。親切な変換が、間違いを隠すことがあります。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "echo '== Python'; python3 -c 'print(\"1\" + 1)' 2>&1 | tail -1\necho '== JavaScript'; docker run --rm node:24 node -e 'console.log(\"1\" + 1, \"3\" * \"4\", [] + {})'\nmkdir -p gantlo-java && cat > gantlo-java/Mix.java <<'JAVA'\nclass Mix { int x = \"1\" + 1; }\nJAVA\necho '== Java'; docker run --rm -v \"$PWD/gantlo-java\":/app -w /tmp eclipse-temurin:21-jdk javac -d . /app/Mix.java 2>&1 | sed 's#/app/##' | head -3"
+      },
+      "output": "== Python\nTypeError: can only concatenate str (not \"int\") to str\n== JavaScript\n11 12 [object Object]\n== Java\nMix.java:1: error: incompatible types: String cannot be converted to int\nclass Mix { int x = \"1\" + 1; }\n                        ^",
+      "note": "Java でも、\"1\" + 1 そのものは文字の \"11\" になります。エラーは、それを int の変数に入れようとしたためです。Java は、文字との足し算だけは、数を文字に直します。どの言語にも例外があるので、次の節の表は大まかな目安です。",
+      "sources": [
+        {
+          "label": "MDN JavaScript data types and data structures",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Data_structures"
+        },
+        {
+          "label": "Python Glossary",
+          "url": "https://docs.python.org/3/glossary.html"
+        },
+        {
+          "label": "Java Language Specification 25 4",
+          "url": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html"
+        }
+      ]
+    },
+    {
+      "heading": "2 つの軸で分ける",
+      "text": [
+        "1 つ目の軸は、いつ確かめるかです。動かす前に確かめるのが静的型付け (Java・Go・Rust・C・TypeScript)、動かしながら確かめるのが動的型付け (Python・JavaScript) です。",
+        "2 つ目の軸は、違う型を混ぜた時の厳しさです。勝手に直さず断るのを「強い」、直して進めるのを「弱い」と呼ぶことが多くあります。こちらは決まった定義が無いので、「この場合にどうなるか」で話すほうが確かです。",
+        "2 つは別の軸です。Python は、動的で、混ぜるのには厳しい言語です。「動的 = いいかげん」ではありません。"
+      ],
+      "sources": [
+        {
+          "label": "Java Language Specification 25 4",
+          "url": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html"
+        },
+        {
+          "label": "Python Glossary",
+          "url": "https://docs.python.org/3/glossary.html"
+        },
+        {
+          "label": "MDN JavaScript data types and data structures",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Data_structures"
+        }
+      ]
+    },
+    {
+      "heading": "後から型を足す: TypeScript と型ヒント",
+      "text": [
+        "大きくなった JavaScript を、動きを変えずに確かめたい。TypeScript は、そのために型を足した言語です。下の bad.ts は、動かす前に誤りが見つかりました。",
+        "大事なのは、型は動く時には消えることです。age.ts の 2 つ目は、外から届いた \"17\" を、数だと言い切って受け取りました。検査は通りますが、答えは 171 です。",
+        "だから、外から来る値 (API の応答、入力、ファイル) は、動く時に自分で確かめます。型は、自分のコードの中の約束を守る道具です。",
+        "Python の型ヒントも同じ考えです。書いても、Python 自身は実行の時に確かめません。検査には別の道具を使います。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "mkdir -p gantlo-ts && cat > gantlo-ts/age.ts <<'TS'\ntype Member = { name: string; age: number };\nconst next = (m: Member) => m.age + 1;\n\nconsole.log(next({ name: \"山田\", age: 34 }));\nconst fromApi = JSON.parse('{\"name\":\"鈴木\",\"age\":\"17\"}') as Member;   // 本当は文字列\nconsole.log(next(fromApi));\nTS\ncat > gantlo-ts/bad.ts <<'TS'\ntype Member = { name: string; age: number };\nconst next = (m: Member) => m.age + 1;\nnext({ name: \"佐藤\", age: \"52\" });\nTS\ndocker run --rm -e npm_config_update_notifier=false -v \"$PWD/gantlo-ts\":/w -w /w node:24 sh -c '\n  echo \"== 動かす前の検査\"; npx -y -p typescript@5.9.3 tsc --noEmit --strict bad.ts\n  echo \"== 動かす\"; node age.ts'"
+      },
+      "output": "== 動かす前の検査\nbad.ts(3,20): error TS2322: Type 'string' is not assignable to type 'number'.\n== 動かす\n35\n171",
+      "note": "Node.js 24 は、型を取り除いてそのまま動かします。型の検査はしないので、tsc を別に走らせています (TypeScript は npm から取り寄せます)。",
+      "sources": [
+        {
+          "label": "TypeScript for the New Programmer",
+          "url": "https://www.typescriptlang.org/docs/handbook/typescript-from-scratch.html"
+        },
+        {
+          "label": "Node.js TypeScript",
+          "url": "https://nodejs.org/api/typescript.html"
+        },
+        {
+          "label": "Python typing",
+          "url": "https://docs.python.org/3/library/typing.html"
+        }
+      ]
+    },
+    {
+      "heading": "数の型の落とし穴",
+      "text": [
+        "数にも型があり、入る大きさが決まっています。Java の int は約 21 億が上限で、1 を足すと、エラーも出さずにマイナスへ回り込みました。Python の整数は、メモリーがある限り大きくなります。JavaScript の数は小数と同じ形なので、9007199254740992 に 1 を足しても変わりません。",
+        "0.1 + 0.2 は、3 つとも 0.30000000000000004 です。小数を 2 進数で持つので、0.1 をぴったり表せないためです。言語の誤りではありません。",
+        "お金は、小数で持ちません。円や銭のような最小の単位の整数か、10 進数の型 (Java の BigDecimal、Python の Decimal) を使います。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "python3 -c 'print(\"Python     \", 2147483647 + 1, 0.1 + 0.2)'\ndocker run --rm node:24 node -e 'console.log(\"JavaScript \", 9007199254740992 + 1, 0.1 + 0.2)'\nmkdir -p gantlo-java && echo 'class Num { public static void main(String[] a) { System.out.println(\"Java        \" + (2147483647 + 1) + \" \" + (0.1 + 0.2)); } }' > gantlo-java/Num.java\ndocker run --rm -v \"$PWD/gantlo-java\":/app -w /app eclipse-temurin:21-jdk java Num.java"
+      },
+      "output": "Python      2147483648 0.30000000000000004\nJavaScript  9007199254740992 0.30000000000000004\nJava        -2147483648 0.30000000000000004",
+      "sources": [
+        {
+          "label": "Java Language Specification 25 4.2",
+          "url": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.2"
+        },
+        {
+          "label": "MDN JavaScript data types and data structures",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Data_structures"
+        },
+        {
+          "label": "Python Tutorial Floating-Point Arithmetic",
+          "url": "https://docs.python.org/3/tutorial/floatingpoint.html"
+        }
+      ]
+    },
+    {
+      "heading": "型は、どこまで書くか",
+      "text": [
+        "今の静的な言語は、書かなくても分かる型を自分で割り出します。型推論です。Java の var、Go の :=、Rust の let がそうで、書く量は動的な言語に近づいています。",
+        "勧めたいのは、境目に書くことです。関数の引数と返り値、外と受け渡しするデータ。中の細かい変数は、推論に任せます。境目の型は、読む人への説明にもなります。"
+      ],
+      "sources": [
+        {
+          "label": "JEP 286 Local-Variable Type Inference",
+          "url": "https://openjdk.org/jeps/286"
+        },
+        {
+          "label": "Effective Go",
+          "url": "https://go.dev/doc/effective_go"
+        },
+        {
+          "label": "TypeScript Handbook The Basics",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/basic-types.html"
+        }
+      ]
+    }
+  ]
+}

@@ -191,4 +191,5 @@ export const GROUP_THUMBS: Readonly<Record<string, string>> = {
   history: svg(line(32, 48, 202, 48) + head(208, 48, 1, 0) + [56, 100, 144, 182].map((x, i) => dot(x, 48, i === 3 ? 'accent' : undefined, 6) + `<rect class="ht-t" x="${x - 14}" y="${i % 2 ? 64 : 26}" width="28" height="6" rx="3"/>`).join('')),
   // 段の重なり
   architecture: svg(box(60, 10, 120, 20) + line(87, 30, 87, 38) + line(153, 30, 153, 38) + box(60, 38, 54, 20, 'accent') + box(126, 38, 54, 20, 'accent') + line(87, 58, 87, 66) + line(153, 58, 153, 66) + box(60, 66, 120, 20)),
+  language: svg(line(66, 30, 48, 48) + line(48, 48, 66, 66) + line(174, 30, 192, 48) + line(192, 48, 174, 66) + box(80, 24, 50, 12) + box(94, 42, 66, 12, 'accent') + box(80, 60, 38, 12)),
 };

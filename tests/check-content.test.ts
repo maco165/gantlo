@@ -376,7 +376,7 @@ describe('check-content のハンドブック', { timeout: 30_000 }, () => {
     mkdirSync(join(dir, 'sections'));
     writeFileSync(join(dir, 'topics.json'), JSON.stringify(topics));
     // http のほかの項目の本文はそのまま写す (目録と本文の 1 対 1 を崩さない)
-    for (const t of topics.topics) if (t.id !== 'http' && existsSync(join(REAL, `sections/${t.id}.json`))) copyFileSync(join(REAL, `sections/${t.id}.json`), join(dir, `sections/${t.id}.json`));
+    for (const t of topics.topics) if (t && t.id !== 'http' && existsSync(join(REAL, `sections/${t.id}.json`))) copyFileSync(join(REAL, `sections/${t.id}.json`), join(dir, `sections/${t.id}.json`));
     writeFileSync(join(dir, 'sections/http.json'), JSON.stringify(sections));
     return dir;
   }
@@ -407,6 +407,10 @@ describe('check-content のハンドブック', { timeout: 30_000 }, () => {
       ['知らないレッスン', (t) => t.topics[0].lessons.push('no-such'), /問題データにありません/],
       ['知らない用語', (t) => t.topics[0].terms.push('no-such'), /用語集にありません/],
       ['用語が重なる', (t) => t.topics[0].terms.push(t.topics[0].terms[0]), /同じ語が重なっています/],
+      ['知らない分類', (t) => (t.topics[0].group = 'no-such'), /group の no-such は、一覧の分類/],
+      ['項目が null', (t) => (t.topics[0] = null), /どちらか一方を書きます/],
+      ['分類とコースの両方が誤り (コース)', (t) => Object.assign(t.topics[0], { standard: undefined, course: 'no-such', group: 'no-such' }), /course \(no-such\) がコースの id/],
+      ['分類とコースの両方が誤り (分類)', (t) => Object.assign(t.topics[0], { standard: undefined, course: 'no-such', group: 'no-such' }), /group の no-such は、一覧の分類/],
       ['noTermLinks に知らない語', (t) => (t.topics[0].noTermLinks = ['no-such']), /noTermLinks の no-such が用語集にありません/],
       ['noTermLinks が空', (t) => (t.topics[0].noTermLinks = []), /noTermLinks は用語集の語の id の配列/],
       ['noTermLinks が配列でない', (t) => (t.topics[0].noTermLinks = 'method'), /noTermLinks は用語集の語の id の配列/],

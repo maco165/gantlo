@@ -1,0 +1,209 @@
+{
+  "figures": [
+    {
+      "section": 1,
+      "kind": "layers",
+      "title": "呼ぶと積み、帰ると降ろす",
+      "caption": "下が、いちばん新しい呼び出しです。",
+      "alt": "f 0 の上に f 1、その上に f 2 が積まれる。f 2 から順に帰る。",
+      "layers": [
+        {
+          "label": "f(0)",
+          "note": "n = 0"
+        },
+        {
+          "label": "f(1)",
+          "note": "n = 1"
+        },
+        {
+          "label": "f(2)",
+          "note": "n = 2。ここから帰り始める",
+          "tone": "accent"
+        }
+      ],
+      "arrows": true
+    },
+    {
+      "section": 2,
+      "kind": "flow",
+      "title": "骨組みは同じで、中身を差し込む",
+      "caption": "色の付いた段だけを取り替えます。",
+      "alt": "一覧から 1 つ取り、渡された関数で選ぶか決め、残す。これをくり返す。",
+      "steps": [
+        {
+          "label": "一覧から 1 つ取る"
+        },
+        {
+          "label": "渡された関数に聞く",
+          "note": "例: 18 歳以上か",
+          "tone": "accent"
+        },
+        {
+          "label": "「はい」なら残す"
+        }
+      ],
+      "loop": "次の 1 つ"
+    },
+    {
+      "section": 3,
+      "kind": "graph",
+      "title": "a と b は、別の count を持つ",
+      "caption": "関数が、自分の外の変数を持ち歩きます。",
+      "alt": "makeCounter を 2 回呼び、a は count 3 を、b は count 1 を、それぞれ持っている。",
+      "nodes": [
+        {
+          "id": "m",
+          "label": "makeCounter",
+          "row": 1,
+          "col": 1.5,
+          "note": "2 回呼ぶ"
+        },
+        {
+          "id": "a",
+          "label": "a",
+          "row": 2,
+          "col": 1
+        },
+        {
+          "id": "b",
+          "label": "b",
+          "row": 2,
+          "col": 2
+        },
+        {
+          "id": "x",
+          "label": "count: 3",
+          "row": 3,
+          "col": 1,
+          "tone": "accent"
+        },
+        {
+          "id": "y",
+          "label": "count: 1",
+          "row": 3,
+          "col": 2,
+          "tone": "accent"
+        }
+      ],
+      "edges": [
+        {
+          "from": "m",
+          "to": "a"
+        },
+        {
+          "from": "m",
+          "to": "b"
+        },
+        {
+          "from": "a",
+          "to": "x",
+          "label": "持つ"
+        },
+        {
+          "from": "b",
+          "to": "y",
+          "label": "持つ"
+        }
+      ],
+      "thumb": true
+    },
+    {
+      "section": 4,
+      "kind": "table",
+      "title": "覚えているのは、値か、変数か",
+      "caption": "「変数」を覚えるなら、呼ぶ時の値になります。",
+      "alt": "Python の lambda と JavaScript の var は 1 つの変数を分け合い、最後の値になる。Python の i=i と JavaScript の let は 1 回ごとに別なので、0、1、2 になる。",
+      "head": [
+        "書き方",
+        "覚えるもの",
+        "結果"
+      ],
+      "rows": [
+        [
+          "Python lambda: i",
+          "1 つの i を分け合う",
+          {
+            "text": "2, 2, 2",
+            "tone": "warn"
+          }
+        ],
+        [
+          "Python lambda i=i: i",
+          "作った時の値",
+          {
+            "text": "0, 1, 2",
+            "tone": "ok"
+          }
+        ],
+        [
+          "JS の var",
+          "1 つの i を分け合う",
+          {
+            "text": "3, 3, 3",
+            "tone": "warn"
+          }
+        ],
+        [
+          "JS の let",
+          "1 回ごとの j",
+          {
+            "text": "0, 1, 2",
+            "tone": "ok"
+          }
+        ]
+      ]
+    },
+    {
+      "section": 5,
+      "kind": "table",
+      "title": "言語ごとの、外の変数の扱い",
+      "caption": "安全にするやり方が違います。",
+      "alt": "JavaScript は変数を分け合う。Java は変わらない変数だけ使える。Rust は使い方から、借りるか引き取るかを決める。Go は go.mod の版が 1.22 以上ならくり返しごとに新しい変数。",
+      "head": [
+        "言語",
+        "決まり"
+      ],
+      "rows": [
+        [
+          "JavaScript・Python",
+          "変数を分け合う"
+        ],
+        [
+          "Java",
+          "変わらない変数だけ使える"
+        ],
+        [
+          "Rust",
+          "借りるか、引き取るかを決める"
+        ],
+        [
+          "Go (go.mod が 1.22 以上)",
+          "くり返しごとに新しい変数"
+        ]
+      ]
+    },
+    {
+      "section": 6,
+      "kind": "layers",
+      "title": "計算は中へ、やり取りは端へ",
+      "caption": "中ほど、試しやすくなります。",
+      "alt": "外側に入力と出力、内側に純粋な計算を置く。",
+      "layers": [
+        {
+          "label": "入力を受け取る",
+          "note": "通信・画面・ファイル"
+        },
+        {
+          "label": "純粋な計算",
+          "note": "同じ引数なら、同じ答え",
+          "tone": "accent"
+        },
+        {
+          "label": "結果を出す",
+          "note": "保存・表示"
+        }
+      ],
+      "arrows": true
+    }
+  ]
+}

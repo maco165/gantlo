@@ -1,0 +1,126 @@
+{
+  "sections": [
+    {
+      "heading": "並行と並列は、別のもの",
+      "text": [
+        "料理に例えます。1 人の料理人が、煮ている間に野菜を切るのが並行です。2 人で同時に切るのが並列です。並行は仕事の組み立て方、並列は手の数の話です。",
+        "どちらが要るかは、何に時間がかかっているかで決まります。通信やデータベースを待つ時間が長いなら、並行で足ります。計算そのものが重いなら、並列が要ります。"
+      ],
+      "sources": [
+        {
+          "label": "Effective Go",
+          "url": "https://go.dev/doc/effective_go"
+        },
+        {
+          "label": "MDN JavaScript execution model",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Execution_model"
+        }
+      ]
+    },
+    {
+      "heading": "待つ間に、ほかをする: async",
+      "text": [
+        "下の例は、1 秒かかる通信を 3 つ行います。1 つずつ待つと 3 秒、まとめて待つと 1 秒でした。計算が速くなったのではなく、待つ時間が重なっただけです。",
+        "await は「ここで待つので、その間ほかを進めてよい」という印です。印の無い所では、切り替わりません。await を付けただけでは速くならず、まとめて始めて初めて重なります。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "python3 - <<'PY'\nimport asyncio, time\nasync def fetch(name):\n    await asyncio.sleep(1)       # 通信を待つ代わり\n    return name\nasync def one_by_one():\n    return [await fetch(n) for n in \"ABC\"]\nasync def together():\n    return await asyncio.gather(*[fetch(n) for n in \"ABC\"])\nfor f in (one_by_one, together):\n    t = time.perf_counter(); r = asyncio.run(f())\n    print(f.__name__, r, f\"{time.perf_counter() - t:.1f} 秒\")\nPY"
+      },
+      "output": "one_by_one ['A', 'B', 'C'] 3.0 秒\ntogether ['A', 'B', 'C'] 1.0 秒",
+      "sources": [
+        {
+          "label": "Python Coroutines and Tasks",
+          "url": "https://docs.python.org/3/library/asyncio-task.html"
+        }
+      ]
+    },
+    {
+      "heading": "JavaScript の順番: イベントループ",
+      "text": [
+        "JavaScript は、1 本の流れで動きます。今の仕事を終わりまでやってから、列に並んだ次の仕事を取ります。このくり返しがイベントループです。",
+        "だから、待ち時間 0 のタイマーでも、今の行が全部終わるまで動きません。約束 (Promise) の続きは、タイマーより先に片づけられます。",
+        "1 つの仕事が長いと、その間は画面も固まります。重い計算は小さく分けるか、別の流れ (Worker) に出します。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "docker run --rm node:24 node -e '\nconsole.log(\"1 初めの行\");\nsetTimeout(() => console.log(\"4 タイマー\"), 0);\nPromise.resolve().then(() => console.log(\"3 約束の続き\"));\nconsole.log(\"2 終わりの行\");'"
+      },
+      "output": "1 初めの行\n2 終わりの行\n3 約束の続き\n4 タイマー",
+      "sources": [
+        {
+          "label": "MDN JavaScript execution model",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Execution_model"
+        }
+      ]
+    },
+    {
+      "heading": "同時に動かすと、数が合わなくなる",
+      "text": [
+        "Go のゴルーチンは、とても軽い流れで、CPU の数だけ本当に同時に動きます。下の例は、1,000 個の流れが 100 回ずつ、同じ n に 1 を足します。答えは 100,000 のはずが、91,229 になりました。",
+        "n++ は 1 つに見えて、読む・足す・書くの 3 つです。2 つの流れが同じ値を読むと、足した分が 1 つ消えます。これがデータ競合です。",
+        "やっかいなのは、毎回は起きないことです。手元では通り、混んだ本番で外れます。Go には、競合を見つける検査 (-race) があります。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "mkdir -p gantlo-go && cat > gantlo-go/race.go <<'GO'\npackage main\n\nimport (\n\t\"fmt\"\n\t\"sync\"\n)\n\nfunc count(lock bool) int {\n\tvar wg sync.WaitGroup\n\tvar mu sync.Mutex\n\tn := 0\n\tfor i := 0; i < 1000; i++ {\n\t\twg.Go(func() {\n\t\t\tfor j := 0; j < 100; j++ {\n\t\t\t\tif lock {\n\t\t\t\t\tmu.Lock()\n\t\t\t\t}\n\t\t\t\tn++ // 読む・足す・書くの 3 つに分かれる\n\t\t\t\tif lock {\n\t\t\t\t\tmu.Unlock()\n\t\t\t\t}\n\t\t\t}\n\t\t})\n\t}\n\twg.Wait()\n\treturn n\n}\n\nfunc main() {\n\tfmt.Println(\"鍵なし\", count(false))\n\tfmt.Println(\"鍵あり\", count(true))\n}\nGO\ndocker run --rm -v \"$PWD/gantlo-go\":/w -w /w golang:1.25 sh -c 'go run race.go; go run -race race.go 2>&1 | grep -m1 \"DATA RACE\"'"
+      },
+      "output": "鍵なし 91229\n鍵あり 100000\nWARNING: DATA RACE",
+      "note": "鍵なしの数は、試すたびに変わります。CPU が 1 つの機械では、100000 になることもあります。",
+      "sources": [
+        {
+          "label": "Go Data Race Detector",
+          "url": "https://go.dev/doc/articles/race_detector"
+        },
+        {
+          "label": "Effective Go",
+          "url": "https://go.dev/doc/effective_go"
+        }
+      ]
+    },
+    {
+      "heading": "防ぎ方は、3 つ",
+      "text": [
+        "1 つ目は、鍵をかけること。上の例の「鍵あり」です。1 度に 1 人しか触れません。ただし、2 つの鍵を逆の順で取り合うと、お互いを待って止まります (デッドロック)。",
+        "2 つ目は、分け合わずに渡すこと。Go は、メモリーを分け合って連絡するのではなく、連絡してメモリーを分け合おう、と勧めています。3 つ目は、書き換えないこと。変わらないデータは、何人で読んでも安全です。",
+        "Rust は、これを翻訳の時に確かめます。同時に書き換えうる形は、動かす前に断られます。"
+      ],
+      "sources": [
+        {
+          "label": "Effective Go",
+          "url": "https://go.dev/doc/effective_go"
+        },
+        {
+          "label": "The Rust Book 4.2 References and Borrowing",
+          "url": "https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html"
+        },
+        {
+          "label": "The Rust Book 16 Fearless Concurrency",
+          "url": "https://doc.rust-lang.org/book/ch16-00-concurrency.html"
+        }
+      ]
+    },
+    {
+      "heading": "Python の GIL と、これから",
+      "text": [
+        "ふつうの Python には、1 度に 1 本の流れしかバイトコードを動かさない、大きな鍵があります。GIL です。だから、流れを増やしても、Python の計算は速くなりません。待つ時間の長い仕事には、それでも効きます。",
+        "計算を並列にするなら、プロセスを分けるか、中で鍵を外す部品 (数値計算の道具など) を使います。",
+        "GIL の無い版は、3.14 で正式に支えられるようになりました。ただし、ふつうに入れる版には、まだ GIL があります。1 本だけで動かすと少し遅くなることも、公式の文書に書かれています。"
+      ],
+      "sources": [
+        {
+          "label": "Python Glossary",
+          "url": "https://docs.python.org/3/glossary.html"
+        },
+        {
+          "label": "What's New In Python 3.14",
+          "url": "https://docs.python.org/3/whatsnew/3.14.html"
+        },
+        {
+          "label": "Python support for free threading",
+          "url": "https://docs.python.org/3/howto/free-threading-python.html"
+        }
+      ]
+    }
+  ]
+}
