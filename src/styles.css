@@ -2712,3 +2712,271 @@ code {
 .settings__section .settings__color .astryx-segmented-control-item {
   flex: 1 1 auto;
 }
+
+/* ---- アニメーション (screens/AnimationScreen.tsx・components/AnimationStage.tsx) ----
+ * 広い画面は左に留まる図、右に説明。狭い画面は図を上に留め、その下を説明が流れる */
+.anim {
+  max-width: 88rem;
+}
+.anim > :not(.anim-body) {
+  max-width: 48rem;
+}
+.anim-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: var(--spacing-4);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+}
+.anim-card {
+  position: relative;
+  padding: var(--spacing-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-container);
+  background: var(--color-background-card);
+  line-height: 1.8;
+}
+.anim-card:focus-within {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+.anim-card p {
+  margin: var(--spacing-2) 0 0;
+}
+.anim-card__title,
+.anim-chapter__title,
+.anim-step__title {
+  margin: 0;
+  font-size: var(--text-heading-4-size);
+  font-weight: var(--text-heading-4-weight);
+}
+.anim-card__title a {
+  color: inherit;
+  outline: none;
+}
+.anim-card__title a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.anim-toc summary,
+.anim-try summary {
+  min-height: 44px;
+  line-height: 44px;
+  cursor: pointer;
+}
+.anim-toc ol {
+  margin: 0;
+  padding-left: 2rem;
+}
+.anim-toc a {
+  display: inline-block;
+  min-height: 44px;
+  line-height: 44px;
+  color: var(--color-text-primary);
+}
+.anim-stage {
+  position: sticky;
+  /* スマホの上の帯 (.mobile-bar) の下 */
+  top: 60px;
+  z-index: 4;
+  margin: 0 calc(-1 * var(--spacing-2));
+  padding: var(--spacing-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-container);
+  background: var(--color-background-card);
+}
+.anim-stage__chapter {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.as-svg {
+  display: block;
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+}
+.anim-bar {
+  height: 3px;
+  margin: var(--spacing-1) 0;
+  background: var(--color-background-muted);
+}
+.anim-bar span {
+  display: block;
+  height: 100%;
+  background: var(--color-accent);
+  transition: width 0.4s;
+}
+.anim-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+}
+.anim-controls button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.anim-count {
+  margin-left: auto;
+  font-family: var(--font-family-code);
+  font-size: 0.875rem;
+  color: var(--color-text-secondary);
+}
+.anim-steps {
+  min-width: 0;
+  /* 終わりの段でも、図が留まったまま読めるように */
+  padding-bottom: 30vh;
+}
+.anim-chapter {
+  padding-top: var(--spacing-6, 1.5rem);
+  scroll-margin-top: 26rem;
+}
+.anim-step {
+  min-height: 34vh;
+  box-sizing: border-box;
+  margin-top: var(--spacing-4);
+  padding: var(--spacing-2) var(--spacing-4);
+  border-left: 3px solid var(--color-border);
+  scroll-margin-top: 26rem;
+  transition: border-color 0.3s;
+}
+.anim-step.is-now {
+  border-left-color: var(--color-accent);
+}
+.anim-step p {
+  margin: var(--spacing-2) 0 0;
+  line-height: 1.9;
+}
+.anim-end {
+  margin: var(--spacing-4) 0;
+}
+@media (min-width: 1024px) {
+  .anim-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    gap: var(--spacing-6, 1.5rem);
+  }
+  .anim-stage {
+    align-self: start;
+    top: max(1rem, calc(50vh - 20rem));
+    margin: 0;
+    padding: var(--spacing-3);
+  }
+  .as-svg {
+    max-width: min(100%, calc((100vh - 11rem) * 4 / 3));
+  }
+  .anim-step {
+    min-height: 42vh;
+  }
+  .anim-chapter,
+  .anim-step {
+    scroll-margin-top: 20vh;
+  }
+}
+/* 図の部品。色は token だけ。字は地に 4.5:1 以上 */
+.as {
+  --as-line: var(--color-text-secondary);
+  --as-tint: var(--color-background-body);
+  --as-text: var(--color-text-primary);
+  animation: as-in 0.5s both;
+}
+.as--accent {
+  --as-line: var(--color-text-info);
+  --as-tint: color-mix(in srgb, var(--color-text-info) 24%, var(--color-background-card));
+}
+.as--ok {
+  --as-line: var(--color-text-success);
+  --as-tint: color-mix(in srgb, var(--color-text-success) 24%, var(--color-background-card));
+}
+.as--warn {
+  --as-line: var(--color-text-warning);
+  --as-tint: color-mix(in srgb, var(--color-text-warning) 24%, var(--color-background-card));
+}
+.as--dim {
+  --as-line: var(--color-border-emphasized);
+  --as-text: var(--color-text-secondary);
+}
+.as-slide {
+  transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.as-box,
+.as-move__box {
+  fill: var(--as-tint);
+  stroke: var(--as-line);
+  stroke-width: 1.5;
+  transition: fill 0.4s, stroke 0.4s, width 0.7s, height 0.7s;
+}
+.as--accent > .as-box,
+.as--ok > .as-box,
+.as--warn > .as-box {
+  stroke-width: 2.2;
+}
+.as-text {
+  fill: var(--as-text);
+  font-family: var(--font-family-body);
+  font-weight: 600;
+}
+.as-text--mono {
+  white-space: pre;
+  font-family: var(--font-family-code);
+}
+.as-text--sub {
+  font-weight: 400;
+}
+.as-line {
+  fill: none;
+  stroke: var(--as-line);
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
+.as-line--thick {
+  stroke-width: 4;
+}
+.as-line--flow {
+  stroke-dasharray: 7 5;
+  animation: as-flow 0.7s linear infinite;
+}
+.as-head {
+  fill: var(--as-line);
+}
+.as-svg--still .as,
+.as-svg--still .as-line--flow {
+  animation: none;
+}
+.as-svg--still .as-slide {
+  transition: none;
+}
+@keyframes as-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes as-flow {
+  to {
+    stroke-dashoffset: -12;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .as,
+  .as-line--flow {
+    animation: none;
+  }
+  .as-slide,
+  .as-box,
+  .anim-bar span,
+  .anim-step {
+    transition: none;
+  }
+}
+.anim-next {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-3);
+}
+.anim-next > p,
+.hb-anim {
+  margin: 0;
+  line-height: 1.8;
+}

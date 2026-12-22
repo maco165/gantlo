@@ -11,6 +11,9 @@ export const HANDBOOK_LEAD =
 export const HANDBOOK_HOWTO =
   '各節は、説明・図・試すコマンド・出力の例・出典の順に並びます (テスト設計とアーキテクチャの項目は、説明と出典が中心です)。コマンドは手元の端末にそのまま貼って試せます。外へ送るのは example.com・httpbin.org など、試しに使うための公開のサーバーだけです (Spring の項目は、雛形を Spring Initializr から取り寄せます。Java・C・Go・Rust・Node.js は docker の公式のイメージで動かし、npm の部品も公開の置き場から取り寄せます)。攻撃の例は、手元のメモリーの中のデータベースなど、自分の端末の中だけで完結する形にしています。出力の日付やヘッダーの並びは、試す日と経路で変わります。';
 
+/** 項目の頭に出す、先にイメージをつかむアニメーションへの案内 */
+export const HANDBOOK_ANIMATION = '先にアニメーションで流れを見る';
+
 /** 一覧の分類。項目の group、無ければ standard か course から決める (並びはこの順) */
 export const HANDBOOK_GROUPS = [
   { id: 'main', title: 'API と HTTP (本編)' },

@@ -12,6 +12,8 @@ export type Route =
   | { name: 'lesson'; lessonId: string }
   /** ハンドブック。topic が無ければ一覧。項目の id があるかは画面の側で見る (無ければ 404) */
   | { name: 'handbook'; topic?: string }
+  /** アニメーション (動く図で通して見る)。id が無ければ一覧。id があるかは画面の側で見る */
+  | { name: 'animation'; id?: string }
   | { name: 'notFound' };
 
 /** サイトの置き場所 (vite の base。/gantlo/) */
@@ -45,6 +47,8 @@ export function parseRoute(pathname: string): Route {
   }
   if (parts[0] === 'handbook' && parts.length === 1) return { name: 'handbook' };
   if (parts[0] === 'handbook' && parts.length === 2 && /^[a-z0-9-]+$/.test(parts[1])) return { name: 'handbook', topic: parts[1] };
+  if (parts[0] === 'animation' && parts.length === 1) return { name: 'animation' };
+  if (parts[0] === 'animation' && parts.length === 2 && /^[a-z0-9-]+$/.test(parts[1])) return { name: 'animation', id: parts[1] };
   if (parts.length === 2 && parts[0] === 'lesson') {
     // 壊れた %xx (例: %E0) は decodeURIComponent が投げるので、知らない道として扱う
     try {
@@ -61,6 +65,7 @@ export const pageHref = (page: PageName) => `${BASE}${page}/`;
 export const courseHref = (course: CourseId) => `${BASE}course/${course}/`;
 export const lessonHref = (lessonId: string) => `${BASE}lesson/${encodeURIComponent(lessonId)}/`;
 export const handbookHref = (topic?: string) => (topic ? `${BASE}handbook/${topic}/` : `${BASE}handbook/`);
+export const animationHref = (id?: string) => (id ? `${BASE}animation/${id}/` : `${BASE}animation/`);
 
 /**
  * 同じサイトの中のリンクなら、そのリンクを返す (ページを読み直さずに画面だけ切り替える)。
