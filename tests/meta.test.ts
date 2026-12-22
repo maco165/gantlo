@@ -15,6 +15,7 @@ import { SITE_NAME, SITE_TAGLINE } from '../src/lib/site';
 import { renderPage, sitemapXml } from '../src/prerender/html';
 import { hasOwnOgImage, ogCard, ogCards } from '../src/prerender/og';
 import { SORTED } from '../src/content/glossary';
+import { ANIMATIONS } from '../src/content/animations';
 import { HANDBOOK } from '../src/content/handbook-all';
 import { NOT_FOUND_PAGE, ORIGIN, sitePages, type SitePage } from '../src/prerender/pages';
 
@@ -125,7 +126,7 @@ describe('iOS のホーム画面の画像 (apple-touch-icon)', { timeout: 30_000
 
 describe('書き出すページの一覧', () => {
   it('ホーム・メニューの画面・全コース・全レッスンがそろう', () => {
-    const expected = ['', ...Object.keys(PAGE_TITLES).map((p) => `${p}/`), 'handbook/', ...HANDBOOK.map((t) => `handbook/${t.id}/`), ...COURSES.map((c) => `course/${c.id}/`), ...LESSONS.map((l) => `lesson/${l.id}/`)];
+    const expected = ['', ...Object.keys(PAGE_TITLES).map((p) => `${p}/`), 'animation/', ...ANIMATIONS.map((x) => `animation/${x.id}/`), 'handbook/', ...HANDBOOK.map((t) => `handbook/${t.id}/`), ...COURSES.map((c) => `course/${c.id}/`), ...LESSONS.map((l) => `lesson/${l.id}/`)];
     expect(pages.map((p) => p.path).sort()).toEqual([...expected].sort());
   });
 });

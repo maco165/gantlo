@@ -4,16 +4,17 @@ import { use, useMemo, useState } from 'react';
 import SectionRail from '../components/SectionRail';
 import StatusLine from '../components/StatusLine';
 import TermTipArea from '../components/TermTip';
+import { animationsForTopic } from '../content/animations';
 import { findLessonMeta } from '../content/catalog';
 import { findTopic, loadSections, TOPICS } from '../content/handbook';
 import { loadFigures, thumbOf } from '../content/handbook-figures';
 import { TERMS } from '../content/glossary';
 import { figureHtml, sectionFigures, type Figure } from '../lib/figures';
 import { GROUP_THUMBS } from '../lib/figureThumb';
-import { groupTopics, HANDBOOK_HOWTO, HANDBOOK_LEAD, isFigure, type HandbookGroupId, type HandbookSection, type HandbookTopicMeta } from '../lib/handbook';
+import { groupTopics, HANDBOOK_ANIMATION, HANDBOOK_HOWTO, HANDBOOK_LEAD, isFigure, type HandbookGroupId, type HandbookSection, type HandbookTopicMeta } from '../lib/handbook';
 import { HANDBOOK_TITLE } from '../lib/pageMeta';
 import { termNames, topicTermLinker, type TermPiece } from '../lib/termLinks';
-import { COURSES, handbookHref, lessonHref, pageHref } from '../lib/route';
+import { animationHref, COURSES, handbookHref, lessonHref, pageHref } from '../lib/route';
 import { HANDBOOK_OK, NOT_FOUND } from '../lib/status';
 import StatusPage from './StatusPage';
 
@@ -154,6 +155,11 @@ function Topic({ t }: { t: HandbookTopicMeta }) {
       <h1 className="page__title">{t.title}</h1>
       <StatusLine status={HANDBOOK_OK} request={`GET /handbook/${t.id}`} />
       <Text type="body">{t.summary}</Text>
+      {animationsForTopic(t.id).map((a) => (
+        <p key={a.id} className="hb-anim tap-links">
+          {HANDBOOK_ANIMATION}: <Link href={animationHref(a.id)}>{a.title}</Link>
+        </p>
+      ))}
       <nav className="hb-toc" aria-labelledby="hb-toc-h">
         <h2 className="hb-toc__title" id="hb-toc-h">
           この項目の節

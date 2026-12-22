@@ -297,6 +297,8 @@ export async function runLight(browser, { base, check }) {
       ['進捗', 'progress/', '.prog__table tbody tr'],
       ['用語集', 'glossary/', 'li.gloss-item'],
       ['模擬試験 (始める前)', 'exam/', 'h1'],
+      ['アニメーションの一覧', 'animation/', '.anim-card'],
+      ['アニメーション', 'animation/search-to-page/', '.anim-stage .as-svg'],
       ['ハンドブックの一覧', 'handbook/', 'h1'],
       // 図 (表・流れ・層) の字。SVG の字は測れないが、同じ色の組み合わせを使う
       ['ハンドブックの図 (表と流れ)', 'handbook/test-basics-overview/', '.hb-fig'],

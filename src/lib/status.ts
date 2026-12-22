@@ -137,6 +137,9 @@ export function glossaryStatus(hits: number, query: string): Status {
 /** ハンドブックの一覧と項目 (GET /handbook) */
 export const HANDBOOK_OK: Status = { code: 200, reason: 'OK', ja: '規格とテスト設計を実例で説明します' };
 
+/** アニメーションの一覧と 1 本 (GET /animation) */
+export const ANIMATION_OK: Status = { code: 200, reason: 'OK', ja: 'しくみを動く図で通して見せます' };
+
 /** このサイトについて (GET /about) */
 export const ABOUT_OK: Status = { code: 200, reason: 'OK', ja: 'このサイトの説明です' };
 

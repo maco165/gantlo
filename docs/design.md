@@ -2,6 +2,14 @@
 
 開発のための説明です。使い方は [README](../README.md) にあります。作りを変えたら、同じ PR でここも直します。
 
+## 学びの順
+
+「これを知りたい」と思った人が、次の 3 段で自分のものにできることを大切にします。題材を足すときは、どの段を足すのかを決め、前後の段へリンクでつなぎます。
+
+1. **アニメーション**でイメージを焼き付ける。初めから終わりまで通して見せ、細部は追わない
+2. **ハンドブック**で肉付けする。歴史を背景に「なぜ今のような形になったのか」を入れながら、理由と細部を足す
+3. **問題演習とハンズオン** (レッスン・実習) で身につける
+
 ## 見せ方
 
 サイト全体を 1 本の HTTP のやり取りに見立てます。画面を見るたびにステータスコードとヘッダーに触れるので、見ること自体が復習になります。
@@ -26,6 +34,7 @@
 | 用語集 (`/gantlo/glossary/`) | `GET /glossary?q=<探す語>` への応答。当たれば `200 OK` と語の数、無ければ `204 No Content`。探す語は URL の形 (パーセントエンコーディング) で見せる。11 の規格を学ぶ順に、問題に出る用語を読みの順に並べ、どの語にも短い説明・一次情報の出典 (RFC は節まで)・出てくるレッスン・ハンドブックへのリンクを付ける。探しているときは当たりのよい順の 1 つの一覧。分類の札 (すべて・11 の規格・問題に出る語。数つき) で一覧を絞る。PC (768px 以上) は左に語の一覧、右に選んだ語の説明の枠 (上に留まる)。スマホは語の行を押すとその下に説明が開き、もう一度押すと閉じる (開くのは 1 つだけ)。`#term-<id>` 付きで開くと、その語を選ぶ (スマホは開く。札や探す語で隠れていれば戻してから選び、位置へ送る)。PC の一覧は選んだ語だけが Tab で止まり、上下の矢印・Home・End で語を移る (次の Tab で右の枠へ出る)。札や探す語で選んだ語が一覧から消えたら、選びを外す |
 | 試す (`/gantlo/try/`) | `GET /try` の `200`。CORS を許している公開の API (httpbin.org の `/get`・`/status/<コード>`・`/headers`・`/anything`・`/response-headers?Retry-After=120` と、api.github.com の `/zen`・`/repos/maco165/gantlo`。2026-11-23 に curl で CORS の応答ヘッダーを確かめた) に、選んだメソッド・道・ヘッダー (`Accept` と、safelist に無いので preflight になる `X-Gantlo-Try`) で fetch を送り、本物のステータス (HTTP/2 は理由句が無いので名前を添える)・ブラウザが読める応答ヘッダー (CORS の safelist の 7 つか `Access-Control-Expose-Headers` で公開されたものかを添え、読めないヘッダーがあることも書く)・本文を、このサイトの応答の形で出す。送る前に「この要求は、あなたのブラウザから外のサービスに送られます」と書き、送るのは押したときだけ。Cookie と認証は送らず (`credentials: 'omit'`)、Referer も送らない。本文が空のとき、「本文を持たない」と書くのは HEAD への応答と 1xx・204・304 だけ (RFC 9110) で、ほかは「相手は本文を返しませんでした」。読み上げ (aria-live) は結果の要約の 1 行だけ (長い本文を読み上げない)。読めなかったときは Fetch Standard の network error (ステータス `0`) として、オフライン・10 秒の時間切れ・それ以外 (CORS で弾かれたか届かない。ブラウザは理由を JS に教えない) を説明する。用語集の語の「試す」から、その語に合う選び (`?preset=<語の id>`) で開く |
 | ハンドブック (`/gantlo/handbook/`・`/gantlo/handbook/<id>/`) | `GET /handbook` と `GET /handbook/<id>` への応答 (`200 OK`)。一覧は分類 (API と HTTP (本編)・テスト設計・セキュリティ・Spring・歴史・アーキテクチャ・プログラミング言語。項目の `group`、無ければ `standard` か `course` から `lib/handbook.ts` の `topicGroup` が決め、項目の無い分類は出さない) ごとに見出しと項目のカード (図の小さな絵・分類の札・題・説明の全文。カード全体を押せるが、リンクの名前は題だけ) を並べ、用語集と同じ分類の札 (すべてと各分類。数つき) で絞れる。書き出す HTML も分類の見出し (h2) の下に項目 (h3) を置く。項目は節の目次と、節ごとに説明・図・試すコマンド (言語が `text` なら「図・表」)・出力の例・添え書き・出典 (RFC は節まで)。最後に関係するレッスンと、本文に出てくる用語集の語 (`#term-<id>`) へのリンク。本文の語は、カーソルを乗せる・キーボードで移ると用語集の短い説明の吹き出しが出て、押すと用語集のその語へ移る (タッチは 1 回目のタップで出し、吹き出しか同じ語の 2 回目のタップで移る。`components/TermTip.tsx`)。知らない項目は `404 Not Found`。項目の本文は開いたときに読む |
+| アニメーション (`/gantlo/animation/`・`/gantlo/animation/<id>/`) | `GET /animation` への応答 (`200 OK`)。1 本は章と段でできていて、段ごとに図が動く。広い画面 (1024px 以上) は左に図を留めて右を説明が流れ、狭い画面は図を上に留める。読む所に合わせて図が変わり、開くと自動で流れる (自分でスクロールするとその段の時間を数え直し、そこから続く。章の終わりの出典を読んでいる間と、ほかのタブにいる間は送らない)。「前へ・止める・次へ」で操れる。動きを減らす設定では自動で流さず、段ごとの絵だけを切り替える。終わりに、ハンドブックと問題・実習への道を置き、ハンドブックの項目の頭にもアニメーションへの案内を出す |
 | このサイトについて (`/gantlo/about/`) | `GET /about` への応答 (`200 OK`)。サイトの説明・ソースコード (GitHub)・Issue を書く・記録の置き場所・AI に聞く・問題の出典・ライセンス。文の正本は `src/lib/about.ts` |
 | まだ無い画面 | `501 Not Implemented` |
 | 知らない URL | `404 Not Found` |
@@ -226,6 +235,7 @@ flowchart LR
 | `src/lib/glossary.ts` | 用語集の検索と検査。探す語と語の名前・別名・説明を NFKC でそろえ (全角英数・半角カナ)、大文字小文字・ひらがなとカタカナ・中黒の違いを無くして比べ、名前に当たる語を先に出す。ハイフン・「/」・「.」は英数字に挟まれたときだけ消し (`HTTP/2` と `http2`、`Content-Type` と `contenttype`)、語の頭のハイフン (`-I`) は残す。名前は空白を抜いた形でも比べる (`TLS 1.3` を `TLS1.3` で、`OAuth 2.0` を `OAuth2` で引ける)。出典の URL に空白・`"`・`<`・`>` が無いことも見る。`validateGlossary` は id の形と重なり、名前と別名の重なり (そろえた形で比べる)、https の出典、RFC が節まで指すこと、レッスンが実在すること、11 の規格がそろうことを見る (`tests/glossary.test.ts`) |
 | `src/content/handbook/`・`src/content/handbook.ts`・`src/content/handbook-all.ts`・`src/lib/handbook.ts` | ハンドブックのデータと型。目録 `topics.json` (項目の `id`・扱う規格 `standard`・`title`・`summary`・関係する `lessons`・本文に出てくる用語集の `terms`) は題・メニュー・パンくず・リンクのためにすぐ読み、項目の本文 `sections/<id>.json` は画面を開いたときに読む (`loadSections`。最初の JS に入れない)。書き出しは `handbook-all.ts` で全部の本文を読む。様式は [docs/content-format.md](content-format.md)、検査は `npm run check:content` |
 | `src/screens/Handbook.tsx` | ハンドブックの画面。一覧と項目。節は `#s<番号>` を持ち、目次から飛べる。広い画面 (1280px 以上) の項目には、右端にセクションガイド (`src/components/SectionRail.tsx`。クラネイと同じ部品) を出す: 節と「関係するレッスンと用語」の印を縦に並べて名前を常に出し、今いる節 (画面の上から 4 割の線を越えた最後の節。最後までスクロールしたら最後) を強調し、次の印までの線を読み進めた分だけ塗る。印を押すとその節へ送る (履歴は足さない)。図・表は桁をそろえるため折り返さず、枠の中で横に送る。試すコマンドと出力の例は折り返す `<pre>` (Astryx の CodeBlock は、この画面で使うとテーマの処理が入口の JS に引き上げられて予算を超えるので使わない)、出典は新しいタブで開く。関係するレッスンと用語集の語へのリンクを置き、用語集とレッスンの書き出す HTML にも逆向きのリンクを書く |
+| `src/content/animations.ts`・`src/content/animations/`・`src/lib/animation.ts`・`src/components/AnimationStage.tsx`・`src/screens/AnimationScreen.tsx` | アニメーション。目録 (題・要約・つながり先) だけをすぐ読み、中身は開いたときに読む。段の図は 360 × 270 の枠に置く部品 (箱・字・線・動く包み) の並びで、同じ章の同じ id の部品は次の段の場所まで CSS の transition で滑る。包みは SVG の `animateMotion`。書き出す HTML には全部の説明と、章ごとの止まった図を入れる。書き方は [docs/content-format.md](content-format.md) |
 | `src/content/handbook/figures/`・`src/lib/figures.ts`・`src/lib/figureText.ts`・`src/content/handbook-figures.ts` | ハンドブックの図。データ (項目ごとの JSON。書き方は [docs/content-format.md](content-format.md)) から `figureHtml` が図の HTML を作り、画面 (`dangerouslySetInnerHTML`) と書き出し (`prerender/pages.ts`) が同じものを使う。データの字は必ず escape する。表・流れ・層は HTML + CSS、やり取り・つながり・範囲・予定・棒は幅 360 の viewBox の SVG (字は 13、最大 480px。PC で字が本文より大きくなりすぎないため)。書き出し (node) では字の幅を測れないので、`figureText.ts` の見積もりで折り返す。色は token だけで、箱の枠と線は `--color-text-secondary` (`--color-border` は地との差が 3:1 に足りない)。図のデータは項目を開いたときに節と同時に読み、入口の JS には入れない |
 | `src/lib/figureThumb.ts` | 一覧のカードの小さな絵。項目の図を字なしで 240 × 96 に描く (図の無い項目は分類の絵)。`vite.config.ts` の `?thumb` が組み立てのときに作り、一覧は図のデータを読まない |
 | `src/lib/figureCheck.ts`・`scripts/ts-loader.mjs`・`scripts/e2e-figures.mjs` | 図の検査。`figureCheck.ts` は欄・数・行き先を見たあと `figures.ts` の配置を走らせ、字のはみ出しと重なりを見る (`check-content.mjs` が `ts-loader.mjs` で型を消して読む)。`e2e-figures.mjs` はブラウザで、全項目の図と上限の見本の字の大きさ・はみ出し・重なりと、一覧のカードを見る (`e2e-handbook.mjs` から呼ぶ) |

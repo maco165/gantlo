@@ -1,0 +1,267 @@
+import { Link } from '@astryxdesign/core/Link';
+import { Text } from '@astryxdesign/core/Text';
+import { use, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import AnimationStage from '../components/AnimationStage';
+import StatusLine from '../components/StatusLine';
+import { ANIMATIONS, findAnimation, loadAnimation, type AnimationMeta } from '../content/animations';
+import { findLessonMeta } from '../content/catalog';
+import { findTopic } from '../content/handbook';
+import { chapterId, dwell, flatSteps, NEXT, stepId, type Chapter } from '../lib/animation';
+import { ANIMATION_LEAD, ANIMATION_TITLE } from '../lib/pageMeta';
+import { animationHref, handbookHref, lessonHref } from '../lib/route';
+import { ANIMATION_OK, NOT_FOUND } from '../lib/status';
+import { useMediaQuery } from '../lib/useMediaQuery';
+import StatusPage from './StatusPage';
+
+/** 開いてから、1 段目へ送るまでの時間 (題と要約に目を通す間) */
+const INTRO_MS = 5000;
+
+/** スクロールする箱。AppShell では main の箱 (route.ts の scrollToTop と同じ) */
+const scroller = (): HTMLElement => document.getElementById('astryx-app-shell-main') ?? (document.scrollingElement as HTMLElement);
+
+function Index() {
+  return (
+    <div className="page anim-index">
+      <h1 className="page__title">{ANIMATION_TITLE}</h1>
+      <StatusLine status={ANIMATION_OK} request="GET /animation" />
+      <Text type="body">{ANIMATION_LEAD}</Text>
+      <ul className="anim-list">
+        {ANIMATIONS.map((a) => (
+          <li key={a.id} className="anim-card">
+            <h2 className="anim-card__title">
+              <a href={animationHref(a.id)}>{a.title}</a>
+            </h2>
+            <p>{a.summary}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function ChapterEnd({ ch }: { ch: Chapter }) {
+  return (
+    <div className="anim-end">
+      {ch.code && (
+        <details className="anim-try">
+          <summary>手元で試す</summary>
+          <pre className="hb-code__body">
+            <code>{ch.code.text}</code>
+          </pre>
+          <p>出力の例</p>
+          <pre className="hb-code__body">
+            <code>{ch.code.output}</code>
+          </pre>
+          {ch.code.note && <p>{ch.code.note}</p>}
+        </details>
+      )}
+      <p className="tap-links">
+        <Text type="supporting">出典: </Text>
+        {ch.sources.map((s, i) => (
+          <span key={s.url} className="joined">
+            {i > 0 && <span className="joined__sep">・</span>}
+            <Link href={s.url} isExternalLink newTabLabel="(新しいタブで開きます)">
+              {s.label}
+            </Link>
+          </span>
+        ))}
+      </p>
+    </div>
+  );
+}
+
+function Player({ meta }: { meta: AnimationMeta }) {
+  const a = use(loadAnimation(meta.id));
+  const steps = useMemo(() => flatSteps(a), [a]);
+  const [at, setAt] = useState(0);
+  const still = useMediaQuery('(prefers-reduced-motion: reduce)');
+  // 開いたら流れ始める。動きを減らす設定では、押すまで流さない
+  const [playing, setPlaying] = useState(!still);
+  /** 読む人が動かした回数。増えたら、その段の時間を数え直す */
+  const [moved, setMoved] = useState(0);
+  const stage = useRef<HTMLDivElement>(null);
+  const cur = steps[at];
+
+  /** 今の段を決める線。図が横にあれば画面の中ほど、上にあれば (スマホ) 図の下の、残りの 3 割 */
+  const lineY = useCallback(() => {
+    const el = stage.current;
+    const beside = window.matchMedia?.('(min-width: 1024px)').matches;
+    if (beside || !el) return window.innerHeight * 0.45;
+    // まだ上に留まっていない (ページの頭) 時も、留まった後の図の下端で測る
+    const bottom = (parseFloat(getComputedStyle(el).top) || 0) + el.offsetHeight;
+    return bottom + (window.innerHeight - bottom) * 0.3;
+  }, []);
+  const elOf = useCallback((i: number) => document.getElementById(stepId(steps[i].c, steps[i].s)), [steps]);
+
+  const go = useCallback(
+    (i: number) => {
+      const el = elOf(i);
+      if (!el) return;
+      setAt(i);
+      scroller().scrollBy?.({ top: el.getBoundingClientRect().top - lineY() + 32, behavior: still ? 'auto' : 'smooth' });
+    },
+    [elOf, lineY, still],
+  );
+
+  // 読んでいる所の段を図に出す
+  useEffect(() => {
+    const el = scroller();
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const y = lineY();
+      let now = 0;
+      steps.forEach((_, i) => {
+        if ((elOf(i)?.getBoundingClientRect().top ?? Infinity) <= y) now = i;
+      });
+      setAt(now);
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    const target: HTMLElement | Window = el === document.scrollingElement ? window : el;
+    target.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    return () => {
+      target.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      cancelAnimationFrame(frame);
+    };
+  }, [steps, elOf, lineY]);
+
+  // 自動再生。読む人が動かしたら待ち、その場所から続ける
+  useEffect(() => {
+    if (!playing) return;
+    const top = () => (elOf(at)?.getBoundingClientRect().top ?? 0) - lineY();
+    // まだ 1 段目が読む所に来ていない (ページの頭) なら、先にそこへ送る
+    const intro = at === 0 && top() > 0;
+    if (at >= steps.length - 1) {
+      setPlaying(false);
+      return;
+    }
+    const timer = setTimeout(
+      () => {
+        const el = elOf(at);
+        // 章の終わりの出典などを読んでいる間と、ほかのタブを見ている間は送らない
+        if (document.hidden || (el && el.getBoundingClientRect().bottom < lineY())) setMoved((n) => n + 1);
+        else if (intro) {
+          go(0);
+          setMoved((n) => n + 1);
+        } else go(at + 1);
+      },
+      intro ? INTRO_MS : dwell(steps[at].step),
+    );
+    return () => clearTimeout(timer);
+  }, [playing, at, moved, steps, go, elOf, lineY]);
+  useEffect(() => {
+    if (!playing) return;
+    const wait = () => setMoved((n) => n + 1);
+    window.addEventListener('wheel', wait, { passive: true });
+    window.addEventListener('touchmove', wait, { passive: true });
+    window.addEventListener('keydown', wait);
+    return () => {
+      window.removeEventListener('wheel', wait);
+      window.removeEventListener('touchmove', wait);
+      window.removeEventListener('keydown', wait);
+    };
+  }, [playing]);
+
+  const others = ANIMATIONS.filter((x) => x.id !== meta.id);
+  return (
+    <div className="page anim">
+      <h1 className="page__title">{meta.title}</h1>
+      <StatusLine status={ANIMATION_OK} request={`GET /animation/${meta.id}`} />
+      <Text type="body">{meta.summary}</Text>
+      <details className="anim-toc">
+        <summary>章の一覧 ({a.chapters.length} 章)</summary>
+        <ol>
+          {a.chapters.map((ch, c) => (
+            <li key={ch.title}>
+              <a href={`#${chapterId(c)}`}>{ch.title}</a>
+            </li>
+          ))}
+        </ol>
+      </details>
+      <div className="anim-body">
+        <div className="anim-stage" ref={stage}>
+          <p className="anim-stage__chapter">
+            {cur.c + 1}. {cur.chapter.title}
+          </p>
+          <AnimationStage parts={cur.step.parts} scope={chapterId(cur.c)} name={`図: ${cur.step.title}`} still={still} />
+          <div className="anim-bar" aria-hidden="true">
+            <span style={{ width: `${((at + 1) / steps.length) * 100}%` }} />
+          </div>
+          <div className="anim-controls">
+            <button type="button" className="gloss-filter" onClick={() => go(at - 1)} disabled={at === 0}>
+              前へ
+            </button>
+            <button type="button" className="gloss-filter" onClick={() => setPlaying((v) => !v)} disabled={at === steps.length - 1}>
+              {playing ? '止める' : '再生'}
+            </button>
+            <button type="button" className="gloss-filter" onClick={() => go(at + 1)} disabled={at === steps.length - 1}>
+              次へ
+            </button>
+            <span className="anim-count">
+              {at + 1} / {steps.length}
+            </span>
+          </div>
+        </div>
+        <div className="anim-steps">
+          {a.chapters.map((ch, c) => (
+            <section key={ch.title} className="anim-chapter" id={chapterId(c)} aria-labelledby={`${chapterId(c)}-h`}>
+              <h2 className="anim-chapter__title" id={`${chapterId(c)}-h`}>
+                {c + 1}. {ch.title}
+              </h2>
+              {ch.steps.map((st, s) => (
+                <div key={st.title} id={stepId(c, s)} className={cur.c === c && cur.s === s ? 'anim-step is-now' : 'anim-step'}>
+                  <h3 className="anim-step__title">{st.title}</h3>
+                  <p>{st.text}</p>
+                </div>
+              ))}
+              <ChapterEnd ch={ch} />
+            </section>
+          ))}
+        </div>
+      </div>
+      <section className="anim-next" aria-labelledby="anim-next">
+        <h2 className="anim-chapter__title" id="anim-next">
+          {NEXT.title}
+        </h2>
+        <p>{NEXT.lead}</p>
+        <h3 className="anim-step__title">{NEXT.read}</h3>
+        <ul className="hb-links">
+          {meta.topics.map((id) => (
+            <li key={id}>
+              <Link href={handbookHref(id)}>{findTopic(id)?.title ?? id}</Link>
+            </li>
+          ))}
+        </ul>
+        <h3 className="anim-step__title">{NEXT.solve}</h3>
+        <ul className="hb-links">
+          {meta.lessons.map((id) => (
+            <li key={id}>
+              <Link href={lessonHref(id)}>{findLessonMeta(id)?.title ?? id}</Link>
+            </li>
+          ))}
+        </ul>
+        <h3 className="anim-step__title">{NEXT.others}</h3>
+        <ul className="hb-links">
+          {others.map((o) => (
+            <li key={o.id}>
+              <Link href={animationHref(o.id)}>{o.title}</Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
+  );
+}
+
+/** アニメーションの画面。id が無ければ一覧、知らない id は 404 */
+export default function AnimationScreen({ id }: { id?: string }) {
+  if (id === undefined) return <Index />;
+  const meta = findAnimation(id);
+  if (!meta) return <StatusPage title="ページが見つかりません" request={`GET /animation/${id}`} status={NOT_FOUND} />;
+  return <Player key={id} meta={meta} />;
+}

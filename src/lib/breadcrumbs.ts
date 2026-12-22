@@ -1,9 +1,10 @@
 // パンくず (ホーム › コース › レッスン など) の正本。画面の上の帯 (src/components/Breadcrumbs.tsx)、
 // 書き出す HTML の本文と JSON-LD の BreadcrumbList (src/prerender/) が同じ並びを使う (階層が食い違わないように)
 import type { Lesson } from '../content/types';
+import { findAnimation } from '../content/animations';
 import { findTopic } from '../content/handbook';
-import { HANDBOOK_TITLE, PAGE_TITLES } from './pageMeta';
-import { COURSES, courseHref, handbookHref, homeHref, lessonHref, pageHref, type Route } from './route';
+import { ANIMATION_TITLE, HANDBOOK_TITLE, PAGE_TITLES } from './pageMeta';
+import { animationHref, COURSES, courseHref, handbookHref, homeHref, lessonHref, pageHref, type Route } from './route';
 
 export type Crumb = { name: string; href: string };
 
@@ -25,6 +26,12 @@ export function breadcrumbs(route: Route, lesson?: Pick<Lesson, 'id' | 'title' |
     if (route.topic === undefined) return [home, index];
     const t = findTopic(route.topic);
     return t ? [home, index, { name: t.title, href: handbookHref(t.id) }] : null;
+  }
+  if (route.name === 'animation') {
+    const index: Crumb = { name: ANIMATION_TITLE, href: animationHref() };
+    if (route.id === undefined) return [home, index];
+    const m = findAnimation(route.id);
+    return m ? [home, index, { name: m.title, href: animationHref(m.id) }] : null;
   }
   if (route.name === 'lesson' && lesson && lesson.id === route.lessonId) {
     const c = COURSES.find((x) => x.id === lesson.course);

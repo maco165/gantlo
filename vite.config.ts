@@ -54,7 +54,11 @@ export default defineConfig({
   // purgeAtomicCssPlugin: 使われない StyleX の原子クラスを CSS から落とす (scripts/purge-atomic-css.ts)
   plugins: [lessonCatalog(), handbookThumb(), react(), purgeAtomicCssPlugin(fileURLToPath(new URL('./src', import.meta.url)))],
   // 書き出す HTML に、ページの画面の JS を先に取りに行く modulepreload を入れるため (scripts/prerender.mjs が読む)
-  build: { manifest: true },
+  build: {
+    manifest: true,
+    // ハンドブックの目録 (約 40 KB) は入口も画面も読むので、放っておくと画面を足したときに入口の JS へ移り、入口の予算 (tests/meta.test.ts) を超える。別のファイルに固定する
+    rolldownOptions: { output: { codeSplitting: { groups: [{ name: 'handbook-topics', test: /src\/content\/handbook(?:\.ts|\/topics\.json)$/ }] } } },
+  },
   test: {
     environment: 'jsdom',
     include: ['tests/**/*.test.ts'],

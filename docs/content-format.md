@@ -557,3 +557,13 @@ curl・dig・openssl のコマンドの 1 か所を埋めます。
 2. 語ごとに、問題文・コード・解説にその語 (か別名) が出るレッスンを探す (例: `grep -l '"PUT' src/content/courses/*/*.json`)
 3. その語の `lessons` に id を足す。同じレッスンを 2 度書かない
 4. `npx vitest run tests/glossary.test.ts` が通ることを確かめる。このテストは、書いたレッスンの問題 (出典を除く) にその語の名前か別名が出てくることも見る (検索と同じ形にそろえて比べる)。レッスンで別の言い方をしていれば (例: 三者間ハンドシェイク)、その言い方を `aliases` に足す。問題の PR に無い語を見つけたら、上の手順で出典を確かめて語を足す
+
+## アニメーション (src/content/animations/)
+
+1 本を `src/content/animations/<id>.ts` に書き、題・要約・つながり先 (ハンドブックの項目 `topics` とレッスン `lessons`。実習のあるレッスンを 1 つ以上) を `src/content/animations.ts` に足します。順番と役割は [docs/design.md](design.md) の「学びの順」にあります。
+
+- 章 (`chapters`) は題・段 (2 つ以上)・https の出典 (1 つ以上。RFC は節まで)・任意の「手元で試す」(`code`) を持ちます
+- 段 (`step`) は題・説明 (160 字まで)・図の部品です。説明だけを読んでも分かるように書きます (図は読み上げでは題だけになります)
+- 図は 360 × 270 の枠に、`src/lib/animation.ts` の `box`・`cell`・`label`・`line`・`move` で置きます。字は 13 以上。後に書いた部品が上に重なるので、箱の後ろを通る線は先に書きます
+- 続く段で同じ物には同じ `id` を付けます (前の場所から滑って動きます)。1 つの段の中では重ねません
+- はみ出しと重なりは `tests/animation.test.ts` と `scripts/e2e-animation.mjs` が見ます

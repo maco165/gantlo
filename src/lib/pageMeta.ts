@@ -1,6 +1,7 @@
 // 画面の題の正本。サイトの中で移ったときの document.title (src/App.tsx) と、
 // 書き出す HTML の <title> (src/prerender/pages.ts) が同じものを使う (食い違わないように)
 import { findLessonMeta as findLesson } from '../content/catalog';
+import { findAnimation } from '../content/animations';
 import { findTopic } from '../content/handbook';
 import type { Lesson } from '../content/types';
 import { COURSES, type PageName, type Route } from './route';
@@ -8,6 +9,9 @@ import { SITE_NAME, SITE_TAGLINE } from './site';
 
 /** ハンドブックの一覧の題 (メニュー・パンくず・<title> で同じもの) */
 export const HANDBOOK_TITLE = 'ハンドブック';
+/** アニメーションの一覧の題と説明 */
+export const ANIMATION_TITLE = 'アニメーション';
+export const ANIMATION_LEAD = 'しくみを、動く図で初めから終わりまで通して見るページです。開くと自動で流れ、図の横の説明と一緒に 1 段ずつ進みます。自分でスクロールすれば、その場所から続きます。いつでも止められます。';
 
 export const PAGE_TITLES: Record<PageName, string> = { plan: '計画 (Gantt)', review: '復習', exam: '模擬試験', 'test-exam': 'テスト設計の模擬試験', 'arch-exam': 'アーキテクチャの模擬試験', progress: '進捗', glossary: '用語集', settings: '設定', about: 'このサイトについて', try: '試す (本物の API)' };
 
@@ -17,6 +21,7 @@ export function titleOf(route: Route): string | null {
   if (route.name === 'course') return COURSES.find((c) => c.id === route.course)?.title ?? null;
   if (route.name === 'lesson') return findLesson(route.lessonId)?.title ?? 'ページが見つかりません';
   if (route.name === 'handbook') return route.topic === undefined ? HANDBOOK_TITLE : (findTopic(route.topic)?.title ?? 'ページが見つかりません');
+  if (route.name === 'animation') return route.id === undefined ? ANIMATION_TITLE : (findAnimation(route.id)?.title ?? 'ページが見つかりません');
   if (route.name === 'notFound') return 'ページが見つかりません';
   return null;
 }

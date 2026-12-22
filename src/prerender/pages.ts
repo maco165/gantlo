@@ -1,16 +1,22 @@
 // 書き出すページの一覧 (道・題・説明・本文)。画面と同じデータ (経路・コース・レッスン・題の正本) から作る。
 // scripts/prerender.mjs が npm run build のあとに読み、dist/<道>/index.html を書く。tests/meta.test.ts も同じものを見る。
 // 画面の JS には入らない (src/main.tsx からは読まない)。
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import AnimationStage from '../components/AnimationStage';
+import { animationsForTopic, type AnimationMeta } from '../content/animations';
+import { ANIMATION_BODIES } from '../content/animations-all';
 import { SORTED } from '../content/glossary';
 import { figuresOf, HANDBOOK } from '../content/handbook-all';
 import { figureHtml, sectionFigures } from '../lib/figures';
-import { groupTopics, HANDBOOK_HOWTO, HANDBOOK_LEAD, isFigure, topicSources, topicsForLesson, topicsForTerm, type HandbookTopic } from '../lib/handbook';
+import { groupTopics, HANDBOOK_ANIMATION, HANDBOOK_HOWTO, HANDBOOK_LEAD, isFigure, topicSources, topicsForLesson, topicsForTerm, type HandbookTopic } from '../lib/handbook';
 import { LESSONS, findLesson } from '../content/index';
 import type { Lesson } from '../content/types';
 import type { GlossaryTerm } from '../lib/glossary';
-import { documentTitle, HANDBOOK_TITLE, lessonDocumentTitle, PAGE_TITLES } from '../lib/pageMeta';
+import { chapterId, NEXT, stepId, type Animation } from '../lib/animation';
+import { ANIMATION_LEAD, ANIMATION_TITLE, documentTitle, HANDBOOK_TITLE, lessonDocumentTitle, PAGE_TITLES } from '../lib/pageMeta';
 import { termNames, topicTermLinker } from '../lib/termLinks';
-import { BASE, COURSES, courseHref, handbookHref, homeHref, lessonHref, pageHref, parseRoute, type CourseId, type PageName } from '../lib/route';
+import { animationHref, BASE, COURSES, courseHref, handbookHref, homeHref, lessonHref, pageHref, parseRoute, type CourseId, type PageName } from '../lib/route';
 import { COURSE_EMPTY, COURSE_GUIDES, COURSE_LEADS, LESSON_LIST_HEADING } from '../lib/courses';
 import { ABOUT_ISSUE, ABOUT_LEAD, ABOUT_NOTES, ABOUT_SOURCE, LICENSE_NAME } from '../lib/about';
 import { NEW_ISSUE_URL, ORIGIN, REPO_URL, SITE_NAME, SITE_TAGLINE } from '../lib/site';
@@ -219,6 +225,7 @@ export function handbookTopicBody(t: HandbookTopic, lessons: readonly Lesson[] =
   const prose = (p: string) => link(p).map((x) => (typeof x === 'string' ? esc(x) : `<a class="hb-term" href="${esc(`${pageHref('glossary')}#term-${x.id}`)}" data-term="${esc(x.id)}">${esc(x.text)}</a>`)).join('');
   return [
     `<p>${esc(t.summary)}</p>`,
+    ...animationsForTopic(t.id).map((x) => `<p>${esc(HANDBOOK_ANIMATION)}: ${a(animationHref(x.id), x.title)}</p>`),
     ...t.sections.flatMap((s, i) => [
       `<h2 id="s${i + 1}">${esc(s.heading)}</h2>`,
       ...s.text.map((p) => `<p>${prose(p)}</p>`),
@@ -231,6 +238,32 @@ export function handbookTopicBody(t: HandbookTopic, lessons: readonly Lesson[] =
     '<h2>関係するレッスンと用語</h2>',
     ...(ls.length ? [`<ul>${ls.map((l) => `<li>${a(lessonHref(l.id), `${courseTitle(l.course)} ${l.title}`)}</li>`).join('')}</ul>`] : []),
     `<p>用語集: ${t.terms.map((id) => a(`${pageHref('glossary')}#term-${id}`, termName(id))).join('・')}</p>`,
+  ];
+}
+
+/** アニメーション 1 本の本文 (画面と同じ章・説明・試すコマンド・出典)。図は章ごとに、終わりの段の 1 枚を止まった絵で入れる */
+export function animationBody(x: AnimationMeta & Animation, lessons: readonly Lesson[] = LESSONS): string[] {
+  const pre = (title: string, text: string) => `<p>${esc(title)}:</p><pre><code>${esc(text)}</code></pre>`;
+  return [
+    ...x.chapters.flatMap((ch, c) => {
+      const last = ch.steps[ch.steps.length - 1];
+      return [
+        `<h2 id="${chapterId(c)}">${c + 1}. ${esc(ch.title)}</h2>`,
+        ...ch.steps.flatMap((st, s) => [`<h3 id="${stepId(c, s)}">${esc(st.title)}</h3>`, `<p>${esc(st.text)}</p>`]),
+        renderToStaticMarkup(createElement(AnimationStage, { parts: last.parts, scope: chapterId(c), name: `図: ${last.title}`, still: true })),
+        ...(ch.code ? [pre('手元で試す', ch.code.text), pre('出力の例', ch.code.output), ...(ch.code.note ? [`<p>${esc(ch.code.note)}</p>`] : [])] : []),
+        `<p>出典: ${ch.sources.map((s) => a(s.url, s.label)).join('・')}</p>`,
+      ];
+    }),
+    `<h2>${esc(NEXT.title)}</h2>`,
+    `<p>${esc(NEXT.lead)}</p>`,
+    `<h3>${esc(NEXT.read)}</h3>`,
+    `<ul>${x.topics.map((id) => `<li>${a(handbookHref(id), HANDBOOK.find((t) => t.id === id)?.title ?? id)}</li>`).join('')}</ul>`,
+    `<h3>${esc(NEXT.solve)}</h3>`,
+    // 差し替えたレッスン (検査) に無いものは書かない
+    `<ul>${x.lessons.flatMap((id) => lessons.filter((l) => l.id === id)).map((l) => `<li>${a(lessonHref(l.id), l.title)}</li>`).join('')}</ul>`,
+    `<h3>${esc(NEXT.others)}</h3>`,
+    `<ul>${ANIMATION_BODIES.filter((o) => o.id !== x.id).map((o) => `<li>${a(animationHref(o.id), o.title)}</li>`).join('')}</ul>`,
   ];
 }
 
@@ -299,7 +332,7 @@ export function sitePages(lessons: readonly Lesson[] = LESSONS): SitePage[] {
       '<h2>コース</h2>',
       `<ul>${COURSES.map((c) => `<li>${a(courseHref(c.id), c.title)}: ${esc(COURSE_LEADS[c.id])}</li>`).join('')}</ul>`,
       '<h2>画面</h2>',
-      `<ul><li>${a(handbookHref(), HANDBOOK_TITLE)}</li>${(Object.keys(PAGE_TITLES) as PageName[]).map((p) => `<li>${a(pageHref(p), PAGE_TITLES[p])}</li>`).join('')}</ul>`,
+      `<ul><li>${a(animationHref(), ANIMATION_TITLE)}</li><li>${a(handbookHref(), HANDBOOK_TITLE)}</li>${(Object.keys(PAGE_TITLES) as PageName[]).map((p) => `<li>${a(pageHref(p), PAGE_TITLES[p])}</li>`).join('')}</ul>`,
       '<p>進み具合はブラウザの localStorage にだけ残り、サーバーには送りません。表示には JavaScript を使います。</p>',
       `<p>${aExternal(REPO_URL, 'GitHub のリポジトリ')}</p>`,
     ].join('\n'),
@@ -364,6 +397,29 @@ export function sitePages(lessons: readonly Lesson[] = LESSONS): SitePage[] {
           },
         ],
         body: [crumbsHtml(tc), `<h1>${esc(t.title)}</h1>`, ...handbookTopicBody(t, lessons), back].join('\n'),
+      });
+    }
+  }
+
+  {
+    const crumbs = breadcrumbs({ name: 'animation' })!;
+    const description = clip(`gantlo のアニメーション。${ANIMATION_LEAD}`);
+    pages.push({
+      path: rel(animationHref()),
+      title: titleOfPath(animationHref()),
+      description,
+      jsonLd: [breadcrumbLd(crumbs), { '@type': 'CollectionPage', name: ANIMATION_TITLE, description, url: absUrl(animationHref()), inLanguage: 'ja', hasPart: ANIMATION_BODIES.map((x) => ({ '@type': 'TechArticle', name: x.title, url: absUrl(animationHref(x.id)) })) }],
+      body: [crumbsHtml(crumbs), `<h1>${esc(ANIMATION_TITLE)}</h1>`, `<p>${esc(ANIMATION_LEAD)}</p>`, ...ANIMATION_BODIES.flatMap((x) => [`<h2>${a(animationHref(x.id), x.title)}</h2>`, `<p>${esc(x.summary)}</p>`, `<ol>${x.chapters.map((ch, c) => `<li>${a(`${animationHref(x.id)}#${chapterId(c)}`, ch.title)}</li>`).join('')}</ol>`]), back].join('\n'),
+    });
+    for (const x of ANIMATION_BODIES) {
+      const xc = breadcrumbs({ name: 'animation', id: x.id })!;
+      const xd = clip(`${x.title}。${x.summary}`);
+      pages.push({
+        path: rel(animationHref(x.id)),
+        title: titleOfPath(animationHref(x.id)),
+        description: xd,
+        jsonLd: [breadcrumbLd(xc), { '@type': 'TechArticle', headline: x.title, description: xd, url: absUrl(animationHref(x.id)), inLanguage: 'ja', isAccessibleForFree: true, publisher: PROVIDER, citation: [...new Set(x.chapters.flatMap((ch) => ch.sources.map((s) => s.url)))] }],
+        body: [crumbsHtml(xc), `<h1>${esc(x.title)}</h1>`, `<p>${esc(x.summary)}</p>`, ...animationBody(x, lessons), back].join('\n'),
       });
     }
   }
