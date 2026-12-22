@@ -5,7 +5,7 @@
       "text": [
         "リージョンは、世界の地域ごとの置き場所です。東京もその 1 つです。リージョンの中には、アベイラビリティーゾーン (AZ) が 3 つ以上あります。AZ は 1 つ以上のデータセンターの集まりで、電源もネットワークも別々です。",
         "エッジロケーションは、利用者の近くで内容の写しを配る、もっと小さな場所です。CloudFront が使います。",
-        "使い分けは、備えたい相手で決まります。建物の故障に備えるなら、複数の AZ。地域まるごとの災害、遠い国の利用者、データを置く国の決まりには、複数のリージョンです。別のリージョンへの写しは、自分で決めない限り作られません。"
+        "使い分けは、備えたい相手で決まります。建物の故障に備えるなら、複数の AZ。地域まるごとの災害や、遠い国の利用者には、複数のリージョンです。データを置く国の決まりがあるなら、その国のリージョンを選びます。別のリージョンへの写しは、自分で決めない限り作られません。"
       ],
       "sources": [
         {
@@ -168,7 +168,11 @@
       "sources": [
         {
           "label": "Amazon SQS, Amazon SNS, or Amazon EventBridge?",
-          "url": "https://docs.aws.amazon.com/decision-guides/latest/sns-or-sqs-or-eventbridge/sns-or-sqs-or-eventbridge.html"
+          "url": "https://docs.aws.amazon.com/decision-guides/latest/decision-guides/sns-or-sqs-or-eventbridge.html"
+        },
+        {
+          "label": "Amazon SQS message quotas",
+          "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/quotas-messages.html"
         }
       ]
     },

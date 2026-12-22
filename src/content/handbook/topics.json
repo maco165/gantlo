@@ -1486,6 +1486,7 @@
         "savings-plans",
         "spot-instance",
         "availability-zone",
+        "tcp-ip",
         "aws-region"
       ],
       "noTermLinks": [

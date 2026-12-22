@@ -4681,9 +4681,6 @@
     {
       "id": "iam-role",
       "term": "IAM ロール",
-      "aliases": [
-        "ロール"
-      ],
       "description": "決まった持ち主のいない権限です。人やサービスが、要る間だけ借りて使います。",
       "sources": [
         {
@@ -4691,11 +4688,7 @@
           "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id.html"
         }
       ],
-      "lessons": [
-        "spring-l4",
-        "tech-history-l3",
-        "test-basics-l14"
-      ]
+      "lessons": []
     },
     {
       "id": "least-privilege",
@@ -4749,7 +4742,7 @@
     {
       "id": "savings-plans",
       "term": "Savings Plans",
-      "description": "1 時間に使う金額を 1 年か 3 年約束すると、AWS の計算の料金が安くなる買い方です。",
+      "description": "1 時間に使う金額を 1 年か 3 年約束すると、機械などの料金が安くなる買い方です。",
       "sources": [
         {
           "label": "Savings Plans",
@@ -4762,7 +4755,6 @@
       "id": "spot-instance",
       "term": "スポットインスタンス",
       "aliases": [
-        "スポット",
         "Spot Instance"
       ],
       "description": "余っている EC2 の機械を安く借りる買い方です。AWS の都合で途中で止まることがあります。",
@@ -4772,9 +4764,7 @@
           "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/using-spot-instances.html"
         }
       ],
-      "lessons": [
-        "architecture-system-l3"
-      ]
+      "lessons": []
     }
   ]
 }

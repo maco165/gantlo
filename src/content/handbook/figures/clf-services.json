@@ -298,7 +298,7 @@
       "section": 7,
       "kind": "graph",
       "title": "放送して、相手ごとにためる",
-      "caption": "発送が止まっていても、列に残るので失いません。",
+      "caption": "発送が止まっていても、列に残ります (既定で 4 日、最長 14 日)。",
       "alt": "注文が SNS に知らせ、SNS が在庫用の SQS と発送用の SQS に配る。在庫と発送が、それぞれの列から取りに来る。",
       "nodes": [
         {
@@ -372,7 +372,7 @@
       "kind": "table",
       "title": "役目から引く、そのほかの名前",
       "caption": "役目の言葉から、名前を引けるようにします。",
-      "alt": "AI を作るのは SageMaker AI。画像を見分けるのは Rekognition。会話の相手は Lex。声にするのは Polly。声を文字にするのは Transcribe。翻訳は Translate。S3 を SQL で調べるのは Athena。データを整えるのは Glue。流れるデータは Kinesis。",
+      "alt": "AI を作るのは SageMaker AI。画像を見分けるのは Rekognition。会話の相手は Lex。声にするのは Polly。声を文字にするのは Transcribe。書類から文字を取り出すのは Textract。S3 を SQL で調べるのは Athena。データを整えるのは Glue。流れるデータは Kinesis。組み立てと配布は CodeBuild と CodePipeline。仮想の机は WorkSpaces。",
       "head": [
         "役目",
         "名前"
