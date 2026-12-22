@@ -1,0 +1,124 @@
+{
+  "sections": [
+    {
+      "heading": "3 つの道",
+      "text": [
+        "ソースコードは、ただの文章です。動かすまでの道は、大きく 3 つあります。",
+        "1 つ目は、先に全部を機械語へ翻訳しておく道です。C・Go・Rust がこれです。翻訳するものをコンパイラーと呼びます。2 つ目は、中間の形にしてから、それを読み取って実行する道です。ふつうの Python がこれです。3 つ目は、動かしながら、よく通る所だけ機械語にする道です。Java と JavaScript がこれで、JIT (実行時コンパイル) と呼びます。",
+        "「コンパイル言語」「インタプリタ言語」という分け方は、大まかな目安です。Python の公式の用語集も、バイトコードへの翻訳があるので区別はあいまいになりうる、と断っています。同じ言語でも、動かす道具で道が変わります。"
+      ],
+      "sources": [
+        {
+          "label": "Python Glossary",
+          "url": "https://docs.python.org/3/glossary.html"
+        },
+        {
+          "label": "Java Virtual Machine Technology Overview",
+          "url": "https://docs.oracle.com/en/java/javase/25/vm/java-virtual-machine-technology-overview.html"
+        },
+        {
+          "label": "V8 Maglev",
+          "url": "https://v8.dev/blog/maglev"
+        }
+      ]
+    },
+    {
+      "heading": "先に翻訳する: C の 4 つの段",
+      "text": [
+        "gcc の仕事は、4 つの段に分かれます。#include などを広げる前処理、アセンブリにするコンパイル、機械語にするアセンブル、部品をつなぐリンクです。",
+        "ここで多くの誤りが見つかります。その代わり、直すたびに翻訳を待ちます。できあがったファイルは、その種類の機械で、そのまま動きます。動かす側に、翻訳の道具は要りません。"
+      ],
+      "sources": [
+        {
+          "label": "GCC Overall Options",
+          "url": "https://gcc.gnu.org/onlinedocs/gcc/Overall-Options.html"
+        }
+      ]
+    },
+    {
+      "heading": "中間の形: Python のバイトコード",
+      "text": [
+        "Python は、ソースをバイトコードという中間の形にします。機械語ではなく、Python の処理系のための命令です。下の例で、a + b がどうなるかをのぞきます。",
+        "2 つの値を読み、足し、返す、という命令が並びました。前の「低級言語の中身」のアセンブリと、考え方は同じです。違うのは、命令を実行するのが CPU ではなく、Python の処理系だという所です。",
+        "「+」の命令は 1 つですが、中では「数なのか、文字なのか」を毎回確かめています。便利さと遅さは、ここから来ています。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "python3 - <<'PY'\nimport dis\ndef total(a, b):\n    return a + b\nfor i in dis.get_instructions(total):\n    print(i.opname, i.argrepr)\nPY"
+      },
+      "output": "RESUME \nLOAD_FAST_BORROW_LOAD_FAST_BORROW a, b\nBINARY_OP +\nRETURN_VALUE",
+      "note": "Python 3.14 での結果です。命令の名前と数は、版ごとに変わります。",
+      "sources": [
+        {
+          "label": "Python dis",
+          "url": "https://docs.python.org/3/library/dis.html"
+        },
+        {
+          "label": "Python Glossary",
+          "url": "https://docs.python.org/3/glossary.html"
+        }
+      ]
+    },
+    {
+      "heading": "同じ中間の形でも、Java は型を知っている",
+      "text": [
+        "Java も、バイトコードにしてから動かします。足し算の命令は iadd です。i は int の意味で、翻訳の時に、int どうしだと決まっています。",
+        "実行する時に「これは数か」と確かめる必要がありません。型を先に決めておくことは、間違いを見つけるだけでなく、速さにも効きます。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "mkdir -p gantlo-java && cat > gantlo-java/Total.java <<'JAVA'\nclass Total {\n    static int total(int a, int b) { return a + b; }\n}\nJAVA\ndocker run --rm -v \"$PWD/gantlo-java\":/app -w /tmp eclipse-temurin:21-jdk sh -c 'javac -d . /app/Total.java && javap -c Total | sed -n \"/int total/,\\$p\"'"
+      },
+      "output": "  static int total(int, int);\n    Code:\n       0: iload_0\n       1: iload_1\n       2: iadd\n       3: ireturn\n}",
+      "note": "iload_0 と iload_1 が、1 つ目と 2 つ目の引数を読む命令です。",
+      "sources": [
+        {
+          "label": "Java Virtual Machine Specification 25 2.11",
+          "url": "https://docs.oracle.com/javase/specs/jvms/se25/html/jvms-2.html#jvms-2.11"
+        }
+      ]
+    },
+    {
+      "heading": "動かしながら翻訳する: JIT",
+      "text": [
+        "Java の JVM は、初めはバイトコードを読み取って動かします。動かしながら、よく通る所 (ホットスポット) を見つけ、そこだけ機械語に翻訳します。あまり通らない所は、翻訳しません。",
+        "下の例は、同じプログラムを、JIT ありと、読み取りだけ (-Xint) で動かした時間です。JIT ありのほうが、この試験では約 6 倍速くなりました。",
+        "JavaScript の V8 も、読み取り役の Ignition から始め、よく通る所を何段階かの翻訳役に渡します。",
+        "弱点は、動き始めです。温まるまでは遅く、翻訳のためのメモリーも使います。短い時間で終わる処理には、先に翻訳しておく道のほうが合うことがあります。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "mkdir -p gantlo-java && cat > gantlo-java/Loop.java <<'JAVA'\npublic class Loop {\n    static long run() {\n        long s = 0;\n        for (int i = 0; i < 200_000_000; i++) s += i % 7;\n        return s;\n    }\n    public static void main(String[] a) {\n        long t = System.nanoTime();\n        long s = run();\n        System.out.println(s + \"  \" + (System.nanoTime() - t) / 1_000_000 + \" ミリ秒\");\n    }\n}\nJAVA\ndocker run --rm -v \"$PWD/gantlo-java\":/app -w /tmp eclipse-temurin:21-jdk sh -c '\n  javac -d . /app/Loop.java\n  echo \"翻訳しながら (JIT あり)\"; java Loop\n  echo \"1 命令ずつ解釈 (-Xint)\"; java -Xint Loop'"
+      },
+      "output": "翻訳しながら (JIT あり)\n599999994  596 ミリ秒\n1 命令ずつ解釈 (-Xint)\n599999994  3470 ミリ秒",
+      "note": "時間は機械と混み具合で変わります。左の数は計算の答えです。1 回だけ測った値なので、比は目安です。",
+      "sources": [
+        {
+          "label": "Java Virtual Machine Technology Overview",
+          "url": "https://docs.oracle.com/en/java/javase/25/vm/java-virtual-machine-technology-overview.html"
+        },
+        {
+          "label": "V8 Maglev",
+          "url": "https://v8.dev/blog/maglev"
+        }
+      ]
+    },
+    {
+      "heading": "選ぶときの見方",
+      "text": [
+        "配る相手の機械に何も入れたくないなら、先に翻訳する言語が楽です。書いてすぐ試したいなら、読み取る言語が楽です。長く動かし続けるサーバーなら、JIT の温まる時間は気になりません。",
+        "道は、今も混ざり続けています。Python にも、実験として JIT が入りました。Java にも、先に機械語にして配る道具があります。「この言語は遅い」と決めるより、「今の版と道具で、測るとどうか」を見ます。"
+      ],
+      "sources": [
+        {
+          "label": "What's New In Python 3.13",
+          "url": "https://docs.python.org/3/whatsnew/3.13.html"
+        },
+        {
+          "label": "Spring Boot 3.0 Goes GA",
+          "url": "https://spring.io/blog/2022/11/24/spring-boot-3-0-goes-ga"
+        }
+      ]
+    }
+  ]
+}

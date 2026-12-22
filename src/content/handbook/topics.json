@@ -40,6 +40,9 @@
         "json",
         "idempotent",
         "etag"
+      ],
+      "noTermLinks": [
+        "exception"
       ]
     },
     {
@@ -613,7 +616,8 @@
         "delete"
       ],
       "noTermLinks": [
-        "error"
+        "error",
+        "exception"
       ]
     },
     {
@@ -956,7 +960,8 @@
         "status-code",
         "201-created",
         "location",
-        "container"
+        "container",
+        "exception"
       ]
     },
     {
@@ -976,7 +981,8 @@
         "aop",
         "auto-configuration",
         "self-invocation",
-        "bean"
+        "bean",
+        "exception"
       ],
       "noTermLinks": [
         "method",
@@ -994,7 +1000,10 @@
       ],
       "terms": [
         "garbage-collection",
-        "jvm"
+        "jvm",
+        "exception",
+        "heap-memory",
+        "pointer"
       ]
     },
     {
@@ -1046,7 +1055,8 @@
       "terms": [
         "sql",
         "orm",
-        "n-plus-one"
+        "n-plus-one",
+        "exception"
       ]
     },
     {
@@ -1082,7 +1092,8 @@
         "git-commit"
       ],
       "noTermLinks": [
-        "head"
+        "head",
+        "pointer"
       ]
     },
     {
@@ -1355,7 +1366,11 @@
         "prototyping-model",
         "incremental-model",
         "evolutionary-model",
-        "spiral-model"
+        "spiral-model",
+        "compiler"
+      ],
+      "noTermLinks": [
+        "exception"
       ]
     },
     {
@@ -1507,6 +1522,9 @@
         "hash-table",
         "database-index",
         "transaction"
+      ],
+      "noTermLinks": [
+        "call-stack"
       ]
     },
     {
@@ -1584,6 +1602,9 @@
         "hallucination",
         "rag",
         "ai-agent"
+      ],
+      "noTermLinks": [
+        "exception"
       ]
     },
     {
@@ -1648,6 +1669,175 @@
         "vibe-coding",
         "spec-driven-development",
         "adr"
+      ]
+    },
+    {
+      "id": "lang-levels",
+      "course": "tech-history",
+      "group": "language",
+      "title": "低級言語と高級言語",
+      "summary": "プログラミング言語は、なぜ機械に近いものと人に近いものに分かれているのか。命令を手で並べていた時代の困りごとから、Fortran と C が何を目的に生まれたかをたどり、同じ計算を機械語・C・Python で並べて、得るものと手放すものを比べます。",
+      "lessons": [
+        "tech-history-l15"
+      ],
+      "terms": [
+        "machine-code",
+        "assembly-language",
+        "compiler"
+      ]
+    },
+    {
+      "id": "lang-assembly",
+      "course": "tech-history",
+      "group": "language",
+      "title": "低級言語の中身: 1 命令ずつ動かす",
+      "summary": "本物のアセンブリで 1 + 2 + 3 を計算し、機械語の数の並びと、1 命令ごとのレジスターの変化を見ます。レジスター・メモリーの番地・くり返しの作り方・関数の呼び出しとスタックまで、計算機が実際にしていることを手元で動かしてたどります。",
+      "lessons": [
+        "tech-history-l15",
+        "tech-history-l17"
+      ],
+      "terms": [
+        "register",
+        "assembly-language",
+        "machine-code",
+        "pointer",
+        "call-stack"
+      ],
+      "noTermLinks": [
+        "error"
+      ]
+    },
+    {
+      "id": "lang-execution",
+      "course": "tech-history",
+      "group": "language",
+      "title": "ソースが動くまで",
+      "summary": "書いたソースは、そのままでは動きません。先に機械語へ翻訳する、中間の形にして読み取る、動かしながら翻訳する (JIT) の 3 つの道を、C・Python・Java・JavaScript で比べ、中間の形を実際にのぞいて、速さと手軽さの引き換えを確かめます。",
+      "lessons": [
+        "tech-history-l17",
+        "tech-history-l15"
+      ],
+      "terms": [
+        "machine-code",
+        "compiler",
+        "jit",
+        "bytecode",
+        "assembly-language",
+        "jvm"
+      ]
+    },
+    {
+      "id": "lang-types",
+      "course": "tech-history",
+      "group": "language",
+      "title": "型: 値の種類の約束",
+      "summary": "型は、値の種類と、できることの約束です。同じ「文字と数を足す」が言語ごとにどう変わるかを動かして見比べ、静的と動的、強いと弱いの 2 つの軸に分けます。TypeScript の型が動く時には消えること、数の型の落とし穴までをたどります。",
+      "lessons": [
+        "tech-history-l15",
+        "main-w1-l4"
+      ],
+      "terms": [
+        "type-inference"
+      ],
+      "noTermLinks": [
+        "error"
+      ]
+    },
+    {
+      "id": "lang-values-refs",
+      "course": "tech-history",
+      "group": "language",
+      "title": "値と参照: 写しか、同じ物か",
+      "summary": "変数を別の変数に入れた時、写しができるのか、同じ物を 2 人で持つのか。Python・JavaScript・Java・Go・C の違いを、名札と箱の図と動く例で見分けます。関数に渡した物が変わる理由と、等しさの 2 種類、よくある事故の防ぎ方をまとめます。",
+      "lessons": [
+        "tech-history-l15"
+      ],
+      "terms": [
+        "pointer"
+      ]
+    },
+    {
+      "id": "lang-memory",
+      "course": "tech-history",
+      "group": "language",
+      "title": "メモリー管理: 誰が片づけるか",
+      "summary": "使い終わったメモリーを誰が返すのか。自分で返す C、自動で集める GC (Python・Java・JavaScript・Go)、持ち主を決めて翻訳の時に確かめる Rust の 3 つの答えを、わざと誤ったプログラムも動かして比べ、何を得て何を引き受けるかを整理します。",
+      "lessons": [
+        "tech-history-l17",
+        "tech-history-l15"
+      ],
+      "terms": [
+        "call-stack",
+        "heap-memory",
+        "garbage-collection"
+      ]
+    },
+    {
+      "id": "lang-functions",
+      "course": "tech-history",
+      "group": "language",
+      "title": "関数とクロージャ",
+      "summary": "関数は、呼ぶたびに自分の置き場を持ち、値として渡したり返したりもできます。呼び出しの積み重なり、関数を渡す書き方、外の変数を覚えたまま持ち運ぶクロージャを、JavaScript と Python の動く例でたどり、くり返しの中で起きる有名な誤りも直します。",
+      "lessons": [
+        "tech-history-l15"
+      ],
+      "terms": [
+        "closure",
+        "encapsulation",
+        "call-stack",
+        "heap-memory",
+        "lambda-expression"
+      ],
+      "noTermLinks": [
+        "error"
+      ]
+    },
+    {
+      "id": "lang-errors",
+      "course": "tech-history",
+      "group": "language",
+      "title": "エラーの扱い: 投げるか、返すか",
+      "summary": "失敗を呼んだ側に伝える方法は、例外を投げる (Python・Java・JavaScript) か、値として返す (Go・Rust) かに分かれます。同じ「値段を読む」処理を 3 つの言語で動かして流れを見比べ、null の問題、握りつぶしの害、どこで受け止めるかまでをまとめます。",
+      "lessons": [
+        "tech-history-l15",
+        "main-w3-l4"
+      ],
+      "terms": [
+        "exception"
+      ],
+      "noTermLinks": [
+        "error"
+      ]
+    },
+    {
+      "id": "lang-concurrency",
+      "course": "tech-history",
+      "group": "language",
+      "title": "並行処理: 待つ間と、同時に動かす間",
+      "summary": "「待つ間にほかをする」並行と、「本当に同時に動かす」並列は別のものです。JavaScript のイベントループ、Python の async、Go のゴルーチンを動かして違いを見て、数が合わなくなる競合をわざと起こし、鍵・受け渡し・Rust の確かめ方で防ぐまでをたどります。",
+      "lessons": [
+        "tech-history-l15",
+        "architecture-system-l4"
+      ],
+      "terms": [
+        "data-race",
+        "deadlock",
+        "bytecode"
+      ]
+    },
+    {
+      "id": "lang-packages",
+      "course": "tech-history",
+      "group": "language",
+      "title": "パッケージと依存",
+      "summary": "ほかの人が作った部品を、どう取り寄せ、どの版を選び、どう固定するのか。版の番号の読み方、部品の部品まで増える依存、ロックファイルの役目を npm で実際に見て、Go・Java・Rust・Python の違いと、取り寄せる前に確かめることまでをまとめます。",
+      "lessons": [
+        "tech-history-l15",
+        "tech-history-l20"
+      ],
+      "terms": [
+        "semver",
+        "lockfile"
       ]
     }
   ]

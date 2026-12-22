@@ -1,0 +1,134 @@
+{
+  "sections": [
+    {
+      "heading": "変数は、箱か、名札か",
+      "text": [
+        "変数には、2 つの見方があります。C や Go の int は、値そのものを入れる箱です。別の変数に入れると、値が写されます。Python の変数は、物に付ける名札です。別の変数に入れると、同じ物に名札がもう 1 枚付きます。",
+        "名札の側の言語で物を書き換えると、ほかの名札から見ても変わっています。ここが、思わぬ事故のもとです。"
+      ],
+      "sources": [
+        {
+          "label": "Python Data model",
+          "url": "https://docs.python.org/3/reference/datamodel.html"
+        },
+        {
+          "label": "Go FAQ",
+          "url": "https://go.dev/doc/faq"
+        }
+      ]
+    },
+    {
+      "heading": "同じ物に、名札が 2 枚",
+      "text": [
+        "下の例では、b = a で名札が増えただけなので、b に足した 3 が a にも見えます。c は copy で中身を写したので、変わりません。",
+        "数の x と y は違って見えますが、決まりは同じです。数は書き換えられない物なので、y += 1 は 10 を 11 に変えるのではなく、名札 y を 11 に付け替えます。",
+        "覚えるのは 1 つだけです。「書き換えられる物 (一覧・辞書など) を分け合っていないか」を見ます。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "python3 - <<'PY'\na = [1, 2]\nb = a             # 同じ一覧に、名札をもう 1 枚\nc = a.copy()      # 中身を写した別の一覧\nb.append(3)\nprint(\"a\", a, \"b\", b, \"c\", c)\nprint(\"a と b は同じ物か\", a is b, \"/ a と c は\", a is c)\n\nx = 10\ny = x\ny += 1            # 数は書き換わらず、y の名札が 11 に付け替わる\nprint(\"x\", x, \"y\", y)\nPY"
+      },
+      "output": "a [1, 2, 3] b [1, 2, 3] c [1, 2]\na と b は同じ物か True / a と c は False\nx 10 y 11",
+      "sources": [
+        {
+          "label": "Python Data model",
+          "url": "https://docs.python.org/3/reference/datamodel.html"
+        },
+        {
+          "label": "Python Programming FAQ",
+          "url": "https://docs.python.org/3/faq/programming.html"
+        }
+      ]
+    },
+    {
+      "heading": "関数に渡すと、変わるのか",
+      "text": [
+        "Go は、いつも値を写して渡します。Point を渡した関数が中で 99 に変えても、元は変わりません。変えてほしい時は、番地 (ポインター) を渡します。",
+        "Python・JavaScript・Java で物を渡すと、写されるのは名札だけです。渡した先で中身を書き換えれば、元の側からも見えます。渡した先で変数に別の物を入れ直しても、元の名札は動きません。",
+        "「値渡し」「参照渡し」という言葉は、人によって意味が違います。「中を書き換えたら、元から見えるか」と聞くほうが、話が早く済みます。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "mkdir -p gantlo-go && cat > gantlo-go/val.go <<'GO'\npackage main\n\nimport \"fmt\"\n\ntype Point struct{ X, Y int }\n\nfunc byValue(p Point)    { p.X = 99 }\nfunc byPointer(p *Point) { p.X = 99 }\n\nfunc main() {\n\tp := Point{1, 2}\n\tbyValue(p)\n\tfmt.Println(\"値で渡した後       \", p)\n\tbyPointer(&p)\n\tfmt.Println(\"ポインターで渡した後\", p)\n}\nGO\ndocker run --rm -v \"$PWD/gantlo-go\":/w -w /w golang:1.25 go run val.go"
+      },
+      "output": "値で渡した後        {1 2}\nポインターで渡した後 {99 2}",
+      "note": "Go でも、スライスやマップは中に番地を持つので、渡した先での書き換えが元から見えます。",
+      "sources": [
+        {
+          "label": "Go FAQ",
+          "url": "https://go.dev/doc/faq"
+        },
+        {
+          "label": "Java Language Specification 25 8.4.1",
+          "url": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.4.1"
+        },
+        {
+          "label": "Python Programming FAQ",
+          "url": "https://docs.python.org/3/faq/programming.html"
+        }
+      ]
+    },
+    {
+      "heading": "よくある事故: 使い回される初めの値",
+      "text": [
+        "Python で、引数の初めの値に [] を書くと、箱は関数を作った時に 1 つだけできます。呼ぶたびに、同じ箱を使い回します。下の例では、1 回目の「本」が残ったままになりました。",
+        "直し方は決まっています。初めの値は None にし、中で新しい箱を作ります。",
+        "どの言語でも、似た形の事故があります。設定の一覧を分け合って片方が書き換える、受け取った配列を並べ替えて呼んだ側の順番まで変える、などです。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "python3 - <<'PY'\ndef add(item, box=[]):          # 箱は、関数を作った時に 1 つだけできる\n    box.append(item)\n    return box\nprint(add(\"本\"), add(\"ペン\"))\n\ndef add2(item, box=None):       # 呼ぶたびに新しい箱を作る\n    box = [] if box is None else box\n    box.append(item)\n    return box\nprint(add2(\"本\"), add2(\"ペン\"))\nPY"
+      },
+      "output": "['本', 'ペン'] ['本', 'ペン']\n['本'] ['ペン']",
+      "sources": [
+        {
+          "label": "Python Programming FAQ",
+          "url": "https://docs.python.org/3/faq/programming.html"
+        }
+      ]
+    },
+    {
+      "heading": "「等しい」は 2 種類ある",
+      "text": [
+        "中身が同じことと、同じ物であることは、別です。Python は == が中身、is が同じ物かを見ます。Java は equals が中身、== が (物どうしなら) 同じ物かです。JavaScript の === は、物どうしなら同じ物かだけを見ます。中身が同じでも、別に作った物は等しくなりません。",
+        "Java で文字列を == で比べると、たまたま合うことがあります。同じ物を使い回す場合があるからです。試した時は通り、本番で外れる、いちばん困る形の誤りです。"
+      ],
+      "sources": [
+        {
+          "label": "Python Data model",
+          "url": "https://docs.python.org/3/reference/datamodel.html"
+        },
+        {
+          "label": "Java Language Specification 25 15.21",
+          "url": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.21"
+        },
+        {
+          "label": "MDN Equality comparisons and sameness",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Equality_comparisons_and_sameness"
+        }
+      ]
+    },
+    {
+      "heading": "事故を減らす 3 つの習慣",
+      "text": [
+        "1 つ目は、書き換えない物を選ぶことです。Java の record、Python のタプル、JavaScript の const と新しい配列を作る書き方です。書き換わらない物は、いくら分け合っても安全です。",
+        "2 つ目は、書き換えるなら、写してからにすること。写しには深さがあります。外側だけを写すと、中の物は分け合ったままです。",
+        "3 つ目は、関数の名前で伝えること。sort は並べ替える、sorted は新しい一覧を返す、のように、元を変えるかどうかが分かる名前にします。"
+      ],
+      "sources": [
+        {
+          "label": "JEP 395 Records",
+          "url": "https://openjdk.org/jeps/395"
+        },
+        {
+          "label": "Python copy",
+          "url": "https://docs.python.org/3/library/copy.html"
+        },
+        {
+          "label": "MDN JavaScript data types and data structures",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Data_structures"
+        }
+      ]
+    }
+  ]
+}

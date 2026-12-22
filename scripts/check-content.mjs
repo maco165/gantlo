@@ -69,7 +69,7 @@ const FIELDS = {
   option: ['id', 'text', 'why'],
   step: ['text', 'command'],
   code: ['format', 'text'],
-  handbookTopic: ['id', 'standard', 'course', 'title', 'summary', 'lessons', 'terms', 'noTermLinks'],
+  handbookTopic: ['id', 'standard', 'course', 'group', 'title', 'summary', 'lessons', 'terms', 'noTermLinks'],
   handbookSection: ['heading', 'text', 'code', 'output', 'note', 'sources'],
   handbookCode: ['language', 'text'],
   handbookSource: ['label', 'url'],
@@ -482,6 +482,7 @@ export function checkHandbook(dir, { lessonIds, termIds, standardIds, courseIds 
     if (!isNonEmptyString(t?.summary)) ng(name, id, 'summary がありません');
     // 扱うものは、規格 (用語集の 11 の規格の語) か、規格の無い題材ならコース (テスト設計など) のどちらか一方
     if ((t?.standard === undefined) === (t?.course === undefined)) ng(name, id, 'standard (扱う規格) か course (扱うコース) のどちらか一方を書きます');
+    if (t?.group !== undefined && t.group !== 'language') ng(name, id, `group の ${t.group} は、一覧の分類 (language) ではありません`);
     else if (t.standard !== undefined && !standardIds.includes(t.standard)) ng(name, id, `standard (${t.standard}) が用語集の規格の語にありません`);
     else if (t.course !== undefined && !courseIds.includes(t.course)) ng(name, id, `course (${t.course}) がコースの id にありません`);
     if (!Array.isArray(t?.lessons)) ng(name, id, 'lessons (配列) がありません');

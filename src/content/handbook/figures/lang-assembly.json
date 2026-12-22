@@ -1,0 +1,259 @@
+{
+  "figures": [
+    {
+      "section": 1,
+      "kind": "graph",
+      "title": "CPU とメモリー",
+      "caption": "計算は、レジスターに値を載せてから行います。",
+      "alt": "メモリーに命令とデータがあり、CPU が命令を読む。CPU の中のレジスターとメモリーの間で値を運び、計算する所がレジスターの値を使う。",
+      "nodes": [
+        {
+          "id": "m",
+          "label": "メモリー",
+          "row": 1,
+          "col": 1,
+          "note": "命令とデータ"
+        },
+        {
+          "id": "r",
+          "label": "レジスター",
+          "row": 1,
+          "col": 2,
+          "note": "速くて、少ない",
+          "tone": "accent"
+        },
+        {
+          "id": "c",
+          "label": "計算する所",
+          "row": 2,
+          "col": 2,
+          "note": "足す・比べる"
+        }
+      ],
+      "edges": [
+        {
+          "from": "m",
+          "to": "r",
+          "label": "運ぶ",
+          "arrow": "both"
+        },
+        {
+          "from": "r",
+          "to": "c",
+          "label": "使う",
+          "arrow": "both"
+        }
+      ]
+    },
+    {
+      "section": 2,
+      "kind": "flow",
+      "title": "くり返しは、「飛ぶ」で作る",
+      "caption": "for という命令は、どこにもありません。",
+      "alt": "合計を 0、残りを 3 にし、合計に残りを足し、残りを 1 減らし、0 でなければ足す所へ戻り、0 なら帰る。",
+      "steps": [
+        {
+          "label": "eax = 0、ecx = 3",
+          "note": "用意する"
+        },
+        {
+          "label": "eax に ecx を足す",
+          "tone": "accent"
+        },
+        {
+          "label": "ecx を 1 減らす",
+          "next": "0 になった"
+        },
+        {
+          "label": "帰る",
+          "note": "eax が答え",
+          "tone": "ok"
+        }
+      ],
+      "back": [
+        {
+          "from": 3,
+          "to": 2,
+          "label": "0 でない"
+        }
+      ]
+    },
+    {
+      "section": 2,
+      "kind": "range",
+      "title": "機械語の 1 命令の中身",
+      "caption": "初めの 1 バイトが「何をするか」、残りが「どの数を」です。",
+      "alt": "mov eax, 0 は b8 の後に 00 が 4 つ。mov ecx, 3 は b9 の後に 03 00 00 00。",
+      "strips": [
+        {
+          "label": "mov eax, 0",
+          "cells": [
+            {
+              "label": "b8",
+              "text": "eax に置く",
+              "tone": "accent"
+            },
+            {
+              "label": "00 00 00 00",
+              "text": "0"
+            }
+          ]
+        },
+        {
+          "label": "mov ecx, 3",
+          "cells": [
+            {
+              "label": "b9",
+              "text": "ecx に置く",
+              "tone": "accent"
+            },
+            {
+              "label": "03 00 00 00",
+              "text": "3"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section": 3,
+      "kind": "table",
+      "title": "3 周の動き",
+      "caption": "横に 1 周ずつ見ます。3 周目で ecx が 0 になり、くり返しを抜けます。",
+      "alt": "1 周目は足して eax 3、減らして ecx 2、戻る。2 周目は eax 5、ecx 1、戻る。3 周目は eax 6、ecx 0、戻らない。",
+      "head": [
+        "",
+        "add の後の eax",
+        "dec の後の ecx",
+        "jnz"
+      ],
+      "rows": [
+        [
+          "1 周目",
+          "3",
+          "2",
+          "戻る"
+        ],
+        [
+          "2 周目",
+          "5",
+          "1",
+          "戻る"
+        ],
+        [
+          "3 周目",
+          {
+            "text": "6",
+            "tone": "accent"
+          },
+          {
+            "text": "0",
+            "tone": "accent"
+          },
+          {
+            "text": "進む",
+            "tone": "ok"
+          }
+        ]
+      ],
+      "thumb": true
+    },
+    {
+      "section": 4,
+      "kind": "range",
+      "title": "配列は、同じ幅の箱の並び",
+      "caption": "次の要素は、4 バイト先にあります。",
+      "alt": "box の 3 つの要素。先頭から 0 バイト目に 10、4 バイト目に 20、8 バイト目に 30。",
+      "strips": [
+        {
+          "cells": [
+            {
+              "label": "10",
+              "text": "+0",
+              "tone": "accent"
+            },
+            {
+              "label": "20",
+              "text": "+4"
+            },
+            {
+              "label": "30",
+              "text": "+8"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "label": "box[0]",
+              "text": "*p"
+            },
+            {
+              "label": "box[1]",
+              "text": "*(p + 1)"
+            },
+            {
+              "label": "box[2]",
+              "text": "*(p + 2)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section": 5,
+      "kind": "layers",
+      "title": "呼ぶたびに積み、帰る時に降ろす",
+      "caption": "下が後から呼ばれた関数です。帰る時は下から消えます。",
+      "alt": "main の上に show 1、show 2、show 3 が順に積まれ、それぞれが自分の here と帰る場所を持つ。",
+      "layers": [
+        {
+          "label": "main"
+        },
+        {
+          "label": "show(1)",
+          "note": "here = 1、帰る場所"
+        },
+        {
+          "label": "show(2)",
+          "note": "here = 2、帰る場所"
+        },
+        {
+          "label": "show(3)",
+          "note": "here = 3、帰る場所",
+          "tone": "accent"
+        }
+      ],
+      "arrows": true
+    },
+    {
+      "section": 6,
+      "kind": "table",
+      "title": "高級言語の言葉と、機械の部品",
+      "caption": "左を書くと、右が作られます。",
+      "alt": "if と for は比べて飛ぶ命令。変数はレジスターかメモリーの場所。配列は番地の足し算。関数の呼び出しはスタック。",
+      "head": [
+        "書くもの",
+        "機械がすること"
+      ],
+      "rows": [
+        [
+          "if・for",
+          "比べて、飛ぶ"
+        ],
+        [
+          "変数",
+          "レジスターかメモリーの場所"
+        ],
+        [
+          "配列の要素",
+          "番地を足して読む"
+        ],
+        [
+          "関数の呼び出し",
+          "帰る場所を積んで、飛ぶ"
+        ]
+      ]
+    }
+  ]
+}

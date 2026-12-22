@@ -1,0 +1,129 @@
+{
+  "sections": [
+    {
+      "heading": "失敗には、2 種類ある",
+      "text": [
+        "1 つは、起きると分かっている失敗です。ファイルが無い、入力が数でない、通信が切れた。プログラムは、これを受け止めて次の手を選びます。もう 1 つは、書いた人の間違いです。配列の外を読む、あるはずの物が無い。続けても傷が広がるので、早く止まるほうが安全です。",
+        "Rust の手引きも、立て直せる失敗と、立て直せない失敗に分けて、別の道具を用意しています。言語を問わず、まずこの 2 つを分けて考えます。"
+      ],
+      "sources": [
+        {
+          "label": "The Rust Book 9 Error Handling",
+          "url": "https://doc.rust-lang.org/book/ch09-00-error-handling.html"
+        }
+      ]
+    },
+    {
+      "heading": "投げる: 例外",
+      "text": [
+        "Python・Java・JavaScript は、失敗した所で例外を投げます。受け止める所まで、途中の関数を飛び越えて戻ります。次の節の Python の例では、abc を読めなかった所で流れが変わり、「ここには来ない」は表示されませんでした。",
+        "良い所は、ふつうの流れが読みやすいことです。困る所は、どの行が投げるかが、見た目では分からないことです。",
+        "Java には、投げるかもしれない例外を、関数の頭に書かせる決まりがあります (検査例外)。見落としは減りますが、書く量は増えます。"
+      ],
+      "sources": [
+        {
+          "label": "Python Tutorial Errors and Exceptions",
+          "url": "https://docs.python.org/3/tutorial/errors.html"
+        },
+        {
+          "label": "Java Language Specification 25 11",
+          "url": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-11.html"
+        }
+      ]
+    },
+    {
+      "heading": "返す: エラーも値",
+      "text": [
+        "Go は、答えとエラーを 2 つ並べて返します。呼んだ側は、すぐ次の行で確かめます。Go の FAQ は、例外の仕組みは流れを入り組ませる、という考えを書いています。",
+        "Rust は、成功か失敗のどちらか 1 つが入った Result を返します。中身を取り出すには、両方の場合を書くことになります。? を付けると、失敗ならその場で呼んだ側に返します。",
+        "良い所は、失敗しうる場所が、見れば分かることです。困る所は、確かめる行が増えることです。Go では、エラーを受け取っても使わずに進めてしまうこともできます。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "echo '== Python: 例外'\npython3 - <<'PY'\ndef price(text):\n    return int(text) * 2\ntry:\n    print(price(\"100\")); print(price(\"abc\")); print(\"ここには来ない\")\nexcept ValueError as e:\n    print(\"受け止めた:\", e)\nfinally:\n    print(\"必ず通る\")\nPY\nmkdir -p gantlo-go && cat > gantlo-go/err.go <<'GO'\npackage main\n\nimport (\n\t\"fmt\"\n\t\"strconv\"\n)\n\nfunc price(text string) (int, error) {\n\tn, err := strconv.Atoi(text)\n\tif err != nil {\n\t\treturn 0, fmt.Errorf(\"値段を読めない: %w\", err)\n\t}\n\treturn n * 2, nil\n}\n\nfunc main() {\n\tfor _, t := range []string{\"100\", \"abc\"} {\n\t\tn, err := price(t)\n\t\tfmt.Println(n, err)\n\t}\n}\nGO\necho '== Go: 返り値'\ndocker run --rm -v \"$PWD/gantlo-go\":/w -w /w golang:1.25 go run err.go\nmkdir -p gantlo-rust && cat > gantlo-rust/err.rs <<'RS'\nfn price(text: &str) -> Result<i32, std::num::ParseIntError> {\n    let n: i32 = text.parse()?;      // 失敗なら、ここで返る\n    Ok(n * 2)\n}\nfn main() {\n    for t in [\"100\", \"abc\"] {\n        match price(t) {\n            Ok(n) => println!(\"{n}\"),\n            Err(e) => println!(\"失敗: {e}\"),\n        }\n    }\n}\nRS\necho '== Rust: Result'\ndocker run --rm -v \"$PWD/gantlo-rust\":/w -w /w rust:1.91 sh -c 'rustc -o /tmp/e err.rs && /tmp/e'"
+      },
+      "output": "== Python: 例外\n200\n受け止めた: invalid literal for int() with base 10: 'abc'\n必ず通る\n== Go: 返り値\n200 <nil>\n0 値段を読めない: strconv.Atoi: parsing \"abc\": invalid syntax\n== Rust: Result\n200\n失敗: invalid digit found in string",
+      "note": "前の節の Python の例も、ここに入っています。Go と Rust は docker で動かします。",
+      "sources": [
+        {
+          "label": "Go Blog Error handling and Go",
+          "url": "https://go.dev/blog/error-handling-and-go"
+        },
+        {
+          "label": "Go FAQ",
+          "url": "https://go.dev/doc/faq"
+        },
+        {
+          "label": "The Rust Book 9 Error Handling",
+          "url": "https://doc.rust-lang.org/book/ch09-00-error-handling.html"
+        }
+      ]
+    },
+    {
+      "heading": "「無い」をどう表すか: null の問題",
+      "text": [
+        "見つからなかったことを null で返すと、受け取った側が確かめ忘れます。null を考えた Tony Hoare は、1965 年に入れたこの仕組みを、10 億ドルの誤りと呼びました。",
+        "下の例の最後は、無い利用者の name を読もうとして落ちました。2 行目のように ?. と ?? を使えば、無い時の道を 1 行で書けます。",
+        "Rust には null がありません。あるかもしれない値は Option という別の型になり、確かめないと中身を使えません。TypeScript も、設定で null を別の型として扱い、確かめ忘れを動かす前に見つけます。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "docker run --rm node:24 node -e '\nconst users = { \"1\": { name: \"山田\" } };\nconsole.log(users[\"1\"].name);\nconsole.log(users[\"2\"]?.name ?? \"見つからない\");\ntry { console.log(users[\"2\"].name); } catch (e) { console.log(e.name + \": \" + e.message); }'"
+      },
+      "output": "山田\n見つからない\nTypeError: Cannot read properties of undefined (reading 'name')",
+      "sources": [
+        {
+          "label": "InfoQ Null References: The Billion Dollar Mistake",
+          "url": "https://www.infoq.com/presentations/Null-References-The-Billion-Dollar-Mistake-Tony-Hoare/"
+        },
+        {
+          "label": "The Rust Book 6.1 Defining an Enum",
+          "url": "https://doc.rust-lang.org/book/ch06-01-defining-an-enum.html"
+        },
+        {
+          "label": "TypeScript Handbook The Basics",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/basic-types.html"
+        }
+      ]
+    },
+    {
+      "heading": "いちばん悪いのは、握りつぶすこと",
+      "text": [
+        "例外を受け止めて何もしない、エラーを捨てて進む。どの言語でもできてしまい、どの言語でも、後で原因が分からなくなります。",
+        "受け止めるのは、次の手を決められる所だけにします。決められないなら、受け止めずに上へ渡します。渡す時は、「何をしようとして」失敗したかを足します。Go の例の「値段を読めない: ...」が、その形です。",
+        "利用者に見せる文と、記録に残す文は分けます。中の細かい事情を画面に出すと、攻撃の手がかりにもなります。"
+      ],
+      "sources": [
+        {
+          "label": "Go Blog Error handling and Go",
+          "url": "https://go.dev/blog/error-handling-and-go"
+        },
+        {
+          "label": "OWASP Error Handling Cheat Sheet",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/Error_Handling_Cheat_Sheet.html"
+        }
+      ]
+    },
+    {
+      "heading": "後片づけを忘れない",
+      "text": [
+        "途中で失敗しても、開いたファイルや接続は閉じます。どの言語にも、そのための形があります。Python の with と finally、Java の try-with-resources、Go の defer、Rust は持ち場の終わりで自動です。",
+        "「失敗したら、どこまで戻すか」も決めます。3 つのうち 2 つ終わった所で止まった時、2 つを取り消すのか、残りを後で続けるのか。言語ではなく、設計の仕事です。"
+      ],
+      "sources": [
+        {
+          "label": "Python Tutorial Errors and Exceptions",
+          "url": "https://docs.python.org/3/tutorial/errors.html"
+        },
+        {
+          "label": "Effective Go",
+          "url": "https://go.dev/doc/effective_go"
+        },
+        {
+          "label": "Java Language Specification 25 14.20.3",
+          "url": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.3"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,129 @@
+{
+  "sections": [
+    {
+      "heading": "計算機がしているのは、4 つのことだけ",
+      "text": [
+        "CPU は、メモリーに並んだ命令を、上から順に読んで実行します。命令の種類はたくさんありますが、大きく分けると 4 つです。値を運ぶ、計算する、比べる、別の命令へ飛ぶ。",
+        "レジスターは、CPU の中にある、とても速い置き場です。数は多くありません。計算は、ここに値を載せて行います。メモリーは広いけれど、ずっと遅い置き場です。",
+        "「if」も「for」も「関数」も、CPU にはありません。この 4 つを組み合わせて、そう見えるように作られています。"
+      ],
+      "sources": [
+        {
+          "label": "Intel 64 and IA-32 Architectures Software Developer Manuals",
+          "url": "https://cdrdv2.intel.com/v1/dl/getContent/671200"
+        }
+      ]
+    },
+    {
+      "heading": "本物のプログラム: 1 + 2 + 3",
+      "text": [
+        "下は、3 から 1 までを足すアセンブリです。使うレジスターは 2 つで、eax に合計、ecx に残りの数を持ちます。",
+        "mov は値を置く、add は足す、dec は 1 減らす、jnz は「直前の結果が 0 でなければ飛ぶ」、ret は呼んだ所へ帰る、という命令です。again: は命令ではなく、場所に付けた名前です。",
+        "C の for に当たるものはありません。「戻って、もう一度」を、jnz で作っています。",
+        "出力の後半が、翻訳された機械語です。b8 が「eax に置く」、c3 が「帰る」に当たります。アセンブリの 1 行と、機械語の 1 つの命令が、ほぼ 1 対 1 で対応します。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "mkdir -p gantlo-asm && cd gantlo-asm\ncat > sum.s <<'ASM'\n    .intel_syntax noprefix\n    .globl sum\nsum:\n    mov  eax, 0        # 合計を 0 にする\n    mov  ecx, 3        # 残りを 3 にする\nagain:\n    add  eax, ecx      # 合計に、残りを足す\n    dec  ecx           # 残りを 1 減らす\n    jnz  again         # 0 でなければ、again へ戻る\n    ret                # 呼んだ所へ帰る\n    .section .note.GNU-stack,\"\",@progbits\nASM\ncat > main.c <<'C'\n#include <stdio.h>\nint sum(void);\nint main(void) { printf(\"1 + 2 + 3 = %d\\n\", sum()); }\nC\ndocker run --rm -v \"$PWD\":/w -w /w gcc:15 sh -c '\n  gcc -o sum main.c sum.s && ./sum\n  objdump -d -M intel sum | sed -n \"/<sum>:/,/ret/p\" | grep -E \"^ \" | cut -f2-'"
+      },
+      "output": "1 + 2 + 3 = 6\nb8 00 00 00 00       \tmov    eax,0x0\nb9 03 00 00 00       \tmov    ecx,0x3\n01 c8                \tadd    eax,ecx\nff c9                \tdec    ecx\n75 fa                \tjne    401151 <again>\nc3                   \tret",
+      "note": "多くの PC で使われている種類 (x86-64) の CPU 向けです。Arm の機械で試す時は、docker run に --platform linux/amd64 を付けます。jnz は、逆に読み戻すと jne と出ます。同じ命令の別の名前です。",
+      "sources": [
+        {
+          "label": "Intel 64 and IA-32 Architectures Software Developer Manuals",
+          "url": "https://cdrdv2.intel.com/v1/dl/getContent/671200"
+        }
+      ]
+    },
+    {
+      "heading": "1 命令ずつ、動きを見る",
+      "text": [
+        "下のプログラムは、sum を 1 命令だけ進めては止め、レジスターの中身を書き出します。デバッガーが中でしていることと同じです。",
+        "add が来るたびに eax が 3、5、6 と増え、dec が来るたびに ecx が 3、2、1、0 と減ります。ecx が 0 になった時だけ、jnz は飛ばずに次の ret へ進みます。",
+        "初めの行の ecx は、意味のない大きな数です。レジスターは、使う前に空になっていません。前に使った値が残っています。値を入れる前に読むと、こういうごみを使ってしまいます。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "cd gantlo-asm\ncat > trace.c <<'C'\n#include <signal.h>\n#include <stdio.h>\n#include <sys/ptrace.h>\n#include <sys/user.h>\n#include <sys/wait.h>\n#include <unistd.h>\nint sum(void);\nstatic const char *name(long at) {          // sum の先頭から何バイト目か\n    switch (at) {\n    case 0: return \"mov eax, 0\";\n    case 5: return \"mov ecx, 3\";\n    case 10: return \"add eax, ecx\";\n    case 12: return \"dec ecx\";\n    case 14: return \"jnz again\";\n    case 16: return \"ret\";\n    }\n    return NULL;\n}\nint main(void) {\n    pid_t child = fork();\n    if (child == 0) {                        // 調べられる側\n        ptrace(PTRACE_TRACEME, 0, NULL, NULL);\n        raise(SIGSTOP);\n        sum();\n        _exit(0);\n    }\n    int status;\n    struct user_regs_struct r;\n    const char *done = NULL;\n    printf(\"実行した命令     eax   ecx\\n\");\n    for (waitpid(child, &status, 0); !WIFEXITED(status); waitpid(child, &status, 0)) {\n        ptrace(PTRACE_GETREGS, child, NULL, &r);\n        if (done) printf(\"%-14s %5d %5d\\n\", done, (int)r.rax, (int)r.rcx);\n        done = name((long)r.rip - (long)sum);\n        ptrace(PTRACE_SINGLESTEP, child, NULL, NULL);   // 1 命令だけ進める\n    }\n}\nC\ndocker run --rm -v \"$PWD\":/w -w /w gcc:15 sh -c 'gcc -o trace trace.c sum.s && ./trace'"
+      },
+      "output": "実行した命令     eax   ecx\nmov eax, 0         0 381531420\nmov ecx, 3         0     3\nadd eax, ecx       3     3\ndec ecx            3     2\njnz again          3     2\nadd eax, ecx       5     2\ndec ecx            5     1\njnz again          5     1\nadd eax, ecx       6     1\ndec ecx            6     0\njnz again          6     0\nret                6     0",
+      "note": "前の節の sum.s を使います。1 行目の ecx は、試すたびに変わります。",
+      "sources": [
+        {
+          "label": "Linux man-pages ptrace(2)",
+          "url": "https://man7.org/linux/man-pages/man2/ptrace.2.html"
+        },
+        {
+          "label": "Intel 64 and IA-32 Architectures Software Developer Manuals",
+          "url": "https://cdrdv2.intel.com/v1/dl/getContent/671200"
+        }
+      ]
+    },
+    {
+      "heading": "メモリーは、番号の付いた箱の並び",
+      "text": [
+        "メモリーは、1 バイトずつ番号 (番地) の付いた、長い箱の列です。int の数は、ふつう 4 箱を使います。だから配列の次の要素は、番地が 4 つ先にあります。",
+        "C のポインターは、この番地を値として持つものです。下の例の *(p + i) は、「先頭から i 個先の番地にある数を読む」という意味です。box[i] と書いても、していることは同じです。",
+        "10 は 0a 00 00 00 と入っています。小さい桁を先に置く並べ方で、リトルエンディアンと呼びます。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "mkdir -p gantlo-asm && cd gantlo-asm\ncat > mem.c <<'C'\n#include <stdio.h>\nint main(void) {\n    int box[3] = {10, 20, 30};\n    int *p = box;                                   // 先頭の番地を持つ\n    for (int i = 0; i < 3; i++)\n        printf(\"先頭から %d バイト目: %d\\n\", (int)((char *)(p + i) - (char *)box), *(p + i));\n    unsigned char *b = (unsigned char *)&box[0];\n    printf(\"10 の中身: %02x %02x %02x %02x\\n\", b[0], b[1], b[2], b[3]);\n}\nC\ndocker run --rm -v \"$PWD\":/w -w /w gcc:15 sh -c 'gcc -o mem mem.c && ./mem'"
+      },
+      "output": "先頭から 0 バイト目: 10\n先頭から 4 バイト目: 20\n先頭から 8 バイト目: 30\n10 の中身: 0a 00 00 00",
+      "note": "番地そのものは、動かすたびに変わるので、先頭からの距離で出しています。",
+      "sources": [
+        {
+          "label": "Intel 64 and IA-32 Architectures Software Developer Manuals",
+          "url": "https://cdrdv2.intel.com/v1/dl/getContent/671200"
+        },
+        {
+          "label": "CWE-787 Out-of-bounds Write",
+          "url": "https://cwe.mitre.org/data/definitions/787.html"
+        }
+      ]
+    },
+    {
+      "heading": "関数の呼び出しは、スタックで作る",
+      "text": [
+        "関数を呼ぶと、「終わったらどこへ帰るか」と、その関数だけの変数の置き場が要ります。これを、上に積んで、上から降ろす場所に置きます。スタックです。",
+        "下の例では、自分を呼ぶたびに、新しい here の置き場ができています。番地は、呼ぶごとに 48 バイトずつ小さくなりました。この種類の機械では、スタックは番地の小さいほうへ伸びます。",
+        "帰る時は、積んだ分を降ろすだけです。だから速く、片づけも要りません。積みすぎると場所が足りなくなり、スタックオーバーフローで止まります。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "mkdir -p gantlo-asm && cd gantlo-asm\ncat > frame.c <<'C'\n#include <stdio.h>\nvoid show(int depth) {\n    int here = depth;                 // 呼ぶたびに、新しい置き場ができる\n    static char *first;\n    if (!first) first = (char *)&here;\n    printf(\"%d 回目の here は、初めから %ld バイト\\n\", depth, (long)((char *)&here - first));\n    if (depth < 3) show(depth + 1);\n}\nint main(void) { show(1); }\nC\ndocker run --rm -v \"$PWD\":/w -w /w gcc:15 sh -c 'gcc -O0 -o frame frame.c && ./frame'"
+      },
+      "output": "1 回目の here は、初めから 0 バイト\n2 回目の here は、初めから -48 バイト\n3 回目の here は、初めから -96 バイト",
+      "note": "48 という数は、コンパイラーの版や設定で変わります。",
+      "sources": [
+        {
+          "label": "The Rust Book 4.1 What Is Ownership?",
+          "url": "https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html"
+        },
+        {
+          "label": "Intel 64 and IA-32 Architectures Software Developer Manuals",
+          "url": "https://cdrdv2.intel.com/v1/dl/getContent/671200"
+        }
+      ]
+    },
+    {
+      "heading": "ここから、高級言語はどう見えるか",
+      "text": [
+        "高級言語の便利なものは、どれも、ここまでの部品の組み合わせです。for は飛ぶ命令、変数はレジスターかメモリーの場所、配列は番地の足し算、関数はスタックです。",
+        "低い所では、守ってくれるものもありません。配列の外の番地を書いても、CPU は止めません。C で配列の外へ書く誤りが、今も危ない穴の代表なのはこのためです。",
+        "高級言語は、この危なさも引き受けます。Python や Java は、配列の外を読もうとすると、その場でエラーにします。毎回確かめる分、少し遅くなります。安全と速さの引き換えが、言語ごとに違うのです。"
+      ],
+      "sources": [
+        {
+          "label": "CWE-787 Out-of-bounds Write",
+          "url": "https://cwe.mitre.org/data/definitions/787.html"
+        },
+        {
+          "label": "Java Language Specification 25 10.4",
+          "url": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-10.html#jls-10.4"
+        }
+      ]
+    }
+  ]
+}

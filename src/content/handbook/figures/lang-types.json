@@ -1,0 +1,198 @@
+{
+  "figures": [
+    {
+      "section": 1,
+      "kind": "range",
+      "title": "同じ並びでも、読み方で意味が変わる",
+      "caption": "型が、どちらで読むかを決めます。",
+      "alt": "メモリーの 41 00 00 00 という並びを、数として読むと 65、文字として読むと A になる。",
+      "strips": [
+        {
+          "label": "メモリー",
+          "cells": [
+            {
+              "label": "41 00",
+              "text": "ただの",
+              "tone": "accent"
+            },
+            {
+              "label": "00 00",
+              "text": "並び",
+              "tone": "accent"
+            }
+          ]
+        },
+        {
+          "label": "読み方",
+          "cells": [
+            {
+              "label": "65",
+              "text": "数として"
+            },
+            {
+              "label": "A",
+              "text": "文字として"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section": 2,
+      "kind": "table",
+      "title": "\"1\" と 1 を混ぜると",
+      "caption": "間違いに気づく早さが違います。",
+      "alt": "Java は動かす前にエラー。Python は動かした時にエラー。JavaScript はエラーにならず 11 になる。",
+      "head": [
+        "言語",
+        "結果",
+        "気づく時"
+      ],
+      "rows": [
+        [
+          "Java (int に入れる)",
+          {
+            "text": "エラー",
+            "tone": "ok"
+          },
+          "動かす前"
+        ],
+        [
+          "Python",
+          {
+            "text": "エラー",
+            "tone": "ok"
+          },
+          "その行を通った時"
+        ],
+        [
+          "JavaScript",
+          {
+            "text": "\"11\"",
+            "tone": "warn"
+          },
+          "気づかないかもしれない"
+        ]
+      ]
+    },
+    {
+      "section": 3,
+      "kind": "table",
+      "title": "2 つの軸で並べる",
+      "caption": "右下ほど、間違いがそのまま進みやすくなります。",
+      "alt": "混ぜるのに厳しく動かす前に確かめるのは Rust、Go、Java。厳しく動かしながら確かめるのは Python。直して進め動かす前に確かめるのは C。直して進め動かしながら確かめるのは JavaScript。",
+      "head": [
+        "",
+        "動かす前に確かめる",
+        "動かしながら確かめる"
+      ],
+      "rows": [
+        [
+          "混ぜると断る",
+          "Rust・Go・Java",
+          "Python"
+        ],
+        [
+          "直して進める",
+          "C",
+          {
+            "text": "JavaScript",
+            "tone": "warn"
+          }
+        ]
+      ],
+      "thumb": true
+    },
+    {
+      "section": 4,
+      "kind": "flow",
+      "title": "TypeScript の型は、動く時には消える",
+      "caption": "外から来た値は、型の検査を通りません。",
+      "alt": "TypeScript を検査し、型を消して JavaScript にし、動かす。外から届いた値は、消えた後に来るので、自分で確かめる。",
+      "steps": [
+        {
+          "label": "TypeScript",
+          "note": "型つきで書く",
+          "next": "検査する"
+        },
+        {
+          "label": "型を消す",
+          "note": "ただの JavaScript になる",
+          "next": "動かす",
+          "tone": "accent"
+        },
+        {
+          "label": "外から値が届く",
+          "note": "型はもう無い",
+          "next": "自分で確かめる",
+          "tone": "warn"
+        },
+        {
+          "label": "安心して使う",
+          "tone": "ok"
+        }
+      ]
+    },
+    {
+      "section": 5,
+      "kind": "table",
+      "title": "数の上限を超えると",
+      "caption": "3 つとも、エラーは出ません。",
+      "alt": "Java の int は 2147483647 に 1 を足すとマイナスに回り込む。JavaScript は 9007199254740992 に 1 を足しても変わらない。Python は正しく増える。",
+      "head": [
+        "言語",
+        "足した結果",
+        "注意"
+      ],
+      "rows": [
+        [
+          "Java (int)",
+          {
+            "text": "マイナスに回り込む",
+            "tone": "warn"
+          },
+          "long を使う"
+        ],
+        [
+          "JavaScript",
+          {
+            "text": "変わらない",
+            "tone": "warn"
+          },
+          "BigInt を使う"
+        ],
+        [
+          "Python",
+          {
+            "text": "正しく増える",
+            "tone": "ok"
+          },
+          "大きいほど遅い"
+        ]
+      ]
+    },
+    {
+      "section": 6,
+      "kind": "layers",
+      "title": "型を書くのは、境目",
+      "caption": "中は、推論に任せてかまいません。",
+      "alt": "外から来るデータと、関数の引数と返り値には型を書く。関数の中の変数は推論に任せる。",
+      "layers": [
+        {
+          "label": "外から来るデータ",
+          "note": "書く + 動く時にも確かめる",
+          "tone": "accent"
+        },
+        {
+          "label": "関数の引数と返り値",
+          "note": "書く"
+        },
+        {
+          "label": "関数の中の変数",
+          "note": "推論に任せる",
+          "tone": "muted"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,127 @@
+{
+  "sections": [
+    {
+      "heading": "部品を借りると、部品の部品も付いてくる",
+      "text": [
+        "日付の計算も、画面の部品も、誰かが作って公開しています。これを取り寄せて使うのがパッケージ、面倒を見る道具がパッケージマネージャーです。JavaScript の npm、Python の pip、Java の Maven や Gradle、Rust の Cargo、Go は go の命令そのものです。",
+        "借りた部品も、別の部品を借りています。下の例では、1 つ頼んだだけで 2 つ入りました。大きな開発では、これが何百にもなります。自分で選んでいない部品も、自分のプログラムの一部として動きます。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "docker run --rm node:24 sh -c '\n  mkdir /tmp/app && cd /tmp/app && npm init -y > /dev/null\n  npm install --silent is-odd@^3.0.0\n  echo \"== 書いたもの\"; node -p \"JSON.stringify(require(\\\"./package.json\\\").dependencies)\"\n  echo \"== 入ったもの\"; npm ls --all | tail -n +2\n  echo \"== ロックファイル\"; node -p \"\n    const p = require(\\\"./package-lock.json\\\").packages;\n    Object.entries(p).filter(([k]) => k).map(([k, v]) => k + \\\" \\\" + v.version + \\\" \\\" + v.integrity.slice(0, 20) + \\\"…\\\").join(\\\"\\\\n\\\")\"'"
+      },
+      "output": "== 書いたもの\n{\"is-odd\":\"^3.0.1\"}\n== 入ったもの\n`-- is-odd@3.0.1\n  `-- is-number@6.0.0\n\n== ロックファイル\nnode_modules/is-number 6.0.0 sha512-Wu1VHeILBK8KA…\nnode_modules/is-odd 3.0.1 sha512-CQpnWPrDwmP1+…",
+      "note": "npm の公開の置き場から、小さな部品を取り寄せます。docker の中に入れるので、手元には残りません。",
+      "sources": [
+        {
+          "label": "npm package-lock.json",
+          "url": "https://docs.npmjs.com/cli/v11/configuring-npm/package-lock-json"
+        },
+        {
+          "label": "Maven Dependency Mechanism",
+          "url": "https://maven.apache.org/guides/introduction/introduction-to-dependency-mechanism.html"
+        }
+      ]
+    },
+    {
+      "heading": "版の番号の読み方",
+      "text": [
+        "1.4.2 のような 3 つの数は、左から、壊す変更・機能の追加・不具合の直し、の回数です。セマンティック バージョニング (SemVer) と呼びます。",
+        "^1.4.2 と書くと、「1.4.2 以上で、壊す変更の手前まで」という意味になります。0.4.2 のように 0 で始まる版は、まだ何が変わってもよい時期なので、真ん中の数も固定されます。",
+        "番号は、作った人の約束です。機械が守らせているわけではないので、直しだけの版で壊れることもあります。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "python3 - <<'PY'\ndef v(s): return tuple(map(int, s.split(\".\")))\ndef caret(want, got):                       # ^1.4.2 のような書き方\n    w, g = v(want), v(got)\n    if w[0] > 0: return g[0] == w[0] and g >= w\n    return g[:2] == w[:2] and g >= w        # 0.x は、真ん中の数も固定\nfor want, got in [(\"1.4.2\", \"1.4.9\"), (\"1.4.2\", \"1.9.0\"), (\"1.4.2\", \"2.0.0\"), (\"0.4.2\", \"0.5.0\")]:\n    print(f\"^{want} に {got}:\", \"入る\" if caret(want, got) else \"入らない\")\nPY"
+      },
+      "output": "^1.4.2 に 1.4.9: 入る\n^1.4.2 に 1.9.0: 入る\n^1.4.2 に 2.0.0: 入らない\n^0.4.2 に 0.5.0: 入らない",
+      "note": "決まりの主な所だけをまねた見本です。",
+      "sources": [
+        {
+          "label": "Semantic Versioning 2.0.0",
+          "url": "https://semver.org/"
+        },
+        {
+          "label": "npm package.json",
+          "url": "https://docs.npmjs.com/cli/v11/configuring-npm/package-json"
+        }
+      ]
+    },
+    {
+      "heading": "ロックファイル: 同じものを、もう一度",
+      "text": [
+        "「1.4.2 以上」とだけ書いてあると、今日の私と、来月のあなたで、違う版が入ります。「手元では動くのに」の原因の 1 つです。",
+        "ロックファイルは、実際に入った版を、部品の部品まで全部書き残します。中身の指紋 (ハッシュ) も付くので、すり替えにも気づけます。npm の package-lock.json、Rust の Cargo.lock がこれです。Go は go.mod に使う最低の版を書き、go.sum に指紋を残します。",
+        "自動で作られるファイルですが、Git に入れます。書く人の希望が package.json、実際に入ったものがロックファイル、と役目が違います。"
+      ],
+      "sources": [
+        {
+          "label": "npm package-lock.json",
+          "url": "https://docs.npmjs.com/cli/v11/configuring-npm/package-lock-json"
+        },
+        {
+          "label": "The Cargo Book Cargo.toml vs Cargo.lock",
+          "url": "https://doc.rust-lang.org/cargo/guide/cargo-toml-vs-cargo-lock.html"
+        },
+        {
+          "label": "Go Modules Reference",
+          "url": "https://go.dev/ref/mod"
+        }
+      ]
+    },
+    {
+      "heading": "ぶつかった時、どの版を選ぶか",
+      "text": [
+        "部品 A は共通の部品の 1.2 を、B は 1.4 を求めている。どちらを使うかは、道具で違います。",
+        "Go は、求められた中でいちばん新しい 1.4 を選びます。世の中にもっと新しい版があっても、誰も求めていなければ使いません。Maven は、木の根元にいちばん近いものを選びます。npm は、合わなければ両方を別々に入れられます。",
+        "どの決め方にも癖があります。思った版が入っていない時は、「誰がその版を求めたか」を木で見ます。npm ls、mvn dependency:tree、go mod graph、cargo tree です。"
+      ],
+      "sources": [
+        {
+          "label": "Go Minimal Version Selection",
+          "url": "https://research.swtch.com/vgo-mvs"
+        },
+        {
+          "label": "Maven Dependency Mechanism",
+          "url": "https://maven.apache.org/guides/introduction/introduction-to-dependency-mechanism.html"
+        },
+        {
+          "label": "npm package-lock.json",
+          "url": "https://docs.npmjs.com/cli/v11/configuring-npm/package-lock-json"
+        }
+      ]
+    },
+    {
+      "heading": "Python は、部屋を分ける",
+      "text": [
+        "Python は、何もしないと、部品を機械で 1 か所に入れます。2 つの開発が別の版を求めると、ぶつかります。",
+        "そこで、開発ごとに部屋 (仮想環境) を作り、その中に入れます。python3 -m venv .venv で作れます。部屋は作り直せるので、Git には入れません。",
+        "ロックファイルの形は、長い間、道具ごとにばらばらでした。共通の形 pylock.toml が、仕様として決められています。"
+      ],
+      "sources": [
+        {
+          "label": "Python Packaging Installing Packages",
+          "url": "https://packaging.python.org/en/latest/tutorials/installing-packages/"
+        },
+        {
+          "label": "Python Packaging pylock.toml",
+          "url": "https://packaging.python.org/en/latest/specifications/pylock-toml/"
+        }
+      ]
+    },
+    {
+      "heading": "取り寄せる前に、確かめる",
+      "text": [
+        "部品を足すことは、知らない人のコードを動かすことです。OWASP の 2025 年の一覧では、部品や作る道具から入り込まれる失敗が 3 番目に挙げられています。",
+        "足す前に、4 つを見ます。名前のつづりは合っているか (似た名前の偽物があります)。手入れは続いているか。いくつの部品を連れてくるか。自分で 20 行書けば済まないか。",
+        "足した後は、直しを取り込み続けます。古いまま放っておくと、知られた穴が残ります。使わなくなった部品は外します。"
+      ],
+      "sources": [
+        {
+          "label": "OWASP A03:2025 Software Supply Chain Failures",
+          "url": "https://owasp.org/Top10/2025/A03_2025-Software_Supply_Chain_Failures/"
+        }
+      ]
+    }
+  ]
+}

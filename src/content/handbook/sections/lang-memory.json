@@ -1,0 +1,149 @@
+{
+  "sections": [
+    {
+      "heading": "2 つの置き場: スタックとヒープ",
+      "text": [
+        "メモリーの使い方には 2 つあります。スタックは、関数を呼ぶたびに積み、帰る時にまとめて降ろす場所です。大きさが先に分かっているものを置きます。片づけは自動で、とても速く済みます。",
+        "ヒープは、好きな時に好きな大きさを借りる場所です。関数が終わっても残せます。その代わり、いつ返すかを、誰かが決めなければなりません。",
+        "この「誰か」の答えが、言語の性格を大きく分けています。"
+      ],
+      "sources": [
+        {
+          "label": "The Rust Book 4.1 What Is Ownership?",
+          "url": "https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html"
+        },
+        {
+          "label": "Java Virtual Machine Specification 25 2.5",
+          "url": "https://docs.oracle.com/javase/specs/jvms/se25/html/jvms-2.html#jvms-2.5"
+        }
+      ]
+    },
+    {
+      "heading": "自分で返す: C",
+      "text": [
+        "C では、malloc で借り、free で返します。むだが無く、いつ返すかも思いのままです。",
+        "誤りは 3 通りあります。返し忘れると、少しずつ減っていきます (メモリーリーク)。2 回返すと壊れます。返した後に使うと、別の用事に貸し出された場所を触ってしまいます。",
+        "下の例は、返した後に読んでいます。検査の道具 (AddressSanitizer) を付けたので見つかりました。付けなければ、何事もなく動いて見えることもあります。攻撃に使われる穴にもなります。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "mkdir -p gantlo-asm && cat > gantlo-asm/uaf.c <<'C'\n#include <stdio.h>\n#include <stdlib.h>\nint main(void) {\n    int *p = malloc(sizeof(int));\n    *p = 42;\n    free(p);\n    printf(\"%d\\n\", *p);      // 返した後に読んでいる\n}\nC\ndocker run --rm -v \"$PWD/gantlo-asm\":/w -w /w gcc:15 sh -c 'gcc -g -w -fsanitize=address -o uaf uaf.c && ./uaf 2>&1 | grep -E \"ERROR|#0.*main|freed by|#1.*main\"'"
+      },
+      "output": "==12==ERROR: AddressSanitizer: heap-use-after-free on address 0x78e236de0010 at pc 0x000000401240 bp 0x7fffc138ceb0 sp 0x7fffc138cea8\n    #0 0x00000040123f in main /w/uaf.c:7\nfreed by thread T0 here:\n    #1 0x000000401208 in main /w/uaf.c:6\n    #1 0x0000004011b7 in main /w/uaf.c:4",
+      "note": "7 行目で読み、6 行目で返し、4 行目で借りた、と教えています。番地は試すたびに変わります。",
+      "sources": [
+        {
+          "label": "CWE-416 Use After Free",
+          "url": "https://cwe.mitre.org/data/definitions/416.html"
+        },
+        {
+          "label": "GCC Instrumentation Options",
+          "url": "https://gcc.gnu.org/onlinedocs/gcc/Instrumentation-Options.html"
+        }
+      ]
+    },
+    {
+      "heading": "自動で集める: GC",
+      "text": [
+        "Python・Java・JavaScript・Go は、使われなくなったものを処理系が見つけて返します。ガベージコレクション (GC) です。返し忘れも、返した後に使う誤りも、ほぼ無くなります。",
+        "見つけ方は 2 つあります。1 つは、指している数を数える方法です。0 になったら、すぐ返します。Python の基本はこれです。もう 1 つは、使っている所からたどり、たどり着けないものを集める方法です。Java・JavaScript・Go がこちらです。",
+        "数える方法には弱点があります。下の例のように、お互いを指し合う 2 つは、数が 0 になりません。Python は、たどる方法も足して、これを集めます。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "python3 - <<'PY'\nimport gc, weakref\nclass Node: pass\ngc.disable()                     # 見やすいように、自動の回収を止める\na = Node(); seen = weakref.ref(a)\ndel a\nprint(\"1 つだけの物   :\", \"もう無い\" if seen() is None else \"まだある\")\na, b = Node(), Node()\na.friend, b.friend = b, a        # お互いを指す\nseen = weakref.ref(a)\ndel a, b\nprint(\"指し合う 2 つ  :\", \"もう無い\" if seen() is None else \"まだある\")\ngc.collect()\nprint(\"GC を走らせた後:\", \"もう無い\" if seen() is None else \"まだある\")\nPY"
+      },
+      "output": "1 つだけの物   : もう無い\n指し合う 2 つ  : まだある\nGC を走らせた後: もう無い",
+      "sources": [
+        {
+          "label": "Python Glossary",
+          "url": "https://docs.python.org/3/glossary.html"
+        },
+        {
+          "label": "Python gc",
+          "url": "https://docs.python.org/3/library/gc.html"
+        },
+        {
+          "label": "MDN Memory management",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Memory_management"
+        },
+        {
+          "label": "Go GC Guide",
+          "url": "https://go.dev/doc/gc-guide"
+        }
+      ]
+    },
+    {
+      "heading": "持ち主を決める: Rust",
+      "text": [
+        "Rust は、GC も free も使いません。どの値にも持ち主が 1 人いて、持ち主の持ち場が終わる所で、返す命令が自動で入ります。",
+        "下の 1 つ目の例では、中の部屋が、囲みの終わりで片づけられました。いつ片づくかが、書いた所で決まります。",
+        "別の変数に入れると、持ち主が移ります。2 つ目の例は、移した後の a を使おうとして、翻訳の時に断られました。C なら動いてしまうかもしれない誤りを、動かす前に止めます。",
+        "引き換えは、書く時の難しさです。誰が持ち、誰が借りているかを、いつも考えることになります。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "mkdir -p gantlo-rust && cat > gantlo-rust/drop.rs <<'RS'\nstruct Room(&'static str);\nimpl Drop for Room {\n    fn drop(&mut self) { println!(\"片づけ: {}\", self.0); }\n}\nfn main() {\n    let _a = Room(\"外の部屋\");\n    {\n        let _b = Room(\"中の部屋\");\n        println!(\"中にいる\");\n    }                                  // ここで _b の持ち場が終わる\n    println!(\"外に出た\");\n}\nRS\ndocker run --rm -v \"$PWD/gantlo-rust\":/w -w /w rust:1.91 sh -c 'rustc -o /tmp/d drop.rs && /tmp/d'\n\nmkdir -p gantlo-rust && cat > gantlo-rust/own.rs <<'RS'\nfn main() {\n    let a = String::from(\"本\");\n    let b = a;                 // 持ち主が b に移る\n    println!(\"{a} {b}\");\n}\nRS\ndocker run --rm -v \"$PWD/gantlo-rust\":/w -w /w rust:1.91 rustc own.rs 2>&1 | head -10"
+      },
+      "output": "中にいる\n片づけ: 中の部屋\n外に出た\n片づけ: 外の部屋\nerror[E0382]: borrow of moved value: `a`\n --> own.rs:4:16\n  |\n2 |     let a = String::from(\"本\");\n  |         - move occurs because `a` has type `String`, which does not implement the `Copy` trait\n3 |     let b = a;                 // 持ち主が b に移る\n  |             - value moved here\n4 |     println!(\"{a} {b}\");\n  |                ^ value borrowed here after move\n  |",
+      "note": "後半は、わざと誤ったプログラムへの、コンパイラーの説明です。",
+      "sources": [
+        {
+          "label": "The Rust Book 4.1 What Is Ownership?",
+          "url": "https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html"
+        },
+        {
+          "label": "The Rust Book 4.2 References and Borrowing",
+          "url": "https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html"
+        }
+      ]
+    },
+    {
+      "heading": "GC があっても、漏れる",
+      "text": [
+        "GC が集めるのは「たどり着けないもの」です。使う予定が無くても、どこかから指していれば残ります。",
+        "よくある形は 3 つです。消さないキャッシュ、外し忘れた知らせの登録、いつまでも伸びる一覧です。長く動くサーバーのメモリーが増え続けたら、まずこの 3 つを疑います。",
+        "もう 1 つ。GC が返すのはメモリーだけです。ファイルや接続は、自分で閉じます。Python の with、Java の try-with-resources、Go の defer を使うと、忘れにくくなります。"
+      ],
+      "sources": [
+        {
+          "label": "MDN Memory management",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Memory_management"
+        },
+        {
+          "label": "Python Data model",
+          "url": "https://docs.python.org/3/reference/datamodel.html"
+        },
+        {
+          "label": "Java Language Specification 25 14.20.3",
+          "url": "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.3"
+        },
+        {
+          "label": "Effective Go",
+          "url": "https://go.dev/doc/effective_go"
+        }
+      ]
+    },
+    {
+      "heading": "3 つの答えの引き換え",
+      "text": [
+        "どれも、何かを引き受けています。C は人の注意を、GC は実行の時の手間とメモリーを、Rust は書く時の手間を引き受けます。",
+        "Web のアプリや業務のシステムなら、GC の言語で困ることはほとんどありません。一瞬の止まりも許されない所、メモリーがとても少ない所、OS のような土台では、Rust や C が候補になります。"
+      ],
+      "sources": [
+        {
+          "label": "The Rust Book 4.1 What Is Ownership?",
+          "url": "https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html"
+        },
+        {
+          "label": "Go GC Guide",
+          "url": "https://go.dev/doc/gc-guide"
+        },
+        {
+          "label": "Java Virtual Machine Technology Overview",
+          "url": "https://docs.oracle.com/en/java/javase/25/vm/java-virtual-machine-technology-overview.html"
+        }
+      ]
+    }
+  ]
+}

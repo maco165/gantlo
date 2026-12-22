@@ -1,0 +1,126 @@
+{
+  "sections": [
+    {
+      "heading": "低級・高級は、機械からの近さ",
+      "text": [
+        "計算機が分かるのは、数の並びで書いた命令だけです。これを機械語と呼びます。命令に人が読める名前を付けたものが、アセンブリ言語です。この 2 つが低級言語です。",
+        "高級言語は、人の考えに近い言葉で書きます。Python・Java・JavaScript・Go・C などです。計算機に渡す前に、機械語へ翻訳するか、読み取って代わりに実行するものが要ります。",
+        "低級・高級は、良し悪しではありません。機械に近いほど低い、人に近いほど高い、という位置の話です。境目もはっきりしません。C は高級言語ですが、機械の動きが透けて見えるので、低いほうに数えられることもあります。"
+      ],
+      "sources": [
+        {
+          "label": "IBM Fortran",
+          "url": "https://www.ibm.com/history/fortran"
+        },
+        {
+          "label": "Dennis Ritchie The Development of the C Language",
+          "url": "https://www.nokia.com/bell-labs/about/dennis-m-ritchie/chist.html"
+        }
+      ]
+    },
+    {
+      "heading": "困りごと: 人の時間が足りない",
+      "text": [
+        "1950 年代の初め、プログラムは命令を 1 つずつ手で並べて作りました。1957 年の Fortran の論文は、大きな計算機で問題を解く費用の約 3 分の 2 が、問題を用意する側にかかっていたと書いています。かかった時間の 90% を超える分が、計画・書くこと・直すことでした。",
+        "そこで IBM の John Backus のチームは、数式に近い言葉で書けば、機械の命令は計算機が自分で作る、という仕組みを目指しました。1957 年に出た Fortran です。",
+        "IBM の記録では、それまで 1,000 もの命令が要った問題が、47 の文で書けたといいます。目的は、人の時間を減らすことでした。"
+      ],
+      "sources": [
+        {
+          "label": "Backus ほか 1957 The FORTRAN Automatic Coding System",
+          "url": "https://archive.computerhistory.org/resources/text/Fortran/102663113.05.01.acc.pdf"
+        },
+        {
+          "label": "IBM Fortran",
+          "url": "https://www.ibm.com/history/fortran"
+        }
+      ]
+    },
+    {
+      "heading": "疑い: 自動で作った命令は、遅いのでは",
+      "text": [
+        "当時の多くの人は、自動で作った命令が、熟練した人の手書きに勝てるはずがないと考えました。計算機の時間がとても高かったので、遅い命令では使ってもらえません。",
+        "Fortran のチームは、速い命令を作る工夫 (最適化) に力を入れました。その結果、手書きに近い速さが出て、広まりました。",
+        "今のコンパイラーは、もっと先まで考えます。下の例は、1 から 100 までを足す C のプログラムを、2 つの設定で翻訳したものです。-O2 では、くり返しが消えて、答えの 5050 を返すだけになりました。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "mkdir -p gantlo-asm && cd gantlo-asm\ncat > total.c <<'C'\nint total(void) {\n    int s = 0;\n    for (int i = 1; i <= 100; i++) s += i;\n    return s;\n}\nC\ndocker run --rm -v \"$PWD\":/w -w /w gcc:15 sh -c '\n  for o in -O0 -O2; do\n    echo \"== $o\"\n    gcc $o -S -masm=intel -fno-asynchronous-unwind-tables -o - total.c | grep -E \"^(\\s+[a-z]|\\.L)\" | grep -v \"^\\s*\\.\"\n  done'"
+      },
+      "output": "== -O0\n\tpush\trbp\n\tmov\trbp, rsp\n\tmov\tDWORD PTR [rbp-4], 0\n\tmov\tDWORD PTR [rbp-8], 1\n\tjmp\t.L2\n\tmov\teax, DWORD PTR [rbp-8]\n\tadd\tDWORD PTR [rbp-4], eax\n\tadd\tDWORD PTR [rbp-8], 1\n\tcmp\tDWORD PTR [rbp-8], 100\n\tjle\t.L3\n\tmov\teax, DWORD PTR [rbp-4]\n\tpop\trbp\n\tret\n== -O2\n\tmov\teax, 5050\n\tret",
+      "note": "-O0 は最適化をしない設定、-O2 はする設定です。飛び先の印 (.L2 など) の行は省いています。gcc は docker の公式のイメージで動かしています。",
+      "sources": [
+        {
+          "label": "IBM Fortran",
+          "url": "https://www.ibm.com/history/fortran"
+        },
+        {
+          "label": "Backus ほか 1957 The FORTRAN Automatic Coding System",
+          "url": "https://archive.computerhistory.org/resources/text/Fortran/102663113.05.01.acc.pdf"
+        },
+        {
+          "label": "GCC Overall Options",
+          "url": "https://gcc.gnu.org/onlinedocs/gcc/Overall-Options.html"
+        }
+      ]
+    },
+    {
+      "heading": "もう 1 つの理由: 機械が変わると、書き直し",
+      "text": [
+        "命令の種類は、CPU ごとに違います。ある機械のための機械語は、別の種類の機械では動きません。",
+        "下の例は、2 つの数を足す同じ Go のプログラムを、3 種類の CPU 向けに翻訳したものです。使う命令も、その数の表し方も違います。高級言語で書けば、翻訳し直すだけで済みます。",
+        "C は、この中間を狙いました。1969 年から 1973 年ごろに生まれ、1973 年の夏には Unix の中心部分が C で書き直されました。機械の細かい所まで触れて、しかも、気をつけて書けば別の機械へ移せる言語です。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "mkdir -p gantlo-go && cat > gantlo-go/add.go <<'GO'\npackage add\n\nfunc Add(a, b int) int { return a + b }\nGO\ndocker run --rm -v \"$PWD/gantlo-go\":/w -w /tmp golang:1.25 sh -c '\n  for a in amd64 arm64 riscv64; do\n    GOARCH=$a go tool compile -p add -o $a.o /w/add.go\n    echo \"== $a\"; go tool objdump $a.o | grep add.go | sed -E \"s/^.*0x[0-9a-f]+\\s+//\"\n  done'"
+      },
+      "output": "== amd64\n4801d8\t\t\tADDQ BX, AX\t\t\nc3\t\t\tRET\t\t\t\n== arm64\n8b010000\t\tADD R1, R0, R0\t\t\nd65f03c0\t\tRET\t\t\t\n00000000\t\t?\t\t\t\n00000000\t\t?\t\t\t\n== riscv64\n00b50533\t\tADD X11, X10, X10\t\n00008067\t\tRET",
+      "note": "左の英数字が機械語 (16 進数)、右がアセンブリです。amd64 は多くの PC、arm64 はスマートフォンや新しい Mac、riscv64 は仕様が公開されている CPU の種類です。? の行は、すき間を埋めるための 0 です。",
+      "sources": [
+        {
+          "label": "Dennis Ritchie The Development of the C Language",
+          "url": "https://www.nokia.com/bell-labs/about/dennis-m-ritchie/chist.html"
+        }
+      ]
+    },
+    {
+      "heading": "得るものと、手放すもの",
+      "text": [
+        "高級言語は、短く書けて、間違いが減り、別の機械でも動きます。手放すのは、細かい操作と、ときに速さです。",
+        "下の例は、同じ計算を 2,000 万回くり返した時間です。C は機械語に翻訳してから動き、Python は 1 つずつ読み取りながら動きます。この試験では 100 倍以上の差が出ました。",
+        "ただし、この差は、計算だけを延々とくり返した時のものです。ふつうの Web のアプリは、通信やデータベースを待つ時間のほうが長いので、差はずっと小さくなります。Python でも、重い計算は C などで書かれた部品に任せられます。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "mkdir -p gantlo-asm && cat > gantlo-asm/speed.c <<'C'\n#include <stdio.h>\nint main(void) {\n    unsigned x = 1;\n    for (int i = 0; i < 20000000; i++) x = x * 1103515245u + 12345u;\n    printf(\"%u\\n\", x);\n}\nC\ncat > gantlo-asm/speed.py <<'PY'\nx = 1\nfor i in range(20000000):\n    x = (x * 1103515245 + 12345) & 0xFFFFFFFF\nprint(x)\nPY\ncd gantlo-asm\ndocker run --rm -v \"$PWD\":/w -w /w gcc:15 sh -c '\n  gcc -O2 -o /tmp/speed speed.c\n  for c in /tmp/speed \"python3 speed.py\"; do\n    s=$(date +%s%N); $c; e=$(date +%s%N); echo \"  $c: $(( (e - s) / 1000000 )) ミリ秒\"\n  done'"
+      },
+      "output": "1759169281\n  /tmp/speed: 45 ミリ秒\n1759169281\n  python3 speed.py: 6054 ミリ秒",
+      "note": "時間は、機械と混み具合で大きく変わります。ここでは、ほかの仕事も動いている小さな PC で 1 回だけ測りました。上の数字は計算の答えで、2 つが同じ計算をした印です。",
+      "sources": [
+        {
+          "label": "Python Glossary",
+          "url": "https://docs.python.org/3/glossary.html"
+        }
+      ]
+    },
+    {
+      "heading": "今、低級言語は誰が書くのか",
+      "text": [
+        "アセンブリを手で書く場面は、今では限られます。OS が機械を起こす初めの部分、CPU の特別な命令を使う所、暗号のように 1 命令まで気にする所などです。",
+        "書くことは減っても、読めると役に立ちます。プログラムがなぜ遅いか、なぜ落ちたかを最後まで追うと、機械の命令に行き着くからです。",
+        "迷ったら高級言語で書き、遅い所を測り、そこだけ低い言語に下ろす、という順番が安全です。次の「低級言語の中身」では、本物のアセンブリを 1 命令ずつ動かします。"
+      ],
+      "sources": [
+        {
+          "label": "GCC Overall Options",
+          "url": "https://gcc.gnu.org/onlinedocs/gcc/Overall-Options.html"
+        },
+        {
+          "label": "Dennis Ritchie The Development of the C Language",
+          "url": "https://www.nokia.com/bell-labs/about/dennis-m-ritchie/chist.html"
+        }
+      ]
+    }
+  ]
+}
