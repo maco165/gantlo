@@ -73,7 +73,7 @@
       ],
       "code": {
         "language": "bash",
-        "text": "mkdir -p gantlo-go && cat > gantlo-go/add.go <<'GO'\npackage add\n\nfunc Add(a, b int) int { return a + b }\nGO\ndocker run --rm -v \"$PWD/gantlo-go\":/w -w /tmp golang:1.25 sh -c '\n  for a in amd64 arm64 riscv64; do\n    GOARCH=$a go tool compile -p add -o $a.o /w/add.go\n    echo \"== $a\"; go tool objdump $a.o | grep add.go | sed -E \"s/^.*0x[0-9a-f]+\\s+//\"\n  done'"
+        "text": "mkdir -p gantlo-go && cat > gantlo-go/add.go <<'GO'\npackage add\n\nfunc Add(a, b int) int { return a + b }\nGO\ndocker run --rm -v \"$PWD/gantlo-go\":/w -w /tmp golang:1.25 sh -c '\n  for a in amd64 arm64 riscv64; do\n    GOARCH=$a go tool compile -p add -o $a.o /w/add.go\n    echo \"== $a\"; go tool objdump $a.o | grep \"add.go:\" | sed -E \"s/^.*0x[0-9a-f]+\\s+//\"\n  done'"
       },
       "output": "== amd64\n4801d8\t\t\tADDQ BX, AX\t\t\nc3\t\t\tRET\t\t\t\n== arm64\n8b010000\t\tADD R1, R0, R0\t\t\nd65f03c0\t\tRET\t\t\t\n00000000\t\t?\t\t\t\n00000000\t\t?\t\t\t\n== riscv64\n00b50533\t\tADD X11, X10, X10\t\n00008067\t\tRET",
       "note": "左の英数字が機械語 (16 進数)、右がアセンブリです。amd64 は多くの PC、arm64 はスマートフォンや新しい Mac、riscv64 は仕様が公開されている CPU の種類です。? の行は、すき間を埋めるための 0 です。",
@@ -107,7 +107,7 @@
     {
       "heading": "今、低級言語は誰が書くのか",
       "text": [
-        "アセンブリを手で書く場面は、今では限られます。OS が機械を起こす初めの部分、CPU の特別な命令を使う所、暗号のように 1 命令まで気にする所などです。",
+        "この項目での見方では、アセンブリを手で書く場面は、今では限られます。OS が機械を起こす初めの部分、CPU の特別な命令を使う所、暗号のように 1 命令まで気にする所などです。",
         "書くことは減っても、読めると役に立ちます。プログラムがなぜ遅いか、なぜ落ちたかを最後まで追うと、機械の命令に行き着くからです。",
         "迷ったら高級言語で書き、遅い所を測り、そこだけ低い言語に下ろす、という順番が安全です。次の「低級言語の中身」では、本物のアセンブリを 1 命令ずつ動かします。"
       ],

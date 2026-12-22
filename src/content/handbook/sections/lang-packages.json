@@ -26,13 +26,13 @@
     {
       "heading": "版の番号の読み方",
       "text": [
-        "1.4.2 のような 3 つの数は、左から、壊す変更・機能の追加・不具合の直し、の回数です。セマンティック バージョニング (SemVer) と呼びます。",
-        "^1.4.2 と書くと、「1.4.2 以上で、壊す変更の手前まで」という意味になります。0.4.2 のように 0 で始まる版は、まだ何が変わってもよい時期なので、真ん中の数も固定されます。",
+        "1.4.2 のような 3 つの数は、左から、壊す変更・機能の追加・不具合の直しをした時に、1 つ上げる数です。上げた数より右は、0 に戻します。セマンティック バージョニング (SemVer) と呼びます。",
+        "^1.4.2 と書くと、「1.4.2 以上で、壊す変更の手前まで」という意味になります。0.4.2 のように 0 で始まる版は、まだ何が変わってもよい時期なので、真ん中の数も固定されます。0.0.x なら、右の数も固定です。",
         "番号は、作った人の約束です。機械が守らせているわけではないので、直しだけの版で壊れることもあります。"
       ],
       "code": {
         "language": "bash",
-        "text": "python3 - <<'PY'\ndef v(s): return tuple(map(int, s.split(\".\")))\ndef caret(want, got):                       # ^1.4.2 のような書き方\n    w, g = v(want), v(got)\n    if w[0] > 0: return g[0] == w[0] and g >= w\n    return g[:2] == w[:2] and g >= w        # 0.x は、真ん中の数も固定\nfor want, got in [(\"1.4.2\", \"1.4.9\"), (\"1.4.2\", \"1.9.0\"), (\"1.4.2\", \"2.0.0\"), (\"0.4.2\", \"0.5.0\")]:\n    print(f\"^{want} に {got}:\", \"入る\" if caret(want, got) else \"入らない\")\nPY"
+        "text": "python3 - <<'PY'\ndef v(s): return tuple(map(int, s.split(\".\")))\ndef caret(want, got):                       # ^1.4.2 のような書き方\n    w, g = v(want), v(got)\n    if w[0] > 0: return g[0] == w[0] and g >= w\n    if w[1] == 0: return g == w             # 0.0.x は、右の数も固定\n    return g[:2] == w[:2] and g >= w        # 0.x は、真ん中の数も固定\nfor want, got in [(\"1.4.2\", \"1.4.9\"), (\"1.4.2\", \"1.9.0\"), (\"1.4.2\", \"2.0.0\"), (\"0.4.2\", \"0.5.0\")]:\n    print(f\"^{want} に {got}:\", \"入る\" if caret(want, got) else \"入らない\")\nPY"
       },
       "output": "^1.4.2 に 1.4.9: 入る\n^1.4.2 に 1.9.0: 入る\n^1.4.2 に 2.0.0: 入らない\n^0.4.2 に 0.5.0: 入らない",
       "note": "決まりの主な所だけをまねた見本です。",
@@ -94,7 +94,7 @@
     {
       "heading": "Python は、部屋を分ける",
       "text": [
-        "Python は、何もしないと、部品を機械で 1 か所に入れます。2 つの開発が別の版を求めると、ぶつかります。",
+        "Python は、何もしないと、部品を機械で 1 か所に入れます。2 つの開発が別の版を求めると、ぶつかります。今の Debian などは、OS の部品を壊さないよう、部屋の外へ pip で入れるのを止めます。",
         "そこで、開発ごとに部屋 (仮想環境) を作り、その中に入れます。python3 -m venv .venv で作れます。部屋は作り直せるので、Git には入れません。",
         "ロックファイルの形は、長い間、道具ごとにばらばらでした。共通の形 pylock.toml が、仕様として決められています。"
       ],
@@ -106,6 +106,10 @@
         {
           "label": "Python Packaging pylock.toml",
           "url": "https://packaging.python.org/en/latest/specifications/pylock-toml/"
+        },
+        {
+          "label": "Python Packaging Externally Managed Environments",
+          "url": "https://packaging.python.org/en/latest/specifications/externally-managed-environments/"
         }
       ]
     },

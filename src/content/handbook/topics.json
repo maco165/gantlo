@@ -1737,6 +1737,7 @@
         "main-w1-l4"
       ],
       "terms": [
+        "static-typing",
         "type-inference"
       ],
       "noTermLinks": [
@@ -1769,7 +1770,8 @@
       "terms": [
         "call-stack",
         "heap-memory",
-        "garbage-collection"
+        "garbage-collection",
+        "ownership"
       ]
     },
     {
@@ -1820,6 +1822,7 @@
         "architecture-system-l4"
       ],
       "terms": [
+        "event-loop",
         "data-race",
         "deadlock",
         "bytecode"

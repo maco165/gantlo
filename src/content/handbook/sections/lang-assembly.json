@@ -47,7 +47,7 @@
         "text": "cd gantlo-asm\ncat > trace.c <<'C'\n#include <signal.h>\n#include <stdio.h>\n#include <sys/ptrace.h>\n#include <sys/user.h>\n#include <sys/wait.h>\n#include <unistd.h>\nint sum(void);\nstatic const char *name(long at) {          // sum の先頭から何バイト目か\n    switch (at) {\n    case 0: return \"mov eax, 0\";\n    case 5: return \"mov ecx, 3\";\n    case 10: return \"add eax, ecx\";\n    case 12: return \"dec ecx\";\n    case 14: return \"jnz again\";\n    case 16: return \"ret\";\n    }\n    return NULL;\n}\nint main(void) {\n    pid_t child = fork();\n    if (child == 0) {                        // 調べられる側\n        ptrace(PTRACE_TRACEME, 0, NULL, NULL);\n        raise(SIGSTOP);\n        sum();\n        _exit(0);\n    }\n    int status;\n    struct user_regs_struct r;\n    const char *done = NULL;\n    printf(\"実行した命令     eax   ecx\\n\");\n    for (waitpid(child, &status, 0); !WIFEXITED(status); waitpid(child, &status, 0)) {\n        ptrace(PTRACE_GETREGS, child, NULL, &r);\n        if (done) printf(\"%-14s %5d %5d\\n\", done, (int)r.rax, (int)r.rcx);\n        done = name((long)r.rip - (long)sum);\n        ptrace(PTRACE_SINGLESTEP, child, NULL, NULL);   // 1 命令だけ進める\n    }\n}\nC\ndocker run --rm -v \"$PWD\":/w -w /w gcc:15 sh -c 'gcc -o trace trace.c sum.s && ./trace'"
       },
       "output": "実行した命令     eax   ecx\nmov eax, 0         0 381531420\nmov ecx, 3         0     3\nadd eax, ecx       3     3\ndec ecx            3     2\njnz again          3     2\nadd eax, ecx       5     2\ndec ecx            5     1\njnz again          5     1\nadd eax, ecx       6     1\ndec ecx            6     0\njnz again          6     0\nret                6     0",
-      "note": "前の節の sum.s を使います。1 行目の ecx は、試すたびに変わります。",
+      "note": "前の節の sum.s を使います。1 行目の ecx は、試すたびに変わります。x86-64 の PC で確かめました。Arm の機械では試していません。",
       "sources": [
         {
           "label": "Linux man-pages ptrace(2)",
@@ -111,7 +111,7 @@
       "heading": "ここから、高級言語はどう見えるか",
       "text": [
         "高級言語の便利なものは、どれも、ここまでの部品の組み合わせです。for は飛ぶ命令、変数はレジスターかメモリーの場所、配列は番地の足し算、関数はスタックです。",
-        "低い所では、守ってくれるものもありません。配列の外の番地を書いても、CPU は止めません。C で配列の外へ書く誤りが、今も危ない穴の代表なのはこのためです。",
+        "低い所では、守ってくれるものもありません。配列の外でも、書いてよい番地なら、CPU は止めません。隣の変数を黙って壊します。C で配列の外へ書く誤りが、今も危ない穴の代表なのはこのためです。",
         "高級言語は、この危なさも引き受けます。Python や Java は、配列の外を読もうとすると、その場でエラーにします。毎回確かめる分、少し遅くなります。安全と速さの引き換えが、言語ごとに違うのです。"
       ],
       "sources": [

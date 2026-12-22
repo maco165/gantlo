@@ -29,7 +29,7 @@
         "text": "echo '== Python'; python3 -c 'print(\"1\" + 1)' 2>&1 | tail -1\necho '== JavaScript'; docker run --rm node:24 node -e 'console.log(\"1\" + 1, \"3\" * \"4\", [] + {})'\nmkdir -p gantlo-java && cat > gantlo-java/Mix.java <<'JAVA'\nclass Mix { int x = \"1\" + 1; }\nJAVA\necho '== Java'; docker run --rm -v \"$PWD/gantlo-java\":/app -w /tmp eclipse-temurin:21-jdk javac -d . /app/Mix.java 2>&1 | sed 's#/app/##' | head -3"
       },
       "output": "== Python\nTypeError: can only concatenate str (not \"int\") to str\n== JavaScript\n11 12 [object Object]\n== Java\nMix.java:1: error: incompatible types: String cannot be converted to int\nclass Mix { int x = \"1\" + 1; }\n                        ^",
-      "note": "Java でも、\"1\" + 1 そのものは文字の \"11\" になります。エラーは、それを int の変数に入れようとしたためです。",
+      "note": "Java でも、\"1\" + 1 そのものは文字の \"11\" になります。エラーは、それを int の変数に入れようとしたためです。Java は、文字との足し算だけは、数を文字に直します。どの言語にも例外があるので、次の節の表は大まかな目安です。",
       "sources": [
         {
           "label": "MDN JavaScript data types and data structures",
@@ -48,7 +48,7 @@
     {
       "heading": "2 つの軸で分ける",
       "text": [
-        "1 つ目の軸は、いつ確かめるかです。動かす前に確かめるのが静的 (Java・Go・Rust・C・TypeScript)、動かしながら確かめるのが動的 (Python・JavaScript) です。",
+        "1 つ目の軸は、いつ確かめるかです。動かす前に確かめるのが静的型付け (Java・Go・Rust・C・TypeScript)、動かしながら確かめるのが動的型付け (Python・JavaScript) です。",
         "2 つ目の軸は、違う型を混ぜた時の厳しさです。勝手に直さず断るのを「強い」、直して進めるのを「弱い」と呼ぶことが多くあります。こちらは決まった定義が無いので、「この場合にどうなるか」で話すほうが確かです。",
         "2 つは別の軸です。Python は、動的で、混ぜるのには厳しい言語です。「動的 = いいかげん」ではありません。"
       ],
@@ -77,7 +77,7 @@
       ],
       "code": {
         "language": "bash",
-        "text": "mkdir -p gantlo-ts && cat > gantlo-ts/age.ts <<'TS'\ntype Member = { name: string; age: number };\nconst next = (m: Member) => m.age + 1;\n\nconsole.log(next({ name: \"山田\", age: 34 }));\nconst fromApi = JSON.parse('{\"name\":\"鈴木\",\"age\":\"17\"}') as Member;   // 本当は文字列\nconsole.log(next(fromApi));\nTS\ncat > gantlo-ts/bad.ts <<'TS'\ntype Member = { name: string; age: number };\nconst next = (m: Member) => m.age + 1;\nnext({ name: \"佐藤\", age: \"52\" });\nTS\ndocker run --rm -v \"$PWD/gantlo-ts\":/w -w /w node:24 sh -c '\n  echo \"== 動かす前の検査\"; npx -y -p typescript@5.9.3 tsc --noEmit --strict bad.ts\n  echo \"== 動かす\"; node age.ts'"
+        "text": "mkdir -p gantlo-ts && cat > gantlo-ts/age.ts <<'TS'\ntype Member = { name: string; age: number };\nconst next = (m: Member) => m.age + 1;\n\nconsole.log(next({ name: \"山田\", age: 34 }));\nconst fromApi = JSON.parse('{\"name\":\"鈴木\",\"age\":\"17\"}') as Member;   // 本当は文字列\nconsole.log(next(fromApi));\nTS\ncat > gantlo-ts/bad.ts <<'TS'\ntype Member = { name: string; age: number };\nconst next = (m: Member) => m.age + 1;\nnext({ name: \"佐藤\", age: \"52\" });\nTS\ndocker run --rm -e npm_config_update_notifier=false -v \"$PWD/gantlo-ts\":/w -w /w node:24 sh -c '\n  echo \"== 動かす前の検査\"; npx -y -p typescript@5.9.3 tsc --noEmit --strict bad.ts\n  echo \"== 動かす\"; node age.ts'"
       },
       "output": "== 動かす前の検査\nbad.ts(3,20): error TS2322: Type 'string' is not assignable to type 'number'.\n== 動かす\n35\n171",
       "note": "Node.js 24 は、型を取り除いてそのまま動かします。型の検査はしないので、tsc を別に走らせています (TypeScript は npm から取り寄せます)。",
