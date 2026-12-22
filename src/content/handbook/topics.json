@@ -997,6 +997,44 @@
       ]
     },
     {
+      "id": "java-history",
+      "course": "tech-history",
+      "title": "Java の歴史: 30 年の変化",
+      "summary": "Java は、家電をつなぐ道具として始まり、Web とともに広まりました。どの機械でも動く仕組み、何年も待った版の時代、2018 年からの半年ごとの版、ラムダ式・レコード・仮想スレッドまで、何に困って何が変わったかを図でたどります。",
+      "lessons": [
+        "tech-history-l15",
+        "tech-history-l17",
+        "tech-history-l1"
+      ],
+      "terms": [
+        "bytecode",
+        "jvm",
+        "lambda-expression",
+        "java-lts",
+        "virtual-thread"
+      ],
+      "noTermLinks": [
+        "error"
+      ]
+    },
+    {
+      "id": "spring-history",
+      "course": "tech-history",
+      "title": "Spring と Spring Boot の歴史",
+      "summary": "Spring は、重くなった企業向けの Java への答えとして 2003 年に生まれました。XML の設定が増え、注釈で減らし、Spring Boot が設定そのものを引き受けるまで、版ごとに「何に困って何を変えたか」を図でたどります。",
+      "lessons": [
+        "tech-history-l1",
+        "tech-history-l2",
+        "spring-l1",
+        "spring-l2"
+      ],
+      "terms": [
+        "transaction",
+        "dependency-injection",
+        "container"
+      ]
+    },
+    {
       "id": "rdb-sql-orm",
       "course": "tech-history",
       "title": "RDB・SQL・ORM とデータの取り方",
@@ -1123,6 +1161,47 @@
       ]
     },
     {
+      "id": "arch-thinking",
+      "course": "architecture",
+      "title": "アーキテクチャの考え方: 何を比べて決めるか",
+      "summary": "アーキテクチャは、後から変えにくい大事な決めごとです。正解を探すのではなく、何を得て何を手放すかを比べて決めます。品質特性の選び方、トレードオフの見つけ方、組織の形の影響、決めた理由の残し方を、予約サイトの例でたどります。",
+      "lessons": [
+        "architecture-software-l1",
+        "architecture-software-l5",
+        "architecture-history-l2"
+      ],
+      "terms": [
+        "quality-attribute",
+        "microservices",
+        "conways-law",
+        "adr"
+      ]
+    },
+    {
+      "id": "arch-defacto",
+      "course": "architecture",
+      "title": "アーキテクチャの今のデファクト",
+      "summary": "今、よく選ばれている技術と形はどれか。API の形、データベース、コンテナの調査の数字を並べ、数字で言えることと言えないことを分けます。迷ったときの出発点と、そこから外れてよい場面、流行の読み方までを 2026 年 12 月の時点でまとめます。",
+      "lessons": [
+        "architecture-history-l3",
+        "architecture-software-l5",
+        "architecture-system-l1"
+      ],
+      "terms": [
+        "http",
+        "rest",
+        "webhook",
+        "websocket",
+        "graphql",
+        "openapi",
+        "container",
+        "kubernetes",
+        "microservices",
+        "modular-monolith",
+        "openid-connect"
+      ]
+    },
+    {
       "id": "arch-scaling-cache",
       "course": "architecture",
       "title": "負荷分散とキャッシュ",
@@ -1167,6 +1246,38 @@
       ]
     },
     {
+      "id": "oop-basics",
+      "course": "architecture",
+      "title": "オブジェクト指向の考え方",
+      "summary": "オブジェクト指向は、データとそれを扱う処理をひとまとめにし、部品どうしが頼み合って動くと考える方法です。1960 年代の Simula と Smalltalk の 2 つの源から、カプセル化・継承・ポリモーフィズムまでを、図と動く例でたどります。",
+      "lessons": [
+        "tech-history-l15",
+        "tech-history-l1",
+        "architecture-software-l4"
+      ],
+      "terms": [
+        "inheritance",
+        "encapsulation",
+        "polymorphism"
+      ]
+    },
+    {
+      "id": "oop-design",
+      "course": "architecture",
+      "title": "オブジェクト指向の設計: SOLID と合成",
+      "summary": "動くクラスを書けた次の段、「変えやすいクラス」の作り方です。継承で起きる事故と合成への置き換え、SOLID の 5 つの原則を、それぞれ何の困りごとに効くかで整理し、使い過ぎの見分け方まで図と例でたどります。",
+      "lessons": [
+        "architecture-software-l3",
+        "architecture-software-l2",
+        "tech-history-l1"
+      ],
+      "terms": [
+        "inheritance",
+        "solid",
+        "dependency-injection"
+      ]
+    },
+    {
       "id": "arch-patterns-ddd",
       "course": "architecture",
       "title": "設計の型とドメイン駆動設計",
@@ -1181,7 +1292,9 @@
         "layered-architecture",
         "hexagonal-architecture",
         "ddd",
-        "bounded-context"
+        "bounded-context",
+        "adr",
+        "solid"
       ],
       "noTermLinks": [
         "port"
@@ -1205,7 +1318,8 @@
         "message-queue",
         "idempotent",
         "cqrs",
-        "serverless"
+        "serverless",
+        "conways-law"
       ]
     },
     {
@@ -1261,7 +1375,24 @@
         "waterfall",
         "system-test",
         "process-maturity",
-        "non-functional-requirement"
+        "non-functional-requirement",
+        "quality-attribute"
+      ]
+    },
+    {
+      "id": "aws-well-architected",
+      "course": "architecture",
+      "title": "AWS Well-Architected の 6 柱",
+      "summary": "AWS Well-Architected は、クラウドの設計を見直すための問いの集まりです。運用・セキュリティ・信頼性・性能・コスト・持続可能性の 6 本の柱を、小さな通販サイトの例で 1 本ずつ見て、柱どうしのぶつかりと、見直しの進め方までをたどります。",
+      "lessons": [
+        "architecture-system-l5",
+        "architecture-system-l6",
+        "architecture-history-l3"
+      ],
+      "terms": [
+        "well-architected",
+        "shared-responsibility",
+        "adr"
       ]
     },
     {

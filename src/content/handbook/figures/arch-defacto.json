@@ -1,0 +1,242 @@
+{
+  "figures": [
+    {
+      "section": 1,
+      "kind": "table",
+      "title": "決まりと、実際の多数派",
+      "caption": "正式な規格でなくても、標準のように使われるものがあります。",
+      "alt": "正式な規格は団体が文書で決める。例は HTTP や OAuth 2.0。デファクトは多くの人が使って決まる。例は Kubernetes や PostgreSQL。",
+      "head": [
+        "",
+        "正式な規格",
+        "デファクト"
+      ],
+      "rows": [
+        [
+          "決め方",
+          "団体が文書で決める",
+          "多くの人が使う"
+        ],
+        [
+          "例",
+          "HTTP、OAuth 2.0",
+          "Kubernetes、PostgreSQL"
+        ],
+        [
+          "変わり方",
+          "改訂の手続き",
+          "使う人が移る"
+        ]
+      ]
+    },
+    {
+      "section": 2,
+      "kind": "bars",
+      "title": "API の形: REST が土台",
+      "caption": "複数を選べる質問なので、合計は 100% を超えます (Postman 2025)。",
+      "alt": "REST 93%、Webhook 50%、WebSocket 35%、GraphQL 33%。",
+      "items": [
+        {
+          "label": "REST",
+          "value": 93,
+          "tone": "accent"
+        },
+        {
+          "label": "Webhook",
+          "value": 50
+        },
+        {
+          "label": "WebSocket",
+          "value": 35
+        },
+        {
+          "label": "GraphQL",
+          "value": 33
+        }
+      ],
+      "unit": "%",
+      "max": 100,
+      "thumb": true
+    },
+    {
+      "section": 3,
+      "kind": "bars",
+      "title": "この 1 年に使ったデータベース",
+      "caption": "複数を選べる質問です (Stack Overflow 2026)。",
+      "alt": "PostgreSQL 57.9%、SQLite 42.1%、MySQL 35.1%、Redis 28.3%、SQL Server 27.1%、MariaDB 20.3%、MongoDB 19.0%。",
+      "items": [
+        {
+          "label": "PostgreSQL",
+          "value": 57.9,
+          "tone": "accent"
+        },
+        {
+          "label": "SQLite",
+          "value": 42.1
+        },
+        {
+          "label": "MySQL",
+          "value": 35.1
+        },
+        {
+          "label": "Redis",
+          "value": 28.3
+        },
+        {
+          "label": "SQL Server",
+          "value": 27.1
+        },
+        {
+          "label": "MariaDB",
+          "value": 20.3
+        },
+        {
+          "label": "MongoDB",
+          "value": 19.0
+        }
+      ],
+      "unit": "%",
+      "max": 100
+    },
+    {
+      "section": 4,
+      "kind": "bars",
+      "title": "Kubernetes を本番で動かす割合",
+      "caption": "コンテナを使う組織の中での割合です (CNCF)。",
+      "alt": "2023 年 66%、2025 年 82%。",
+      "items": [
+        {
+          "label": "2023 年",
+          "value": 66
+        },
+        {
+          "label": "2025 年",
+          "value": 82,
+          "tone": "accent"
+        }
+      ],
+      "unit": "%",
+      "max": 100
+    },
+    {
+      "section": 4,
+      "kind": "flow",
+      "title": "コンテナの置き場所を選ぶ",
+      "caption": "「預けるだけのサービス」に当たったら、そこで止まってかまいません。",
+      "alt": "サービスが数個なら預けるだけのサービス。数が多く、世話をする人がいるなら Kubernetes をクラウドに預けて使う。特別な理由があるときだけ自分で組む。",
+      "steps": [
+        {
+          "label": "サービスは数個か",
+          "note": "はい → 預けるだけのサービス",
+          "next": "いいえ",
+          "tone": "ok"
+        },
+        {
+          "label": "世話をする人がいるか",
+          "note": "いいえ → 預けるだけのサービス",
+          "next": "はい"
+        },
+        {
+          "label": "クラウドの Kubernetes",
+          "note": "中心の部分は任せる",
+          "next": "特別な理由がある",
+          "tone": "accent"
+        },
+        {
+          "label": "自分で組む",
+          "note": "世話の量がいちばん多い",
+          "tone": "muted"
+        }
+      ]
+    },
+    {
+      "section": 5,
+      "kind": "flow",
+      "title": "1 つで始めて、要る所だけ分ける",
+      "caption": "2 段目で止まる会社も多くあります。",
+      "alt": "1 つのアプリで始め、中を業務ごとに区切り、困った部品だけを別のサービスに出す。",
+      "steps": [
+        {
+          "label": "1 つのアプリ",
+          "note": "早く出して試す",
+          "next": "育ってきた"
+        },
+        {
+          "label": "モジュラーモノリス",
+          "note": "中を業務ごとに区切る",
+          "next": "混む部品がある",
+          "tone": "accent"
+        },
+        {
+          "label": "その部品だけ、別に出す",
+          "note": "通信の失敗も引き受ける"
+        }
+      ]
+    },
+    {
+      "section": 6,
+      "kind": "table",
+      "title": "迷ったときの出発点",
+      "caption": "2026 年 12 月の時点の 1 つの例です。",
+      "alt": "出発点の表。API は REST と OpenAPI。データは PostgreSQL。アプリはモジュラーモノリス。配り方はコンテナ。認証は OpenID Connect のサービス。それぞれ、足すか替えるきっかけを添える。",
+      "head": [
+        "所",
+        "出発点",
+        "替える・足すきっかけ"
+      ],
+      "rows": [
+        [
+          "API",
+          "REST + OpenAPI",
+          "すぐ届けたい → WebSocket"
+        ],
+        [
+          "データ",
+          "PostgreSQL",
+          "1 台に収まらない"
+        ],
+        [
+          "アプリ",
+          "モジュラーモノリス",
+          "チームが待ち合う"
+        ],
+        [
+          "配り方",
+          "コンテナ",
+          "まれにしか動かない → サーバレス"
+        ],
+        [
+          "認証",
+          "OpenID Connect",
+          "自分では作らない"
+        ]
+      ]
+    },
+    {
+      "section": 7,
+      "kind": "flow",
+      "title": "採用する前の 4 つの問い",
+      "caption": "途中で答えに詰まったら、まだ早い合図です。",
+      "alt": "何に困って作られたか、自分も困っているか、何を引き受けるか、戻れるかの順に確かめ、小さく試す。",
+      "steps": [
+        {
+          "label": "何に困って作られたか"
+        },
+        {
+          "label": "自分も困っているか",
+          "tone": "accent"
+        },
+        {
+          "label": "何を引き受けるか"
+        },
+        {
+          "label": "やめるとき、戻れるか"
+        },
+        {
+          "label": "小さく試す",
+          "tone": "ok"
+        }
+      ]
+    }
+  ]
+}

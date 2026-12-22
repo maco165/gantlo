@@ -1,0 +1,103 @@
+{
+  "sections": [
+    {
+      "heading": "困りごと: 誰でも触れるデータ",
+      "text": [
+        "銀行の口座の残高が、プログラムのどこからでも書き換えられるとします。残高がマイナスになっていたら、どこが悪いのでしょう。残高を触る所を、全部調べることになります。",
+        "オブジェクト指向は、データと、それを変えてよい処理を、1 つの部品にまとめます。外からは、部品に頼むことしかできません。調べる所は、その部品の中だけになります。",
+        "この部品をオブジェクトと呼びます。同じ種類のオブジェクトを作る設計図がクラスです。"
+      ],
+      "sources": [
+        {
+          "label": "Java Tutorials What Is an Object?",
+          "url": "https://docs.oracle.com/javase/tutorial/java/concepts/object.html"
+        }
+      ]
+    },
+    {
+      "heading": "2 つの源: Simula と Smalltalk",
+      "text": [
+        "1960 年代のノルウェーで、Ole-Johan Dahl と Kristen Nygaard が、現実の動きを計算機でまねる言語 Simula を作りました。クラス、サブクラス、継承、動きながらオブジェクトを作ることは、ここから来ています。",
+        "アメリカの Alan Kay は、1967 年ごろ「オブジェクト指向」という言葉を使い始めました。生き物の細胞や、ネットワークの上の計算機のように、メッセージだけでやり取りする部品を考えたのです。のちに Smalltalk という言語になりました。",
+        "2 人の重さの置き方は違います。Simula は「種類と、その関係」、Kay は「メッセージのやり取り」です。Kay は、よく分かるまで継承を言語に入れないことにした、とも書いています。今の言葉の使われ方がばらばらなのは、源が 2 つあるからです。"
+      ],
+      "sources": [
+        {
+          "label": "University of Oslo Ole-Johan Dahl",
+          "url": "https://www.mn.uio.no/ifi/english/about/ole-johan-dahl/"
+        },
+        {
+          "label": "Alan Kay on the Meaning of Object-Oriented Programming",
+          "url": "https://www.purl.org/stefan_ram/pub/doc_kay_oop_en"
+        }
+      ]
+    },
+    {
+      "heading": "カプセル化: 頼む口だけを見せる",
+      "text": [
+        "カプセル化は、中の作りを隠し、頼む口だけを見せることです。下の口座は、入金の口で金額を確かめるので、残高がおかしな値になりません。",
+        "中を隠すと、後で変えられます。残高を 1 つの数で持つのをやめ、入出金の一覧から計算する作りにしても、口が同じなら、使う側は直さなくて済みます。",
+        "よくある勘違いは、全部のデータに「読む口」と「書く口」を機械的に付けることです。それでは、どこからでも書き換えられるのと変わりません。「残高を書き換える」ではなく「入金する」のように、したいことの名前で口を作ります。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "python3 - <<'PY'\nclass Account:\n    def __init__(self):\n        self._balance = 0            # 外から直に触らない約束の印\n    def deposit(self, yen):\n        if yen <= 0:\n            raise ValueError(\"入金は 1 円から\")\n        self._balance += yen\n    def balance(self):\n        return self._balance\n\na = Account()\na.deposit(1000)\nprint(a.balance())\ntry:\n    a.deposit(-500)\nexcept ValueError as e:\n    print(\"断った:\", e)\nprint(a.balance())\nPY"
+      },
+      "output": "1000\n断った: 入金は 1 円から\n1000",
+      "note": "Python の _ は「外から触らない」という約束の印です。Java なら private と書き、外から触ると翻訳のときに止まります。",
+      "sources": [
+        {
+          "label": "Java Tutorials What Is an Object?",
+          "url": "https://docs.oracle.com/javase/tutorial/java/concepts/object.html"
+        }
+      ]
+    },
+    {
+      "heading": "ポリモーフィズム: 同じ頼み方で、違う動き",
+      "text": [
+        "送料の計算を考えます。通常の便、冷蔵の便、と種類ごとに if で分けると、種類が増えるたびに、計算する所を全部直します。",
+        "ポリモーフィズムは、「重さを渡したら送料を答える」という同じ頼み方を決め、答え方は種類ごとのクラスに任せることです。合計する側は、種類を 1 つも知りません。",
+        "下の例では、重い荷物の便を後から足しています。合計する total は、1 文字も変えていません。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "mkdir -p gantlo-java && cat > gantlo-java/Shipping.java <<'JAVA'\nimport java.util.*;\n\npublic class Shipping {\n    interface Delivery { int fee(int grams); }\n\n    static class Normal implements Delivery {\n        public int fee(int grams) { return 500; }\n    }\n    static class Cool implements Delivery {\n        public int fee(int grams) { return 500 + 300; }\n    }\n    static class Heavy implements Delivery {                     // 後から足した種類\n        public int fee(int grams) { return 500 + grams / 1000 * 100; }\n    }\n\n    static int total(List<Delivery> parcels, int grams) {        // 種類を 1 つも知らない\n        int sum = 0;\n        for (Delivery d : parcels) sum += d.fee(grams);\n        return sum;\n    }\n\n    public static void main(String[] args) {\n        System.out.println(total(List.of(new Normal(), new Cool()), 5000));\n        System.out.println(total(List.of(new Normal(), new Cool(), new Heavy()), 5000));\n    }\n}\nJAVA\ndocker run --rm -v \"$PWD/gantlo-java\":/app -w /app eclipse-temurin:21-jdk java Shipping.java"
+      },
+      "output": "1300\n2300",
+      "note": "1 行目は通常と冷蔵の 500 + 800、2 行目は重い荷物の 1,000 円を足した合計です。",
+      "sources": [
+        {
+          "label": "Java Tutorials Polymorphism",
+          "url": "https://docs.oracle.com/javase/tutorial/java/IandI/polymorphism.html"
+        }
+      ]
+    },
+    {
+      "heading": "継承: 共通の部分を受け継ぐ",
+      "text": [
+        "継承は、あるクラスの中身を受け継いで、違う所だけを足したり変えたりする方法です。「冷蔵の便は、便の一種である」と言えるときに使います。",
+        "強い道具なので、使い過ぎに気をつけます。親を直すと、子が全部影響を受けます。同じ処理をまとめたいだけなら、共通の部品を持たせるほうが安全です。この話は「オブジェクト指向の設計」の項目で続けます。"
+      ],
+      "sources": [
+        {
+          "label": "Java Tutorials Inheritance",
+          "url": "https://docs.oracle.com/javase/tutorial/java/IandI/subclasses.html"
+        }
+      ]
+    },
+    {
+      "heading": "ほかの考え方との使い分け",
+      "text": [
+        "データを順に加工するだけの処理は、関数をつなぐ書き方のほうが読みやすいことがあります。データを変えずに新しい値を作る関数型の考え方です。Java 8 のストリームは、オブジェクト指向の言語に、この考えを取り入れたものです。",
+        "今の言語の多くは、いくつもの考え方を混ぜて使えます。状態があり、守りたい決まりがあるものはオブジェクトに、流れて形を変えるだけのデータは関数に、と分けると迷いにくくなります。",
+        "全部をクラスにするのが、よい設計ではありません。"
+      ],
+      "sources": [
+        {
+          "label": "JEP 126 Lambda Expressions",
+          "url": "https://openjdk.org/jeps/126"
+        }
+      ]
+    }
+  ]
+}

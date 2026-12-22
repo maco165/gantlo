@@ -1,0 +1,101 @@
+{
+  "sections": [
+    {
+      "heading": "よい設計は、変えるときに分かる",
+      "text": [
+        "プログラムは、動けば終わりではありません。税率が変わり、支払いの方法が増え、画面が作り直されます。よい設計かどうかは、そのとき何か所を直すかで分かります。",
+        "見る物差しは 2 つです。1 つの部品の中身が、同じ目的でまとまっているか (凝集度)。部品どうしが、どれだけ相手の中身を知っているか (結合度)。まとまりは強く、つながりは弱くします。",
+        "以下の原則は、どれもこの 2 つを良くするための、具体的なやり方です。"
+      ],
+      "sources": [
+        {
+          "label": "Robert C. Martin The Single Responsibility Principle",
+          "url": "https://blog.cleancoder.com/uncle-bob/2014/05/08/SingleReponsibilityPrinciple.html"
+        }
+      ]
+    },
+    {
+      "heading": "継承の事故: 親の中身に頼ってしまう",
+      "text": [
+        "「入れた数を数える集合」を作ります。HashSet を継承し、add と addAll で数を足しました。3 つ入れると、数は 6 になりました。",
+        "HashSet の addAll が、中で add を 1 つずつ呼んでいたからです。子が 2 回数えてしまいました。親の中の作りを知らないと、正しく書けません。親が作りを変えれば、また壊れます。",
+        "継承の代わりに、集合を 1 つ持ち、仕事を頼むだけにすると、3 になります。これを合成 (コンポジション) と呼びます。迷ったら、まず合成を選びます。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "mkdir -p gantlo-java && cat > gantlo-java/Count.java <<'JAVA'\nimport java.util.*;\n\npublic class Count {\n    static class CountingByExtends extends HashSet<String> {     // 継承: 中身の作りに頼ってしまう\n        int added = 0;\n        @Override public boolean add(String s) { added++; return super.add(s); }\n        @Override public boolean addAll(Collection<? extends String> c) { added += c.size(); return super.addAll(c); }\n    }\n    static class CountingByHas {                                 // 合成: 持って、頼むだけ\n        private final Set<String> set = new HashSet<>();\n        int added = 0;\n        void addAll(Collection<String> c) { added += c.size(); set.addAll(c); }\n    }\n\n    public static void main(String[] args) {\n        var a = new CountingByExtends();\n        a.addAll(List.of(\"本\", \"ペン\", \"机\"));\n        var b = new CountingByHas();\n        b.addAll(List.of(\"本\", \"ペン\", \"机\"));\n        System.out.println(\"継承 \" + a.added + \" / 合成 \" + b.added);\n    }\n}\nJAVA\ndocker run --rm -v \"$PWD/gantlo-java\":/app -w /app eclipse-temurin:21-jdk java Count.java"
+      },
+      "output": "継承 6 / 合成 3",
+      "note": "入れたのは「本・ペン・机」の 3 つです。",
+      "sources": [
+        {
+          "label": "Java SE 21 API AbstractCollection",
+          "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/AbstractCollection.html"
+        }
+      ]
+    },
+    {
+      "heading": "SOLID: 5 つの原則の地図",
+      "text": [
+        "SOLID は、Robert C. Martin がまとめた 5 つの原則の頭文字です。暗記するより、どんな困りごとに効くかで覚えると使えます。",
+        "S は、変わる理由が同じものを集め、違うものを分けること。O は、今あるコードを直さずに機能を足せること。L は、約束を守る部品どうしなら、取り替えても使う側が困らないこと。I は、使わないものにまで頼らせないこと。D は、大事な決まりを、細かい道具に頼らせないことです。"
+      ],
+      "sources": [
+        {
+          "label": "Robert C. Martin Solid Relevance",
+          "url": "https://blog.cleancoder.com/uncle-bob/2020/10/18/Solid-Relevance.html"
+        }
+      ]
+    },
+    {
+      "heading": "S と O: 分け方と、足し方",
+      "text": [
+        "給与のクラスに、計算と、明細の印刷と、データベースへの保存が入っているとします。経理が計算を、人事が明細の形を、情報システムが保存先を変えたがります。頼む人が違うものが 1 つに入っていると、片方の直しがもう片方を壊します。変えたい人ごとに分けるのが S です。",
+        "O は、Bertrand Meyer が 1988 年の本で示した考えです。支払いの方法が増えそうなら、「支払う」という約束を作り、方法ごとにクラスを足せるようにします。前からあるコードには触りません。",
+        "何でも足せるように作るのは無理です。実際に増えた所、増えると分かっている所だけに使います。"
+      ],
+      "sources": [
+        {
+          "label": "Robert C. Martin The Single Responsibility Principle",
+          "url": "https://blog.cleancoder.com/uncle-bob/2014/05/08/SingleReponsibilityPrinciple.html"
+        },
+        {
+          "label": "Robert C. Martin The Open Closed Principle",
+          "url": "https://blog.cleancoder.com/uncle-bob/2014/05/12/TheOpenClosedPrinciple.html"
+        }
+      ]
+    },
+    {
+      "heading": "L・I・D: 約束の守り方",
+      "text": [
+        "L の例です。「引き出せる」という約束の口座に、引き出すと必ず失敗する定期預金を混ぜると、使う側は「定期かどうか」を確かめ始めます。約束を守れないなら、同じ種類にしません。",
+        "I の例です。印刷もスキャンも FAX もできる 1 つの大きな約束を作ると、印刷だけの機械も、できない機能を書かされます。約束は、使う側ごとに小さく分けます。",
+        "D の例です。注文の決まりが、特定のデータベースの部品を直に使うと、道具を替えるたびに決まりを触ります。「注文を保存する」という約束を注文の側に置き、データベースの部品がそれを守ります。Spring の DI は、この形を組み立てる道具です。"
+      ],
+      "sources": [
+        {
+          "label": "Robert C. Martin Solid Relevance",
+          "url": "https://blog.cleancoder.com/uncle-bob/2020/10/18/Solid-Relevance.html"
+        },
+        {
+          "label": "Martin Fowler DIP in the Wild",
+          "url": "https://martinfowler.com/articles/dipInTheWild.html"
+        }
+      ]
+    },
+    {
+      "heading": "使い過ぎに気づく",
+      "text": [
+        "原則を全部に当てはめると、クラスと約束ばかりが増え、1 つの処理を追うのに 10 個のファイルを開くことになります。これも、変えにくい設計です。",
+        "目安は、困ってから分けることです。約束を守るクラスが 1 つしか無く、増える予定もテストで差し替える予定も無いなら、約束は要りません。同じ直しが 2 回、3 回と散らばったら、そこを分けます。",
+        "原則は、守ることが目的ではありません。「次に変えるとき、楽になるか」で決めます。"
+      ],
+      "sources": [
+        {
+          "label": "Robert C. Martin Solid Relevance",
+          "url": "https://blog.cleancoder.com/uncle-bob/2020/10/18/Solid-Relevance.html"
+        }
+      ]
+    }
+  ]
+}

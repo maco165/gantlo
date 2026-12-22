@@ -1,0 +1,107 @@
+{
+  "sections": [
+    {
+      "heading": "「冬」のあとに来た「春」",
+      "text": [
+        "2000 年ごろ、企業向けの Java には J2EE という規格がありました。トランザクションや分散した処理をそろえた大きな仕組みです。その代わり、小さな処理にも決まりごとが多く、専用のサーバーが無いと動かせませんでした。",
+        "Rod Johnson は、もっと軽く作れると考え、本に見本のプログラムを付けました。読者だった Juergen Hoeller と Yann Caroff が、それを公開の開発にしようと勧めました。",
+        "Spring という名前は、Yann の案です。それまでの J2EE の「冬」のあとの、新しい始まりという意味を込めました。2003 年 6 月に公開されました。"
+      ],
+      "sources": [
+        {
+          "label": "Spring Framework: The Origins of a Project and a Name",
+          "url": "https://spring.io/blog/2006/11/09/spring-framework-the-origins-of-a-project-and-a-name"
+        },
+        {
+          "label": "Spring Framework Overview",
+          "url": "https://docs.spring.io/spring-framework/reference/overview.html"
+        }
+      ]
+    },
+    {
+      "heading": "何を変えたか: ふつうのクラスで書く",
+      "text": [
+        "Spring の中心は、部品の組み立てを外に出すことです。クラスは、使う相手を自分で作らず、外から受け取ります。これを依存性の注入 (DI) と呼びます。",
+        "業務のクラスは、特別な決まりの無い、ふつうのクラスで済みます。サーバーを動かさずに試せるので、テストが速くなります。",
+        "Spring は、企業向けの規格と争うのではなく、その中から役に立つものを選んで組み合わせてきました。Servlet などの規格は、今も Spring の土台にあります。"
+      ],
+      "sources": [
+        {
+          "label": "Spring Framework Overview",
+          "url": "https://docs.spring.io/spring-framework/reference/overview.html"
+        }
+      ]
+    },
+    {
+      "heading": "XML の山を、注釈で減らす",
+      "text": [
+        "初めのころは、どの部品をどうつなぐかを XML に書きました。プログラムを触らずに組み替えられるのが長所です。けれども、部品が増えると XML も長くなり、クラスの名前を変えるたびに両方を直すことになります。",
+        "Spring 2.5 は、@Component や @Autowired のような注釈をクラスに書けば、見つけてつないでくれるようにしました。続く 3.0 では、組み立て方を Java のクラスに書けるようになりました。",
+        "それでも、データベースや Web の用意には、決まりきった設定が残りました。新しく始めるたびに、どの部品のどの版が一緒に動くかを調べる必要もありました。"
+      ],
+      "sources": [
+        {
+          "label": "Spring Framework 2.5 What's new",
+          "url": "https://docs.spring.io/spring-framework/docs/2.5.x/reference/new-in-2.html"
+        },
+        {
+          "label": "Spring Framework 3.0 New Features",
+          "url": "https://docs.spring.io/spring-framework/docs/3.0.x/spring-framework-reference/html/new-in-3.0.html"
+        }
+      ]
+    },
+    {
+      "heading": "Spring Boot: 決まりきった設定を引き受ける",
+      "text": [
+        "きっかけは、「サーバーに載せなくても動く Web アプリを、作りやすくしてほしい」という 1 件の要望でした。それから 18 か月後の 2014 年 4 月に、Spring Boot 1.0 が出ました。",
+        "考え方は、「よくある選び方を先に決めておき、合わなくなったらすぐ道を譲る」です。使う部品を足すと、それに合う設定が自動で入ります。自分で設定を書けば、そちらが使われます。",
+        "サーバーの置き方も逆になりました。前は、動いているサーバーにアプリを載せました。Spring Boot は、アプリの中にサーバーを入れ、java -jar の 1 行で動かします。コンテナに入れて配る今のやり方に、よく合います。"
+      ],
+      "sources": [
+        {
+          "label": "Spring Boot – Simplifying Spring for Everyone",
+          "url": "https://spring.io/blog/2013/08/06/spring-boot-simplifying-spring-for-everyone"
+        },
+        {
+          "label": "Spring Boot 1.0 GA Released",
+          "url": "https://spring.io/blog/2014/04/01/spring-boot-1-0-ga-released"
+        }
+      ]
+    },
+    {
+      "heading": "3.0 の大きな段差: javax から jakarta へ",
+      "text": [
+        "企業向けの Java の規格は、Oracle から Eclipse Foundation に移り、名前が Jakarta EE になりました。Jakarta EE 9 で、部品の名前の頭が javax から jakarta に変わりました。",
+        "2022 年 11 月の Spring Boot 3.0 は、これに合わせました。同時に、必要な Java を 17 以上にしました。名前が変わっただけでも、import の行を全部直し、使っているほかの部品も対応した版に上げる必要があります。",
+        "2 から 3 へ上げるのに手間がかかるのは、このためです。先に Java を 17 に上げ、次に Spring Boot 2 の最後の版に上げ、それから 3 に移ると、一度に変わるものを減らせます。"
+      ],
+      "sources": [
+        {
+          "label": "Jakarta EE FAQ",
+          "url": "https://jakarta.ee/about/faq/"
+        },
+        {
+          "label": "Spring Boot 3.0 Goes GA",
+          "url": "https://spring.io/blog/2022/11/24/spring-boot-3-0-goes-ga"
+        },
+        {
+          "label": "Spring Framework Overview",
+          "url": "https://docs.spring.io/spring-framework/reference/overview.html"
+        }
+      ]
+    },
+    {
+      "heading": "今: 4 の世代",
+      "text": [
+        "2025 年 11 月に Spring Boot 4.0 が出ました。土台は Spring Framework 7 です。中を小さな部品に分け直し、null の扱いの誤りを見つけやすくし、API の版の扱いを組み込みました。Java 17 でも動き、Java 25 にも対応しています。",
+        "ふり返ると、Spring の歴史は「開発者が書かなくてよいもの」を増やしてきた歴史です。引き換えに、見えない所で起きることが増えました。困ったときに中の流れをたどれるよう、起動とリクエストの流れを一度は追っておくと役に立ちます。"
+      ],
+      "sources": [
+        {
+          "label": "Spring Boot 4.0.0 available now",
+          "url": "https://spring.io/blog/2025/11/20/spring-boot-4-0-0-available-now"
+        }
+      ]
+    }
+  ]
+}

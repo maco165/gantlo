@@ -4341,6 +4341,226 @@
         }
       ],
       "lessons": []
+    },
+    {
+      "id": "bytecode",
+      "term": "バイトコード",
+      "aliases": [
+        "bytecode"
+      ],
+      "description": "Java のプログラムを翻訳した、機械によらない中間の形です。class ファイルに入り、JVM が動かします。",
+      "sources": [
+        {
+          "label": "Java Virtual Machine Specification 25 1.1・1.2",
+          "url": "https://docs.oracle.com/javase/specs/jvms/se25/html/jvms-1.html"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "java-lts",
+      "term": "LTS",
+      "aliases": [
+        "長期サポート",
+        "Long-Term Support"
+      ],
+      "description": "長い間、直してもらえると決められた版です。Java では 11・17・21・25 などが当たります。",
+      "sources": [
+        {
+          "label": "Oracle Java SE Support Roadmap",
+          "url": "https://www.oracle.com/java/technologies/java-se-support-roadmap.html"
+        }
+      ],
+      "lessons": [
+        "tech-history-l17"
+      ]
+    },
+    {
+      "id": "virtual-thread",
+      "term": "仮想スレッド",
+      "aliases": [
+        "virtual thread"
+      ],
+      "description": "Java 21 で正式になった軽いスレッドです。通信などを待つ間、OS のスレッドを手放します。",
+      "sources": [
+        {
+          "label": "JEP 444 Virtual Threads",
+          "url": "https://openjdk.org/jeps/444"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "lambda-expression",
+      "term": "ラムダ式",
+      "aliases": [
+        "lambda expression"
+      ],
+      "description": "名前を付けずに、処理をその場に書いて渡せる形です。Java には 8 で入りました。",
+      "sources": [
+        {
+          "label": "JEP 126 Lambda Expressions",
+          "url": "https://openjdk.org/jeps/126"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "encapsulation",
+      "term": "カプセル化",
+      "aliases": [
+        "encapsulation"
+      ],
+      "description": "部品の中の作りを隠し、頼む口だけを見せることです。データを触る所が 1 か所になります。",
+      "sources": [
+        {
+          "label": "Java Tutorials What Is an Object?",
+          "url": "https://docs.oracle.com/javase/tutorial/java/concepts/object.html"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "polymorphism",
+      "term": "ポリモーフィズム",
+      "aliases": [
+        "polymorphism",
+        "多態性"
+      ],
+      "description": "同じ頼み方に、種類ごとに違う動きで答えることです。頼む側は、種類を知らずに済みます。",
+      "sources": [
+        {
+          "label": "Java Tutorials Polymorphism",
+          "url": "https://docs.oracle.com/javase/tutorial/java/IandI/polymorphism.html"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "inheritance",
+      "term": "継承",
+      "aliases": [
+        "inheritance"
+      ],
+      "description": "あるクラスの中身を受け継ぎ、違う所だけを足したり変えたりする方法です。親の変更は子に及びます。",
+      "sources": [
+        {
+          "label": "Java Tutorials Inheritance",
+          "url": "https://docs.oracle.com/javase/tutorial/java/IandI/subclasses.html"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "solid",
+      "term": "SOLID",
+      "description": "オブジェクト指向の設計の 5 つの原則の頭文字です。変えやすく、壊れにくい分け方を示します。",
+      "sources": [
+        {
+          "label": "Robert C. Martin Solid Relevance",
+          "url": "https://blog.cleancoder.com/uncle-bob/2020/10/18/Solid-Relevance.html"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "quality-attribute",
+      "term": "品質特性",
+      "aliases": [
+        "quality attribute"
+      ],
+      "description": "速さ・安全さ・止まりにくさ・変えやすさなど、システムがどれだけよく働くかの性質です。",
+      "sources": [
+        {
+          "label": "CMU SEI Architecture Tradeoff Analysis Method",
+          "url": "https://www.sei.cmu.edu/library/architecture-tradeoff-analysis-method-collection/"
+        }
+      ],
+      "lessons": [
+        "architecture-software-l1",
+        "architecture-dev-l3",
+        "test-basics-l8"
+      ]
+    },
+    {
+      "id": "conways-law",
+      "term": "コンウェイの法則",
+      "aliases": [
+        "Conway's law"
+      ],
+      "description": "システムの形は、それを作る組織の連絡の形を写したものになる、という見方です。",
+      "sources": [
+        {
+          "label": "Melvin Conway How Do Committees Invent?",
+          "url": "https://www.melconway.com/Home/Committees_Paper.html"
+        }
+      ],
+      "lessons": [
+        "architecture-software-l5"
+      ]
+    },
+    {
+      "id": "adr",
+      "term": "ADR",
+      "aliases": [
+        "アーキテクチャ決定記録",
+        "Architecture Decision Record"
+      ],
+      "description": "設計の決めごとを 1 つずつ、背景・決定・状態・結果で残す短い文書です。",
+      "sources": [
+        {
+          "label": "Michael Nygard Documenting Architecture Decisions",
+          "url": "https://www.cognitect.com/blog/2011/11/15/documenting-architecture-decisions"
+        }
+      ],
+      "lessons": [
+        "architecture-software-l1"
+      ]
+    },
+    {
+      "id": "modular-monolith",
+      "term": "モジュラーモノリス",
+      "aliases": [
+        "modular monolith"
+      ],
+      "description": "1 つのアプリのまま、中を業務ごとの部品に区切った形です。必要になった部品だけを、後から分けやすくなります。",
+      "sources": [
+        {
+          "label": "Martin Fowler MonolithFirst",
+          "url": "https://martinfowler.com/bliki/MonolithFirst.html"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "well-architected",
+      "term": "Well-Architected Framework",
+      "aliases": [
+        "AWS Well-Architected"
+      ],
+      "description": "クラウドの設計を 6 本の柱の問いで見直すために、AWS がまとめた設計の良い習慣です。",
+      "sources": [
+        {
+          "label": "AWS Well-Architected Framework Abstract and introduction",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/framework.html"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "shared-responsibility",
+      "term": "責任共有モデル",
+      "aliases": [
+        "shared responsibility model"
+      ],
+      "description": "クラウドの会社が守る所と、使う側が守る所の分け方です。境目は、使うサービスで変わります。",
+      "sources": [
+        {
+          "label": "AWS Well-Architected Framework Shared responsibility",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/shared-responsibility.html"
+        }
+      ],
+      "lessons": []
     }
   ]
 }

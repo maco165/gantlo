@@ -1,0 +1,130 @@
+{
+  "sections": [
+    {
+      "heading": "何のためのものか",
+      "text": [
+        "AWS は、たくさんの会社の設計を見てきた経験を、設計の良い習慣としてまとめています。それが Well-Architected Framework です。決めごとの良い点と悪い点を理解する助けになる、と書かれています。",
+        "試験の採点表ではありません。文書は、見直しは設計についての建設的な話し合いであり、監査ではない、と断っています。全部に「はい」と答えることが目的ではなく、危ない所を知って、直す順番を決めるために使います。",
+        "AWS の名前のサービスがたくさん出てきますが、6 本の柱の考えは、ほかのクラウドでも役に立ちます。"
+      ],
+      "sources": [
+        {
+          "label": "AWS Well-Architected Framework Abstract and introduction",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/framework.html"
+        }
+      ]
+    },
+    {
+      "heading": "先に知っておく: 責任の分け方",
+      "text": [
+        "クラウドを使っても、全部を任せられるわけではありません。AWS は、建物・機械・ネットワークなど、クラウドそのものを守ります。使う側は、その中に置いたデータと設定を守ります。この分け方を、責任共有モデルと呼びます。",
+        "境目は、使うサービスで動きます。仮想の機械を借りる Amazon EC2 なら、OS の更新も自分の仕事です。ファイルを預ける Amazon S3 なら、OS は任せられますが、誰に見せるかの設定とデータの控えは自分の仕事です。",
+        "「任せたつもり」が、よくある事故のもとです。サービスを選ぶときに、どこからが自分の仕事かを書き出します。"
+      ],
+      "sources": [
+        {
+          "label": "AWS Well-Architected Framework Shared responsibility",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/shared-responsibility.html"
+        }
+      ]
+    },
+    {
+      "heading": "運用と、セキュリティ",
+      "text": [
+        "運用上の優秀性は、作った後に動かし続ける力です。手順を手で打つのではなく、プログラムとして書いて残します。通販サイトなら、「画面から設定した」をやめ、設定をファイルにして、同じものをもう一度作れるようにします。",
+        "セキュリティは、正しい人と機械だけが、必要なものだけに触れるようにすることです。1 か所の守りに頼らず、入口・機械・アプリ・データのどの層にも守りを置きます。事故が起きたときの動き方も、先に決めておきます。",
+        "どちらも、後から足すのが難しい柱です。初めの日から、小さく入れておきます。"
+      ],
+      "sources": [
+        {
+          "label": "AWS Well-Architected Framework Operational excellence",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/operational-excellence.html"
+        },
+        {
+          "label": "AWS Well-Architected Framework Security",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/security.html"
+        }
+      ]
+    },
+    {
+      "heading": "信頼性と、性能",
+      "text": [
+        "信頼性は、期待されたときに、期待どおりに動くことです。AWS は「すべてのものは、いつか壊れる」という考えに立ちます。離れた場所 (アベイラビリティーゾーン) に予備を置き、壊れたら自動で切り替え、控えから戻せることを実際に試します。",
+        "パフォーマンス効率は、必要な速さを、むだなく出すことです。初めに「検索の 95% を 1 秒以内」のような目標を決め、測ってから、機械の種類やデータの置き方を選びます。",
+        "2 つは似て見えますが、問いが違います。信頼性は「壊れたらどうなるか」、性能は「混んだらどうなるか」です。"
+      ],
+      "sources": [
+        {
+          "label": "AWS Well-Architected Framework Reliability",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/reliability.html"
+        },
+        {
+          "label": "AWS Well-Architected Framework Performance efficiency",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/performance-efficiency.html"
+        },
+        {
+          "label": "AWS Well-Architected Framework Shared responsibility",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/shared-responsibility.html"
+        }
+      ]
+    },
+    {
+      "heading": "コストと、持続可能性",
+      "text": [
+        "コスト最適化は、いちばん安くすることではなく、払った分の値打ちを出すことです。まず、どの仕組みにいくらかかっているかを見えるようにします。次に、使っていないものを止め、大きすぎる機械を小さくします。",
+        "持続可能性は、環境への負担、特に電力を減らすことです。使わない機械を止める、動かした機械を十分に使う、要らないデータを消す、といった工夫です。コストの工夫と重なるものが多くあります。",
+        "通販サイトの開発用の機械を、夜と休みに止めるだけでも、両方に効きます。"
+      ],
+      "sources": [
+        {
+          "label": "AWS Well-Architected Framework Cost optimization",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/cost-optimization.html"
+        },
+        {
+          "label": "AWS Well-Architected Framework Sustainability",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/sustainability.html"
+        }
+      ]
+    },
+    {
+      "heading": "柱は、ぶつかる",
+      "text": [
+        "6 本を全部最高にはできません。予備を増やせば信頼性は上がり、コストも上がります。データを圧縮すれば通信は減り、計算は増えます。",
+        "大事なのは、理由を持って選ぶことです。開発用の環境なら、信頼性を下げてコストを取れます。支払いの処理なら、コストが上がっても信頼性を取ります。同じ会社の中でも、答えは仕組みごとに違います。",
+        "選んだ理由は、「アーキテクチャの考え方」の項目で見た ADR に残しておきます。"
+      ],
+      "sources": [
+        {
+          "label": "AWS Well-Architected Framework Reliability",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/reliability.html"
+        },
+        {
+          "label": "AWS Well-Architected Framework Performance efficiency",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/performance-efficiency.html"
+        },
+        {
+          "label": "AWS Well-Architected Framework Security",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/security.html"
+        }
+      ]
+    },
+    {
+      "heading": "全体に効く、設計の原則",
+      "text": [
+        "柱とは別に、全体に効く原則が並んでいます。必要な量を当てずっぽうで決めない。本番と同じ大きさで試す。自動にして、試しやすくする。少しずつ変えられる形にする。データを見て決める。事故の練習をする。",
+        "どれも、「借りて、すぐ返せる」というクラウドの性質から来ています。本番と同じ大きさの環境を 1 日だけ作って消すことは、機械を買っていた時代には難しいことでした。",
+        "見直しは、1 度きりでは終わりません。大きな変更の前や、出す前に、柱ごとに危ない所を 1 つずつ挙げ、いちばん困るものから直します。"
+      ],
+      "sources": [
+        {
+          "label": "AWS Well-Architected Framework Design principles",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/design-principles.html"
+        },
+        {
+          "label": "AWS Well-Architected Framework Abstract and introduction",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/framework.html"
+        }
+      ]
+    }
+  ]
+}
