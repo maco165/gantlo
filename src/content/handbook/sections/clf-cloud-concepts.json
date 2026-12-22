@@ -1,0 +1,107 @@
+{
+  "sections": [
+    {
+      "heading": "CLF の全体の地図",
+      "text": [
+        "AWS Certified Cloud Practitioner (CLF-C02) は、AWS の全体像を問う入門の試験です。プログラムを書いたり、細かい設計をしたりする力は問われません。",
+        "出題は 4 つの分野に分かれ、点になる問題の割合が公開されています。技術とサービス、セキュリティの 2 つで 64% です。点になるのは 50 問で、ほかに点にならない問題が 15 問混ざります。",
+        "この項目から「CLF 4」までの 4 つが、4 つの分野に対応します。試験の問題を再現したものではなく、範囲の広さもこれで全部ではありません。受ける前に、公式の試験ガイドで最新の範囲を確かめてください。"
+      ],
+      "sources": [
+        {
+          "label": "CLF-C02 試験ガイド",
+          "url": "https://docs.aws.amazon.com/aws-certification/latest/cloud-practitioner-02/cloud-practitioner-02.html"
+        }
+      ]
+    },
+    {
+      "heading": "クラウドの 6 つの利点",
+      "text": [
+        "AWS は、クラウドの利点を 6 つにまとめています。まとめ買いの前払いが、使った分の支払いに変わる。大勢で使うので 1 人あたりが安くなる。要る量を当てなくてよい。早く試せる。機械の世話に払うお金が減る。数分で世界に出せる。",
+        "混ざりやすいのが、似た 3 つの言葉です。伸縮性は、混み具合に合わせて増減できること。俊敏性は、思いついてから試すまでが早いこと。高可用性は、一部が壊れても使い続けられることです。",
+        "どれも「借りて、すぐ返せる」ことから来ています。買った機械は、余っても返せません。"
+      ],
+      "sources": [
+        {
+          "label": "Six advantages of cloud computing",
+          "url": "https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+        },
+        {
+          "label": "CLF-C02 試験ガイド 分野 1",
+          "url": "https://docs.aws.amazon.com/aws-certification/latest/cloud-practitioner-02/cloud-practitioner-02-domain1.html"
+        }
+      ]
+    },
+    {
+      "heading": "固定費と変動費: いくら違うのか",
+      "text": [
+        "固定費は、使っても使わなくてもかかるお金です。買った機械や建物が当たります。変動費は、使った分だけかかるお金です。",
+        "下の計算は、昼の 4 時間だけ 10 台、ほかの時間は 2 台で足りるサービスの例です。混む時に合わせて 10 台を借りたままにすると、増減させる場合の 3 倍かかりました。クラウドに移しても、増減させなければ得は小さい、ということです。",
+        "機械の大きさを、実際の使い方に合わせて選び直すことを、ライトサイジングと呼びます。自動にしておくと、人の手間と、止め忘れも減ります。",
+        "比べるときは、買う側の見えにくい費用も入れます。電気、場所、交換、世話をする人の時間です。ソフトウェアの使用権も、持っているものを持ち込む形 (BYOL) と、料金に含まれる形があります。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "python3 - <<'PY'\n# 見本の数字: 1 台 1 時間 10 円で借りる / 買うなら 1 台 10 万円\nhours = [2, 2, 2, 2, 2, 2, 2, 2, 10, 10, 2, 2]      # 2 時間ごとに要る台数 (1 日分)\nrent = sum(n * 2 * 10 for n in hours) * 365         # 使った分だけ借りる\nalways = max(hours) * 24 * 10 * 365                 # いちばん混む時の台数を、借りたまま\nbuy = max(hours) * 100_000                          # いちばん混む時の台数を買う\nprint(f\"増減させて借りる  {rent:>9,} 円\")\nprint(f\"10 台を借りたまま {always:>9,} 円\")\nprint(f\"10 台を買う       {buy:>9,} 円 (ほかに電気・場所・世話の費用)\")\nPY"
+      },
+      "output": "増減させて借りる    292,000 円\n10 台を借りたまま   876,000 円\n10 台を買う       1,000,000 円 (ほかに電気・場所・世話の費用)",
+      "note": "金額はすべて、考え方を見るための作り物です。実際の料金ではありません。買った機械は何年か使えるので、何年使うかでも答えが変わります。",
+      "sources": [
+        {
+          "label": "Six advantages of cloud computing",
+          "url": "https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+        },
+        {
+          "label": "CLF-C02 試験ガイド 分野 1",
+          "url": "https://docs.aws.amazon.com/aws-certification/latest/cloud-practitioner-02/cloud-practitioner-02-domain1.html"
+        }
+      ]
+    },
+    {
+      "heading": "置き方の 3 つの形",
+      "text": [
+        "全部をクラウドに置く形、自分の建物に置く形 (オンプレミス)、両方をつなぐ形 (ハイブリッド) があります。",
+        "ハイブリッドは、途中の姿とは限りません。法律や、機械のすぐそばで処理したいという理由で、わざと選ぶこともあります。",
+        "「社内のシステムを残したまま、足りない分をクラウドに広げたい」ならハイブリッド、のように、場面と結び付けて覚えます。"
+      ],
+      "sources": [
+        {
+          "label": "Types of cloud computing",
+          "url": "https://docs.aws.amazon.com/whitepapers/latest/aws-overview/types-of-cloud-computing.html"
+        }
+      ]
+    },
+    {
+      "heading": "引っ越しの 7 つの方法 (7 R)",
+      "text": [
+        "AWS は、今あるシステムを移す方法を 7 つに分けています。頭文字から 7 R と呼びます。",
+        "見分け方は「どれだけ手を入れるか」です。そのまま移すのがリホスト、少しだけ良くして移すのがリプラットフォーム、作り直すのがリファクタリングです。別の製品に買い替えるのがリパーチェス、使わないものを捨てるのがリタイア、今は動かさないのがリテインです。リロケートは、土台ごとまとめて移します。",
+        "たくさんのシステムを一度に移すときに、リファクタリングは勧められていません。作り直しと引っ越しを同時にすると、難しくなりすぎるからです。先に移し、後から直します。"
+      ],
+      "sources": [
+        {
+          "label": "AWS Prescriptive Guidance About the migration strategies",
+          "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/large-migration-guide/migration-strategies.html"
+        }
+      ]
+    },
+    {
+      "heading": "会社として移る: CAF と Well-Architected",
+      "text": [
+        "引っ越しは、技術だけの話ではありません。AWS Cloud Adoption Framework (CAF) は、準備する力を 6 つの見方に分けます。ビジネス、人、ガバナンス、プラットフォーム、セキュリティ、オペレーションです。",
+        "Well-Architected Framework は、作った設計を 6 本の柱で見直すためのものです。名前も「6 つ」も似ているので混ざりやすい所です。CAF は「会社が移る準備」、Well-Architected は「設計の見直し」と覚えます。",
+        "Well-Architected の中身は、「AWS Well-Architected の 6 柱」の項目にあります。"
+      ],
+      "sources": [
+        {
+          "label": "AWS CAF Foundational capabilities",
+          "url": "https://docs.aws.amazon.com/whitepapers/latest/overview-aws-cloud-adoption-framework/foundational-capabilities.html"
+        },
+        {
+          "label": "AWS Well-Architected Framework Definitions",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/definitions.html"
+        }
+      ]
+    }
+  ]
+}

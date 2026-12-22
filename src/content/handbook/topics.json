@@ -895,7 +895,8 @@
         "idor",
         "uri",
         "port",
-        "trust-anchor"
+        "trust-anchor",
+        "mfa"
       ]
     },
     {
@@ -1257,7 +1258,8 @@
         "sre",
         "rto",
         "rpo",
-        "jitter"
+        "jitter",
+        "availability-zone"
       ],
       "noTermLinks": [
         "failure"
@@ -1410,7 +1412,84 @@
       "terms": [
         "well-architected",
         "shared-responsibility",
-        "adr"
+        "adr",
+        "availability-zone"
+      ]
+    },
+    {
+      "id": "clf-cloud-concepts",
+      "course": "architecture",
+      "title": "CLF 1: クラウドの考え方",
+      "summary": "AWS の入門の試験 CLF-C02 の分野 1 (24%) に沿って、クラウドの利点、固定費と変動費、置き方の 3 つの形、引っ越しの 7 つの方法をまとめます。用語を覚える前に「何が楽になるのか」を、計算の例と図でつかみます。",
+      "lessons": [
+        "architecture-history-l3",
+        "architecture-system-l1"
+      ],
+      "terms": [
+        "elasticity",
+        "well-architected"
+      ]
+    },
+    {
+      "id": "clf-security",
+      "course": "architecture",
+      "title": "CLF 2: セキュリティと権限",
+      "summary": "CLF-C02 の分野 2 (30%) に沿って、AWS と自分の責任の境目、ルートユーザーの守り方、IAM の利用者・グループ・ロール・ポリシー、名前の似た守りのサービスの見分け方をまとめます。権限の決まり方は、小さなプログラムで確かめます。",
+      "lessons": [
+        "security-l4",
+        "security-l1",
+        "architecture-system-l5"
+      ],
+      "terms": [
+        "shared-responsibility",
+        "mfa",
+        "iam",
+        "iam-role",
+        "least-privilege",
+        "http",
+        "api-key"
+      ]
+    },
+    {
+      "id": "clf-services",
+      "course": "architecture",
+      "title": "CLF 3: 技術とサービスの地図",
+      "summary": "CLF-C02 でいちばん割合の大きい分野 3 (34%) を、名前の暗記でなく「何をしたいか」から引ける地図にします。リージョンと AZ、動かす・しまう・つなぐ・知らせるの 4 つの用事ごとに、似たサービスの見分け方を図と表でまとめます。",
+      "lessons": [
+        "architecture-system-l1",
+        "architecture-system-l4",
+        "architecture-data-l3"
+      ],
+      "terms": [
+        "aws-region",
+        "availability-zone",
+        "infrastructure-as-code",
+        "container",
+        "kubernetes",
+        "sql",
+        "dns"
+      ],
+      "noTermLinks": [
+        "failure"
+      ]
+    },
+    {
+      "id": "clf-billing",
+      "course": "architecture",
+      "title": "CLF 4: 請求・料金・サポート",
+      "summary": "CLF-C02 の分野 4 (12%) に沿って、EC2 の買い方の選び方、通信の料金、費用を見る 4 つの道具、アカウントのまとめ払い、2027 年 1 月に変わるサポートの種類をまとめます。約束して買うと得になる境目は、計算して確かめます。",
+      "lessons": [
+        "architecture-system-l1",
+        "architecture-history-l3"
+      ],
+      "terms": [
+        "savings-plans",
+        "spot-instance",
+        "availability-zone",
+        "aws-region"
+      ],
+      "noTermLinks": [
+        "host"
       ]
     },
     {

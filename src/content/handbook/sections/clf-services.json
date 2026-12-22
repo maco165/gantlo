@@ -1,0 +1,193 @@
+{
+  "sections": [
+    {
+      "heading": "世界の置き場所: リージョン・AZ・エッジ",
+      "text": [
+        "リージョンは、世界の地域ごとの置き場所です。東京もその 1 つです。リージョンの中には、アベイラビリティーゾーン (AZ) が 3 つ以上あります。AZ は 1 つ以上のデータセンターの集まりで、電源もネットワークも別々です。",
+        "エッジロケーションは、利用者の近くで内容の写しを配る、もっと小さな場所です。CloudFront が使います。",
+        "使い分けは、備えたい相手で決まります。建物の故障に備えるなら、複数の AZ。地域まるごとの災害、遠い国の利用者、データを置く国の決まりには、複数のリージョンです。別のリージョンへの写しは、自分で決めない限り作られません。"
+      ],
+      "sources": [
+        {
+          "label": "AWS Regions and Availability Zones",
+          "url": "https://docs.aws.amazon.com/global-infrastructure/latest/regions/aws-regions-availability-zones.html"
+        },
+        {
+          "label": "AWS Availability Zones",
+          "url": "https://docs.aws.amazon.com/global-infrastructure/latest/regions/aws-availability-zones.html"
+        },
+        {
+          "label": "Amazon CloudFront",
+          "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html"
+        }
+      ]
+    },
+    {
+      "heading": "使い方の入口: 画面・命令・コード",
+      "text": [
+        "AWS を操作する入口は 3 つあります。画面で押すマネジメントコンソール、命令を打つ CLI、プログラムから呼ぶ SDK です。どれも、中では同じ API を呼んでいます。",
+        "何度も同じものを作るなら、設計図をファイルに書きます。Infrastructure as Code (IaC) と呼び、AWS では CloudFormation が受け持ちます。同じものを間違えずに作り直せて、変更の履歴も残ります。",
+        "1 回だけ試すなら画面、くり返すなら設計図、と選びます。"
+      ],
+      "sources": [
+        {
+          "label": "AWS CloudFormation",
+          "url": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/Welcome.html"
+        },
+        {
+          "label": "CLF-C02 試験ガイド 分野 3",
+          "url": "https://docs.aws.amazon.com/aws-certification/latest/cloud-practitioner-02/cloud-practitioner-02-domain3.html"
+        }
+      ]
+    },
+    {
+      "heading": "動かす: 世話の量で選ぶ",
+      "text": [
+        "EC2 は仮想の機械を借ります。自由ですが、OS の世話が付いてきます。種類は、釣り合い型 (汎用)、計算が得意、メモリーが大きい、保存が速い、計算用の部品付き、から選びます。",
+        "コンテナで動かすなら、束ねる係を選びます。AWS 独自の ECS か、Kubernetes の EKS です。コンテナを載せる機械の世話もしたくなければ、Fargate に任せます。Fargate は ECS や EKS の「載せる場所」で、3 つ目の束ねる係ではありません。",
+        "Lambda は、出来事が起きた時だけコードを動かします。待っている間の料金はかかりません。",
+        "混み具合に合わせるのは 2 つの組です。Auto Scaling が台数を増減し、Elastic Load Balancing が要求を元気な台へ配ります。"
+      ],
+      "sources": [
+        {
+          "label": "Amazon EC2 Instance types",
+          "url": "https://aws.amazon.com/ec2/instance-types/"
+        },
+        {
+          "label": "Amazon ECS",
+          "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/Welcome.html"
+        },
+        {
+          "label": "AWS Fargate",
+          "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/AWS_Fargate.html"
+        },
+        {
+          "label": "AWS Lambda",
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/welcome.html"
+        },
+        {
+          "label": "Amazon EC2 Auto Scaling",
+          "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/what-is-amazon-ec2-auto-scaling.html"
+        },
+        {
+          "label": "Elastic Load Balancing",
+          "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html"
+        }
+      ]
+    },
+    {
+      "heading": "しまう: ファイルの置き場",
+      "text": [
+        "形は 3 つです。S3 は、ファイルを丸ごと預けて、名前で取り出す倉庫 (オブジェクト)。EBS は、EC2 につなぐディスク (ブロック)。EFS は、何台もの機械で同時に使う共有フォルダー (ファイル) です。",
+        "S3 には、取り出す頻度に合わせた段があります。よく使うなら Standard、月に 1 回くらいなら Standard-IA、年に 1 回くらいの保管なら Glacier です。安い段ほど、取り出しに料金や時間がかかります。頻度が読めないなら、自動で移してくれる Intelligent-Tiering があります。",
+        "古くなったら安い段へ移し、いずれ消す、という決まりも作れます。ライフサイクルと呼びます。"
+      ],
+      "sources": [
+        {
+          "label": "Amazon S3 storage classes",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html"
+        },
+        {
+          "label": "Amazon S3 Lifecycle",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lifecycle-mgmt.html"
+        },
+        {
+          "label": "Amazon EBS",
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/what-is-ebs.html"
+        },
+        {
+          "label": "Amazon EFS",
+          "url": "https://docs.aws.amazon.com/efs/latest/ug/whatisefs.html"
+        }
+      ]
+    },
+    {
+      "heading": "しまう: データベース",
+      "text": [
+        "表で持ち、SQL で聞くなら RDS です。PostgreSQL や MySQL などを、控えや更新の世話つきで借ります。Aurora は、AWS が作った、MySQL と PostgreSQL に合わせて使えるものです。",
+        "決まった鍵で、とても多くの要求をさばくなら DynamoDB です。機械の台数を考えずに使えます。同じ答えを何度も返すなら、メモリーに置く ElastiCache を手前に足します。大量のデータを集計するなら Redshift です。",
+        "EC2 に自分でデータベースを入れることもできます。AWS は、ほとんどの場合に RDS を先に考えるよう勧めています。",
+        "今あるデータベースの引っ越しには、Database Migration Service (DMS) を使います。"
+      ],
+      "sources": [
+        {
+          "label": "Amazon RDS",
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Welcome.html"
+        },
+        {
+          "label": "Amazon DynamoDB",
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Introduction.html"
+        },
+        {
+          "label": "AWS Database services",
+          "url": "https://docs.aws.amazon.com/whitepapers/latest/aws-overview/database.html"
+        },
+        {
+          "label": "AWS DMS",
+          "url": "https://docs.aws.amazon.com/dms/latest/userguide/Welcome.html"
+        }
+      ]
+    },
+    {
+      "heading": "つなぐ: VPC の中と外",
+      "text": [
+        "VPC は、AWS の中に作る自分専用のネットワークです。中をサブネットに区切り、インターネットとつながる所と、つながらない所を分けます。データベースは、つながらない側に置きます。",
+        "門番は 2 種類です。セキュリティグループは機械ごとの門で、行きを通せば、返りは自動で通ります。ネットワーク ACL はサブネットの門で、行きと返りを別々に書きます。",
+        "会社とつなぐ線は 2 つです。インターネットの上に暗号の道を通す Site-to-Site VPN と、専用の線を引く Direct Connect です。早く始めるなら VPN、安定した速さが要るなら Direct Connect が候補です。",
+        "利用者の側では、Route 53 が名前を引き (DNS)、CloudFront が近くから配ります。"
+      ],
+      "sources": [
+        {
+          "label": "How Amazon VPC works",
+          "url": "https://docs.aws.amazon.com/vpc/latest/userguide/how-it-works.html"
+        },
+        {
+          "label": "Network ACLs",
+          "url": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-network-acls.html"
+        },
+        {
+          "label": "Direct Connect",
+          "url": "https://docs.aws.amazon.com/directconnect/latest/UserGuide/Welcome.html"
+        },
+        {
+          "label": "Amazon Route 53",
+          "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/Welcome.html"
+        },
+        {
+          "label": "Amazon CloudFront",
+          "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html"
+        }
+      ]
+    },
+    {
+      "heading": "知らせる: SQS・SNS・EventBridge",
+      "text": [
+        "SQS は、順番待ちの列です。受け取る側が、自分の速さで取りに来ます。SNS は、一斉の放送です。登録した相手みんなに押し出します。EventBridge は、出来事の中身を見て、合う相手へ振り分けます。",
+        "注文が入ったら在庫と発送の両方に伝えたい、しかも片方が止まっていても失いたくない、という時は、SNS で放送し、相手ごとの SQS にためます。"
+      ],
+      "sources": [
+        {
+          "label": "Amazon SQS, Amazon SNS, or Amazon EventBridge?",
+          "url": "https://docs.aws.amazon.com/decision-guides/latest/sns-or-sqs-or-eventbridge/sns-or-sqs-or-eventbridge.html"
+        }
+      ]
+    },
+    {
+      "heading": "そのほかの名前は、一言で覚える",
+      "text": [
+        "AI や分析、開発の道具について、試験ガイドが挙げているのは「役目に合うサービスを見分ける」ことです。下の表で、役目と名前を結び付けます。",
+        "範囲に入るサービスの一覧は、公式の試験ガイドにあります。一覧は変わることがあるので、受ける前に見直してください。"
+      ],
+      "sources": [
+        {
+          "label": "CLF-C02 In-Scope AWS Services",
+          "url": "https://docs.aws.amazon.com/aws-certification/latest/cloud-practitioner-02/clf-02-in-scope-services.html"
+        },
+        {
+          "label": "CLF-C02 試験ガイド 分野 3",
+          "url": "https://docs.aws.amazon.com/aws-certification/latest/cloud-practitioner-02/cloud-practitioner-02-domain3.html"
+        }
+      ]
+    }
+  ]
+}

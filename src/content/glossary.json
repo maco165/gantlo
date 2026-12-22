@@ -4616,6 +4616,165 @@
         }
       ],
       "lessons": []
+    },
+    {
+      "id": "aws-region",
+      "term": "リージョン",
+      "aliases": [
+        "AWS リージョン"
+      ],
+      "description": "AWS の、世界の地域ごとの置き場所です。ほかのリージョンとは切り離されていて、写しは自分で決めない限り作られません。",
+      "sources": [
+        {
+          "label": "AWS Regions and Availability Zones",
+          "url": "https://docs.aws.amazon.com/global-infrastructure/latest/regions/aws-regions-availability-zones.html"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "availability-zone",
+      "term": "アベイラビリティーゾーン",
+      "aliases": [
+        "AZ",
+        "Availability Zone"
+      ],
+      "description": "リージョンの中の、電源もネットワークも別々の場所です。1 つ以上のデータセンターでできています。",
+      "sources": [
+        {
+          "label": "AWS Regions and Availability Zones",
+          "url": "https://docs.aws.amazon.com/global-infrastructure/latest/regions/aws-regions-availability-zones.html"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "elasticity",
+      "term": "伸縮性",
+      "aliases": [
+        "elasticity"
+      ],
+      "description": "混み具合に合わせて、機械などを増やしたり減らしたりできる性質です。",
+      "sources": [
+        {
+          "label": "AWS Well-Architected Framework Definitions",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/definitions.html"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "iam",
+      "term": "IAM",
+      "aliases": [
+        "AWS Identity and Access Management"
+      ],
+      "description": "AWS で、誰が何をしてよいかを決めるサービスです。",
+      "sources": [
+        {
+          "label": "IAM Identities",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id.html"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "iam-role",
+      "term": "IAM ロール",
+      "aliases": [
+        "ロール"
+      ],
+      "description": "決まった持ち主のいない権限です。人やサービスが、要る間だけ借りて使います。",
+      "sources": [
+        {
+          "label": "IAM Identities",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id.html"
+        }
+      ],
+      "lessons": [
+        "spring-l4",
+        "tech-history-l3",
+        "test-basics-l14"
+      ]
+    },
+    {
+      "id": "least-privilege",
+      "term": "最小権限の原則",
+      "aliases": [
+        "最小権限",
+        "least privilege"
+      ],
+      "description": "仕事に要る分だけの権限を渡す、という考え方です。",
+      "sources": [
+        {
+          "label": "Security best practices in IAM",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "mfa",
+      "term": "MFA",
+      "aliases": [
+        "多要素認証",
+        "multi-factor authentication"
+      ],
+      "description": "パスワードに加えて、手元の機器の番号や鍵など、もう 1 つの証拠で本人を確かめる方法です。",
+      "sources": [
+        {
+          "label": "Security best practices in IAM",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html"
+        }
+      ],
+      "lessons": [
+        "security-l4"
+      ]
+    },
+    {
+      "id": "infrastructure-as-code",
+      "term": "Infrastructure as Code",
+      "aliases": [
+        "IaC"
+      ],
+      "description": "機械やネットワークの設定を、画面で押す代わりにファイルに書き、同じものを何度でも作れるようにするやり方です。",
+      "sources": [
+        {
+          "label": "AWS CloudFormation",
+          "url": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/Welcome.html"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "savings-plans",
+      "term": "Savings Plans",
+      "description": "1 時間に使う金額を 1 年か 3 年約束すると、AWS の計算の料金が安くなる買い方です。",
+      "sources": [
+        {
+          "label": "Savings Plans",
+          "url": "https://docs.aws.amazon.com/savingsplans/latest/userguide/what-is-savings-plans.html"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "spot-instance",
+      "term": "スポットインスタンス",
+      "aliases": [
+        "スポット",
+        "Spot Instance"
+      ],
+      "description": "余っている EC2 の機械を安く借りる買い方です。AWS の都合で途中で止まることがあります。",
+      "sources": [
+        {
+          "label": "Spot Instances",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/using-spot-instances.html"
+        }
+      ],
+      "lessons": [
+        "architecture-system-l3"
+      ]
     }
   ]
 }
