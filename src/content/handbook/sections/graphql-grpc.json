@@ -1,0 +1,126 @@
+{
+  "sections": [
+    {
+      "heading": "何に困って、別の形が生まれたか",
+      "text": [
+        "REST の API は、資源ごとに URL を持ち、応答の形はサーバーが決めます。画面に名前だけ欲しくても全部の欄が届いたり、1 つの画面のために何度も呼んだりすることがあります。",
+        "GraphQL は、呼ぶ側が欲しい欄を書いて送り、その欄だけを受け取ります。gRPC は、別の機械の手続きを、手元の関数のように呼びます。",
+        "どちらも REST の後継ではなく、目的の違う道具です。下の表で、大きな違いをつかんでください。"
+      ],
+      "sources": [
+        {
+          "label": "GraphQL Specification Overview",
+          "url": "https://spec.graphql.org/September2025/#sec-Overview"
+        },
+        {
+          "label": "gRPC Core concepts",
+          "url": "https://grpc.io/docs/what-is-grpc/core-concepts/"
+        }
+      ]
+    },
+    {
+      "heading": "GraphQL: 欲しい欄を書いて送る",
+      "text": [
+        "GraphQL のサーバーは、型の一覧 (スキーマ) を公開します。呼ぶ側は、その中から欲しい欄を選んで問い合わせを書きます。応答は、問い合わせと同じ形の JSON で、頼んだ欄だけが入ります。",
+        "操作は 3 種類です。query は読む、mutation は変える、subscription は出来事を受け取り続ける操作です。問い合わせは、実行する前に、型に合っているかを検査できます。",
+        "HTTP で送るときは、ふつう 1 つの URL に POST します。GET で送れるサーバーもありますが、GET で mutation を実行してはなりません (MUST NOT)。GET は安全なメソッドだからです。"
+      ],
+      "sources": [
+        {
+          "label": "GraphQL Specification 2.3 Operations",
+          "url": "https://spec.graphql.org/September2025/#sec-Language.Operations"
+        },
+        {
+          "label": "GraphQL over HTTP (草案) GET",
+          "url": "https://graphql.github.io/graphql-over-http/draft/#sec-GET"
+        }
+      ]
+    },
+    {
+      "heading": "GraphQL のエラーは、本文を見る",
+      "text": [
+        "問い合わせの一部だけが失敗すると、GraphQL は、取れた分を data に、失敗を errors に入れて、両方を返します。取れなかった欄は null になります。",
+        "data が null でなければ、サーバーは 2xx を返します。つまり、ステータスコードが成功でも、中に errors があるかもしれません。呼ぶ側も監視も、本文の errors を見る必要があります。",
+        "書き方の誤りなどで、実行を始める前に失敗したときは、data そのものがありません。この違いで、「一部だけ失敗」と「まるごと失敗」を見分けます。HTTP での送り方の仕様は、2026 年 12 月の時点で草案なので、ステータスコードの細かい決まりは変わることがあります。"
+      ],
+      "sources": [
+        {
+          "label": "GraphQL Specification Errors",
+          "url": "https://spec.graphql.org/September2025/#sec-Errors"
+        },
+        {
+          "label": "GraphQL over HTTP (草案) Status Codes",
+          "url": "https://graphql.github.io/graphql-over-http/draft/#sec-Status-Codes"
+        }
+      ]
+    },
+    {
+      "heading": "gRPC: 手続きを定義して呼ぶ",
+      "text": [
+        "gRPC では、.proto というファイルに、手続きの名前と、送るデータと返るデータの型を書きます。そこから、呼ぶ側と受ける側のプログラムのひな形を作ります。呼ぶ側は、手元の関数を呼ぶように使えます。",
+        "呼び方は 4 種類です。1 つ送って 1 つ受け取る形のほかに、サーバーが続けて返す形、クライアントが続けて送る形、両方が続けて送り合う形があります。",
+        "通信には HTTP/2 を使い、メソッドはいつも POST です。成功か失敗かは、HTTP のステータスコードではなく、最後に届く grpc-status で伝えます。0 が OK で、NOT_FOUND は 5、UNAVAILABLE は 14 です。"
+      ],
+      "sources": [
+        {
+          "label": "gRPC Core concepts",
+          "url": "https://grpc.io/docs/what-is-grpc/core-concepts/"
+        },
+        {
+          "label": "gRPC over HTTP2",
+          "url": "https://github.com/grpc/grpc/blob/master/doc/PROTOCOL-HTTP2.md"
+        },
+        {
+          "label": "gRPC Status Codes",
+          "url": "https://grpc.io/docs/guides/status-codes/"
+        }
+      ]
+    },
+    {
+      "heading": "Protocol Buffers: 名前の代わりに番号を送る",
+      "text": [
+        "gRPC は、ふつう Protocol Buffers でデータを送ります。JSON は欄の名前を毎回送りますが、こちらは .proto に書いた番号を送ります。数も、小さい値ほど短いバイト数になります。",
+        "int32 a = 1; という欄に 150 を入れると、3 バイトです。初めの 08 が「1 番の欄で、数が来る」、96 01 が 150 です。",
+        "バイト列だけを見ても、欄の名前は分かりません。読むには .proto が要ります。番号が欄の身元なので、使い始めたら番号を変えず、消した欄の番号も使い回しません。使い回すと、古いデータを別の欄として読んでしまいます。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "python3 - <<'PY'\nimport json\ndef varint(n):\n    out = bytearray()\n    while n > 127:\n        out.append(n & 127 | 128)   # 下の 7 ビットと「続きあり」の印\n        n >>= 7\n    return bytes(out + bytes([n]))\n\nfield, wire_type, value = 1, 0, 150          # int32 a = 1; に 150 を入れる\nmessage = varint(field << 3 | wire_type) + varint(value)\ntext = json.dumps({\"a\": 150}).encode()\nprint(\"Protocol Buffers\", message.hex(\" \"), f\"({len(message)} バイト)\")\nprint(\"JSON            \", text.decode(), f\"({len(text)} バイト)\")\nPY"
+      },
+      "output": "Protocol Buffers 08 96 01 (3 バイト)\nJSON             {\"a\": 150} (10 バイト)",
+      "note": "150 を 1 つ送るだけの例です。長い文字列が中心のデータでは、差は小さくなります。",
+      "sources": [
+        {
+          "label": "Protocol Buffers Encoding",
+          "url": "https://protobuf.dev/programming-guides/encoding/"
+        },
+        {
+          "label": "Protocol Buffers proto3 Assigning Field Numbers",
+          "url": "https://protobuf.dev/programming-guides/proto3/#assigning"
+        }
+      ]
+    },
+    {
+      "heading": "どれを選ぶか",
+      "text": [
+        "広く公開する API や、キャッシュを効かせたい読み取りが中心なら、REST が扱いやすい形です。URL と GET があるので、ブラウザ・curl・CDN がそのまま使えます。",
+        "画面ごとに欲しい欄が大きく違うなら、GraphQL が候補です。その代わり、重い問い合わせを送られたときの制限を、サーバーが用意します。POST で送ると、URL を手がかりにする HTTP のキャッシュは使いにくくなります。",
+        "社内のサービスどうしで、型をそろえ、短い時間で何度も呼ぶなら、gRPC が候補です。ブラウザの JavaScript から使うには、gRPC-Web と、間で変換するプロキシを置くのがふつうです。1 つのシステムの中で、外向きは REST、中は gRPC のように組み合わせることもできます。"
+      ],
+      "sources": [
+        {
+          "label": "gRPC-Web Basics",
+          "url": "https://grpc.io/docs/platforms/web/basics/"
+        },
+        {
+          "label": "RFC 9111 2",
+          "url": "https://www.rfc-editor.org/rfc/rfc9111#section-2"
+        },
+        {
+          "label": "GraphQL over HTTP (草案) Security",
+          "url": "https://graphql.github.io/graphql-over-http/draft/#sec-Security"
+        }
+      ]
+    }
+  ]
+}

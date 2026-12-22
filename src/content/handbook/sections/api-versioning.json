@@ -1,0 +1,109 @@
+{
+  "sections": [
+    {
+      "heading": "API は、呼ぶ側との約束",
+      "text": [
+        "API を呼ぶプログラムは、自分の手の届かない所で動いています。サーバーを新しくしても、呼ぶ側が同じ日に直してくれるとは限りません。だから、古い呼び出しが新しいサーバーでも動き続けること (後方互換) が要ります。",
+        "Google の API の設計指針 (AIP-180) は、互換を 3 つに分けます。ソースの互換 (プログラムが作り直しても通る)、通信の互換 (送り合う形が合う)、意味の互換 (多くの開発者が期待する結果が返る) です。",
+        "意味の互換は見落としがちです。形が同じでも、金額の欄が税抜きから税込みに変われば、呼ぶ側は壊れます。"
+      ],
+      "sources": [
+        {
+          "label": "AIP-180 Backwards compatibility",
+          "url": "https://google.aip.dev/180"
+        }
+      ]
+    },
+    {
+      "heading": "壊す変更と、壊さない変更",
+      "text": [
+        "壊さないのは、足す変更です。操作、任意の引数、応答の欄を足しても、前からの呼び出しは同じように動きます。",
+        "壊すのは、消す・名前を変える・型を変える・必須にする変更です。名前の変更は、消して足すのと同じです。前に省けた引数を必須にするのも、入力の検査を厳しくするのも、これまで通っていた要求を失敗させます。省いたときの既定の値を変えるのも、壊す変更です。",
+        "迷うのが、決まった値の一覧 (enum) に値を足すことです。GitHub は壊さない変更に数えています。AIP-180 は、応答に使う一覧では、呼ぶ側が新しい値をうまく扱えないかもしれないと注意しています。"
+      ],
+      "sources": [
+        {
+          "label": "AIP-180 Backwards compatibility",
+          "url": "https://google.aip.dev/180"
+        },
+        {
+          "label": "GitHub Docs API Versions",
+          "url": "https://docs.github.com/en/rest/about-the-rest-api/api-versions"
+        }
+      ]
+    },
+    {
+      "heading": "呼ぶ側も、変化に備える",
+      "text": [
+        "足す変更が安全なのは、呼ぶ側が知らない欄を無視するときだけです。応答に知らない欄があったら止まる作りだと、欄が 1 つ増えただけで壊れます。",
+        "呼ぶ側は、使う欄だけを読み、知らない欄は無視し、知らない値が来たときの道を用意しておきます。欄の並び順や、エラーの説明の文にも頼りません。",
+        "HTTP の仕様にも同じ考えがあります。Problem Details を受け取る側は、知らない拡張の欄を無視しなければなりません (MUST)。だから、あとから欄を足せます。"
+      ],
+      "sources": [
+        {
+          "label": "RFC 9457 3.2",
+          "url": "https://www.rfc-editor.org/rfc/rfc9457#section-3.2"
+        },
+        {
+          "label": "AIP-180 Adding components",
+          "url": "https://google.aip.dev/180#adding-components"
+        }
+      ]
+    },
+    {
+      "heading": "版の付け方: パスか、ヘッダーか",
+      "text": [
+        "壊す変更が避けられないときに、版を上げます。Google の API は、/v1/ のように、パスの初めに大きな版だけを書きます。壊さない変更は、同じ v1 の中で入れていきます。v1.1 のような細かい版は見せません。",
+        "GitHub の REST API は、X-GitHub-Api-Version ヘッダーに日付の版を書きます。ヘッダーが無い要求には、決まった版を使います。新しい版を出した後、前の版は少なくとも 24 か月使えます。",
+        "どちらでも大事なのは、しばらくの間、古い版と新しい版の両方が動くことです。呼ぶ側は、その間に移ります。"
+      ],
+      "sources": [
+        {
+          "label": "AIP-185 API Versioning",
+          "url": "https://google.aip.dev/185"
+        },
+        {
+          "label": "GitHub Docs API Versions",
+          "url": "https://docs.github.com/en/rest/about-the-rest-api/api-versions"
+        }
+      ]
+    },
+    {
+      "heading": "終わりを知らせる: Deprecation と Sunset",
+      "text": [
+        "古い版をやめるときは、応答のヘッダーでも知らせられます。Deprecation は「非推奨になる (なった) 日時」、Sunset は「応答しなくなる見込みの日時」です。Sunset は Deprecation より前にはできません (MUST NOT)。",
+        "非推奨になっても、動きは変わりません。呼ぶ側は、そのまま使えます。移る時間を作るための知らせです。説明のページは、Link ヘッダーの rel=\"deprecation\" で示せます。",
+        "2 つのヘッダーは、日時の書き方が違います。Deprecation は @ と秒の数、Sunset は HTTP の日付です。RFC 9745 は、古い経緯のためだと説明しています。",
+        "ヘッダーは、見る人がいなければ届きません。呼ぶ側は、応答に Deprecation があれば記録に残すようにしておくと、早く気づけます。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "# Deprecation: @1688169599 を、読める日時に直す (macOS では date -u -r 1688169599)\nLC_ALL=C date -u -d @1688169599"
+      },
+      "output": "Fri Jun 30 23:59:59 UTC 2023",
+      "note": "1688169599 は RFC 9745 の例の値です。数は、1970-01-01 00:00:00 UTC からの秒数です。",
+      "sources": [
+        {
+          "label": "RFC 9745 2.1",
+          "url": "https://www.rfc-editor.org/rfc/rfc9745#section-2.1"
+        },
+        {
+          "label": "RFC 9745 3",
+          "url": "https://www.rfc-editor.org/rfc/rfc9745#section-3"
+        },
+        {
+          "label": "RFC 9745 4",
+          "url": "https://www.rfc-editor.org/rfc/rfc9745#section-4"
+        },
+        {
+          "label": "RFC 9745 5",
+          "url": "https://www.rfc-editor.org/rfc/rfc9745#section-5"
+        },
+        {
+          "label": "RFC 8594 3",
+          "url": "https://www.rfc-editor.org/rfc/rfc8594#section-3"
+        }
+      ]
+    }
+  ]
+}

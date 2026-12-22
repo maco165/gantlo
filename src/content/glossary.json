@@ -3959,6 +3959,384 @@
         }
       ],
       "lessons": []
+    },
+    {
+      "id": "origin",
+      "term": "オリジン",
+      "aliases": [
+        "origin"
+      ],
+      "description": "URI のスキーム・ホスト・ポートの 3 つの組です。ブラウザが、別のサイトのデータを守る単位に使います。",
+      "sources": [
+        {
+          "label": "RFC 6454 3.2",
+          "url": "https://www.rfc-editor.org/rfc/rfc6454#section-3.2"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "cors",
+      "term": "CORS",
+      "aliases": [
+        "Cross-Origin Resource Sharing"
+      ],
+      "description": "サーバーが、応答を別のオリジンの画面に見せてよいかを、ヘッダーで伝える仕組みです。確かめるのはブラウザです。",
+      "sources": [
+        {
+          "label": "Fetch Standard 3.3 CORS protocol",
+          "url": "https://fetch.spec.whatwg.org/#http-cors-protocol"
+        }
+      ],
+      "lessons": [
+        "main-w1-l1"
+      ]
+    },
+    {
+      "id": "preflight",
+      "term": "プリフライト",
+      "aliases": [
+        "preflight",
+        "プリフライトリクエスト"
+      ],
+      "description": "別のオリジンへ決まった範囲を超える要求を送る前に、送ってよいかをブラウザが OPTIONS で聞く要求です。",
+      "sources": [
+        {
+          "label": "Fetch Standard 3.3.2 HTTP requests",
+          "url": "https://fetch.spec.whatwg.org/#http-requests"
+        }
+      ],
+      "lessons": [
+        "main-w1-l1"
+      ]
+    },
+    {
+      "id": "cache-control",
+      "term": "Cache-Control",
+      "description": "応答を保存してよいか、いつまで使い回してよいかを、キャッシュに伝えるヘッダーです。",
+      "sources": [
+        {
+          "label": "RFC 9111 5.2",
+          "url": "https://www.rfc-editor.org/rfc/rfc9111#section-5.2"
+        }
+      ],
+      "lessons": [
+        "main-w4-l1",
+        "architecture-system-l2"
+      ]
+    },
+    {
+      "id": "etag",
+      "term": "ETag",
+      "aliases": [
+        "エンティティタグ",
+        "entity tag"
+      ],
+      "description": "応答の中身の版を見分ける目印です。If-None-Match で送り返すと、変わっていないときは本文なしの 304 が返ります。",
+      "sources": [
+        {
+          "label": "RFC 9110 8.8.3",
+          "url": "https://www.rfc-editor.org/rfc/rfc9110#section-8.8.3"
+        }
+      ],
+      "lessons": [
+        "main-w3-l5"
+      ]
+    },
+    {
+      "id": "idempotency-key",
+      "term": "冪等キー",
+      "aliases": [
+        "Idempotency-Key",
+        "idempotency key"
+      ],
+      "description": "呼ぶ側が要求ごとに作る 1 度だけの値です。サーバーは同じ値の要求を送り直しとみなし、もう一度は処理しません。",
+      "sources": [
+        {
+          "label": "Idempotency-Key (IETF の草案) 2",
+          "url": "https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "graphql",
+      "term": "GraphQL",
+      "description": "呼ぶ側が欲しい欄を問い合わせに書き、その欄だけを同じ形で受け取る、API の問い合わせ言語です。",
+      "sources": [
+        {
+          "label": "GraphQL Specification Overview",
+          "url": "https://spec.graphql.org/September2025/#sec-Overview"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "grpc",
+      "term": "gRPC",
+      "description": "別の機械の手続きを、手元の関数のように呼ぶ仕組みです。HTTP/2 の上で動き、ふつう Protocol Buffers でデータを送ります。",
+      "sources": [
+        {
+          "label": "gRPC Core concepts",
+          "url": "https://grpc.io/docs/what-is-grpc/core-concepts/"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "protocol-buffers",
+      "term": "Protocol Buffers",
+      "aliases": [
+        "Protobuf"
+      ],
+      "description": "欄の名前の代わりに番号を送る、短いバイト列のデータの形です。読むには、型を書いた .proto が要ります。",
+      "sources": [
+        {
+          "label": "Protocol Buffers Encoding",
+          "url": "https://protobuf.dev/programming-guides/encoding/"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "websocket",
+      "term": "WebSocket",
+      "description": "初めの 1 往復だけ HTTP を使い、その後は同じ接続で両方からいつでも送り合えるプロトコルです。",
+      "sources": [
+        {
+          "label": "RFC 6455 1.2",
+          "url": "https://www.rfc-editor.org/rfc/rfc6455#section-1.2"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "sse",
+      "term": "SSE",
+      "aliases": [
+        "Server-Sent Events"
+      ],
+      "description": "応答を終わらせずに、サーバーから画面へ出来事を流し続ける方法です。切れると、ブラウザが自動でつなぎ直します。",
+      "sources": [
+        {
+          "label": "HTML Standard 9.2 Server-sent events",
+          "url": "https://html.spec.whatwg.org/multipage/server-sent-events.html#server-sent-events-intro"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "webhook",
+      "term": "Webhook",
+      "description": "出来事が起きたときに、あらかじめ登録された URL へサーバーが HTTP で知らせる方法です。",
+      "sources": [
+        {
+          "label": "Standard Webhooks",
+          "url": "https://github.com/standard-webhooks/standard-webhooks/blob/main/spec/standard-webhooks.md"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "exponential-backoff",
+      "term": "指数バックオフ",
+      "aliases": [
+        "exponential backoff"
+      ],
+      "description": "失敗のたびに、次に送り直すまでの待ち時間を倍々に伸ばす方法です。ふつうは上限を決めます。",
+      "sources": [
+        {
+          "label": "AWS Exponential Backoff And Jitter",
+          "url": "https://aws.amazon.com/blogs/architecture/exponential-backoff-and-jitter/"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "jitter",
+      "term": "ジッター",
+      "aliases": [
+        "jitter"
+      ],
+      "description": "待ち時間に入れる、でたらめな幅です。たくさんのクライアントが同じ瞬間に送り直すのを防ぎます。",
+      "sources": [
+        {
+          "label": "AWS Exponential Backoff And Jitter",
+          "url": "https://aws.amazon.com/blogs/architecture/exponential-backoff-and-jitter/"
+        }
+      ],
+      "lessons": [
+        "architecture-system-l5"
+      ]
+    },
+    {
+      "id": "head-of-line-blocking",
+      "term": "ヘッドオブラインブロッキング",
+      "aliases": [
+        "HOL ブロッキング",
+        "head-of-line blocking"
+      ],
+      "description": "前のデータが遅れると、関係の無い後ろのデータまで待たされることです。HTTP/2 では TCP の所で残り、HTTP/3 は QUIC で避けます。",
+      "sources": [
+        {
+          "label": "RFC 9113 1",
+          "url": "https://www.rfc-editor.org/rfc/rfc9113#section-1"
+        },
+        {
+          "label": "RFC 9114 1.1",
+          "url": "https://www.rfc-editor.org/rfc/rfc9114#section-1.1"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "api-key",
+      "term": "API キー",
+      "aliases": [
+        "API key"
+      ],
+      "description": "どの契約やプロジェクトからの呼び出しかを見分けるために、サービスが発行する文字列です。使っている人の証明にはなりません。",
+      "sources": [
+        {
+          "label": "OWASP API2:2023 Broken Authentication",
+          "url": "https://owasp.org/API-Security/editions/2023/en/0xa2-broken-authentication/"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "openid-connect",
+      "term": "OpenID Connect",
+      "aliases": [
+        "OIDC"
+      ],
+      "description": "OAuth 2.0 の上に、誰がログインしたかを伝える決まりを足したものです。",
+      "sources": [
+        {
+          "label": "OpenID Connect Core 1.0 Introduction",
+          "url": "https://openid.net/specs/openid-connect-core-1_0.html#Introduction"
+        }
+      ],
+      "lessons": [
+        "tech-history-l13"
+      ]
+    },
+    {
+      "id": "id-token",
+      "term": "ID トークン",
+      "aliases": [
+        "ID Token"
+      ],
+      "description": "誰が、どの発行者で、どのアプリ向けにログインしたかを書いた JWT です。アプリが、欄と署名を確かめて使います。",
+      "sources": [
+        {
+          "label": "OpenID Connect Core 1.0 2",
+          "url": "https://openid.net/specs/openid-connect-core-1_0.html#IDToken"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "mc-dc",
+      "term": "MC/DC",
+      "aliases": [
+        "改良条件判定テスト",
+        "改良条件判定カバレッジ"
+      ],
+      "description": "判定の中の条件ごとに、その条件だけで結果が変わることを示すテストです。条件が N 個なら、ふつうは N + 1 回で済みます。",
+      "sources": [
+        {
+          "label": "JSTQB ALTTA シラバス 4.0 2.4",
+          "url": "https://www.jstqb.jp/syllabus"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "test-charter",
+      "term": "テストチャーター",
+      "aliases": [
+        "test charter"
+      ],
+      "description": "探索的テストの 1 回分の目的を書いた短い文書です。細かい手順は書きません。",
+      "sources": [
+        {
+          "label": "JSTQB FL シラバス 4.4.2",
+          "url": "https://www.jstqb.jp/syllabus"
+        }
+      ],
+      "lessons": [
+        "test-basics-l14",
+        "test-basics-l9",
+        "test-basics-l4"
+      ]
+    },
+    {
+      "id": "checklist-based-testing",
+      "term": "チェックリストベースドテスト",
+      "aliases": [
+        "checklist-based testing"
+      ],
+      "description": "確かめる項目を問いの形で並べ、それに沿って行うテストです。一覧は、見つかった欠陥をもとに見直します。",
+      "sources": [
+        {
+          "label": "JSTQB FL シラバス 4.4.3",
+          "url": "https://www.jstqb.jp/syllabus"
+        }
+      ],
+      "lessons": [
+        "test-basics-l4"
+      ]
+    },
+    {
+      "id": "test-double",
+      "term": "テストダブル",
+      "aliases": [
+        "test double"
+      ],
+      "description": "テストの間だけ、本物の代わりに置くものの総称です。スタブ・スパイ・モック・フェイクなどがあります。",
+      "sources": [
+        {
+          "label": "Martin Fowler TestDouble",
+          "url": "https://martinfowler.com/bliki/TestDouble.html"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "stub",
+      "term": "スタブ",
+      "aliases": [
+        "stub"
+      ],
+      "description": "テストの間の呼び出しに、決めた答えを返すだけの代わりの部品です。",
+      "sources": [
+        {
+          "label": "Martin Fowler TestDouble",
+          "url": "https://martinfowler.com/bliki/TestDouble.html"
+        }
+      ],
+      "lessons": [
+        "test-practice-l12",
+        "test-practice-l11",
+        "test-practice-l14"
+      ]
+    },
+    {
+      "id": "contract-testing",
+      "term": "契約テスト",
+      "aliases": [
+        "コントラクトテスト",
+        "contract testing"
+      ],
+      "description": "呼ぶ側と受ける側が、同じ約束 (契約) に合っているかを、別々に確かめるテストです。",
+      "sources": [
+        {
+          "label": "Pact Introduction",
+          "url": "https://docs.pact.io/"
+        }
+      ],
+      "lessons": []
     }
   ]
 }

@@ -1,0 +1,122 @@
+{
+  "sections": [
+    {
+      "heading": "待つ時間の上限を、必ず決める",
+      "text": [
+        "相手のサーバーが遅いと、呼ぶ側も、待つ間ずっと接続やメモリーを使い続けます。待つ要求がたまると、呼ぶ側まで止まります。待つ時間の上限 (タイムアウト) は、これを防ぎます。",
+        "上限には、つながるまでの分と、全部が終わるまでの分があります。curl では --connect-timeout と -m (--max-time) です。書かないと、curl は全体の時間を区切りません。使う道具の既定の値を確かめておきます。",
+        "下の例は、5 秒かかる応答を 2 秒であきらめます。curl は終了コード 28 で、時間切れを伝えます。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "curl -sS -m 2 https://httpbin.org/delay/5\necho \"終了コード $?\""
+      },
+      "output": "curl: (28) Operation timed out after 2001 milliseconds with 0 bytes received\n終了コード 28",
+      "note": "httpbin.org の /delay/5 は、5 秒待ってから返す試し用の道です。ミリ秒の数は試すたびに少し変わります。",
+      "sources": [
+        {
+          "label": "AWS Timeouts, retries, and backoff with jitter",
+          "url": "https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter"
+        },
+        {
+          "label": "curl man page",
+          "url": "https://curl.se/docs/manpage.html"
+        }
+      ]
+    },
+    {
+      "heading": "何秒にするか",
+      "text": [
+        "長すぎると、あきらめるまでの間に要求がたまります。短すぎると、待てば成功した要求まで失敗にし、送り直しで相手の負荷を増やします。",
+        "決め方の 1 つは、実際にかかった時間を測ることです。Amazon の例では、時間切れにしてしまってよい割合を先に決めます。0.1% と決めたら、かかった時間を短い順に並べて 99.9% の所の値を使います。インターネット越しの相手なら、通信の遅れも足します。",
+        "サービスがいくつもつながるときは、残り時間を渡していきます。30 秒の上限で受けた要求に 7 秒使ったら、次のサービスには 23 秒と伝えます。初めの人がもう待っていないのに、奥だけが働き続けるのを防げます。"
+      ],
+      "sources": [
+        {
+          "label": "AWS Timeouts, retries, and backoff with jitter",
+          "url": "https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter"
+        },
+        {
+          "label": "Google SRE Book 22 章 Deadline propagation",
+          "url": "https://sre.google/sre-book/addressing-cascading-failures/#deadline-propagation-1"
+        }
+      ]
+    },
+    {
+      "heading": "送り直してよい失敗か",
+      "text": [
+        "時間切れは「失敗した」ではなく「分からない」です。サーバーでは処理が終わっていて、応答だけが間に合わなかったのかもしれません。送り直してよいのは、もう一度行っても結果が変わらない要求です。GET・PUT・DELETE は冪等で、POST は冪等キーなどの備えが要ります。",
+        "応答が返ってきたなら、ステータスコードで決めます。400 や 404 は、同じ要求を送っても、ふつうは同じ結果です。直してから送ります。429 と 503 は、時間を置けば通るかもしれません。Retry-After があれば、それに従います。",
+        "502 と 504 は、間に立つサーバーが、奥のサーバーからまともな応答をもらえなかった印です。奥で処理が済んでいる可能性があるので、POST では特に気をつけます。"
+      ],
+      "sources": [
+        {
+          "label": "RFC 9110 9.2.2",
+          "url": "https://www.rfc-editor.org/rfc/rfc9110#section-9.2.2"
+        },
+        {
+          "label": "RFC 9110 10.2.3",
+          "url": "https://www.rfc-editor.org/rfc/rfc9110#section-10.2.3"
+        },
+        {
+          "label": "RFC 9110 15.6.3",
+          "url": "https://www.rfc-editor.org/rfc/rfc9110#section-15.6.3"
+        },
+        {
+          "label": "RFC 9110 15.6.4",
+          "url": "https://www.rfc-editor.org/rfc/rfc9110#section-15.6.4"
+        },
+        {
+          "label": "RFC 9110 15.6.5",
+          "url": "https://www.rfc-editor.org/rfc/rfc9110#section-15.6.5"
+        },
+        {
+          "label": "RFC 6585 4",
+          "url": "https://www.rfc-editor.org/rfc/rfc6585#section-4"
+        }
+      ]
+    },
+    {
+      "heading": "間を伸ばし、ばらばらに待つ",
+      "text": [
+        "すぐに送り直すと、弱っている相手をさらに押します。1 秒、2 秒、4 秒と、失敗のたびに待つ時間を倍にするのが、指数バックオフです。伸びすぎないように上限も決めます。",
+        "それだけでは足りません。同じ瞬間に失敗したたくさんのクライアントが、同じ間隔で待つと、また同じ瞬間に押し寄せます。そこで、待つ時間にでたらめな幅 (ジッター) を入れて、ばらばらにします。",
+        "下のプログラムは、0 から上限までの間で待ち時間を選ぶ方法です。AWS は、この方法を Full Jitter と呼んでいます。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "python3 - <<'PY'\nimport random\nrandom.seed(1)                       # 同じ結果を見るために固定\nbase, cap = 1, 20                    # 秒\nprint(\"回  待つ上限  3 台の待ち時間 (0 から上限までのでたらめな値)\")\nfor n in range(6):\n    limit = min(cap, base * 2 ** n)\n    waits = [f\"{random.uniform(0, limit):5.1f}\" for _ in range(3)]\n    print(f\"{n + 1}   {limit:5}    \", *waits)\nPY"
+      },
+      "output": "回  待つ上限  3 台の待ち時間 (0 から上限までのでたらめな値)\n1       1       0.1   0.8   0.8\n2       2       0.5   1.0   0.9\n3       4       2.6   3.2   0.4\n4       8       0.2   6.7   3.5\n5      16      12.2   0.0   7.1\n6      20      14.4   4.6  18.9",
+      "note": "上限は 20 秒で止まります。同じ回でも、3 台の待ち時間はばらばらです。",
+      "sources": [
+        {
+          "label": "AWS Exponential Backoff And Jitter",
+          "url": "https://aws.amazon.com/blogs/architecture/exponential-backoff-and-jitter/"
+        },
+        {
+          "label": "Google SRE Book 22 章 Retries",
+          "url": "https://sre.google/sre-book/addressing-cascading-failures/"
+        }
+      ]
+    },
+    {
+      "heading": "再試行は、掛け算で増える",
+      "text": [
+        "再試行を、いくつもの段で重ねると危険です。画面、手前のサーバー、奥のサーバーがそれぞれ 3 回まで送り直すと、1 段で最大 4 回です。3 段では 4 × 4 × 4 で、データベースには最大 64 回届きます。弱っているときほど、負荷が増えます。",
+        "備えは 3 つあります。送り直すのは 1 つの段だけにすること。回数に上限を付けること。全体の量にも枠を決めることです。Google の例では、1 つのプロセスで 1 分に 60 回までとし、超えたら送り直さずに失敗を返します。",
+        "失敗が続く相手は、しばらく呼ばないという方法もあります。サーキットブレーカーと呼びます。"
+      ],
+      "sources": [
+        {
+          "label": "Google SRE Book 22 章 Retries",
+          "url": "https://sre.google/sre-book/addressing-cascading-failures/"
+        },
+        {
+          "label": "AWS Timeouts, retries, and backoff with jitter",
+          "url": "https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter"
+        }
+      ]
+    }
+  ]
+}

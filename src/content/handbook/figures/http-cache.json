@@ -1,0 +1,149 @@
+{
+  "figures": [
+    {
+      "section": 2,
+      "kind": "flow",
+      "title": "使う前に、期限を見る",
+      "caption": "期限の中なら、元のサーバーには何も送りません。",
+      "alt": "応答を持っているか見て、期限の中ならそのまま使う。期限切れなら ETag で確かめ直し、変わっていなければ持っている本文を使う。",
+      "steps": [
+        {
+          "label": "持っている応答を探す",
+          "next": "ある"
+        },
+        {
+          "label": "age と期限を比べる",
+          "note": "期限の中なら、そのまま使う",
+          "next": "期限切れ",
+          "tone": "accent"
+        },
+        {
+          "label": "ETag で確かめ直す",
+          "note": "If-None-Match を送る",
+          "next": "304"
+        },
+        {
+          "label": "持っている本文を使う",
+          "note": "新しい応答なら入れ替える",
+          "tone": "ok"
+        }
+      ],
+      "thumb": true
+    },
+    {
+      "section": 3,
+      "kind": "seq",
+      "title": "変わっていなければ、本文は届かない",
+      "caption": "2 回目の応答には本文がありません。",
+      "alt": "キャッシュが GET を送り、200 と本文と ETag v1 を受け取る。期限切れの後、If-None-Match v1 を送ると、304 だけが返る。",
+      "actors": [
+        {
+          "id": "c",
+          "label": "キャッシュ",
+          "tone": "accent"
+        },
+        {
+          "id": "s",
+          "label": "元のサーバー"
+        }
+      ],
+      "messages": [
+        {
+          "from": "c",
+          "to": "s",
+          "label": "GET /items"
+        },
+        {
+          "from": "s",
+          "to": "c",
+          "label": "200 + 本文\nETag: \"v1\"",
+          "dashed": true
+        },
+        {
+          "note": "期限が切れた"
+        },
+        {
+          "from": "c",
+          "to": "s",
+          "label": "If-None-Match: \"v1\""
+        },
+        {
+          "from": "s",
+          "to": "c",
+          "label": "304 (本文なし)",
+          "dashed": true,
+          "tone": "ok"
+        }
+      ]
+    },
+    {
+      "section": 4,
+      "kind": "table",
+      "title": "似た名前の 4 つの指示",
+      "caption": "保存してよいかと、使う前に確かめるかの、2 つに分けて読みます。",
+      "alt": "no-store は保存しない。no-cache は保存してよいが毎回確かめる。private はブラウザの中だけ保存してよい。must-revalidate は期限切れの後に必ず確かめる。",
+      "head": [
+        "指示",
+        "保存",
+        "使う前の確かめ"
+      ],
+      "rows": [
+        [
+          "no-store",
+          {
+            "text": "しない",
+            "tone": "warn"
+          },
+          "—"
+        ],
+        [
+          "no-cache",
+          "してよい",
+          {
+            "text": "毎回する",
+            "tone": "accent"
+          }
+        ],
+        [
+          "private",
+          "ブラウザの中だけ",
+          "期限が切れたら"
+        ],
+        [
+          "must-revalidate",
+          "してよい",
+          "期限が切れたら必ず"
+        ]
+      ]
+    },
+    {
+      "section": 6,
+      "kind": "table",
+      "title": "応答の種類と、書き方の例",
+      "caption": "個人の情報かどうかを、先に決めます。",
+      "alt": "書き方の例の表。名前に版が入ったファイルは長い max-age。みんなに同じ一覧は短い max-age と長めの s-maxage。個人の情報は private と no-cache。残したくないものは no-store。",
+      "head": [
+        "応答",
+        "Cache-Control の例"
+      ],
+      "rows": [
+        [
+          "名前に版が入るファイル",
+          "max-age=31536000"
+        ],
+        [
+          "みんなに同じ一覧",
+          "max-age=60, s-maxage=600"
+        ],
+        [
+          "個人の情報",
+          "private, no-cache"
+        ],
+        [
+          "残したくないもの",
+          "no-store"
+        ]
+      ]
+    }
+  ]
+}

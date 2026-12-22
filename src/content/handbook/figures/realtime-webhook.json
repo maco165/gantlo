@@ -1,0 +1,170 @@
+{
+  "figures": [
+    {
+      "section": 1,
+      "kind": "table",
+      "title": "知らせる 4 つの方法",
+      "caption": "向きと、受け取る相手で選びます。",
+      "alt": "ポーリングはクライアントが何度も聞く。SSE はサーバーからブラウザへ流す。WebSocket は両方向。Webhook はサーバーからサーバーへ送る。",
+      "head": [
+        "方法",
+        "送る向き",
+        "向く場面"
+      ],
+      "rows": [
+        [
+          "ポーリング",
+          "聞いて答える",
+          "遅れてもよい確認"
+        ],
+        [
+          "SSE",
+          "サーバー → 画面",
+          "進み具合・通知"
+        ],
+        [
+          "WebSocket",
+          {
+            "text": "両方",
+            "tone": "accent"
+          },
+          "チャット・共同の編集"
+        ],
+        [
+          "Webhook",
+          "サーバー → サーバー",
+          "支払いの完了など"
+        ]
+      ],
+      "thumb": true
+    },
+    {
+      "section": 2,
+      "kind": "seq",
+      "title": "切れても、続きから受け取る",
+      "caption": "つなぎ直すときに、最後に受け取った id を伝えます。",
+      "alt": "ブラウザが GET を送り、サーバーが id 1 と 2 を流した所で接続が切れる。ブラウザが Last-Event-ID 2 を付けてつなぎ直し、id 3 から受け取る。",
+      "actors": [
+        {
+          "id": "b",
+          "label": "ブラウザ"
+        },
+        {
+          "id": "s",
+          "label": "サーバー",
+          "tone": "accent"
+        }
+      ],
+      "messages": [
+        {
+          "from": "b",
+          "to": "s",
+          "label": "GET /events"
+        },
+        {
+          "from": "s",
+          "to": "b",
+          "label": "id: 1"
+        },
+        {
+          "from": "s",
+          "to": "b",
+          "label": "id: 2"
+        },
+        {
+          "note": "接続が切れた"
+        },
+        {
+          "from": "b",
+          "to": "s",
+          "label": "Last-Event-ID: 2"
+        },
+        {
+          "from": "s",
+          "to": "b",
+          "label": "id: 3",
+          "tone": "ok"
+        }
+      ]
+    },
+    {
+      "section": 3,
+      "kind": "seq",
+      "title": "101 の後は、どちらからでも送れる",
+      "caption": "初めの 1 往復だけが HTTP です。",
+      "alt": "ブラウザが Upgrade 付きの GET を送り、サーバーが 101 を返す。その後はサーバーからもブラウザからも自由に送る。",
+      "actors": [
+        {
+          "id": "b",
+          "label": "ブラウザ"
+        },
+        {
+          "id": "s",
+          "label": "サーバー"
+        }
+      ],
+      "messages": [
+        {
+          "from": "b",
+          "to": "s",
+          "label": "GET + Upgrade"
+        },
+        {
+          "from": "s",
+          "to": "b",
+          "label": "101 切り替え",
+          "dashed": true,
+          "tone": "accent"
+        },
+        {
+          "note": "ここから WebSocket"
+        },
+        {
+          "from": "s",
+          "to": "b",
+          "label": "新しい発言"
+        },
+        {
+          "from": "b",
+          "to": "s",
+          "label": "返事"
+        },
+        {
+          "from": "s",
+          "to": "b",
+          "label": "新しい発言"
+        }
+      ]
+    },
+    {
+      "section": 5,
+      "kind": "flow",
+      "title": "Webhook を受け取る順",
+      "caption": "署名が合うまで、中身を信じません。",
+      "alt": "届いた本文をそのまま使って署名を確かめ、時刻が新しいか見て、同じ id を処理済みか見てから、2xx を返し、重い処理は後で行う。",
+      "steps": [
+        {
+          "label": "署名を確かめる",
+          "note": "届いたバイト列のまま計算",
+          "next": "合えば",
+          "tone": "accent"
+        },
+        {
+          "label": "時刻が新しいか見る",
+          "note": "古すぎれば捨てる",
+          "next": "新しければ"
+        },
+        {
+          "label": "同じ id が無いか見る",
+          "note": "処理済みなら 2xx だけ返す",
+          "next": "初めてなら"
+        },
+        {
+          "label": "2xx を返す",
+          "note": "重い処理は後に回す",
+          "tone": "ok"
+        }
+      ]
+    }
+  ]
+}

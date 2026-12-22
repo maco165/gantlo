@@ -1,0 +1,121 @@
+{
+  "sections": [
+    {
+      "heading": "画面を通さずに確かめる",
+      "text": [
+        "API のテストは、要求を送り、返ってきた応答を確かめます。画面のテストより速く、壊れた場所も絞りやすくなります。画面からは送れない、おかしな要求も試せます。",
+        "シラバスは、少なくとも、実際にありそうな値と、予想外の値の両方で呼ぶよう求めています。API は、作った人の思いどおりには使われないので、断り方のテスト (ネガティブテスト) が大事です。",
+        "見つかりやすいのは、つなぎ目の食い違い、データの扱いの誤り、時間のずれ、処理の抜けや重なり、失敗したときの扱いの誤りです。"
+      ],
+      "sources": [
+        {
+          "label": "JSTQB ALTTA シラバス 4.0 2.7",
+          "url": "https://www.jstqb.jp/syllabus"
+        }
+      ]
+    },
+    {
+      "heading": "1 つの操作で、何を見るか",
+      "text": [
+        "在庫を返す GET /stock/42 と、注文を作る POST /orders で考えます。応答のステータスコード、ヘッダー、本文の形と値を見ます。作る・変える操作では、応答だけでなく、本当に変わったかを、もう一度 GET して確かめます。",
+        "入力には、同値分割と境界値分析がそのまま使えます。数量が 1〜99 なら、0・1・99・100 です。欄が無い、型が違う、JSON が壊れている、も足します。",
+        "ログインが要る操作では、資格情報なし・期限切れ・他人の物の 3 つを必ず試します。他人の注文が見えてしまう欠陥は、正しい使い方のテストだけでは見つかりません。",
+        "抜けを調べるには、操作・引数・ステータスコードの一覧を作り、1 度も出ていないものを探します。OpenAPI の文書があれば、その一覧に使えます。"
+      ],
+      "sources": [
+        {
+          "label": "JSTQB ALTTA シラバス 4.0 2.7、FL シラバス 4.2.1・4.2.2",
+          "url": "https://www.jstqb.jp/syllabus"
+        },
+        {
+          "label": "OWASP API1:2023 Broken Object Level Authorization",
+          "url": "https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/"
+        }
+      ]
+    },
+    {
+      "heading": "相手の代わりを置く: テストダブル",
+      "text": [
+        "自分のプログラムが別の API を呼ぶとき、本物を相手にすると、遅い、止まっている、失敗を起こせない、といった困りごとがあります。そこで、テストの間だけ代わりを置きます。まとめてテストダブルと呼びます。",
+        "呼び名は、役目で分かれます。決めた答えを返すだけのものがスタブ、どう呼ばれたかも記録するものがスパイ、期待した呼ばれ方を先に決めておき、違えば失敗にするものがモックです。動くけれど簡単な作りのもの (メモリーの中のデータベースなど) はフェイクです。",
+        "名前の使い方は、人や道具で違います。話が合わないときは、「決めた答えを返すだけか、呼ばれ方も確かめるか」を聞くと早く分かります。"
+      ],
+      "sources": [
+        {
+          "label": "Martin Fowler TestDouble",
+          "url": "https://martinfowler.com/bliki/TestDouble.html"
+        },
+        {
+          "label": "Martin Fowler Mocks Aren't Stubs",
+          "url": "https://martinfowler.com/articles/mocksArentStubs.html"
+        }
+      ]
+    },
+    {
+      "heading": "スタブで、失敗を起こす",
+      "text": [
+        "スタブのいちばんの利点は、本物では起こしにくい失敗を、好きなときに起こせることです。404、500、返事が遅い、の 3 つは必ず試します。",
+        "下の例では、在庫の API を呼ぶ関数を、手元の小さなサーバーを相手に試します。4 つ目のテストは、応答をわざと 1 秒遅らせ、0.5 秒の時間切れが働くかを見ています。時間切れを書き忘れると、このテストが落ちます。",
+        "代わりは、関数を差し替えるのではなく、HTTP で答えるサーバーにしています。URL の組み立てや、JSON の読み方まで、一緒に確かめられるからです。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "cat > test_client.py <<'PY'\nimport http.server, json, threading, unittest, urllib.error, urllib.request\n\ndef stock_label(base):                       # 試す相手: 在庫の API を呼ぶ側\n    try:\n        with urllib.request.urlopen(base + \"/stock/42\", timeout=0.5) as r:\n            return f\"残り {json.load(r)['count']} 点\"\n    except urllib.error.HTTPError as e:\n        e.close()\n        return \"取り扱いなし\" if e.code == 404 else \"確認できません\"\n    except OSError:\n        return \"確認できません\"\n\nclass Stub(http.server.BaseHTTPRequestHandler):\n    status, body, wait = 200, {}, 0\n    def do_GET(self):\n        threading.Event().wait(Stub.wait)\n        self.send_response(Stub.status)\n        self.end_headers()\n        try:\n            self.wfile.write(json.dumps(Stub.body).encode())\n        except OSError:\n            pass\n    def log_message(self, *a): pass\n\nclass ClientTest(unittest.TestCase):\n    def setUp(self):\n        self.srv = http.server.HTTPServer((\"127.0.0.1\", 0), Stub)\n        threading.Thread(target=self.srv.serve_forever).start()\n        self.base = f\"http://127.0.0.1:{self.srv.server_port}\"\n    def tearDown(self):\n        self.srv.shutdown(); self.srv.server_close()\n    def answer(self, status, body=None, wait=0):\n        Stub.status, Stub.body, Stub.wait = status, body or {}, wait\n        return stock_label(self.base)\n    def test_ok(self):      self.assertEqual(self.answer(200, {\"count\": 3}), \"残り 3 点\")\n    def test_missing(self): self.assertEqual(self.answer(404), \"取り扱いなし\")\n    def test_broken(self):  self.assertEqual(self.answer(500), \"確認できません\")\n    def test_slow(self):    self.assertEqual(self.answer(200, {\"count\": 3}, wait=1), \"確認できません\")\nPY\npython3 -m unittest -v test_client 2>&1 | sed 's/ in [0-9.]*s//'"
+      },
+      "output": "test_broken (test_client.ClientTest.test_broken) ... ok\ntest_missing (test_client.ClientTest.test_missing) ... ok\ntest_ok (test_client.ClientTest.test_ok) ... ok\ntest_slow (test_client.ClientTest.test_slow) ... ok\n\n----------------------------------------------------------------------\nRan 4 tests\n\nOK",
+      "note": "全部が手元の機械の中で動き、外へは送りません。最後の sed は、試すたびに変わる秒数を消しています。",
+      "sources": [
+        {
+          "label": "Python unittest",
+          "url": "https://docs.python.org/3/library/unittest.html"
+        },
+        {
+          "label": "Python http.server",
+          "url": "https://docs.python.org/3/library/http.server.html"
+        }
+      ]
+    },
+    {
+      "heading": "スタブは古くなる: 契約テスト",
+      "text": [
+        "スタブは、作ったときの思い込みのままです。相手の API が欄の名前を変えても、スタブを相手にしたテストは通り続け、本番で初めて壊れます。",
+        "契約テストは、このずれを見つけます。呼ぶ側が「この要求を送ったら、この形で返してほしい」という約束 (契約) を書きます。呼ぶ側は、その契約どおりのスタブでテストし、受ける側は、同じ契約で本物の応答を確かめます。両方を同時に動かさなくても、つなぎ目を確かめられます。",
+        "契約に書くのは、呼ぶ側が使う欄だけです。だから、受ける側が欄を足しても落ちません。使っている欄を消したり、型を変えたりすると落ちます。Pact は、この形の代表的な道具です。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "python3 - <<'PY'\ncontract = {\"request\": \"GET /stock/42\", \"response\": {\"status\": 200, \"body\": {\"count\": int}}}\n\ndef verify(name, status, body):\n    want = contract[\"response\"]\n    ng = [] if status == want[\"status\"] else [f\"status が {status}\"]\n    for key, kind in want[\"body\"].items():\n        if key not in body: ng.append(f\"{key} が無い\")\n        elif not isinstance(body[key], kind): ng.append(f\"{key} の型が違う\")\n    print(name, \"OK\" if not ng else \"NG: \" + \"・\".join(ng))\n\nverify(\"今の応答          \", 200, {\"count\": 3})\nverify(\"欄を足した        \", 200, {\"count\": 3, \"unit\": \"点\"})\nverify(\"欄の名前を変えた  \", 200, {\"quantity\": 3})\nverify(\"数を文字列に変えた\", 200, {\"count\": \"3\"})\nPY"
+      },
+      "output": "今の応答           OK\n欄を足した         OK\n欄の名前を変えた   NG: count が無い\n数を文字列に変えた NG: count の型が違う",
+      "note": "受ける側の確かめだけを、小さくまねた例です。Pact では、契約のファイルを呼ぶ側のテストから作り、受ける側で、本物のサーバーに要求を送って確かめます。",
+      "sources": [
+        {
+          "label": "Pact Introduction",
+          "url": "https://docs.pact.io/"
+        },
+        {
+          "label": "Pact How Pact works",
+          "url": "https://docs.pact.io/getting_started/how_pact_works"
+        },
+        {
+          "label": "Martin Fowler ContractTest",
+          "url": "https://martinfowler.com/bliki/ContractTest.html"
+        }
+      ]
+    },
+    {
+      "heading": "どのテストを、どれだけ持つか",
+      "text": [
+        "速くて数の多いテストを下に、遅くて本物に近いテストを上に積みます。入力の細かい分け方は単体テストで、つなぎ目は API のテストと契約テストで見ます。",
+        "全部をつないで動かすテストは、大事な流れに絞ります。遅いうえに、落ちたときに原因の場所が分かりにくいからです。ただし、無くすことはできません。設定の誤りや、つないで初めて出る欠陥は、ここでしか見つからないことがあります。",
+        "よくある間違いは、ステータスコードだけを見ることです。200 で返った本文が、空だったり、別の人のものだったりすることもあります。本文の値まで確かめます。"
+      ],
+      "sources": [
+        {
+          "label": "JSTQB FL シラバス 5.1.6・2.2.1",
+          "url": "https://www.jstqb.jp/syllabus"
+        }
+      ]
+    }
+  ]
+}

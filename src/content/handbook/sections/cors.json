@@ -1,0 +1,120 @@
+{
+  "sections": [
+    {
+      "heading": "オリジン: スキーム・ホスト・ポートの組",
+      "text": [
+        "オリジンは、URI のスキーム・ホスト・ポートの 3 つの組です。3 つとも同じなら同じオリジンで、1 つでも違えば別のオリジンです。パスは数えません。https://app.example の画面から見ると、https://api.example は、ホストが違うので別のオリジンです。",
+        "ブラウザは、この組を守りの単位に使います。悪意のあるページが、利用者のログインしている別のサイトの応答を勝手に読めては困るからです。",
+        "CORS (Cross-Origin Resource Sharing) は、サーバーが「この応答は別のオリジンに見せてよい」とヘッダーで伝える仕組みです。何も書かなければ見せない側に倒れます。社内のネットワークの中の応答などが、知らないうちに漏れないようにするためです。"
+      ],
+      "sources": [
+        {
+          "label": "RFC 6454 3.2",
+          "url": "https://www.rfc-editor.org/rfc/rfc6454#section-3.2"
+        },
+        {
+          "label": "Fetch Standard 3.3 CORS protocol",
+          "url": "https://fetch.spec.whatwg.org/#http-cors-protocol"
+        }
+      ]
+    },
+    {
+      "heading": "許しは Access-Control-Allow-Origin で伝える",
+      "text": [
+        "別のオリジンへの要求に、ブラウザは Origin ヘッダーで呼び出し元のオリジンを付けます。サーバーは、応答の Access-Control-Allow-Origin に、許すオリジンか * を書きます。ブラウザは、この値が呼び出し元と合うときだけ、応答を JavaScript に渡します。",
+        "確かめるのはブラウザです。サーバーが応答を返していても、ヘッダーが無ければ JavaScript からは失敗に見えます。curl はこの確かめをしないので、「curl では動くのに画面では動かない」ということが起きます。",
+        "JavaScript が読める応答のヘッダーも限られます。ほかのヘッダーを読ませるには、Access-Control-Expose-Headers に名前を並べます。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "curl -s -o /dev/null -D - https://httpbin.org/get \\\n  -H 'Origin: https://app.example'"
+      },
+      "output": "HTTP/2 200\naccess-control-allow-credentials: true\naccess-control-allow-origin: https://app.example\naccess-control-expose-headers: Retry-After, RateLimit, RateLimit-Policy, WWW-Authenticate\ncontent-length: 262\ncontent-type: application/json\nx-content-type-options: nosniff\ndate: Tue, 22 Dec 2026 01:38:57 GMT",
+      "note": "httpbin.org は試し用なので、送られた Origin をそのまま許します。自分の API でこれをまねると、どのサイトにも見せることになります。date と content-length は、試す日と環境で変わります。",
+      "sources": [
+        {
+          "label": "Fetch Standard 3.3.3 HTTP responses",
+          "url": "https://fetch.spec.whatwg.org/#http-responses"
+        },
+        {
+          "label": "Fetch Standard 3.3.6 Examples",
+          "url": "https://fetch.spec.whatwg.org/#cors-protocol-examples"
+        }
+      ]
+    },
+    {
+      "heading": "プリフライト: 送る前に OPTIONS で聞く",
+      "text": [
+        "HTML のフォームで送れる範囲を超える要求の前に、ブラウザは OPTIONS で「この要求を送ってよいか」を聞きます。これがプリフライトです。使うメソッドを Access-Control-Request-Method に、追加のヘッダーを Access-Control-Request-Headers に書きます。",
+        "メソッドが GET・HEAD・POST で、ヘッダーも決まった範囲に収まるなら、プリフライトはありません。Content-Type は、application/x-www-form-urlencoded・multipart/form-data・text/plain の 3 つだけが範囲の中です。そのため、JSON を application/json で送る POST には、プリフライトが付きます。Authorization を付けた要求も同じです。",
+        "サーバーは、許すメソッドとヘッダーを答えます。プリフライトへの応答は、200 や 204 のような 2xx でなければなりません。答えは Access-Control-Max-Age の秒数だけ覚えておけます。書かなければ 5 秒です。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "curl -s -o /dev/null -D - -X OPTIONS https://httpbin.org/put \\\n  -H 'Origin: https://app.example' \\\n  -H 'Access-Control-Request-Method: PUT' \\\n  -H 'Access-Control-Request-Headers: content-type' | grep -i -E '^HTTP|allow|max-age'"
+      },
+      "output": "HTTP/2 200\naccess-control-allow-credentials: true\naccess-control-allow-headers: content-type\naccess-control-allow-methods: GET, POST, HEAD, PUT, DELETE, PATCH, QUERY, OPTIONS\naccess-control-allow-origin: https://app.example\naccess-control-max-age: 3600",
+      "note": "ブラウザの代わりに、curl でプリフライトを送っています。max-age が 3600 なので、ブラウザは最長 1 時間この答えを使えます (ブラウザの側にも上限があります)。",
+      "sources": [
+        {
+          "label": "Fetch Standard 3.3.2 HTTP requests",
+          "url": "https://fetch.spec.whatwg.org/#http-requests"
+        },
+        {
+          "label": "Fetch Standard CORS-safelisted request-header",
+          "url": "https://fetch.spec.whatwg.org/#cors-safelisted-request-header"
+        },
+        {
+          "label": "Fetch Standard 3.3.3 HTTP responses",
+          "url": "https://fetch.spec.whatwg.org/#http-responses"
+        }
+      ]
+    },
+    {
+      "heading": "Cookie を送るときは * が使えない",
+      "text": [
+        "fetch に credentials: \"include\" を付けると、別のオリジンへの要求にも Cookie などの資格情報を載せます。このとき、サーバーの決まりは厳しくなります。",
+        "Access-Control-Allow-Origin に * は使えず、オリジンを名指しします。さらに Access-Control-Allow-Credentials: true が要ります。true は小文字で書きます。許すメソッド・ヘッダー・見せるヘッダーの * も、このときは効きません。",
+        "プリフライトそのものには、資格情報は載りません。OPTIONS にログインを求める作りにすると、プリフライトが 401 で失敗し、本番の要求まで進めません。"
+      ],
+      "sources": [
+        {
+          "label": "Fetch Standard 3.3.5 CORS protocol and credentials",
+          "url": "https://fetch.spec.whatwg.org/#cors-protocol-and-credentials"
+        }
+      ]
+    },
+    {
+      "heading": "オリジンごとに変えるなら Vary: Origin",
+      "text": [
+        "許すオリジンが複数あるときは、サーバーが Origin を見て、許す一覧にあればその値を返します。このとき応答は Origin によって変わるので、Vary: Origin を付けます。",
+        "付けないと、あるオリジン向けの応答がキャッシュに残り、別のオリジンに使われることがあります。Origin の無い要求への応答が残ると、許しのヘッダーが無い応答が使われて失敗します。",
+        "反対に、いつも * か決まった 1 つのオリジンを返すなら、Origin の無い要求にも同じヘッダーを返し、Vary は付けません。"
+      ],
+      "sources": [
+        {
+          "label": "Fetch Standard CORS protocol and HTTP caches",
+          "url": "https://fetch.spec.whatwg.org/#cors-protocol-and-http-caches"
+        }
+      ]
+    },
+    {
+      "heading": "エラーの直し方と、CORS で守れないもの",
+      "text": [
+        "直すのは、呼ばれるサーバーの側です。まずブラウザの開発者ツールで、失敗したのがプリフライトか本番の要求かを見ます。次に、下の表のように応答のヘッダーを確かめます。",
+        "CORS は、応答を読ませてよいかの仕組みです。利用者を確かめたり、権限を調べたりはしません。プリフライトの無い要求は、許しが無くてもサーバーまで届きます。応答を読めないだけです。CSRF への備えや認可は、別に作ります。",
+        "ブラウザ以外の相手は、この決まりに縛られません。CORS を閉じても、curl やほかのサーバーからの呼び出しは止まりません。"
+      ],
+      "sources": [
+        {
+          "label": "MDN CORS",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS"
+        },
+        {
+          "label": "Fetch Standard 3.3.3 HTTP responses",
+          "url": "https://fetch.spec.whatwg.org/#http-responses"
+        }
+      ]
+    }
+  ]
+}

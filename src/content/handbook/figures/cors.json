@@ -1,0 +1,171 @@
+{
+  "figures": [
+    {
+      "section": 1,
+      "kind": "table",
+      "title": "https://app.example と同じか",
+      "caption": "スキーム・ホスト・ポートのどれか 1 つでも違えば、別のオリジンです。",
+      "alt": "https://app.example と比べた表。パスだけ違えば同じオリジン。http、api.example、ポート 8443 はどれも別のオリジン。",
+      "head": [
+        "相手",
+        "違う所",
+        "判定"
+      ],
+      "rows": [
+        [
+          "https://app.example/a",
+          "パスだけ",
+          {
+            "text": "同じ",
+            "tone": "ok"
+          }
+        ],
+        [
+          "http://app.example",
+          "スキーム",
+          {
+            "text": "別",
+            "tone": "warn"
+          }
+        ],
+        [
+          "https://api.example",
+          "ホスト",
+          {
+            "text": "別",
+            "tone": "warn"
+          }
+        ],
+        [
+          "https://app.example:8443",
+          "ポート",
+          {
+            "text": "別",
+            "tone": "warn"
+          }
+        ]
+      ]
+    },
+    {
+      "section": 3,
+      "kind": "seq",
+      "title": "PUT の前に、OPTIONS で聞く",
+      "caption": "①② がプリフライトです。許しが出てから、③ で本番の要求を送ります。",
+      "alt": "ブラウザが API に OPTIONS で PUT を送ってよいか聞き、API が 204 で許す。その後ブラウザが PUT を送り、200 と許しのヘッダーを受け取る。",
+      "actors": [
+        {
+          "id": "b",
+          "label": "ブラウザ",
+          "tone": "accent"
+        },
+        {
+          "id": "s",
+          "label": "API"
+        }
+      ],
+      "messages": [
+        {
+          "from": "b",
+          "to": "s",
+          "label": "OPTIONS\nPUT を送ってよい?"
+        },
+        {
+          "from": "s",
+          "to": "b",
+          "label": "204 許すメソッド",
+          "dashed": true
+        },
+        {
+          "note": "許されたので本番を送る"
+        },
+        {
+          "from": "b",
+          "to": "s",
+          "label": "PUT + Origin"
+        },
+        {
+          "from": "s",
+          "to": "b",
+          "label": "200 + 許すオリジン",
+          "dashed": true
+        }
+      ],
+      "thumb": true
+    },
+    {
+      "section": 4,
+      "kind": "table",
+      "title": "Cookie を送るときの許し方",
+      "caption": "資格情報を載せる要求では、オリジンの名指しと true の両方が要ります。",
+      "alt": "資格情報を載せる要求で、Allow-Origin が * なら読めない。名指しで credentials が無ければ読めない。名指しで true なら読める。",
+      "head": [
+        "Allow-Origin",
+        "Allow-Credentials",
+        "読めるか"
+      ],
+      "rows": [
+        [
+          "*",
+          "true",
+          {
+            "text": "読めない",
+            "tone": "warn"
+          }
+        ],
+        [
+          "名指し",
+          "無し",
+          {
+            "text": "読めない",
+            "tone": "warn"
+          }
+        ],
+        [
+          "名指し",
+          "True",
+          {
+            "text": "読めない (大文字)",
+            "tone": "warn"
+          }
+        ],
+        [
+          "名指し",
+          "true",
+          {
+            "text": "読める",
+            "tone": "ok"
+          }
+        ]
+      ]
+    },
+    {
+      "section": 6,
+      "kind": "table",
+      "title": "失敗した所と、見るヘッダー",
+      "caption": "開発者ツールで、どちらの要求が失敗したかを先に見分けます。",
+      "alt": "症状と確かめる所の表。OPTIONS が 401 や 404 なら、OPTIONS にログインなしで 2xx を返す。メソッドやヘッダーが許されないなら Allow-Methods と Allow-Headers。本番の応答が読めないなら Allow-Origin。ヘッダーだけ読めないなら Expose-Headers。",
+      "head": [
+        "症状",
+        "確かめる所"
+      ],
+      "rows": [
+        [
+          "OPTIONS が 401・404",
+          "OPTIONS に、ログインなしで 2xx を返すか"
+        ],
+        [
+          "メソッドかヘッダーで止まる",
+          "Allow-Methods と Allow-Headers"
+        ],
+        [
+          "本番の応答が読めない",
+          "Allow-Origin (失敗の応答にも付いているか)"
+        ],
+        [
+          "応答のヘッダーだけ読めない",
+          "Expose-Headers"
+        ]
+      ]
+    }
+  ]
+}
