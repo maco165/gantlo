@@ -1,5 +1,6 @@
 import { CheckboxList, CheckboxListItem } from '@astryxdesign/core/CheckboxList';
 import { Code } from '@astryxdesign/core/Code';
+import { CodeBlock } from '@astryxdesign/core/CodeBlock';
 import { VStack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
 import { useState } from 'react';
@@ -11,6 +12,9 @@ import AskAi from './AskAi';
 import ReportIssue from './ReportIssue';
 import { ActionArea, PrimaryAction, QuestionHead } from './QuestionFrame';
 import { KIND_LABELS } from '../lib/questionKind';
+
+/** 複数行の手順 (プログラムを作るなど) か。1 行のコマンドは手順の行に、複数行は改行を保つ枠に出す */
+const isProgram = (command: string) => command.includes('\n');
 
 /** 実習。手元で打って観察する。採点はせず、全部の手順に印を付けたら終えられ、見えるはずのことと解説を出す */
 export default function LabQuestionView({
@@ -49,10 +53,19 @@ export default function LabQuestionView({
             value={String(i)}
             align="first-line"
             label={<Text>{`${i + 1}. ${s.text}`}</Text>}
-            description={s.command ? <Code>{s.command}</Code> : undefined}
+            description={s.command ? isProgram(s.command) ? <Text type="supporting">{`下の「手順 ${i + 1} のプログラム」を写して、端末に貼ります`}</Text> : <Code>{s.command}</Code> : undefined}
           />
         ))}
       </CheckboxList>
+      {/* 複数行のプログラムは、行の外に枠で置く (行の中だと、読み上げが印を付ける欄の説明として全部を読むため) */}
+      {question.steps.map((s, i) =>
+        s.command && isProgram(s.command) ? (
+          <section key={i} className="lab-program" aria-labelledby={`${question.id}-program-${i + 1}`}>
+            <h3 className="intro__sub" id={`${question.id}-program-${i + 1}`}>{`手順 ${i + 1} のプログラム`}</h3>
+            <CodeBlock code={s.command} language="bash" hasLanguageLabel={false} width="100%" size="sm" />
+          </section>
+        ) : null,
+      )}
 
       <ActionArea>
         {!done ? (
