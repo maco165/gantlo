@@ -1,0 +1,142 @@
+{
+  "sections": [
+    {
+      "heading": "最初のプログラムを、だれが読むのか",
+      "text": [
+        "プログラムは、主メモリーに置かないと動きません。では、主メモリーに置くためのプログラムは、だれが置くのでしょう。電源を入れた直後の主メモリーは空です。",
+        "答えは、ごく短いプログラムを先に動かし、それに次を読ませることです。自分の靴ひもを引いて自分を持ち上げる、という英語の言い回しから、ブートストラップ、縮めてブートと呼びます。",
+        "小さい物が少し大きい物を読み、それがもっと大きい物を読む。今のパソコンの起動も、この段々の形のままです。"
+      ],
+      "sources": [
+        {
+          "label": "Linux man-pages boot(7)",
+          "url": "https://man7.org/linux/man-pages/man7/boot.7.html"
+        }
+      ]
+    },
+    {
+      "heading": "消えない所に、書き込んでおく",
+      "text": [
+        "その短いプログラムは、電源を切っても消えない部品に入れておきます。CPU は、電源が入ると決まった番地から読み始めるので、そこに消えない部品をつなげばよいのです。",
+        "部品に書き込まれた、機械を起こすためのプログラムを、ファームウェアと呼びます。初めは工場で焼き付けたら変えられませんでしたが、1971 年に消して書き直せる部品が出て、後から直せるようになりました。",
+        "IBM PC では、このプログラムを BIOS と呼びました。Linux の手引きは今でも、起動の最初のプログラムが「歴史的な理由で BIOS と呼ばれることが多い」と書いています。"
+      ],
+      "sources": [
+        {
+          "label": "Linux man-pages boot(7)",
+          "url": "https://man7.org/linux/man-pages/man7/boot.7.html"
+        },
+        {
+          "label": "Computer History Museum 1971 Reusable ROM",
+          "url": "https://www.computerhistory.org/storageengine/reusable-semiconductor-rom-introduced/"
+        }
+      ]
+    },
+    {
+      "heading": "BIOS の約束: 512 バイトの入口",
+      "text": [
+        "BIOS の約束は単純です。部品を確かめたら、ディスクの先頭の 512 バイトを読み、そこへ飛びます。この場所を MBR と呼びます。",
+        "512 バイトには、ディスクの区切りの表も入ります。残りはわずかで、OS を探して読む仕事には足りません。そこで、先頭のプログラムは「次のプログラムを読む」だけをし、2 段目が本当の仕事をします。",
+        "表のほうにも限りがありました。場所の番号が 32 ビットで、1 区画が 512 バイトなら、指せるのは 2 テラバイトまでです。1980 年代には、十分すぎる大きさでした。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "python3 -c 'print(2**32 * 512 / 2**40, \"TiB まで\")'"
+      },
+      "output": "2.0 TiB まで",
+      "sources": [
+        {
+          "label": "Linux man-pages boot(7)",
+          "url": "https://man7.org/linux/man-pages/man7/boot.7.html"
+        },
+        {
+          "label": "Linux kernel The Linux/x86 Boot Protocol",
+          "url": "https://docs.kernel.org/arch/x86/boot.html"
+        },
+        {
+          "label": "Microsoft Initialize new disks",
+          "url": "https://learn.microsoft.com/en-us/windows-server/storage/disk-management/initialize-new-disks"
+        }
+      ]
+    },
+    {
+      "heading": "UEFI: 入口を、作り直す",
+      "text": [
+        "先頭の 512 バイト、2 テラバイトまでの表。昔の PC に合わせた決まりは、機械が大きく新しくなるほど窮屈になりました。",
+        "UEFI は、OS とファームウェアの間の約束を、作りから切り離して書き直したものです。前の版の EFI を引き継ぎ、今は多くの会社が集まる UEFI Forum が決めています。仕様は、古い装置とファームウェアを少しずつ置き換えられる道を開く、と目的を書いています。",
+        "いちばん分かりやすい違いは、入口がただのファイルになったことです。決まった場所の 512 バイトではなく、小さな専用の区画から、名前でプログラムを読みます。1 台にいくつもの OS を並べても、先頭を奪い合いません。"
+      ],
+      "sources": [
+        {
+          "label": "UEFI Specification 1 Introduction",
+          "url": "https://uefi.org/specs/UEFI/2.10/01_Introduction.html"
+        },
+        {
+          "label": "Microsoft UEFI firmware requirements",
+          "url": "https://learn.microsoft.com/en-us/windows-hardware/design/device-experiences/oem-uefi"
+        }
+      ]
+    },
+    {
+      "heading": "ディスクの表も、新しくする",
+      "text": [
+        "区切りの表も作り直しました。GPT です。場所の番号が長くなり、2 テラバイトを超えるディスクを扱えます。Microsoft は、GPT のほうが丈夫だとも書いています。",
+        "自分の PC がどちらかは、下のコマンドで分かります (Linux)。この機械は UEFI で起動し、GPT の 1 番目の区画にあるファイルを読んでいました。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "[ -d /sys/firmware/efi ] && echo \"UEFI で起動した\" || echo \"BIOS の形で起動した\"\nefibootmgr | sed -E 's/GPT,[0-9a-f-]+/GPT,(略)/'"
+      },
+      "output": "UEFI で起動した\nBootCurrent: 0002\nTimeout: 1 seconds\nBootOrder: 0002\nBoot0002* Ubuntu\tHD(1,GPT,(略),0x800,0x219800)/\\EFI\\UBUNTU\\SHIMX64.EFI",
+      "note": "efibootmgr が無ければ入れてください。区画の番号は伏せました。",
+      "sources": [
+        {
+          "label": "Microsoft Initialize new disks",
+          "url": "https://learn.microsoft.com/en-us/windows-server/storage/disk-management/initialize-new-disks"
+        },
+        {
+          "label": "Linux kernel The EFI Boot Stub",
+          "url": "https://docs.kernel.org/admin-guide/efi-stub.html"
+        }
+      ]
+    },
+    {
+      "heading": "偽物を、最初の段で断る",
+      "text": [
+        "段々に読む形には、弱点もあります。早い段に悪いプログラムが紛れ込むと、後から動く OS やウイルス対策は、だまされたままになります。",
+        "そこで、ファームウェアが次のプログラムの署名を確かめ、合わなければ動かさないようにしました。セキュアブートです。確かめた物だけが次を動かすので、信用が鎖のようにつながります。",
+        "引き換えに、だれの署名を信用するかを、だれかが決めることになります。証明書には期限もあり、Microsoft は 2011 年に出した証明書の期限が 2026 年 6 月から来るとして、更新を呼びかけました。"
+      ],
+      "sources": [
+        {
+          "label": "Microsoft Secure boot",
+          "url": "https://learn.microsoft.com/en-us/windows-hardware/design/device-experiences/oem-secure-boot"
+        }
+      ]
+    },
+    {
+      "heading": "カーネルから、画面が出るまで",
+      "text": [
+        "ブートローダーは、OS の中心 (カーネル) を主メモリーに置いて動かします。カーネルは部品の準備をし、最初のプログラムを 1 つ動かします。Linux では systemd が多く使われます。",
+        "残りは、最初のプログラムの仕事です。通信、音、ログインの画面などを、互いの順番を守りながら、できるだけ同時に起こします。",
+        "下は、ある Linux の PC の 1 回の記録です。いちばん長いのは、最後の段でした。「起動が遅い」と思ったら、まず、どの段が長いのかを測ります。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "systemd-analyze | head -1"
+      },
+      "output": "Startup finished in 4.530s (firmware) + 3.871s (loader) + 739ms (kernel) + 5.076s (initrd) + 24.709s (userspace) = 38.928s",
+      "note": "initrd は、本来の置き場所を使う前の、仮の小さな環境です。userspace は、裏方が全部そろうまでの時間で、ログインの画面が出た時刻ではありません。",
+      "sources": [
+        {
+          "label": "Linux man-pages boot(7)",
+          "url": "https://man7.org/linux/man-pages/man7/boot.7.html"
+        },
+        {
+          "label": "Linux man-pages bootup(7)",
+          "url": "https://man7.org/linux/man-pages/man7/bootup.7.html"
+        }
+      ]
+    }
+  ]
+}

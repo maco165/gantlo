@@ -1,0 +1,126 @@
+{
+  "sections": [
+    {
+      "heading": "覚える部品が、いちばん足りなかった",
+      "text": [
+        "計算する回路より難しかったのが、覚える部品です。1940 年代の終わりに、電気の速さで読み書きできる記憶をどう作るかは、世界中の課題でした。",
+        "マンチェスター大学の Williams と Kilburn は、ブラウン管の表面にたまる電気を使いました。1947 年の終わりには、直径 6 インチの管 1 本で 2,048 ビットを覚えています。",
+        "ただし、電気は 1 秒ほどで漏れてしまいます。そこで、読んでは書き直すことを休まず続けました。この「書き直し」は、今の主メモリーでも同じ理由で続いています。"
+      ],
+      "sources": [
+        {
+          "label": "Manchester The Baby",
+          "url": "https://curation.cs.manchester.ac.uk/computer50/www.computer50.org/mark1/new.baby.html"
+        }
+      ]
+    },
+    {
+      "heading": "磁気コア: 輪の向きで覚える",
+      "text": [
+        "次の答えは、磁石の小さな輪でした。輪の磁気の向きで 0 と 1 を表します。1953 年に、MIT の Whirlwind が、調子の悪いブラウン管の記憶をこれに置き換えました。",
+        "電気を切っても忘れず、どこでもすぐ読めたので、1950 年代から 1970 年代の初めまで主役になります。弱点は作り方です。細い線を輪に通す作業は、顕微鏡をのぞく手仕事でした。",
+        "値段は 1 ビット 1 ドルから 1 セントまで下がりました。それでも、縮めるほど安くなる集積回路が追いつき、1970 年代に主役を譲ります。"
+      ],
+      "sources": [
+        {
+          "label": "Computer History Museum 1953 Core Memory",
+          "url": "https://www.computerhistory.org/storageengine/whirlwind-computer-debuts-core-memory/"
+        },
+        {
+          "label": "Computer History Museum Magnetic Core Memory",
+          "url": "https://www.computerhistory.org/revolution/memory-storage/8/253"
+        }
+      ]
+    },
+    {
+      "heading": "DRAM: 安く、たくさん",
+      "text": [
+        "1970 年に Intel の 1103 が、1 ビット 1 セントで磁気コアに並び、速さでは大きく上回りました。集積回路なので、縮めればもっと安くなります。",
+        "今の DRAM は、1 ビットをトランジスター 1 個とコンデンサー 1 個で覚えます。コンデンサーに電気があれば 1 です。部品が少ないので、安く大きくできます。",
+        "代わりに、電気は漏れ、読むと減ります。だから、いつも書き直し続け、電源を切ると忘れます。パソコンの電源を落とすと書きかけが消えるのは、この選び方の結果です。"
+      ],
+      "sources": [
+        {
+          "label": "Computer History Museum 1970 DRAM",
+          "url": "https://www.computerhistory.org/siliconengine/mos-dynamic-ram-competes-with-magnetic-core-memory-on-price/"
+        },
+        {
+          "label": "LWN What every programmer should know about memory, Part 1",
+          "url": "https://lwn.net/Articles/250967/"
+        }
+      ]
+    },
+    {
+      "heading": "全部を速くは、できない",
+      "text": [
+        "もっと速い SRAM という部品もあります。輪にした回路で覚えるので書き直しが要らず、すぐ読めます。その代わり、1 ビットに 6 個ほどのトランジスターを使います。",
+        "では、全部を SRAM にすればよいのでは。LWN の解説は、答えは費用だと書いています。作るのも動かすのも、DRAM よりずっと高くつきます。",
+        "ここで板挟みになりました。速い物は高くて小さく、安い物は大きいが遅い。CPU が速くなるほど、待つ時間が目立ちます。"
+      ],
+      "sources": [
+        {
+          "label": "LWN What every programmer should know about memory, Part 1",
+          "url": "https://lwn.net/Articles/250967/"
+        }
+      ]
+    },
+    {
+      "heading": "キャッシュ: 次に使う物を、近くに",
+      "text": [
+        "抜け道は、使い方の癖にありました。プログラムは、少し前に使った物をまた使い、使った物の隣も使います。局所性と呼びます。",
+        "だから、少しの SRAM を CPU の近くに置き、使った物の写しを入れておくだけで、多くの場合に間に合います。これが CPU キャッシュです。隣も使うことを見込んで、64 バイトずつまとめて運ぶのが今の普通です。",
+        "下の例は、でたらめな順に歩いて、1 回にかかる時間を測ったものです。歩く範囲がキャッシュに収まる間は速く、はみ出すたびに遅くなりました。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "mkdir -p gantlo-pc && cat > gantlo-pc/walk.c <<'C'\n#include <stdio.h>\n#include <stdlib.h>\n#include <time.h>\nint main(void) {\n    size_t sizes[] = {16, 256, 4096, 262144};              // KB\n    for (int k = 0; k < 4; k++) {\n        size_t n = sizes[k] * 1024 / 64;                   // 64 バイトごとに 1 つ\n        size_t (*p)[8] = malloc(n * 64), *o = malloc(n * sizeof *o);\n        for (size_t i = 0; i < n; i++) o[i] = i;\n        for (size_t i = n - 1; i > 0; i--) { size_t j = (size_t)rand() % (i + 1), t = o[i]; o[i] = o[j]; o[j] = t; }\n        for (size_t i = 0; i < n; i++) p[o[i]][0] = o[(i + 1) % n];   // でたらめな順に次を指す\n        size_t at = 0, steps = 20000000;\n        struct timespec a, b;\n        for (size_t i = 0; i < n; i++) at = p[at][0];      // 1 周して温める\n        clock_gettime(CLOCK_MONOTONIC, &a);\n        for (size_t i = 0; i < steps; i++) at = p[at][0];\n        clock_gettime(CLOCK_MONOTONIC, &b);\n        double ns = ((b.tv_sec - a.tv_sec) * 1e9 + (b.tv_nsec - a.tv_nsec)) / steps;\n        printf(\"%6zu KB の中を歩く: 1 回 %.1f ナノ秒%s\\n\", sizes[k], ns, at == n ? \"!\" : \"\");\n        free(p); free(o);\n    }\n}\nC\ndocker run --rm -v \"$PWD/gantlo-pc\":/w -w /w gcc:15 sh -c 'gcc -O2 -o walk walk.c && ./walk'"
+      },
+      "output": "    16 KB の中を歩く: 1 回 1.8 ナノ秒\n   256 KB の中を歩く: 1 回 11.7 ナノ秒\n  4096 KB の中を歩く: 1 回 104.8 ナノ秒\n262144 KB の中を歩く: 1 回 243.2 ナノ秒",
+      "note": "ほかの仕事も動いている小さな PC (キャッシュは 32 KB・1.5 MB・4 MB) で 1 回測った値です。機械と混み具合で大きく変わります。",
+      "sources": [
+        {
+          "label": "LWN What every programmer should know about memory, Part 2",
+          "url": "https://lwn.net/Articles/252125/"
+        }
+      ]
+    },
+    {
+      "heading": "消えない置き場所: ディスクから SSD へ",
+      "text": [
+        "主メモリーは忘れるので、消えない置き場所が別に要ります。1956 年に IBM が出した最初のハードディスクは、24 インチの円盤 50 枚で約 3.75 メガバイト。重さは 1 トンを超えました。",
+        "円盤と腕が動くので、読む場所へ行くまでに時間がかかります。動く部分をなくしたのがフラッシュメモリーです。東芝の舛岡富士雄が 1980 年に考え、1987 年に、大きくしやすい NAND 型を示しました。これが SSD になります。",
+        "それでも主メモリーよりは遅いので、段は残ります。遠い段ほど、大きくまとめて運ぶ工夫をします。"
+      ],
+      "sources": [
+        {
+          "label": "Computer History Museum 1956 Hard Disk Drive",
+          "url": "https://www.computerhistory.org/storageengine/first-commercial-hard-disk-drive-shipped/"
+        },
+        {
+          "label": "Computer History Museum 1971 Reusable ROM",
+          "url": "https://www.computerhistory.org/storageengine/reusable-semiconductor-rom-introduced/"
+        }
+      ]
+    },
+    {
+      "heading": "読む順番だけで、何十倍も変わる",
+      "text": [
+        "階層は、プログラムを書く人にも関わります。下の例は、同じ表を、横に読むか縦に読むかだけが違います。答えも計算の回数も同じです。",
+        "横に読むと、隣がすぐ次に要るので、まとめて運んだ物が全部役に立ちます。縦に読むと、1 個使うたびに遠くへ飛び、運んだ物の大半が無駄になります。この機械では、30 倍から 50 倍の差が出ました。",
+        "覚えておくとよいのは 1 つです。一緒に使う物は近くに置き、並んだ順に読みます。どこが遅いかは、直す前に測ります。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "mkdir -p gantlo-mem && cat > gantlo-mem/rowcol.c <<'C'\n#include <stdio.h>\n#include <stdlib.h>\n#include <time.h>\nenum { N = 8000 };\nstatic double ms(struct timespec a, struct timespec b) { return (b.tv_sec - a.tv_sec) * 1e3 + (b.tv_nsec - a.tv_nsec) / 1e6; }\nint main(void) {\n    int (*t)[N] = malloc(sizeof(int[N][N]));\n    for (int i = 0; i < N; i++) for (int j = 0; j < N; j++) t[i][j] = 1;\n    struct timespec a, b; long s = 0;\n    clock_gettime(CLOCK_MONOTONIC, &a);\n    for (int i = 0; i < N; i++) for (int j = 0; j < N; j++) s += t[i][j];   // 横に読む\n    clock_gettime(CLOCK_MONOTONIC, &b);\n    printf(\"横に読む: 合計 %ld、%.0f ミリ秒\\n\", s, ms(a, b));\n    s = 0;\n    clock_gettime(CLOCK_MONOTONIC, &a);\n    for (int j = 0; j < N; j++) for (int i = 0; i < N; i++) s += t[i][j];   // 縦に読む\n    clock_gettime(CLOCK_MONOTONIC, &b);\n    printf(\"縦に読む: 合計 %ld、%.0f ミリ秒\\n\", s, ms(a, b));\n}\nC\ndocker run --rm -v \"$PWD/gantlo-mem\":/w -w /w gcc:15 sh -c 'gcc -O1 -o rowcol rowcol.c && ./rowcol'"
+      },
+      "output": "横に読む: 合計 64000000、71 ミリ秒\n縦に読む: 合計 64000000、3629 ミリ秒",
+      "note": "2 回目は 82 ミリ秒と 2,557 ミリ秒でした。256 MB のメモリーを使います。",
+      "sources": [
+        {
+          "label": "LWN What every programmer should know about memory, Part 2",
+          "url": "https://lwn.net/Articles/252125/"
+        }
+      ]
+    }
+  ]
+}

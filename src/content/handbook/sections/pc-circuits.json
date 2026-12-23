@@ -1,0 +1,128 @@
+{
+  "sections": [
+    {
+      "heading": "2 つに決めると、作りやすい",
+      "text": [
+        "数を機械で表す方法は、いくつもありえます。10 段階の電圧で 0 から 9 を表してもよいはずです。それでも今の機械は、ほぼ 0 と 1 だけを使います。",
+        "1945 年に von Neumann がまとめた EDVAC の報告書は、理由をはっきり書いています。真空管は、電気を「流す」か「流さない」かの 2 つの状態で使うのがいちばん簡単です。3 つ以上の安定した状態を持つ回路は、ずっと込み入ります。だから、桁も 2 つの値だけの 2 進数が自然だ、と。",
+        "計算も簡単になります。10 進数の掛け算には九九の表が要りますが、2 進数の 1 桁の掛け算は「両方 1 なら 1」だけです。報告書は、2 進数の計算のほうが、しくみが単純でまとまっているとしています。",
+        "代わりに、人のための 10 進数との変換が要ります。報告書は、変換を入口と出口に任せ、中では 2 進数で通すよう勧めました。今のパソコンも、この形です。"
+      ],
+      "sources": [
+        {
+          "label": "von Neumann First Draft of a Report on the EDVAC",
+          "url": "https://web.mit.edu/STS.035/www/PDFs/edvac.pdf"
+        }
+      ]
+    },
+    {
+      "heading": "スイッチを、式で書く",
+      "text": [
+        "「流す・流さない」を組み合わせて判断を作る考えは、電話の交換機のリレー (電磁石で動くスイッチ) から来ました。当時の設計は、複雑な配線を手で工夫する仕事でした。",
+        "1938 年に Shannon が発表した論文は、スイッチのつながりを式で表しました。直列につなぐことと並列につなぐことを、足し算と掛け算の形で書きます。値は 0 と 1 しかありません。",
+        "式にできれば、式を短くすれば部品が減ります。設計が、勘から計算に変わりました。下の表は、今の言い方 (つながったら 1) に直したものです。論文では逆に、つながった状態を 0 としています。"
+      ],
+      "sources": [
+        {
+          "label": "Shannon A Symbolic Analysis of Relay and Switching Circuits",
+          "url": "https://www.cs.virginia.edu/~evans/greatworks/shannon38.pdf"
+        }
+      ]
+    },
+    {
+      "heading": "真空管: 速いが、熱くて大きい",
+      "text": [
+        "リレーは、金具が実際に動くので遅くなります。そこで、動く部分のない真空管をスイッチに使いました。1946 年に公開された ENIAC は、約 1 万 8,000 本の真空管を使います。",
+        "引き換えも大きなものでした。重さは 30 トン、使う電気は 150 キロワット。真空管が切れると計算が止まります。技術を率いた Eckert は、本来の 4 分の 1 の力で動かして、長持ちさせました。",
+        "考え方はもうそろっています。足りないのは、小さく、冷たく、切れないスイッチでした。"
+      ],
+      "sources": [
+        {
+          "label": "Penn Engineering ENIAC",
+          "url": "https://www.seas.upenn.edu/about/history-heritage/eniac/"
+        }
+      ]
+    },
+    {
+      "heading": "トランジスター: 固まりの中のスイッチ",
+      "text": [
+        "ベル研究所は、電話の設備で使う真空管と機械のスイッチを置き換えたいと考えていました。壊れやすかったからです。1947 年 12 月に、Bardeen と Brattain がゲルマニウムの小片で信号を増やすことに成功します。トランジスターです。",
+        "今の主役は、1959 年に同じ研究所で Atalla と Kahng が動かした MOS という型です。金属・酸化膜・シリコンを重ね、電圧で流れ道を作ったり消したりします。初めは遅く、電話の仕事に合わないとして、追いかけられませんでした。",
+        "それでも、小さくて電気を食わず、作りやすいことが、後で効きます。今の半導体チップの 99% 以上が、この型を使います。"
+      ],
+      "sources": [
+        {
+          "label": "Computer History Museum 1947 Transistor",
+          "url": "https://www.computerhistory.org/siliconengine/invention-of-the-point-contact-transistor/"
+        },
+        {
+          "label": "Computer History Museum 1960 MOS Transistor",
+          "url": "https://www.computerhistory.org/siliconengine/metal-oxide-semiconductor-mos-transistor-demonstrated/"
+        }
+      ]
+    },
+    {
+      "heading": "集積回路: つなぐ手間を消す",
+      "text": [
+        "部品が小さくなると、今度は配線が困りごとになりました。部品を 1 つずつ線でつなぐ限り、数を増やすほど手間と故障が増えます。",
+        "1958 年に Kilby が、部品をまとめて半導体で作る回路を示しました。翌年 Noyce が、シリコンの上に部品と配線を続けて作り込む方法を考えます。つなぐ作業そのものが、印刷のような工程に変わりました。",
+        "こうなると、詰め込むほど 1 個あたりが安くなります。1965 年に Moore は、いちばん安く作れる部品の数が年に約 2 倍で増えてきたと書き、しばらく続くと予想しました。1971 年の 4004 は、2,300 個のトランジスターで CPU を 1 個の部品にしました。"
+      ],
+      "sources": [
+        {
+          "label": "Computer History Museum 1959 Monolithic IC",
+          "url": "https://www.computerhistory.org/siliconengine/practical-monolithic-integrated-circuit-concept-patented/"
+        },
+        {
+          "label": "Moore Cramming More Components onto Integrated Circuits",
+          "url": "https://www.cs.utexas.edu/~fussell/courses/cs352h/papers/moore.pdf"
+        },
+        {
+          "label": "Computer History Museum 1971 Microprocessor",
+          "url": "https://www.computerhistory.org/siliconengine/microprocessor-integrates-cpu-function-onto-a-single-chip/"
+        }
+      ]
+    },
+    {
+      "heading": "CMOS: 待つ間は、電気を使わない",
+      "text": [
+        "数が増えると、熱が問題になります。1963 年に Wanlass らが示したのが、性質が逆の 2 種類の MOS を組にする CMOS です。片方がつながる時は、もう片方が切れます。電源から地面まで通り抜ける道ができないので、待っている間はほとんど電気を使いません。",
+        "初めは遅かったので、まず電池で動く腕時計などに使われました。1970 年代の終わりに速さが追いつき、何十万個も詰め込む時代に、熱を抑える答えとして主流になります。",
+        "もう 1 つの追い風が、縮めるほど速くなることでした。1974 年に Dennard らが、寸法を縮めると、その割合だけ速くなることを整理しています。"
+      ],
+      "sources": [
+        {
+          "label": "Computer History Museum 1963 CMOS",
+          "url": "https://www.computerhistory.org/siliconengine/complementary-mos-circuit-configuration-is-invented/"
+        },
+        {
+          "label": "Computer History Museum 1974 Scaling",
+          "url": "https://www.computerhistory.org/siliconengine/scaling-of-ic-process-design-rules-quantified/"
+        }
+      ]
+    },
+    {
+      "heading": "部品は変わっても、組み立て方は同じ",
+      "text": [
+        "リレー、真空管、トランジスター。スイッチは 3 度替わりましたが、「スイッチで判断を作り、判断で足し算を作る」という組み立て方は変わっていません。層の間の約束を守れば、下の部品を入れ替えられるからです。",
+        "下の例では、NAND という 1 種類の判断だけを部品にして、8 桁の足し算を作ります。全部の組を試しても、答えが合いました。",
+        "スイッチがそろったので、次は「何を計算するか」を伝える方法です。続きは「CPU と命令」で見ます。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "python3 - <<'PY'\ndef nand(a, b): return 1 - (a & b)          # 部品は、これ 1 種類だけ\ndef xor(a, b): c = nand(a, b); return nand(nand(a, c), nand(b, c))\ndef full(a, b, c):                          # 1 桁の足し算。NAND が 9 個\n    s = xor(a, b)\n    return xor(s, c), nand(nand(a, b), nand(s, c))\ndef add(x, y, bits=8):\n    out = c = 0\n    for i in range(bits):\n        s, c = full(x >> i & 1, y >> i & 1, c)\n        out |= s << i\n    return out\nok = sum(add(x, y) == (x + y) % 256 for x in range(256) for y in range(256))\nprint(\"8 桁の足し算:\", ok, \"/\", 256 * 256, \"組が合った。使った NAND は\", 9 * 8, \"個分\")\nPY"
+      },
+      "output": "8 桁の足し算: 65536 / 65536 組が合った。使った NAND は 72 個分",
+      "sources": [
+        {
+          "label": "Nand to Tetris",
+          "url": "https://www.nand2tetris.org/course"
+        },
+        {
+          "label": "Shannon A Symbolic Analysis of Relay and Switching Circuits",
+          "url": "https://www.cs.virginia.edu/~evans/greatworks/shannon38.pdf"
+        }
+      ]
+    }
+  ]
+}
