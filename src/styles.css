@@ -2744,6 +2744,13 @@ code {
 .anim-card p {
   margin: var(--spacing-2) 0 0;
 }
+.anim-thumb {
+  margin: calc(-1 * var(--spacing-4)) calc(-1 * var(--spacing-4)) var(--spacing-3);
+  padding: var(--spacing-2);
+  border-bottom: 1px solid var(--color-border);
+  border-radius: var(--radius-container) var(--radius-container) 0 0;
+  background: var(--color-background-muted);
+}
 .anim-card__title,
 .anim-chapter__title,
 .anim-step__title {

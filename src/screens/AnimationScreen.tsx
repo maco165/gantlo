@@ -2,6 +2,7 @@ import { Link } from '@astryxdesign/core/Link';
 import { Text } from '@astryxdesign/core/Text';
 import { use, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import AnimationStage from '../components/AnimationStage';
+import AnimationThumb from '../components/AnimationThumb';
 import StatusLine from '../components/StatusLine';
 import { ANIMATIONS, findAnimation, loadAnimation, type AnimationMeta } from '../content/animations';
 import { findLessonMeta } from '../content/catalog';
@@ -37,6 +38,7 @@ function Index() {
       <ul className="anim-list">
         {ANIMATIONS.map((a) => (
           <li key={a.id} className="anim-card">
+            <AnimationThumb id={a.id} />
             <h2 className="anim-card__title">
               <a href={animationHref(a.id)}>{a.title}</a>
             </h2>

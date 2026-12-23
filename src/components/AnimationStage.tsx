@@ -60,9 +60,9 @@ function PartView({ p, still }: { p: Part; still: boolean }) {
 }
 
 /** 段 1 つの図。scope (章) と id が同じ部品は、次の段の場所まで滑って動く。still は動きを減らす設定と、書き出す HTML */
-export default function AnimationStage({ parts, scope, name, still = false }: { parts: readonly Part[]; scope: string; name: string; still?: boolean }) {
+export default function AnimationStage({ parts, scope, name, still = false, height = STAGE_H }: { parts: readonly Part[]; scope: string; name: string; still?: boolean; height?: number }) {
   return (
-    <svg className={`as-svg${still ? ' as-svg--still' : ''}`} viewBox={`0 0 ${STAGE_W} ${STAGE_H}`} role="img" aria-label={name}>
+    <svg className={`as-svg${still ? ' as-svg--still' : ''}`} viewBox={`0 0 ${STAGE_W} ${height}`} role="img" aria-label={name}>
       {parts.map((p) => (
         // 道が変わったら動きを初めからにする
         <PartView key={`${scope}-${p.id}${p.k === 'move' ? d(p.points) : ''}`} p={p} still={still} />

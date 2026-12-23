@@ -4,6 +4,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import AnimationStage from '../src/components/AnimationStage';
+import AnimationThumb, { ANIMATION_THUMBS, THUMB_H } from '../src/components/AnimationThumb';
 import { ANIMATIONS, animationsForTopic } from '../src/content/animations';
 import { ANIMATION_BODIES } from '../src/content/animations-all';
 import { TOPICS } from '../src/content/handbook';
@@ -68,6 +69,23 @@ describe('アニメーションのデータ', () => {
         expect(renderToStaticMarkup(createElement(AnimationStage, { parts: step.parts, scope: 'c', name: 'n' }))).not.toMatch(/NaN|undefined|Infinity/);
       }
     expect(bad).toEqual([]);
+  });
+
+  it('一覧のサムネイルは 1 本ずつあり、枠に収まり、読み上げない', () => {
+    expect(Object.keys(ANIMATION_THUMBS).sort()).toEqual(ANIMATIONS.map((a) => a.id).sort());
+    for (const [id, parts] of Object.entries(ANIMATION_THUMBS)) {
+      expect(new Set(parts.map((p) => p.id)).size, id).toBe(parts.length);
+      for (const p of parts) {
+        const pts = p.k === 'box' ? [[p.x, p.y], [p.x + p.w, p.y + p.h]] : p.k === 'text' ? [[p.x, p.y]] : p.points;
+        for (const [x, y] of pts) expect(x >= 0 && y >= 0 && x <= STAGE_W && y <= THUMB_H, `${id} ${p.id}`).toBe(true);
+        if (p.k === 'box' && p.t) expect(textWidth(p.t, 13), `${id} ${p.t}`).toBeLessThanOrEqual(p.w);
+      }
+    }
+    vi.stubGlobal('matchMedia', (query: string) => ({ matches: true, media: query }));
+    const html = renderToStaticMarkup(createElement(AnimationThumb, { id: 'search-to-page' }));
+    vi.unstubAllGlobals();
+    expect(html).toContain('aria-hidden="true"');
+    expect(html).not.toContain('animateMotion');
   });
 
   it('書き出す HTML は、JS なしでも全部の説明と、章ごとの止まった図を持つ', () => {
