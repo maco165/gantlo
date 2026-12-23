@@ -24,7 +24,7 @@ export const ANIMATIONS: readonly AnimationMeta[] = [
     title: 'LLM が答えを書くまで',
     summary: '「日本の首都は」と打って答えが返るまでを、文を区切り、数に直し、言葉どうしを見比べ、次に来るものを確率で選ぶ、と動く図で追います。数の決め方 (学習) と、もっともらしく間違える理由、資料や道具の使い方まで通して見ます。',
     topics: ['arch-ai-history-llm', 'arch-rag-agents', 'arch-mcp', 'docs-for-ai-coding'],
-    lessons: ['architecture-ai-l1', 'architecture-ai-l2', 'architecture-ai-l3'],
+    lessons: ['architecture-ai-l1', 'architecture-ai-l4', 'architecture-ai-l2', 'architecture-ai-l5', 'architecture-ai-l3'],
   },
 ];
 

@@ -1594,7 +1594,8 @@
       "title": "AI の歴史と大規模言語モデル",
       "summary": "人が規則を書く AI から、データから学ぶ AI、Transformer、大規模言語モデルまでをたどります。それぞれ何に困って形が変わり、代わりに何を引き受けたかを見ます。",
       "lessons": [
-        "architecture-ai-l1"
+        "architecture-ai-l1",
+        "architecture-ai-l4"
       ],
       "terms": [
         "neural-network",
@@ -1615,7 +1616,8 @@
       "title": "RAG と AI エージェント",
       "summary": "手元の資料を知らない AI に、資料を探して渡す RAG と、道具を使わせる AI エージェントを見ます。代わりに増える費用や危険と、その守り方もたどります。",
       "lessons": [
-        "architecture-ai-l2"
+        "architecture-ai-l2",
+        "architecture-ai-l5"
       ],
       "terms": [
         "llm",

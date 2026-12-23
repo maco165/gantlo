@@ -741,6 +741,443 @@
           ]
         }
       ]
+    },
+    {
+      "id": "architecture-ai-l4",
+      "title": "実習: 続きを当てるモデルを作る",
+      "course": "architecture",
+      "intro": {
+        "goals": [
+          "次の語を数えて、続きを書かせる",
+          "温度を変えて、選ばれ方の違いを見る",
+          "ずれを減らす学習を、手元で動かす"
+        ],
+        "body": [
+          "LLM の中心は、文の続きを当てる計算です。この実習では、その考えだけを残した小さなモデルを作ります。",
+          "使うのは Python 3 だけです。語と語のつながりを数える表が、モデルの中身になります。",
+          "本物の LLM は、数える代わりにニューラルネットワークで確率を出します。それでも「確率を出し、1 つ選び、足して、くり返す」流れは同じです。",
+          "プログラムは、今いる場所の gantlo-llm フォルダに作ります。外へは何も送りません。終わったら、フォルダごと消してかまいません。"
+        ],
+        "figure": {
+          "kind": "flow",
+          "caption": "この実習で作るもの",
+          "items": [
+            {
+              "label": "数える",
+              "note": "どの語の次に、どの語が来たか"
+            },
+            {
+              "label": "割合にする",
+              "note": "次に来る語の確率"
+            },
+            {
+              "label": "1 つ選んで足す",
+              "note": "文の終わりまでくり返す"
+            }
+          ]
+        },
+        "sources": [
+          "https://web.stanford.edu/~jurafsky/slp3/3.pdf",
+          "https://web.stanford.edu/~jurafsky/slp3/7.pdf"
+        ]
+      },
+      "questions": [
+        {
+          "id": "architecture-ai-l4-q1",
+          "kind": "lab",
+          "prompt": "6 つの短い文から「次の語」を数え、続きを書くモデルを作ってください。文の中に無い「ドイツ」の首都も聞いてみます。",
+          "steps": [
+            {
+              "text": "プログラムを作る",
+              "command": "mkdir -p gantlo-llm && cat > gantlo-llm/mini.py <<'PY'\nfrom collections import Counter, defaultdict\nTEXT = \"\"\"日本 の 首都 は 東京 です 。\nフランス の 首都 は パリ です 。\nイタリア の 首都 は ローマ です 。\nパリ は フランス の 都市 です 。\nローマ は イタリア の 都市 です 。\nパリ の 名物 は パン です 。\"\"\".split(\"\\n\")\n\ndef learn(n):                              # 直前の n 語ごとに、次の語を数える\n    table = defaultdict(Counter)\n    for line in TEXT:\n        w = line.split()\n        for i in range(1, len(w)):\n            table[tuple(w[max(0, i - n):i])][w[i]] += 1\n    return table\n\nTABLES = {n: learn(n) for n in (1, 2, 3, 4)}\n\ndef next_words(words, n):                  # 見たことのない並びなら、短くして探す\n    while n:\n        found = TABLES[n].get(tuple(words[-n:]))\n        if found: return found, n\n        n -= 1\n\ndef write(start, n):\n    words = start.split()\n    while words[-1] != \"。\" and len(words) < 12:\n        words.append(next_words(words, n)[0].most_common(1)[0][0])\n    return \"\".join(words)\n\nif __name__ == \"__main__\":\n    c = TABLES[1][(\"は\",)]\n    print(\"「は」の次:\", {w: f\"{k / sum(c.values()):.0%}\" for w, k in c.most_common()})\n    for start in (\"日本 の 首都 は\", \"イタリア の 首都 は\", \"ドイツ の 首都 は\"):\n        for n in (1, 4):\n            print(f\"直前の {n} 語まで見る:\", write(start, n))\nPY"
+            },
+            {
+              "text": "動かして、最後の 2 行を読む",
+              "command": "python3 gantlo-llm/mini.py"
+            }
+          ],
+          "expected": "「日本」と「イタリア」は、直前の 4 語まで見ると、東京とローマに正しくつながります。1 語だけだと「イタリアの首都は東京です。」と書きます。「ドイツの首都は」は、4 語まで見ても「ドイツの首都は東京です。」になります。",
+          "explanation": "文の形は、どれも滑らかです。けれども、このモデルが持つのは語のつながりの回数だけで、正しいかを確かめる仕組みはありません。見たことのない並びでは、短い並びに頼ります。「の 首都 は」の次は、東京・パリ・ローマがどれも 1 回ずつです。同じ回数の時は先に出てきた語を選ぶ作りなので、東京になりました。本物の LLM の間違いには、ほかの原因もありますが、滑らかさと正しさが別だという点は同じです。",
+          "sources": [
+            "https://web.stanford.edu/~jurafsky/slp3/3.pdf",
+            "https://arxiv.org/pdf/2509.04664"
+          ]
+        },
+        {
+          "id": "architecture-ai-l4-q2",
+          "kind": "choice",
+          "prompt": "「日本の首都は東京です」「フランスの首都はパリです」などの文だけで、次の語を数えるモデルを作りました。ドイツの文は 1 つもありません。それでも「ドイツの首都は」に続けて、都市の名前を書きました。なぜですか。",
+          "choices": [
+            {
+              "id": "a",
+              "text": "「首都は」などの短い並びの後に、よく来た語を選んだから"
+            },
+            {
+              "id": "b",
+              "text": "ドイツの首都を、ほかの文から推理して確かめたから",
+              "why": "数えた表には、語のつながりしかありません。事実を確かめる仕組みは無いので、答えは外れます。"
+            },
+            {
+              "id": "c",
+              "text": "一覧の語から、どれも同じ確率で選んだから",
+              "why": "同じ確率なら「です」や「の」も選ばれます。都市の名前に寄るのは、「首都は」の後を数えたからです。"
+            },
+            {
+              "id": "d",
+              "text": "知らないことを聞かれたと気づき、似た国で代わりに答えたから",
+              "why": "知らないと気づく仕組みはありません。国どうしが似ているかも、このモデルは知りません。"
+            }
+          ],
+          "answer": "a",
+          "explanation": "長い並びが見つからない時に、短い並びの数に頼る方法を、バックオフと呼びます。文としては自然でも、中身が正しいとは限りません。",
+          "sources": [
+            "https://web.stanford.edu/~jurafsky/slp3/3.pdf"
+          ]
+        },
+        {
+          "id": "architecture-ai-l4-q3",
+          "kind": "number",
+          "prompt": "ある文章で「首都は」の次に来た語を数えると、東京が 6 回、パリが 3 回、ローマが 1 回でした。数えた割合をそのまま確率にすると、「首都は」の次が「東京」になる確率は何 % ですか。",
+          "unit": "%",
+          "answer": 60,
+          "wrong": [
+            {
+              "answer": 6,
+              "why": "6 は回数です。全部の回数 (10 回) で割って、割合にします。"
+            },
+            {
+              "answer": 33,
+              "why": "語の種類の数 (3 つ) で割っています。それぞれの回数の違いを使います。"
+            },
+            {
+              "answer": 67,
+              "why": "東京とパリだけで割っています。ローマの 1 回も、全部の回数に入ります。"
+            }
+          ],
+          "explanation": "6 ÷ (6 + 3 + 1) = 0.6 で、60% です。数えた割合を確率とするこのやり方は、手元の文章にいちばんよく合う確率になります。",
+          "sources": [
+            "https://web.stanford.edu/~jurafsky/slp3/3.pdf"
+          ]
+        },
+        {
+          "id": "architecture-ai-l4-q4",
+          "kind": "lab",
+          "prompt": "同じ点数から、温度を変えて 1,000 回ずつくじを引いてください。4 つの語の点は、説明のために決めた値です。",
+          "steps": [
+            {
+              "text": "プログラムを作る",
+              "command": "mkdir -p gantlo-llm && cat > gantlo-llm/temp.py <<'PY'\nimport math, random\nwords, score = [\"東京\", \"京都\", \"大阪\", \"カレー\"], [4.0, 2.0, 1.0, -1.0]   # 見本の点\ndef chance(t):\n    e = [math.exp(s / t) for s in score]\n    return [x / sum(e) for x in e]\nrandom.seed(1)\nfor t in (0.5, 1.0, 2.0):\n    p = chance(t)\n    drawn = random.choices(words, p, k=1000)\n    print(f\"温度 {t}:\", \"、\".join(f\"{w} {x:.1%}\" for w, x in zip(words, p)), \"/ 1000 回のくじ:\", [drawn.count(w) for w in words])\nPY"
+            },
+            {
+              "text": "動かして、温度ごとの「東京」と「カレー」の回数を比べる",
+              "command": "python3 gantlo-llm/temp.py"
+            }
+          ],
+          "expected": "温度 0.5 では東京が 98.0% で、1,000 回のうち 976 回です。温度 1 では 83.9%、温度 2 では 59.8% に下がり、代わりにカレーも 47 回出ます。",
+          "explanation": "点を温度で割ってから確率に直します。1 より小さい数で割ると差が広がり、大きい数で割ると差が縮みます。温度を上げると、言い回しは多様になりますが、合わない語も混ざりやすくなります。",
+          "sources": [
+            "https://web.stanford.edu/~jurafsky/slp3/7.pdf"
+          ]
+        },
+        {
+          "id": "architecture-ai-l4-q5",
+          "kind": "choice",
+          "prompt": "領収書の文から、LLM で日付だけを抜き出します。同じ文には、いつも同じ形の答えがほしい。温度はどうしますか。",
+          "choices": [
+            {
+              "id": "a",
+              "text": "低くして、いちばん確率の高い語が選ばれやすくする"
+            },
+            {
+              "id": "b",
+              "text": "高くして、候補の語を広げる",
+              "why": "高くすると、確率の低い語も選ばれやすくなり、答えのばらつきが増えます。"
+            },
+            {
+              "id": "c",
+              "text": "低くする。これで、抜き出した日付は必ず正しくなる",
+              "why": "低くして減るのは、ばらつきです。いちばん確率の高い答えが間違っていれば、同じ間違いをくり返します。"
+            },
+            {
+              "id": "d",
+              "text": "変えない。温度は学習の時だけに効くため",
+              "why": "温度は、学習が終わったモデルで次の語を選ぶ時に使います。"
+            }
+          ],
+          "answer": "a",
+          "explanation": "温度を低くすると、確率の高い語に集まるので、答えがそろいやすくなります。ただし、正しさは別に確かめます。",
+          "sources": [
+            "https://web.stanford.edu/~jurafsky/slp3/7.pdf"
+          ]
+        },
+        {
+          "id": "architecture-ai-l4-q6",
+          "kind": "lab",
+          "prompt": "今度は数えずに、どの語も同じ確率の所から始めて、ずれが減るように少しずつ数を直してください。前の実習で作った mini.py の文を使います。",
+          "steps": [
+            {
+              "text": "プログラムを作る",
+              "command": "cat > gantlo-llm/train.py <<'PY'\nimport math\nfrom mini import TEXT\npairs = [(a, b) for line in TEXT for a, b in zip(line.split(), line.split()[1:])]   # (前の語, 次の語)\nvocab = sorted({w for p in pairs for w in p})\nweight = {a: {b: 0.0 for b in vocab} for a in vocab}       # 決めたい数。初めは全部 0\n\ndef chance(a):\n    e = {b: math.exp(s) for b, s in weight[a].items()}\n    total = sum(e.values())\n    return {b: x / total for b, x in e.items()}\n\nfor step in range(301):\n    if step in (0, 10, 50, 300):\n        loss = sum(-math.log(chance(a)[b]) for a, b in pairs) / len(pairs)\n        p = chance(\"は\")\n        print(f\"{step:3} 回目: ずれ {loss:.3f}、「は」の次が 東京 {p['東京']:.0%} パリ {p['パリ']:.0%} です {p['です']:.0%}\")\n    grad = {a: dict.fromkeys(vocab, 0.0) for a in vocab}\n    for a, b in pairs:\n        for w, x in chance(a).items():\n            grad[a][w] += x - (w == b)                     # 出しすぎた分は下げ、足りない分は上げる\n    for a in vocab:\n        for w in vocab: weight[a][w] -= 0.5 * grad[a][w]\nprint(\"決めた数:\", len(vocab) ** 2, \"個 (\", len(vocab), \"語 ×\", len(vocab), \"語 )\")\nPY"
+            },
+            {
+              "text": "動かして、ずれと確率の変わり方を見る",
+              "command": "python3 gantlo-llm/train.py"
+            }
+          ],
+          "expected": "0 回目のずれは 2.639 で、どの語も同じ 7% です。10 回目で 0.736、300 回目で 0.601 まで減ります。「は」の次は、東京とパリが 17% に近づき、「です」は 0% になります。決めた数は 196 個です。",
+          "explanation": "17% は、数えて出した割合 (6 回のうち 1 回ずつ) と同じです。数えなくても、ずれを減らすだけで、ほぼ同じ所に着きました。本物の LLM も、ずれを減らす向きに数を直す点は同じで、数が何億個もあり、直前の 1 語だけでなく長い文を見ます。",
+          "sources": [
+            "https://web.stanford.edu/~jurafsky/slp3/7.pdf"
+          ]
+        },
+        {
+          "id": "architecture-ai-l4-q7",
+          "kind": "order",
+          "prompt": "続きを当てるモデルの、学習の 1 回分を順に並べてください。",
+          "items": [
+            {
+              "id": "guess",
+              "text": "今の数で、次の語の確率を出す"
+            },
+            {
+              "id": "compare",
+              "text": "文章に書いてある本当の次の語と比べ、ずれを計算する"
+            },
+            {
+              "id": "direction",
+              "text": "ずれを減らすには、どの数をどちらへ動かすかを求める"
+            },
+            {
+              "id": "move",
+              "text": "それぞれの数を、少しだけ動かす"
+            }
+          ],
+          "answer": [
+            "guess",
+            "compare",
+            "direction",
+            "move"
+          ],
+          "explanation": "比べる前に、まず今の数で当てさせます。動かす向きは、ずれを計算して初めて決まります。この 1 回を、たくさんの文章でくり返します。",
+          "sources": [
+            "https://web.stanford.edu/~jurafsky/slp3/7.pdf"
+          ]
+        },
+        {
+          "id": "architecture-ai-l4-q8",
+          "kind": "choice",
+          "prompt": "「は」という 1 語だけを見て、次の語を当てるモデルを学習させました。何百回直しても、ずれはある所から減らなくなりました。文章には「首都は東京」「首都はパリ」「名物はパン」などがあります。ずれを大きく減らすには、どうしますか。",
+          "choices": [
+            {
+              "id": "a",
+              "text": "「は」より前の語も見られるようにする"
+            },
+            {
+              "id": "b",
+              "text": "同じ文章で、くり返す回数をもっと増やす",
+              "why": "すでに数えた割合とほぼ同じ所まで来ています。回数を増やしても、「は」だけでは次の語を 1 つに決められません。"
+            },
+            {
+              "id": "c",
+              "text": "温度を低くする",
+              "why": "温度は、出来上がったモデルから語を選ぶ時の加減です。モデルが持つ手がかりは増えません。"
+            },
+            {
+              "id": "d",
+              "text": "1 回に数を動かす幅を、もっと大きくする",
+              "why": "早く着くことはあっても、着く所は同じです。大きすぎると、行き過ぎて落ち着かなくなることもあります。"
+            }
+          ],
+          "answer": "a",
+          "explanation": "同じ「は」の後に、いくつもの正しい続きがあるので、1 語だけでは当てきれません。「日本の首都は」まで見れば、東京に絞れます。長い文の中から関係する語を見る注意 (attention) が大事なのは、このためです。",
+          "sources": [
+            "https://web.stanford.edu/~jurafsky/slp3/3.pdf",
+            "https://arxiv.org/pdf/1706.03762"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "architecture-ai-l5",
+      "title": "実習: 資料を渡して答えさせる",
+      "course": "architecture",
+      "intro": {
+        "goals": [
+          "質問に近い資料を、点を付けて選ぶ",
+          "資料と質問を、1 つの頼みにまとめる",
+          "渡した資料で、答えがどう変わるかを見る"
+        ],
+        "body": [
+          "LLM は、会社の決まりのような手元の話を知りません。そこで、近い資料を探し、質問と一緒に渡します。RAG と呼ぶ形です。",
+          "この実習では、探す部分を Python 3 だけで作ります。2 文字ずつの重なりを数えて、近さの点にします。",
+          "最後の実習では、小さな公開モデルを手元で動かします。1 GB を超える取り寄せと、2 GB ほどのメモリーが要ります。",
+          "動かさない場合は、手順を読んで印を付け、結果の例だけを見てもかまいません。資料の中身は、作り話の会社の決まりです。"
+        ],
+        "figure": {
+          "kind": "flow",
+          "caption": "この実習で作るもの",
+          "items": [
+            {
+              "label": "質問",
+              "note": "人が打つ文"
+            },
+            {
+              "label": "探す",
+              "note": "近い資料を 1 つ選ぶ"
+            },
+            {
+              "label": "まとめる",
+              "note": "資料と質問を 1 つの頼みに"
+            },
+            {
+              "label": "LLM が答える",
+              "note": "渡された文の続きを書く"
+            }
+          ]
+        },
+        "sources": [
+          "https://arxiv.org/pdf/2005.11401",
+          "https://arxiv.org/pdf/2004.04906"
+        ]
+      },
+      "questions": [
+        {
+          "id": "architecture-ai-l5-q1",
+          "kind": "lab",
+          "prompt": "4 つの資料から、質問に近いものを選ぶプログラムを作ってください。2 つ目の質問は、資料と違う言葉で聞きます。",
+          "steps": [
+            {
+              "text": "プログラムを作る",
+              "command": "mkdir -p gantlo-llm && cat > gantlo-llm/rag.py <<'PY'\nimport math, sys\nfrom collections import Counter\nDOCS = [\n    \"有給休暇は、取りたい日の 10 日前までに、社内の画面から申請します。\",\n    \"交通費は、使った月の翌月 5 日までに、領収書を付けて申請します。\",\n    \"会議室は、30 分ごとに予約できます。使わなくなったら取り消します。\",\n    \"在宅で働ける日は、週に 3 日までです。前の週の金曜に登録します。\",\n]\ndef grams(s): return Counter(s[i:i + 2] for i in range(len(s) - 1))      # 2 文字ずつに切って数える\ndef near(a, b):                                                          # 重なりが多いほど 1 に近い\n    x, y = grams(a), grams(b)\n    return sum(x[g] * y[g] for g in x) / math.sqrt(sum(v * v for v in x.values()) * sum(v * v for v in y.values()))\ndef search(q): return sorted(((near(q, d), d) for d in DOCS), reverse=True)\ndef prompt(q, doc): return f\"次の資料だけを使って、短く答えてください。資料に無ければ「資料に無い」と答えてください。\\n資料: {doc}\\n質問: {q}\"\nif __name__ == \"__main__\":\n    for q in sys.argv[1:] or [\"有給休暇は何日前までに申請しますか\"]:\n        print(\"質問:\", q)\n        for s, d in search(q): print(f\"  {s:.2f} {d}\")\nPY"
+            },
+            {
+              "text": "資料と同じ言葉で聞く",
+              "command": "python3 gantlo-llm/rag.py '有給休暇は何日前までに申請しますか'"
+            },
+            {
+              "text": "違う言葉で聞く。いちばん上に来た資料を見る",
+              "command": "python3 gantlo-llm/rag.py '打ち合わせの部屋を取りたい'"
+            }
+          ],
+          "expected": "1 つ目は、有給休暇の資料が 0.51 でいちばん上に来ます。2 つ目は、会議室の資料が 0.05 で、関係のない有給休暇の資料が 0.15 で上に来てしまいます。",
+          "explanation": "「打ち合わせの部屋」と「会議室」は、意味は近くても、同じ文字が並んでいません。一方で「取りたい」は、有給休暇の資料に同じ並びがあります。文字の重なりだけで探すと、こういう取り違えが起きます。",
+          "sources": [
+            "https://arxiv.org/pdf/2004.04906"
+          ]
+        },
+        {
+          "id": "architecture-ai-l5-q2",
+          "kind": "choice",
+          "prompt": "社内の資料を、同じ文字の並びの多さで探しています。「打ち合わせの部屋」と聞いても、「会議室」の資料が見つかりません。言い回しが違っても見つけるには、どうしますか。",
+          "choices": [
+            {
+              "id": "a",
+              "text": "文を意味の近さが分かる数の並び (埋め込み) に直し、その近さでも探す"
+            },
+            {
+              "id": "b",
+              "text": "答えを書く LLM の温度を下げる",
+              "why": "温度が効くのは、答えの語を選ぶ所です。どの資料が見つかるかは変わりません。"
+            },
+            {
+              "id": "c",
+              "text": "資料を、もっと短い断片に切る",
+              "why": "切り方を変えても、「打ち合わせの部屋」と「会議室」に同じ文字は増えません。"
+            },
+            {
+              "id": "d",
+              "text": "点がいちばん高い資料なら、関係が無くてもそのまま渡す",
+              "why": "外れた資料を渡すと、答えも外れやすくなります。"
+            }
+          ],
+          "answer": "a",
+          "explanation": "学習で作った埋め込みでは、違う言葉でも意味が近ければ、近い並びになりえます。DPR の論文は、bad guy と villain を例に挙げています。名前や番号のように文字の一致が大事な時もあるので、両方を合わせて使うこともできます。",
+          "sources": [
+            "https://arxiv.org/pdf/2004.04906"
+          ]
+        },
+        {
+          "id": "architecture-ai-l5-q3",
+          "kind": "number",
+          "prompt": "1,000 字の資料を、200 字ずつの断片に切ります。文が切れ目で途切れても困らないように、隣の断片と 50 字ずつ重ねます。終わりまで入れるには、断片はいくつ要りますか。最後の断片は、短くてもかまいません。",
+          "unit": "個",
+          "answer": 7,
+          "wrong": [
+            {
+              "answer": 5,
+              "why": "重ねずに 1,000 ÷ 200 で数えています。重ねると、1 つごとに進むのは 150 字です。"
+            },
+            {
+              "answer": 6,
+              "why": "6 個目は 950 字目で終わります。残りの 50 字が入りません。"
+            }
+          ],
+          "explanation": "2 つ目からは、150 字ずつ進みます。始まりは 0・150・300・450・600・750・900 字目で、7 個目の断片が終わりまで届きます。重ねると途切れにくくなる代わりに、断片の数が増えます。重ねれば必ず良くなるわけではなく、DPR の論文は、重ねない切り方と比べて有利ではなかったと書いています。",
+          "sources": [
+            "https://learn.microsoft.com/en-us/azure/search/vector-search-how-to-chunk-documents",
+            "https://arxiv.org/pdf/2004.04906"
+          ]
+        },
+        {
+          "id": "architecture-ai-l5-q4",
+          "kind": "lab",
+          "prompt": "小さな公開モデル (Qwen2.5-0.5B-Instruct) に、同じ質問を 3 通りで聞いてください。資料なし、正しい資料、関係のない資料です。取り寄せが 1 GB を超え、メモリーを 2 GB ほど使います。動かさない場合は、手順を読むだけでかまいません。",
+          "steps": [
+            {
+              "text": "前の実習で作った rag.py と同じフォルダに、プログラムを作る",
+              "command": "mkdir -p gantlo-llm && cat > gantlo-llm/ask.py <<'PY'\nimport torch\nfrom transformers import AutoModelForCausalLM, AutoTokenizer\nfrom rag import prompt, search\nname = \"Qwen/Qwen2.5-0.5B-Instruct\"\ntok, model = AutoTokenizer.from_pretrained(name), AutoModelForCausalLM.from_pretrained(name, dtype=torch.bfloat16)\ndef ask(text):\n    s = tok.apply_chat_template([{\"role\": \"user\", \"content\": text}], tokenize=False, add_generation_prompt=True)\n    ids = tok(s, return_tensors=\"pt\")\n    out = model.generate(**ids, max_new_tokens=80, do_sample=False)\n    return tok.decode(out[0][ids.input_ids.shape[1]:], skip_special_tokens=True)\nq = \"この会社では、有給休暇は何日前までに申請しますか?\"\nright = search(q)[0][1]\nwrong = search(\"会議室\")[0][1]\nprint(\"資料なし:\", ask(q))\nprint(\"正しい資料:\", ask(prompt(q, right)))\nprint(\"外れた資料:\", ask(prompt(q, wrong)))\nPY"
+            },
+            {
+              "text": "Docker の中で動かす。初めは取り寄せに数分から十数分かかる。取り寄せた物は gantlo-hf という置き場所に残る",
+              "command": "docker run --rm -e HF_HUB_DISABLE_PROGRESS_BARS=1 -e TRANSFORMERS_VERBOSITY=error -e PYTHONDONTWRITEBYTECODE=1 -v \"$PWD/gantlo-llm\":/w -v gantlo-hf:/root/.cache python:3.13-slim sh -c '\n  pip -q install torch --index-url https://download.pytorch.org/whl/cpu &&\n  pip -q install transformers &&\n  python /w/ask.py'"
+            },
+            {
+              "text": "3 つの答えを、元の資料と見比べる"
+            },
+            {
+              "text": "もう使わなければ、取り寄せた物を消す",
+              "command": "docker volume rm gantlo-hf"
+            }
+          ],
+          "expected": "資料なしでは、「具体的な法律や制度を知る能力はありません」と前置きし、会社などに問い合わせるよう勧めます。正しい資料では「10日前までに申請します」と、資料のとおりに答えます。関係のない会議室の資料では「1週間前までに申請することがあります」と、資料に無い日数を書きました。部品の版が違うと、文は変わることがあります。",
+          "explanation": "モデルは同じでも、渡した資料で答えが変わりました。外れた資料の時は、「資料に無ければ『資料に無い』と答えて」と頼んであっても守られず、ありそうな日数で埋めています。小さなモデルなので、大きなモデルならもっと守ることもあります。それでも、頼み方だけに頼らず、正しい資料を選べているかと、答えが資料に合うかを確かめます。",
+          "sources": [
+            "https://arxiv.org/pdf/2005.11401",
+            "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct"
+          ]
+        },
+        {
+          "id": "architecture-ai-l5-q5",
+          "kind": "choice",
+          "prompt": "資料を渡して答えさせる社内の窓口で、ときどき答えが間違っています。使う人が、間違いに自分で気づけるようにするには、どれが向きますか。",
+          "choices": [
+            {
+              "id": "a",
+              "text": "答えと一緒に、使った資料の名前と、もとの文を見せる"
+            },
+            {
+              "id": "b",
+              "text": "「自信を持って答えて」と頼みに書き足す",
+              "why": "言い方が強くなっても、正しさは変わりません。間違いに気づきにくくなります。"
+            },
+            {
+              "id": "c",
+              "text": "資料を渡したので、答えはそのまま信じてよいと案内する",
+              "why": "外れた資料を渡すことも、正しい資料を読み違えることもあります。"
+            },
+            {
+              "id": "d",
+              "text": "答えの終わりに「間違いがあるかもしれません」とだけ書く",
+              "why": "注意は促せますが、どこが違うのかを、使う人が比べられません。"
+            }
+          ],
+          "answer": "a",
+          "explanation": "もとの文が見えれば、人が答えと比べられます。RAG の論文も、答えの根拠を示せることと、資料を差し替えて知識を直せることを、利点に挙げています。",
+          "sources": [
+            "https://arxiv.org/pdf/2005.11401"
+          ]
+        }
+      ]
     }
   ]
 }
