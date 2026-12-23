@@ -1,0 +1,322 @@
+{
+  "figures": [
+    {
+      "section": 1,
+      "kind": "graph",
+      "title": "順番を決めるのは、人だった",
+      "caption": "計算より、入れ替えと順番待ちが長くなりがちです。",
+      "alt": "使う人が紙の束を渡し、オペレーターがまとめて機械に入れ、結果の紙を返す。",
+      "nodes": [
+        {
+          "id": "u",
+          "label": "使う人",
+          "row": 1,
+          "col": 1
+        },
+        {
+          "id": "o",
+          "label": "オペレーター",
+          "row": 1,
+          "col": 2,
+          "note": "順番を決める",
+          "tone": "accent"
+        },
+        {
+          "id": "m",
+          "label": "機械",
+          "row": 2,
+          "col": 2,
+          "note": "一度に 1 つ"
+        }
+      ],
+      "edges": [
+        {
+          "from": "u",
+          "to": "o",
+          "label": "紙の束"
+        },
+        {
+          "from": "o",
+          "to": "m",
+          "label": "まとめて"
+        },
+        {
+          "from": "m",
+          "to": "u",
+          "label": "結果の紙"
+        }
+      ]
+    },
+    {
+      "section": 2,
+      "kind": "gantt",
+      "title": "待つ間を、ほかの仕事で埋める",
+      "caption": "色の付いた所が計算です。1 つずつだと 14 かかる所が、9 で終わります。",
+      "alt": "仕事 A は 1〜2 で計算、3〜5 で待ち、6〜7 で計算。仕事 B は 3〜5 で計算、6〜7 で待ち、8〜9 で計算。",
+      "unit": "分",
+      "to": 9,
+      "rows": [
+        {
+          "label": "仕事 A",
+          "bars": [
+            {
+              "from": 1,
+              "to": 2,
+              "label": "計",
+              "tone": "accent"
+            },
+            {
+              "from": 3,
+              "to": 5,
+              "label": "待",
+              "tone": "muted"
+            },
+            {
+              "from": 6,
+              "to": 7,
+              "label": "計",
+              "tone": "accent"
+            }
+          ]
+        },
+        {
+          "label": "仕事 B",
+          "bars": [
+            {
+              "from": 3,
+              "to": 5,
+              "label": "計",
+              "tone": "accent"
+            },
+            {
+              "from": 6,
+              "to": 7,
+              "label": "待",
+              "tone": "muted"
+            },
+            {
+              "from": 8,
+              "to": 9,
+              "label": "計",
+              "tone": "accent"
+            }
+          ]
+        }
+      ],
+      "legend": [
+        {
+          "key": "計",
+          "text": "CPU で計算"
+        },
+        {
+          "key": "待",
+          "text": "読み書きを待つ"
+        }
+      ]
+    },
+    {
+      "section": 3,
+      "kind": "flow",
+      "title": "0.2 秒の間に、全員へ",
+      "caption": "1 周が人の反応より短ければ、待たされた気がしません。",
+      "alt": "利用者 A、B、C の仕事を短い時間ずつ進め、くり返す。",
+      "steps": [
+        {
+          "label": "A の仕事を少し",
+          "next": "時間切れ"
+        },
+        {
+          "label": "B の仕事を少し",
+          "next": "時間切れ",
+          "tone": "accent"
+        },
+        {
+          "label": "C の仕事を少し"
+        }
+      ],
+      "loop": "約 0.2 秒で 1 周"
+    },
+    {
+      "section": 4,
+      "kind": "layers",
+      "title": "窓口を通って、頼む",
+      "caption": "上の層から、部品には触れません。",
+      "alt": "上から、ソフト、窓口 (システムコール)、OS、部品。",
+      "layers": [
+        {
+          "label": "ソフト",
+          "note": "部品に触る命令は断られる"
+        },
+        {
+          "label": "窓口 (システムコール)",
+          "note": "ここで状態が切り替わる",
+          "tone": "accent"
+        },
+        {
+          "label": "OS",
+          "note": "確かめて、代わりに行う",
+          "tone": "ok"
+        },
+        {
+          "label": "部品",
+          "note": "ディスク・画面・通信"
+        }
+      ],
+      "thumb": true
+    },
+    {
+      "section": 5,
+      "kind": "graph",
+      "title": "同じ番地でも、別の場所",
+      "caption": "表が違うので、互いの中身は指せません。",
+      "alt": "ソフト A の 1 番とソフト B の 1 番は、それぞれの表を通って、主メモリーの別の場所に着く。",
+      "nodes": [
+        {
+          "id": "a",
+          "label": "ソフト A",
+          "row": 1,
+          "col": 1,
+          "note": "1 番"
+        },
+        {
+          "id": "b",
+          "label": "ソフト B",
+          "row": 1,
+          "col": 3,
+          "note": "1 番"
+        },
+        {
+          "id": "ta",
+          "label": "A の表",
+          "row": 2,
+          "col": 1,
+          "tone": "accent"
+        },
+        {
+          "id": "tb",
+          "label": "B の表",
+          "row": 2,
+          "col": 3,
+          "tone": "accent"
+        },
+        {
+          "id": "m7",
+          "label": "場所 7",
+          "row": 3,
+          "col": 1,
+          "note": "A の中身",
+          "tone": "ok"
+        },
+        {
+          "id": "m2",
+          "label": "場所 2",
+          "row": 3,
+          "col": 3,
+          "note": "B の中身",
+          "tone": "ok"
+        }
+      ],
+      "edges": [
+        {
+          "from": "a",
+          "to": "ta"
+        },
+        {
+          "from": "b",
+          "to": "tb"
+        },
+        {
+          "from": "ta",
+          "to": "m7"
+        },
+        {
+          "from": "tb",
+          "to": "m2"
+        }
+      ]
+    },
+    {
+      "section": 6,
+      "kind": "seq",
+      "title": "fork・exec・パイプ",
+      "caption": "下の例が、この順に動きます。",
+      "alt": "親が fork で子を作る。子は exec で中身を echo に入れ替え、管に文字を書いて終わる。親は待ってから、管を読む。",
+      "actors": [
+        {
+          "id": "p",
+          "label": "親",
+          "tone": "accent"
+        },
+        {
+          "id": "c",
+          "label": "子"
+        }
+      ],
+      "messages": [
+        {
+          "from": "p",
+          "to": "c",
+          "label": "fork: 写しを作る"
+        },
+        {
+          "from": "c",
+          "to": "c",
+          "label": "exec: 中身を替える"
+        },
+        {
+          "from": "c",
+          "to": "p",
+          "label": "管に書く",
+          "dashed": true
+        },
+        {
+          "from": "c",
+          "to": "p",
+          "label": "終わる",
+          "dashed": true
+        }
+      ]
+    },
+    {
+      "section": 7,
+      "kind": "flow",
+      "title": "困りごとが、OS を育てた",
+      "caption": "左が年です。",
+      "alt": "1950 年代は道具箱と一括処理。1961 年に時分割。1962 年ごろ Atlas で窓口と仮想メモリー。1969 年に UNIX。1980 年代の PC は守りが無い。後に NT と OS X で守りが戻る。",
+      "steps": [
+        {
+          "label": "道具箱と一括処理",
+          "tag": "1950 年代"
+        },
+        {
+          "label": "時分割",
+          "note": "人を待たせない",
+          "tone": "accent",
+          "tag": "1961"
+        },
+        {
+          "label": "窓口と仮想メモリー",
+          "note": "Atlas",
+          "tag": "1962 ごろ"
+        },
+        {
+          "label": "UNIX",
+          "note": "小さく作る",
+          "tag": "1969"
+        },
+        {
+          "label": "個人の PC",
+          "note": "守りが無い",
+          "tone": "warn",
+          "tag": "1980 年代"
+        },
+        {
+          "label": "NT・OS X",
+          "note": "守りが戻る",
+          "tone": "ok",
+          "tag": "その後"
+        }
+      ]
+    }
+  ]
+}

@@ -5039,6 +5039,115 @@
         }
       ],
       "lessons": []
+    },
+    {
+      "id": "transistor",
+      "term": "トランジスター",
+      "aliases": [
+        "トランジスタ",
+        "transistor"
+      ],
+      "description": "電気で開け閉めする、動く部分のない小さなスイッチです。今の CPU とメモリーは、これを何億個も並べて作ります。",
+      "sources": [
+        {
+          "label": "Computer History Museum 1947 Transistor",
+          "url": "https://www.computerhistory.org/siliconengine/invention-of-the-point-contact-transistor/"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "instruction-set",
+      "term": "命令セット",
+      "aliases": [
+        "instruction set"
+      ],
+      "description": "CPU がどんな命令を持ち、どう動くかの約束です。同じ約束を守れば、作りの違う CPU でも同じプログラムが動きます。",
+      "sources": [
+        {
+          "label": "Amdahl ほか Architecture of the IBM System/360",
+          "url": "https://www.ece.ucdavis.edu/~vojin/CLASSES/EEC272/S2005/Papers/IBM360-Amdahl_april64.pdf"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "cpu-cache",
+      "term": "CPU キャッシュ",
+      "aliases": [
+        "CPU cache"
+      ],
+      "description": "使った物の写しを CPU の近くに置く、小さくて速いメモリーです。",
+      "sources": [
+        {
+          "label": "LWN What every programmer should know about memory, Part 2",
+          "url": "https://lwn.net/Articles/252125/"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "firmware",
+      "term": "ファームウェア",
+      "aliases": [
+        "firmware"
+      ],
+      "description": "部品に書き込んである、機械を起こすためのプログラムです。電源を切っても消えません。",
+      "sources": [
+        {
+          "label": "Linux man-pages boot(7)",
+          "url": "https://man7.org/linux/man-pages/man7/boot.7.html"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "uefi",
+      "term": "UEFI",
+      "aliases": [
+        "Unified Extensible Firmware Interface"
+      ],
+      "description": "ファームウェアと OS の間の約束です。BIOS の後を継ぎ、起動するプログラムをファイルの名前で読みます。",
+      "sources": [
+        {
+          "label": "UEFI Specification 1 Introduction",
+          "url": "https://uefi.org/specs/UEFI/2.10/01_Introduction.html"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "system-call",
+      "term": "システムコール",
+      "aliases": [
+        "system call"
+      ],
+      "description": "ソフトが、決まった窓口から OS に仕事を頼むことです。頼む時に、CPU の状態も OS のものに切り替わります。",
+      "sources": [
+        {
+          "label": "OSTEP Introduction to Operating Systems",
+          "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/intro.pdf"
+        }
+      ],
+      "lessons": [
+        "tech-history-l19"
+      ]
+    },
+    {
+      "id": "virtual-memory",
+      "term": "仮想メモリー",
+      "aliases": [
+        "仮想メモリ",
+        "virtual memory"
+      ],
+      "description": "ソフトごとに自分だけの番地を見せ、本当の場所へは OS の表と CPU が読み替える仕組みです。",
+      "sources": [
+        {
+          "label": "Linux kernel Memory Management Concepts",
+          "url": "https://docs.kernel.org/admin-guide/mm/concepts.html"
+        }
+      ],
+      "lessons": []
     }
   ]
 }

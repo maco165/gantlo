@@ -484,7 +484,7 @@ export function checkHandbook(dir, { lessonIds, termIds, standardIds, courseIds 
     if ((t?.standard === undefined) === (t?.course === undefined)) ng(name, id, 'standard (扱う規格) か course (扱うコース) のどちらか一方を書きます');
     else if (t.standard !== undefined && !standardIds.includes(t.standard)) ng(name, id, `standard (${t.standard}) が用語集の規格の語にありません`);
     else if (t.course !== undefined && !courseIds.includes(t.course)) ng(name, id, `course (${t.course}) がコースの id にありません`);
-    if (t?.group !== undefined && t.group !== 'language') ng(name, id, `group の ${t.group} は、一覧の分類 (language) ではありません`);
+    if (t?.group !== undefined && !['language', 'computer'].includes(t.group)) ng(name, id, `group の ${t.group} は、一覧の分類 (language・computer) ではありません`);
     if (!Array.isArray(t?.lessons)) ng(name, id, 'lessons (配列) がありません');
     else for (const l of t.lessons) if (!lessonIds.includes(l)) ng(name, id, `lessons の ${l} が問題データにありません`);
     if (!Array.isArray(t?.terms) || t.terms.length === 0) ng(name, id, 'terms (用語集の語の id) がありません');

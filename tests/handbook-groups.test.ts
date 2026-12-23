@@ -23,6 +23,7 @@ describe('ハンドブックの一覧の分類', () => {
     expect(topicGroup({ course: 'architecture' })).toBe('architecture');
     // group を書いた項目は、コースより group を優先する
     expect(topicGroup({ course: 'tech-history', group: 'language' })).toBe('language');
+    expect(topicGroup({ course: 'tech-history', group: 'computer' })).toBe('computer');
   });
 
   it('全項目がちょうど 1 つの分類に入り、分類は決めた順で、項目の無い分類は出さず、分類の中は目録の順', () => {

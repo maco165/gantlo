@@ -9,7 +9,7 @@ export const ANIMATIONS: readonly AnimationMeta[] = [
     id: 'zero-to-app',
     title: '0 と 1 からソフトが動くまで',
     summary: '電気の高い・低いを 0 と 1 と読む所から始めて、スイッチ、足し算の回路、CPU、メモリー、起動、OS と登り、「2 + 3」と打つと画面に「5」が出るまでを、動く図で通して見ます。',
-    topics: ['lang-levels', 'lang-assembly', 'lang-execution', 'lang-memory', 'lang-concurrency', 'unix-to-containers'],
+    topics: ['pc-circuits', 'pc-cpu', 'pc-memory', 'pc-boot', 'pc-os', 'lang-levels', 'lang-assembly', 'lang-execution', 'lang-memory', 'lang-concurrency', 'unix-to-containers'],
     lessons: ['tech-history-l10', 'tech-history-l15', 'tech-history-l18'],
   },
   {

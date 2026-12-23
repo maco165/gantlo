@@ -1003,7 +1003,8 @@
         "jvm",
         "exception",
         "heap-memory",
-        "pointer"
+        "pointer",
+        "system-call"
       ]
     },
     {
@@ -1076,7 +1077,8 @@
         "kubernetes",
         "dns",
         "tcp-ip",
-        "git-commit"
+        "git-commit",
+        "system-call"
       ]
     },
     {
@@ -1841,6 +1843,85 @@
       "terms": [
         "semver",
         "lockfile"
+      ]
+    },
+    {
+      "id": "pc-circuits",
+      "course": "tech-history",
+      "group": "computer",
+      "title": "計算の回路: なぜ 0 と 1 なのか",
+      "summary": "パソコンは、なぜ 0 と 1 だけで計算するのか。電話の交換機のスイッチを式で表した 1938 年の論文から、真空管、トランジスター、集積回路、CMOS とたどり、同じ考えのまま部品だけが小さく、速く、冷たくなっていった理由を見ます。",
+      "lessons": [
+        "tech-history-l10"
+      ],
+      "terms": [
+        "transistor"
+      ],
+      "noTermLinks": [
+        "failure"
+      ]
+    },
+    {
+      "id": "pc-cpu",
+      "course": "tech-history",
+      "group": "computer",
+      "title": "CPU と命令: 配線から、書く形へ",
+      "summary": "計算の中身を変えるたびに、配線をつなぎ替えていた時代がありました。命令を数と同じ記憶に置く考えがどう生まれ、機種が違っても同じ命令が動く約束、1 個の部品になった CPU、命令を減らす工夫、速さの壁とコアの増加へどうつながったかをたどります。",
+      "lessons": [
+        "tech-history-l15",
+        "tech-history-l17"
+      ],
+      "terms": [
+        "instruction-set",
+        "transistor"
+      ],
+      "noTermLinks": [
+        "pipe"
+      ]
+    },
+    {
+      "id": "pc-memory",
+      "course": "tech-history",
+      "group": "computer",
+      "title": "メモリーの階層: 速さと大きさ",
+      "summary": "メモリーは、なぜ何段にも分かれているのか。ブラウン管、磁気コア、DRAM と、覚える部品を探し続けた歴史から始め、速い物は高く、大きい物は遅いという板挟みに、キャッシュがどう答えたかを、手元で測りながら見ます。",
+      "lessons": [
+        "tech-history-l17"
+      ],
+      "terms": [
+        "transistor",
+        "cpu-cache"
+      ]
+    },
+    {
+      "id": "pc-boot",
+      "course": "tech-history",
+      "group": "computer",
+      "title": "起動: 空のメモリーから OS まで",
+      "summary": "電源を入れた直後のパソコンは、OS を読み込むためのプログラムすら持っていません。この「卵とにわとり」を解いた短いプログラムから、BIOS の決まり、その窮屈さ、UEFI への移り変わり、偽物を断るセキュアブートまでをたどり、自分の PC の起動を確かめます。",
+      "lessons": [
+        "tech-history-l18"
+      ],
+      "terms": [
+        "firmware",
+        "uefi"
+      ]
+    },
+    {
+      "id": "pc-os",
+      "course": "tech-history",
+      "group": "computer",
+      "title": "OS: なぜ間に入るのか",
+      "summary": "OS が無くても、プログラムは動きます。それでも、なぜソフトと部品の間に OS が入ったのか。便利な道具箱から、仕事をまとめる係、人を待たせない時分割、守る仕組み、仮想メモリー、UNIX へと、困りごとの順にたどります。",
+      "lessons": [
+        "tech-history-l18",
+        "tech-history-l19"
+      ],
+      "terms": [
+        "time-sharing",
+        "system-call",
+        "virtual-memory",
+        "pipe"
       ]
     }
   ]

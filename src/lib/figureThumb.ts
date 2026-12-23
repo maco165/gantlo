@@ -192,4 +192,6 @@ export const GROUP_THUMBS: Readonly<Record<string, string>> = {
   // 段の重なり
   architecture: svg(box(60, 10, 120, 20) + line(87, 30, 87, 38) + line(153, 30, 153, 38) + box(60, 38, 54, 20, 'accent') + box(126, 38, 54, 20, 'accent') + line(87, 58, 87, 66) + line(153, 58, 153, 66) + box(60, 66, 120, 20)),
   language: svg(line(66, 30, 48, 48) + line(48, 48, 66, 66) + line(174, 30, 192, 48) + line(192, 48, 174, 66) + box(80, 24, 50, 12) + box(94, 42, 66, 12, 'accent') + box(80, 60, 38, 12)),
+  // 足の付いた部品
+  computer: svg([0, 1, 2].map((i) => line(68, 32 + i * 16, 88, 32 + i * 16) + line(152, 32 + i * 16, 172, 32 + i * 16)).join('') + box(88, 18, 64, 60) + box(106, 34, 28, 28, 'accent')),
 };

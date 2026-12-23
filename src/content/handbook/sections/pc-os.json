@@ -1,0 +1,133 @@
+{
+  "sections": [
+    {
+      "heading": "初めは、道具箱だった",
+      "text": [
+        "初期の OS は、よく使う手順を集めた道具箱のようなものでした。紙や磁気テープを読む細かい手順を、みんなが毎回書かずに済むようにするためです。",
+        "動くプログラムは一度に 1 つでした。順番を決めて機械に入れるのは、人 (オペレーター) の仕事です。まとめて渡してまとめて受け取るので、一括処理 (バッチ処理) と呼びます。",
+        "使う人が機械の前に座ることは、ふつうはできませんでした。機械がとても高く、考えている間の遊び時間がもったいなかったからです。"
+      ],
+      "sources": [
+        {
+          "label": "OSTEP Introduction to Operating Systems",
+          "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/intro.pdf"
+        }
+      ]
+    },
+    {
+      "heading": "待つ間に、ほかの仕事をする",
+      "text": [
+        "紙やテープの読み書きは、計算よりずっと遅い動作です。1 つの仕事だけだと、その間、高い機械が遊びます。",
+        "そこで、いくつもの仕事を主メモリーに入れておき、1 つが待ちに入ったら別の仕事に替えるようにしました。多重プログラミングです。切り替えるのは人では間に合わないので、OS がずっと居座って仕切る役になります。",
+        "ここで新しい心配が生まれました。同じ主メモリーに他人の仕事が並んでいます。うっかり隣を壊さない仕組みが要ります。"
+      ],
+      "sources": [
+        {
+          "label": "OSTEP Introduction to Operating Systems",
+          "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/intro.pdf"
+        }
+      ]
+    },
+    {
+      "heading": "時分割: 人の時間も、もったいない",
+      "text": [
+        "機械を休ませない工夫は進みましたが、使う人は待たされたままです。1962 年の Corbató らの論文は、プログラムの誤り 1 つを直すのに、数時間から丸 1 日かかると書いています。",
+        "答えが、短い時間ずつ順番に全員の仕事を進める時分割 (タイムシェアリング) です。人が反応する 0.2 秒ほどの間に、全員に 1 回ずつ番が回れば、だれもが機械を独り占めしているように感じます。MIT の CTSS は、1961 年 11 月に初めて実演されました。",
+        "大事にする物が、機械の時間から人の時間へ変わりました。今のスマホで、いくつものアプリが同時に動いて見えるのも、この考えの続きです。"
+      ],
+      "sources": [
+        {
+          "label": "Corbató ほか 1962 An Experimental Time-Sharing System",
+          "url": "https://web.archive.org/web/2019/http://larch-www.lcs.mit.edu:8001/~corbato/sjcc62/"
+        },
+        {
+          "label": "MIT CTSS 50th Anniversary",
+          "url": "https://people.csail.mit.edu/saltzer/Multics/CTSS-Documents/CTSS_50th_anniversary_web_03.pdf"
+        }
+      ]
+    },
+    {
+      "heading": "守る: 触れる命令を、分ける",
+      "text": [
+        "道具箱のままでは、どのソフトもディスクのどこでも読めてしまいます。みんなで使う機械では困ります。",
+        "そこで CPU に 2 つの状態を持たせました。ふつうのソフトの状態では、部品に触る命令が断られます。触ってよいのは、OS の状態の時だけです。ソフトは決まった窓口から OS に頼み、OS が確かめてから代わりに行います。これがシステムコールで、マンチェスター大学の Atlas が先駆けでした。",
+        "ただの関数の呼び出しと違うのは、OS に入る時に CPU の状態も一緒に切り替わることです。だから、頼む側が勝手に OS の力を使うことはできません。"
+      ],
+      "sources": [
+        {
+          "label": "OSTEP Introduction to Operating Systems",
+          "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/intro.pdf"
+        },
+        {
+          "label": "OSTEP Limited Direct Execution",
+          "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-mechanisms.pdf"
+        }
+      ]
+    },
+    {
+      "heading": "仮想メモリー: 自分だけの番地",
+      "text": [
+        "Atlas は、もう 1 つ大きな考えを残しました。速くて小さい記憶と、遅くて大きい記憶を、使う人には 1 つの大きな記憶に見せたのです。決まった大きさに区切り、要る所だけを速いほうへ自動で運びます。",
+        "今は、守る役目も大きくなりました。ソフトごとに自分だけの番地があり、本当の場所への読み替えは OS の表と CPU が行います。表に無い所は、指しようがありません。これが仮想メモリーです。",
+        "区切りの大きさは、多くの PC で 4,096 バイトです。まだ運んでいない区切りに触ると、CPU が OS に知らせ、OS が持ってきます。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "getconf PAGESIZE"
+      },
+      "output": "4096",
+      "note": "Arm の Mac など、機械によっては違う値が出ます。",
+      "sources": [
+        {
+          "label": "IEEE Computer Society Tom Kilburn",
+          "url": "https://history.computer.org/pioneers/kilburn.html"
+        },
+        {
+          "label": "OSTEP Swapping: Policies",
+          "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/vm-beyondphys-policy.pdf"
+        },
+        {
+          "label": "Linux kernel Memory Management Concepts",
+          "url": "https://docs.kernel.org/admin-guide/mm/concepts.html"
+        }
+      ]
+    },
+    {
+      "heading": "UNIX: 小さく作って、つなぐ",
+      "text": [
+        "ベル研究所は、MIT などと進めていた大きな OS の Multics から 1969 年に手を引きます。残された人たちが、みんなで使える居心地のよい環境を失いたくないと考えて、小さく作り始めたのが UNIX です。",
+        "1974 年の論文を書いた Ritchie と Thompson は、4 万ドルほどの機械で動き、中心のソフトに 2 人年もかけていないことを、いちばんの成果として挙げました。強い OS は、高くなくてもよいと示したのです。",
+        "考え方は今も残っています。新しい仕事は、自分の写しを作って (fork)、中身を入れ替える (exec)。小さな道具の出口と入口を、管 (パイプ) でつなぐ。下の例は、その 3 つを順に使っています。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "python3 - <<'PY'\nimport os\nr, w = os.pipe()                       # 2 つをつなぐ管\nif os.fork() == 0:                     # ここで 2 つに分かれる\n    os.dup2(w, 1)                      # 画面の代わりに、管へ書く\n    os.execvp(\"echo\", [\"echo\", \"子から\", \"こんにちは\"])   # 中身を echo に入れ替える\nos.close(w)\nos.wait()                              # 子が終わるのを待つ\nprint(\"親が受け取った:\", os.read(r, 100).decode().strip())\nPY"
+      },
+      "output": "親が受け取った: 子から こんにちは",
+      "sources": [
+        {
+          "label": "Ritchie The Evolution of the Unix Time-sharing System",
+          "url": "https://www.nokia.com/bell-labs/about/dennis-m-ritchie/hist.html"
+        },
+        {
+          "label": "Ritchie と Thompson The UNIX Time-Sharing System",
+          "url": "https://www.nokia.com/bell-labs/about/dennis-m-ritchie/cacm.html"
+        }
+      ]
+    },
+    {
+      "heading": "PC は、一度忘れて、思い出した",
+      "text": [
+        "1980 年代の個人の PC は、1 人で使う安い機械でした。初期の OS は、守る仕組みを持ちません。DOS では、行儀の悪いソフトが、ほかの場所のメモリーを書きつぶせました。昔の Mac OS は、ソフトが自分から番を譲る形だったので、1 つが止まると全体が固まりました。",
+        "使い道が広がると、昔の大きな機械と同じ困りごとが戻ってきます。Windows は NT から、Mac は UNIX を中心に置いた OS X から、守る仕組みを備えました。スマホの中で動くのも、同じ流れの OS です。",
+        "OS が間に入る理由は 3 つにまとめられます。部品の違いを隠す。みんなで分け合う。互いから守る。どれも、だれかが困った後に足されたものです。"
+      ],
+      "sources": [
+        {
+          "label": "OSTEP Introduction to Operating Systems",
+          "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/intro.pdf"
+        }
+      ]
+    }
+  ]
+}

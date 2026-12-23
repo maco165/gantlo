@@ -1,0 +1,142 @@
+{
+  "sections": [
+    {
+      "heading": "昔は、配線がプログラムだった",
+      "text": [
+        "ENIAC は、仕事ごとに人がケーブルを差し、スイッチを合わせて「プログラム」していました。計算そのものは一瞬でも、次の仕事の準備に何日もかかることがありました。",
+        "この仕事を担ったのは 6 人の女性で、世界で最も早い時期のプログラマーです。長い間、その働きは記事にも写真の説明にも書かれませんでした。",
+        "困りごとははっきりしています。計算が速くなるほど、準備の遅さが目立つのです。"
+      ],
+      "sources": [
+        {
+          "label": "Penn Engineering ENIAC",
+          "url": "https://www.seas.upenn.edu/about/history-heritage/eniac/"
+        },
+        {
+          "label": "Manchester The Baby",
+          "url": "https://curation.cs.manchester.ac.uk/computer50/www.computer50.org/mark1/new.baby.html"
+        }
+      ]
+    },
+    {
+      "heading": "命令も、記憶に置けばよい",
+      "text": [
+        "1945 年の EDVAC の報告書は、機械を 5 つに分けました。計算する所、順番を決める所、記憶、入口、出口です。",
+        "大事なのは記憶の使い方です。報告書は、込み入った問題の命令はかなりの量になるので、それも記憶しておかなければならない、と書きます。命令が数と同じ場所にあれば、書き換えるだけで別の仕事ができます。プログラム内蔵方式と呼ばれる形です。",
+        "順番を決める所は、中身が何であれ、置いてある命令を順にこなすだけです。「何をするか」と「どう動かすか」が、ここで分かれました。"
+      ],
+      "sources": [
+        {
+          "label": "von Neumann First Draft of a Report on the EDVAC",
+          "url": "https://web.mit.edu/STS.035/www/PDFs/edvac.pdf"
+        }
+      ]
+    },
+    {
+      "heading": "1948 年、初めて動く",
+      "text": [
+        "実際に動かすには、電気の速さで読み書きできる記憶が要ります。マンチェスター大学の Williams と Kilburn は、ブラウン管の表面にためた電気で 0 と 1 を覚える方法を作りました。",
+        "その記憶を試すために作った小さな機械が「Baby」です。1948 年 6 月 21 日に、記憶に置いたプログラムを世界で初めて動かしました。別の仕事をさせるには、記憶の中身を書き換えるだけで済みます。",
+        "数日後には、約 210 万個の命令を 52 分で実行しています。割ると、1 秒に約 670 個です。今の CPU は 1 秒に数十億回の合図で進むので、桁が 6 つ以上違います。"
+      ],
+      "sources": [
+        {
+          "label": "Manchester The Baby",
+          "url": "https://curation.cs.manchester.ac.uk/computer50/www.computer50.org/mark1/new.baby.html"
+        }
+      ]
+    },
+    {
+      "heading": "同じ命令なら、どの機種でも動く",
+      "text": [
+        "1960 年代の初めまで、機種を替えるとプログラムを全部書き直していました。IBM の中でも、互いに合わない製品がいくつも並んでいました。",
+        "1964 年の System/360 は、先に「命令の約束」を決めました。小さい機種から大きい機種まで、速さは 50 倍違うのに、同じプログラムが動きます。中の作り方は、機種ごとに違ってかまいません。",
+        "この約束を、今は命令セット (ISA) と呼びます。約束と作りを分けたので、作りだけを新しくできます。今の x86 のパソコンが昔のプログラムを動かせるのも、同じ考えです。1 バイトが 8 ビットという区切りも、この機械から広まりました。"
+      ],
+      "sources": [
+        {
+          "label": "IBM System/360",
+          "url": "https://www.ibm.com/history/system-360"
+        },
+        {
+          "label": "Amdahl ほか Architecture of the IBM System/360",
+          "url": "https://www.ece.ucdavis.edu/~vojin/CLASSES/EEC272/S2005/Papers/IBM360-Amdahl_april64.pdf"
+        }
+      ]
+    },
+    {
+      "heading": "1 個の部品になる",
+      "text": [
+        "1971 年の Intel 4004 は、CPU の働きを 1 個の部品に収めました。2,300 個のトランジスターで、一度に 4 ビットを扱います。",
+        "安い部品になると、使い道が広がります。1974 年ごろの 8 ビットの CPU から個人のコンピューターが生まれ、1981 年に出た IBM PC は Intel の 8088 を選びました。売れたパソコンのソフトを捨てられないので、その命令の約束が今も受け継がれています。",
+        "今のパソコンの命令の形が残ったのは、形の美しさより、動くソフトの多さが効いた、と見ることができます。"
+      ],
+      "sources": [
+        {
+          "label": "Computer History Museum 1971 Microprocessor",
+          "url": "https://www.computerhistory.org/siliconengine/microprocessor-integrates-cpu-function-onto-a-single-chip/"
+        },
+        {
+          "label": "IBM The IBM PC",
+          "url": "https://www.ibm.com/history/personal-computer"
+        }
+      ]
+    },
+    {
+      "heading": "命令は、増やすか減らすか",
+      "text": [
+        "約束に足すのは簡単で、消すのは大変です。便利な命令を足し続けると、回路は込み入っていきます。",
+        "そこで、よく使う簡単な命令だけにすれば、小さな回路で速くできるという考えが出ました。RISC です。1982 年にバークレーで作った RISC I は、44,420 個のトランジスターでした。これに刺激されて、1985 年にイギリスの Acorn が ARM を作ります。今のスマホの多くは、この流れの CPU で動きます。",
+        "新しい流れが RISC-V です。命令の約束そのものを公開し、だれでも使えるようにしました。"
+      ],
+      "sources": [
+        {
+          "label": "Computer History Museum RISC",
+          "url": "https://www.computerhistory.org/revolution/digital-logic/12/286"
+        },
+        {
+          "label": "RISC-V International About",
+          "url": "https://riscv.org/about/"
+        }
+      ]
+    },
+    {
+      "heading": "流れ作業と、速さの壁",
+      "text": [
+        "約束を変えずに速くする工夫の代表が、流れ作業 (パイプライン) です。1 つの命令を段に分け、前の命令が終わる前に次を始めます。下の計算では、100 個の命令が 500 拍から 104 拍に縮みました。",
+        "もう 1 つは、合図 (クロック) を速くすることでした。ところが 2003 年ごろに、伸びが止まります。熱と電気、漏れる電流が理由です。Sutter は 2005 年の記事で、放っておいても速くなる時代は終わったと書きました。",
+        "答えが、計算する所 (コア) を増やすことです。ただし、速くなるのは仕事を手分けできるプログラムだけです。手分けして同時に進める (並列) 書き方が大事になったのは、このためです。"
+      ],
+      "code": {
+        "language": "bash",
+        "text": "python3 - <<'PY'\nsteps = [\"取り出す\", \"読み解く\", \"計算\", \"メモリー\", \"書き戻す\"]\nfor n in (1, 5, 100):\n    print(f\"命令 {n:3} 個: 1 つずつなら {n * len(steps):3} 拍、流れ作業なら {len(steps) + n - 1:3} 拍\")\nPY"
+      },
+      "output": "命令   1 個: 1 つずつなら   5 拍、流れ作業なら   5 拍\n命令   5 個: 1 つずつなら  25 拍、流れ作業なら   9 拍\n命令 100 個: 1 つずつなら 500 拍、流れ作業なら 104 拍",
+      "note": "途中で止まらない、理想の場合の計算です。本物は、前の答えを待つ時や、行き先が変わる時に止まります。",
+      "sources": [
+        {
+          "label": "Sutter The Free Lunch Is Over",
+          "url": "https://web.archive.org/web/2024/http://www.gotw.ca/publications/concurrency-ddj.htm"
+        }
+      ]
+    },
+    {
+      "heading": "先回りの、思わぬ代償",
+      "text": [
+        "流れ作業は、分かれ道で困ります。どちらへ進むかは、前の命令が終わるまで分かりません。そこで CPU は、行き先を予想して先に進めておき、外れたら取り消します。前の命令が材料を待っている間に、後ろの命令を先に進める工夫もします。",
+        "2018 年に公表された Meltdown と Spectre は、こうした先回りの跡から、読めないはずの中身を推し量れることを示しました。答えは取り消しても、置き場所に跡が残るためです。約束の上では正しく動いていても、作りから漏れることがある、という発見でした。",
+        "速くする工夫は、次の「メモリーの階層」と組になっています。CPU だけが速くても、材料が届かなければ待つだけだからです。"
+      ],
+      "sources": [
+        {
+          "label": "Meltdown and Spectre",
+          "url": "https://spectreattack.com/"
+        },
+        {
+          "label": "Sutter The Free Lunch Is Over",
+          "url": "https://web.archive.org/web/2024/http://www.gotw.ca/publications/concurrency-ddj.htm"
+        }
+      ]
+    }
+  ]
+}
