@@ -5148,24 +5148,6 @@
         }
       ],
       "lessons": []
-    },
-    {
-      "id": "time-sharing",
-      "term": "時分割",
-      "aliases": [
-        "タイムシェアリング",
-        "time-sharing"
-      ],
-      "description": "短い時間ずつ順番に仕事を進め、みんなが同時に使えるように見せる方法です。",
-      "sources": [
-        {
-          "label": "MIT CTSS 50th Anniversary",
-          "url": "https://people.csail.mit.edu/saltzer/Multics/CTSS-Documents/CTSS_50th_anniversary_web_03.pdf"
-        }
-      ],
-      "lessons": [
-        "architecture-history-l1"
-      ]
     }
   ]
 }

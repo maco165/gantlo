@@ -18,7 +18,7 @@
     {
       "heading": "スイッチを、式で書く",
       "text": [
-        "「流す・流さない」を組み合わせて判断を作る考えは、電話の交換機のリレー (電磁石で動くスイッチ) から来ました。当時の設計は、複雑な配線を手で工夫する仕事でした。",
+        "「流す・流さない」を組み合わせて判断を作ることは、電話の交換機や工場の機械のリレー (電磁石で動くスイッチ) で、もう行われていました。当時の設計は、複雑な配線を手で工夫する仕事でした。",
         "1938 年に Shannon が発表した論文は、スイッチのつながりを式で表しました。直列につなぐことと並列につなぐことを、足し算と掛け算の形で書きます。値は 0 と 1 しかありません。",
         "式にできれば、式を短くすれば部品が減ります。設計が、勘から計算に変わりました。下の表は、今の言い方 (つながったら 1) に直したものです。論文では逆に、つながった状態を 0 としています。"
       ],
@@ -80,6 +80,10 @@
         {
           "label": "Computer History Museum 1971 Microprocessor",
           "url": "https://www.computerhistory.org/siliconengine/microprocessor-integrates-cpu-function-onto-a-single-chip/"
+        },
+        {
+          "label": "Computer History Museum 1974 Scaling",
+          "url": "https://www.computerhistory.org/siliconengine/scaling-of-ic-process-design-rules-quantified/"
         }
       ]
     },
@@ -87,7 +91,7 @@
       "heading": "CMOS: 待つ間は、電気を使わない",
       "text": [
         "数が増えると、熱が問題になります。1963 年に Wanlass らが示したのが、性質が逆の 2 種類の MOS を組にする CMOS です。片方がつながる時は、もう片方が切れます。電源から地面まで通り抜ける道ができないので、待っている間はほとんど電気を使いません。",
-        "初めは遅かったので、まず電池で動く腕時計などに使われました。1970 年代の終わりに速さが追いつき、何十万個も詰め込む時代に、熱を抑える答えとして主流になります。",
+        "初めは遅かったので、宇宙や航空の機器のほか、電池で動く腕時計などでまず広まりました。1970 年代の終わりに速さが追いつき、何十万個も詰め込む時代に、熱を抑える答えとして主流になります。",
         "もう 1 つの追い風が、縮めるほど速くなることでした。1974 年に Dennard らが、寸法を縮めると、その割合だけ速くなることを整理しています。"
       ],
       "sources": [
@@ -104,13 +108,13 @@
     {
       "heading": "部品は変わっても、組み立て方は同じ",
       "text": [
-        "リレー、真空管、トランジスター。スイッチは 3 度替わりましたが、「スイッチで判断を作り、判断で足し算を作る」という組み立て方は変わっていません。層の間の約束を守れば、下の部品を入れ替えられるからです。",
+        "リレー、真空管、トランジスター。スイッチは 2 度替わりましたが、「スイッチで判断を作り、判断で足し算を作る」という組み立て方は変わっていません。層の間の約束を守れば、下の部品を入れ替えられるからです。",
         "下の例では、NAND という 1 種類の判断だけを部品にして、8 桁の足し算を作ります。全部の組を試しても、答えが合いました。",
         "スイッチがそろったので、次は「何を計算するか」を伝える方法です。続きは「CPU と命令」で見ます。"
       ],
       "code": {
         "language": "bash",
-        "text": "python3 - <<'PY'\ndef nand(a, b): return 1 - (a & b)          # 部品は、これ 1 種類だけ\ndef xor(a, b): c = nand(a, b); return nand(nand(a, c), nand(b, c))\ndef full(a, b, c):                          # 1 桁の足し算。NAND が 9 個\n    s = xor(a, b)\n    return xor(s, c), nand(nand(a, b), nand(s, c))\ndef add(x, y, bits=8):\n    out = c = 0\n    for i in range(bits):\n        s, c = full(x >> i & 1, y >> i & 1, c)\n        out |= s << i\n    return out\nok = sum(add(x, y) == (x + y) % 256 for x in range(256) for y in range(256))\nprint(\"8 桁の足し算:\", ok, \"/\", 256 * 256, \"組が合った。使った NAND は\", 9 * 8, \"個分\")\nPY"
+        "text": "python3 - <<'PY'\ndef nand(a, b): return 1 - (a & b)          # 部品は、これ 1 種類だけ\ndef xor(a, b): c = nand(a, b); return nand(nand(a, c), nand(b, c))\ndef full(a, b, c):                          # 1 桁の足し算。同じ所を使い回せば NAND 9 個\n    s = xor(a, b)\n    return xor(s, c), nand(nand(a, b), nand(s, c))\ndef add(x, y, bits=8):\n    out = c = 0\n    for i in range(bits):\n        s, c = full(x >> i & 1, y >> i & 1, c)\n        out |= s << i\n    return out\nok = sum(add(x, y) == (x + y) % 256 for x in range(256) for y in range(256))\nprint(\"8 桁の足し算:\", ok, \"/\", 256 * 256, \"組が合った。使った NAND は\", 9 * 8, \"個分\")\nPY"
       },
       "output": "8 桁の足し算: 65536 / 65536 組が合った。使った NAND は 72 個分",
       "sources": [
