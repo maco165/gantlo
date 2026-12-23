@@ -17,12 +17,13 @@ import AnimationScreen from '../src/screens/AnimationScreen';
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 describe('アニメーションのデータ', () => {
-  it('目録のつながり先 (ハンドブックの項目・レッスン) は実在し、実習のあるレッスンを含む', () => {
+  it('目録のつながり先 (ハンドブックの項目・レッスン) は実在し、手を動かす所 (実習のあるレッスンか、章の「手元で試す」) がある', () => {
     for (const a of ANIMATIONS) {
       expect(a.topics.filter((id) => !TOPICS.some((t) => t.id === id)), a.id).toEqual([]);
       const ls = a.lessons.map((id) => LESSONS.find((l) => l.id === id));
       expect(ls.every((l) => l !== undefined), a.id).toBe(true);
-      expect(ls.some((l) => l!.questions.some((q) => q.kind === 'lab')), a.id).toBe(true);
+      const tries = ANIMATION_BODIES.find((x) => x.id === a.id)!.chapters.some((c) => c.code);
+      expect(tries || ls.some((l) => l!.questions.some((q) => q.kind === 'lab')), a.id).toBe(true);
       for (const id of a.topics) expect(animationsForTopic(id)).toContain(a);
     }
   });
