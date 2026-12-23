@@ -560,7 +560,7 @@ curl・dig・openssl のコマンドの 1 か所を埋めます。
 
 ## アニメーション (src/content/animations/)
 
-1 本を `src/content/animations/<id>.ts` に書き、題・要約・つながり先 (ハンドブックの項目 `topics` とレッスン `lessons`。実習のあるレッスンを 1 つ以上) を `src/content/animations.ts` に足します。順番と役割は [docs/design.md](design.md) の「学びの順」にあります。
+1 本を `src/content/animations/<id>.ts` に書き、題・要約・つながり先 (ハンドブックの項目 `topics` とレッスン `lessons`。手を動かす所として、実習のあるレッスンか、章の「手元で試す」が 1 つ以上要ります) を `src/content/animations.ts` に足します。順番と役割は [docs/design.md](design.md) の「学びの順」にあります。
 
 - 章 (`chapters`) は題・段 (2 つ以上)・https の出典 (1 つ以上。RFC は節まで)・任意の「手元で試す」(`code`) を持ちます
 - 段 (`step`) は題・説明 (160 字まで)・図の部品です。説明だけを読んでも分かるように書きます (図は読み上げでは題だけになります)

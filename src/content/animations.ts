@@ -19,6 +19,13 @@ export const ANIMATIONS: readonly AnimationMeta[] = [
     topics: ['uri', 'dns', 'tcp', 'tls', 'http', 'http-cache', 'arch-history-to-web'],
     lessons: ['main-w2-l1', 'main-w2-l3', 'main-w2-l4', 'main-w1-l1', 'main-w1-l5', 'main-w2-l5'],
   },
+  {
+    id: 'llm-answer',
+    title: 'LLM が答えを書くまで',
+    summary: '「日本の首都は」と打って答えが返るまでを、文を区切り、数に直し、言葉どうしを見比べ、次に来るものを確率で選ぶ、と動く図で追います。数の決め方 (学習) と、もっともらしく間違える理由、資料や道具の使い方まで通して見ます。',
+    topics: ['arch-ai-history-llm', 'arch-rag-agents', 'arch-mcp', 'docs-for-ai-coding'],
+    lessons: ['architecture-ai-l1', 'architecture-ai-l2', 'architecture-ai-l3'],
+  },
 ];
 
 /** ハンドブックの項目から、先にイメージをつかむアニメーションを引く */
