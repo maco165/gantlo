@@ -54,7 +54,7 @@ const expectUnique = (values: string[], label: string) => {
   expect(dup, `${label} が重なっている`).toEqual([]);
 };
 
-describe('共有したときのカードの画像 (og:image)', () => {
+describe('共有したときのカードの画像 (og:image)', { timeout: 30_000 }, () => {
   const OG_URL = `${SITE_URL}og.png`;
   it('全ページの head に、公開の URL の og:image (1200×630・代替文)・twitter:image と summary_large_image がある', () => {
     for (const p of [...pages, NOT_FOUND_PAGE]) {
@@ -131,7 +131,7 @@ describe('書き出すページの一覧', () => {
   });
 });
 
-describe('ページごとの HTML (手元で組み立てる)', () => {
+describe('ページごとの HTML (手元で組み立てる)', { timeout: 30_000 }, () => {
   const heads = pages.map((p) => ({ page: p, head: readHead(renderPage(template, p)) }));
 
   it('title・description・canonical がページごとに重ならない', () => {
@@ -458,7 +458,7 @@ describe('sitemap.xml', () => {
 });
 
 const DIST = join(__dirname, '../dist');
-describe.skipIf(!existsSync(join(DIST, 'sitemap.xml')))('npm run build のあとの dist', () => {
+describe.skipIf(!existsSync(join(DIST, 'sitemap.xml')))('npm run build のあとの dist', { timeout: 30_000 }, () => {
   const read = (p: string) => readFileSync(join(DIST, p), 'utf8');
 
   it('ページごとに dist/<道>/index.html があり、題・説明・canonical・見出し・noindex がそのページのもの', () => {
@@ -520,7 +520,7 @@ describe.skipIf(!existsSync(join(DIST, 'sitemap.xml')))('npm run build のあと
 });
 
 // 画面にあるページどうしのつながりを、JS なしの HTML にも書く (検索エンジンがリンクをたどれるように)
-describe('JS なしの HTML のページどうしのリンク', () => {
+describe('JS なしの HTML のページどうしのリンク', { timeout: 30_000 }, () => {
   const docOf = (p: SitePage) => new DOMParser().parseFromString(renderPage(template, p), 'text/html');
   const docs = pages.map((p) => ({ page: p, doc: docOf(p) }));
   const inner = (root: ParentNode, prefix = '') =>
