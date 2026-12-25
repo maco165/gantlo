@@ -51,7 +51,7 @@
       "section": 2,
       "kind": "bars",
       "title": "サイトを足すと、レンダラーが増える",
-      "caption": "手元の Chromium 156 で数えました。初めから 3 つあり、1 つずつ増えました。",
+      "caption": "手元の Chromium 156 で数えました。example.com を開いた時点で 3 つあり、サイトを足すたびに 1 つずつ増えました。",
       "alt": "example.com だけだと 3、example.org を足すと 4、その中に example.net を埋め込むと 5。",
       "items": [
         {
