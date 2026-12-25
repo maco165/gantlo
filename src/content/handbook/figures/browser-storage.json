@@ -53,7 +53,7 @@
       "kind": "table",
       "title": "Cookie に付ける 3 つの属性",
       "caption": "ログインの札には、3 つとも付けます。",
-      "alt": "HttpOnly は JavaScript から見えない。Secure は https だけで送る。SameSite はほかのサイトからの頼みに付けない。",
+      "alt": "HttpOnly は JavaScript から見えない。Secure は https だけで送る。SameSite はほかのサイトからの頼みで送るかを決める。",
       "head": [
         "属性",
         "絞ること",
@@ -72,7 +72,7 @@
         ],
         [
           "SameSite",
-          "ほかのサイトからは付けない",
+          "ほかのサイトからの頼みで送るか",
           "なりすまし"
         ]
       ]
