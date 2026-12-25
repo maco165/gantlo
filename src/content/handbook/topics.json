@@ -1925,6 +1925,96 @@
         "virtual-memory",
         "pipe"
       ]
+    },
+    {
+      "id": "browser-history",
+      "course": "tech-history",
+      "group": "browser",
+      "title": "ブラウザの歴史: 文書からアプリへ",
+      "summary": "ブラウザは、なぜ今のように大きくて複雑なのか。文書を読んで書く小さな道具から始まり、絵、見た目、動きが足され、2 つの方言に割れ、作り直されるまでを一次の文書でたどります。今のブラウザが名乗る名前に残る、歴史の跡も読みます。",
+      "lessons": [
+        "architecture-history-l2",
+        "tech-history-l6"
+      ],
+      "terms": [
+        "rendering-engine",
+        "sandbox"
+      ]
+    },
+    {
+      "id": "browser-rendering",
+      "course": "tech-history",
+      "group": "browser",
+      "title": "HTML から画面まで: 木と箱と点",
+      "summary": "届いた HTML の文字が、どうやって画面の点になるのか。間違った HTML でも表示できる理由、CSS がそろうまで待つ理由、「見えない」にも種類があること、同じ結果でも 100 倍以上遅くなる書き方までを、自分のブラウザのコンソールで確かめながらたどります。",
+      "lessons": [
+        "main-w2-l5",
+        "architecture-history-l2"
+      ],
+      "terms": [
+        "dom"
+      ]
+    },
+    {
+      "id": "browser-js-screen",
+      "course": "tech-history",
+      "group": "browser",
+      "title": "JavaScript と画面: なぜ固まるのか",
+      "summary": "ボタンを押しても反応しない画面は、中で何が起きているのか。プログラムと画面を同じ係が受け持つ理由と、その待ち行列、長い仕事の分け方、script タグの置き場所で変わる順番、固まっていてもスクロールだけは動く訳までを、測りながらたどります。",
+      "lessons": [
+        "tech-history-l15"
+      ],
+      "terms": [
+        "main-thread",
+        "event-loop",
+        "web-worker"
+      ]
+    },
+    {
+      "id": "browser-isolation",
+      "course": "tech-history",
+      "group": "browser",
+      "title": "分けて守る: プロセスとオリジン",
+      "summary": "知らない人の書いたプログラムを、毎日何十も動かしているのに、なぜ平気でいられるのか。1 つのページが全体を止めていた時代から、プロセスを分け、囲いに入れ、オリジンで線を引き、CPU の弱点が見つかってサイトごとに分けるまでをたどります。",
+      "lessons": [
+        "security-l3",
+        "architecture-history-l2"
+      ],
+      "terms": [
+        "sandbox",
+        "system-call",
+        "scheme",
+        "port",
+        "origin",
+        "same-origin-policy",
+        "cors",
+        "xss",
+        "cookie",
+        "sql-injection",
+        "csrf"
+      ]
+    },
+    {
+      "id": "browser-storage",
+      "course": "tech-history",
+      "group": "browser",
+      "title": "ブラウザが覚えるもの",
+      "summary": "ログインしたままでいられるのも、電波が切れても開けるのも、ブラウザが何かを覚えているからです。Cookie から始まり、localStorage、IndexedDB、Service Worker と、覚え方が増えた理由と使い分け、いつの間にか消える決まり、追跡との綱引きまでをたどります。",
+      "lessons": [
+        "security-l4",
+        "main-w1-l3"
+      ],
+      "terms": [
+        "http",
+        "cookie",
+        "json",
+        "origin",
+        "local-storage",
+        "service-worker"
+      ],
+      "noTermLinks": [
+        "exception"
+      ]
     }
   ]
 }

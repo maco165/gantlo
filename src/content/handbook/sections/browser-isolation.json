@@ -1,0 +1,128 @@
+{
+  "sections": [
+    {
+      "heading": "1 つのページが、全部を止めた",
+      "text": [
+        "Chromium の設計の文書は、2006 年ごろのブラウザを、昔の OS に例えています。1 人で使い、ソフトどうしが譲り合って動く OS です。1 つのソフトの行儀が悪いと全体が止まりました。ブラウザも、1 つのページの誤りで、開いていたタブが全部消えました。",
+        "同じ文書は、決して落ちない描画の部品を作るのは、ほとんど不可能だと認めます。完全に安全な部品も同じです。",
+        "だから、落ちないように作るだけでなく、落ちても、乗っ取られても、広がらないように作る。OS が昔たどった道を、ブラウザもたどりました (「OS: なぜ間に入るのか」)。"
+      ],
+      "sources": [
+        {
+          "label": "Chromium Multi-process Architecture",
+          "url": "https://www.chromium.org/developers/design-documents/multi-process-architecture/"
+        }
+      ]
+    },
+    {
+      "heading": "仕事ごとに、プロセスを分ける",
+      "text": [
+        "OS のプロセスは、自分だけのメモリーを持ち、1 つが落ちてもほかは残ります。この仕組みを借りて、Chrome は役目ごとにプロセスを分けました。窓や番地の欄を受け持つブラウザ本体、ページの中身を受け持つレンダラー、画像の処理を受け持つ GPU などです。",
+        "手元の Chromium で、違うサイトを 1 つずつ足しながら数えると、レンダラーが 1 つずつ増えました。ページの中に別のサイトを埋め込んだ時も増えています。",
+        "引き換えは、メモリーです。プロセスごとに、共通の部品の写しを持つからです。自分のブラウザの内訳は、Chrome ならメニューの「その他のツール」のタスク マネージャで見られます。"
+      ],
+      "sources": [
+        {
+          "label": "Chrome Inside look at modern web browser (part 1)",
+          "url": "https://developer.chrome.com/blog/inside-browser-part1"
+        },
+        {
+          "label": "Chromium Multi-process Architecture",
+          "url": "https://www.chromium.org/developers/design-documents/multi-process-architecture/"
+        }
+      ]
+    },
+    {
+      "heading": "サンドボックス: 頼まないと、何もできない",
+      "text": [
+        "分けるだけでは、乗っ取られたレンダラーが、手元のファイルを読めてしまいます。そこで、レンダラーから権限を取り上げ、囲いの中で動かします。サンドボックスです。",
+        "囲いの作り方は OS に任せます。Chromium の文書は、自前の仕組みで OS を強くしようとせず、OS が持つ守りを使え、と原則に挙げています。",
+        "ファイルを開く、通信する、といったことは、権限を持つブラウザ本体に頼みます。本体は、頼みが許される物かを確かめてから代わりに行います。システムコールと同じ形が、もう 1 段上に作られています。"
+      ],
+      "sources": [
+        {
+          "label": "Chromium Sandbox",
+          "url": "https://chromium.googlesource.com/chromium/src/+/main/docs/design/sandbox.md"
+        },
+        {
+          "label": "Chromium Multi-process Architecture",
+          "url": "https://www.chromium.org/developers/design-documents/multi-process-architecture/"
+        }
+      ]
+    },
+    {
+      "heading": "オリジン: だれのページかで、線を引く",
+      "text": [
+        "プロセスの前に、もっと古くからの線があります。ページがどこから来たかです。スキーム、ホスト、ポートの 3 つが同じなら、同じオリジンと見なします。",
+        "あるオリジンのプログラムは、別のオリジンの中身を読めません。これが同一オリジンポリシーです。銀行のページを開いたまま怪しいページを開いても、中身を読まれないのは、この線のおかげです。",
+        "ただし、全部を止めるわけではありません。リンクやフォームで送ること、画像を貼ることは、ふつう許されます。止めるのは、読むことです。読んでよいと相手が許す仕組みが CORS です (「CORS」の項目)。"
+      ],
+      "code": {
+        "language": "js",
+        "text": "for (const u of ['https://example.com/a', 'https://example.com:443/b', 'http://example.com/', 'https://www.example.com/', 'https://example.com:8443/']) console.log(new URL(u).origin === 'https://example.com' ? '同じ' : '別  ', u);"
+      },
+      "output": "同じ https://example.com/a\n同じ https://example.com:443/b\n別   http://example.com/\n別   https://www.example.com/\n別   https://example.com:8443/",
+      "note": "https://example.com/ を開き、開発者ツール (多くの PC で F12) のコンソールに貼って試します。 https の 443 番は、書いても書かなくても同じです。",
+      "sources": [
+        {
+          "label": "MDN Same-origin policy",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/Security/Same-origin_policy"
+        },
+        {
+          "label": "RFC 6454 4",
+          "url": "https://www.rfc-editor.org/rfc/rfc6454#section-4"
+        }
+      ]
+    },
+    {
+      "heading": "Spectre と、サイトの分離",
+      "text": [
+        "同じプロセスの中なら、線を引くのはブラウザのプログラムです。ところが 2018 年に公表された Spectre は、CPU の先回りの跡から、同じプロセスのメモリーを読めることを示しました。プログラムに誤りが無くても、線を越えられます。",
+        "答えは、別のサイトを、必ず別のプロセスに入れることでした。Chrome は、PC では 67 版から、すべてのサイトでこれを既定にしています。埋め込んだ別のサイトの枠も、別のプロセスになります。",
+        "代わりに、PC でたくさんのタブを開くと、メモリーが 10〜13% ほど増えました。メモリーの少ない Android では、ログインするサイトなどに絞って分けています。守りと重さの引き換えを、機械に合わせて選んだ形です。"
+      ],
+      "sources": [
+        {
+          "label": "Chromium Site Isolation",
+          "url": "https://www.chromium.org/Home/chromium-security/site-isolation/"
+        }
+      ]
+    },
+    {
+      "heading": "サイトは、オリジンより広い",
+      "text": [
+        "プロセスを分ける単位の「サイト」は、オリジンより大きなまとまりです。スキームと、登録したドメインの名前だけで決め、サブドメインやポートは見ません。",
+        "だから、foo.example.com と bar.example.com は、オリジンは別でも、サイトは同じです。オリジンごとに分けなかったのは、サブドメインどうしで話す古いページを壊さないためだと、Chromium の文書は書いています。",
+        "自分でサービスを作る時は、ここに気をつけます。利用者が書いた物を置く場所は、サブドメインではなく、別のドメインに分けると、守りの線がはっきりします。"
+      ],
+      "sources": [
+        {
+          "label": "Chromium Site Isolation",
+          "url": "https://www.chromium.org/Home/chromium-security/site-isolation/"
+        },
+        {
+          "label": "MDN Same-origin policy",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/Security/Same-origin_policy"
+        }
+      ]
+    },
+    {
+      "heading": "分けても、守れないもの",
+      "text": [
+        "オリジンの線は、同じオリジンの中を守りません。自分のページに他人のプログラムが紛れ込む XSS では、紛れた物は、もとのページと同じ力を持ちます。ブラウザから見ると、区別が付かないからです。",
+        "だから、ブラウザの守りと、サイトを作る側の守りは、両方要ります。出す時にエスケープする、Cookie に属性を付ける、といった手当ては「SQL インジェクション・XSS・CSRF」の項目にあります。",
+        "使う側にできるのは、ブラウザを新しくしておくことと、拡張機能を増やしすぎないことです。多くのページの中身を読める拡張機能は、線の内側に入れる客だからです。"
+      ],
+      "sources": [
+        {
+          "label": "MDN Same-origin policy",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/Security/Same-origin_policy"
+        },
+        {
+          "label": "Chromium Site Isolation",
+          "url": "https://www.chromium.org/Home/chromium-security/site-isolation/"
+        }
+      ]
+    }
+  ]
+}

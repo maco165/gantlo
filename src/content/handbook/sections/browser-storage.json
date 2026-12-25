@@ -1,0 +1,136 @@
+{
+  "sections": [
+    {
+      "heading": "HTTP は、覚えていない",
+      "text": [
+        "HTTP では、1 回ごとの頼みと返事が独立しています。サーバーは、さっきと同じ人が来たのかを知りません。文書を配るだけなら、それで困りませんでした。",
+        "困ったのは、買い物かごのように、続きのあるやり取りです。Netscape が考えた方法をもとに、1997 年の RFC 2109 が、サーバーが小さな札を渡し、ブラウザが次から持ってくる、という形を書きました。Cookie です。例にも、買い物かごが出てきます。",
+        "覚えているのはブラウザで、サーバーは札を見て思い出します。"
+      ],
+      "sources": [
+        {
+          "label": "RFC 2109 1",
+          "url": "https://www.rfc-editor.org/rfc/rfc2109#section-1"
+        },
+        {
+          "label": "RFC 2109 2",
+          "url": "https://www.rfc-editor.org/rfc/rfc2109#section-2"
+        },
+        {
+          "label": "MDN Using HTTP cookies",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Cookies"
+        }
+      ]
+    },
+    {
+      "heading": "Cookie の、便利さと弱さ",
+      "text": [
+        "Cookie は、同じサイトへの頼みに、自動で付いていきます。だからログインが続きます。同時に、弱さもここから来ます。毎回送るので、大きいと通信が重くなります。1 つは 4 KB ほどまでです。",
+        "ほかのサイトから始まった頼みにも付くことがあり、なりすましに使われました。今の仕様の RFC 6265 も、歴史的な理由で、安全とプライバシーの弱点がいくつもあると認めています。",
+        "そこで、属性で絞ります。HttpOnly は JavaScript から見せない。Secure は暗号の通信だけで送る。SameSite はほかのサイトからの頼みに付けない。ログインの札には、この 3 つを付けます (「認証とセッション」の項目)。"
+      ],
+      "sources": [
+        {
+          "label": "MDN Using HTTP cookies",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Cookies"
+        },
+        {
+          "label": "RFC 6265 1",
+          "url": "https://www.rfc-editor.org/rfc/rfc6265#section-1"
+        },
+        {
+          "label": "RFC 6265 6.1",
+          "url": "https://www.rfc-editor.org/rfc/rfc6265#section-6.1"
+        }
+      ]
+    },
+    {
+      "heading": "localStorage: 送らずに、手元に置く",
+      "text": [
+        "画面の明るさや、書きかけの文は、サーバーに毎回送る必要がありません。HTML の仕様は、Cookie では、毎回送られるので大きなデータに向かず、2 つの窓で別々の買い物をする時に混ざる、と理由を挙げて、別の置き場所を作りました。",
+        "置けるのは文字だけです。下の例のように、物をそのまま入れると [object Object] という字になってしまいます。JSON の文字に直して入れます。量は、オリジンごとに 5 MiB までです。",
+        "気をつけたいことが 2 つあります。読み書きの間は画面の係が待つので、大きな物には向きません。そのページのプログラムなら何でも読めるので、ログインの札は置かないほうが安全です。"
+      ],
+      "code": {
+        "language": "js",
+        "text": "localStorage.setItem('cart', { item: '本', n: 2 });\nconsole.log('物をそのまま入れる:', localStorage.getItem('cart'));\nlocalStorage.setItem('cart', JSON.stringify({ item: '本', n: 2 }));\nconsole.log('文字に直して入れる:', JSON.parse(localStorage.getItem('cart')).item);\ndocument.cookie = 'theme=dark; max-age=60';\nconsole.log('JavaScript から見える Cookie:', document.cookie);\nconst { usage, quota } = await navigator.storage.estimate();\nconsole.log('使ってよい量の目安:', (quota / 2 ** 30).toFixed(1), 'GiB');\nlocalStorage.removeItem('cart');"
+      },
+      "output": "物をそのまま入れる: [object Object]\n文字に直して入れる: 本\nJavaScript から見える Cookie: theme=dark\n使ってよい量の目安: 10.0 GiB",
+      "note": "https://example.com/ を開き、開発者ツール (多くの PC で F12) のコンソールに貼って試します。 最後の値は、ブラウザと空き容量で変わります。",
+      "sources": [
+        {
+          "label": "HTML Standard 12 Web storage",
+          "url": "https://html.spec.whatwg.org/multipage/webstorage.html"
+        },
+        {
+          "label": "MDN Storage quotas and eviction criteria",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria"
+        }
+      ]
+    },
+    {
+      "heading": "IndexedDB: 手元の小さなデータベース",
+      "text": [
+        "写真や、何千件もの記録を手元に置きたくなると、localStorage では足りません。そこで、ブラウザの中にデータベースを持たせたのが IndexedDB です。",
+        "物をそのままの形で入れられ、索引で速く探せます。読み書きは待たずに頼む形なので、大きくても画面を止めにくくなっています。",
+        "じかに書くと手順が多いので、多くの人は、使いやすく包んだ部品を通して使います。小さな設定なら localStorage、量があるなら IndexedDB、が目安です。"
+      ],
+      "sources": [
+        {
+          "label": "MDN IndexedDB API",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API"
+        },
+        {
+          "label": "MDN Storage quotas and eviction criteria",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria"
+        }
+      ]
+    },
+    {
+      "heading": "Service Worker: 電波が無くても開く",
+      "text": [
+        "Web のアプリの大きな弱点は、つながらないと何も出ないことでした。Service Worker は、ページとネットワークの間に、自分のプログラムを挟む仕組みです。頼みを途中で受け取り、手元の写しを返すか、取りに行くかを決められます。",
+        "画面が無くても動く別の流れなので、画面の部品には触れません。間に入って中身を差し替えられる強い力なので、https のページでしか使えません (手元の localhost は例外です)。",
+        "便利な分、間違えると、古い写しを返し続けるサイトになります。更新の順番を決めてから入れます。HTTP のキャッシュで足りるなら、そちらが簡単です (「HTTP キャッシュ」の項目)。"
+      ],
+      "sources": [
+        {
+          "label": "MDN Using Service Workers",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API/Using_Service_Workers"
+        }
+      ]
+    },
+    {
+      "heading": "覚えた物は、消えることがある",
+      "text": [
+        "ブラウザに置いた物は、ずっとあるとは限りません。既定では「できるだけ残す」という扱いで、空きが足りなくなると、消されることがあります。利用者が自分で消すこともあります。",
+        "決まりはブラウザごとに違います。Firefox は、既定では、ディスクの 10% か 10 GiB の小さいほうまでです。Safari は、追跡を防ぐ設定が入っていると、最後の操作からブラウザを 7 日使う間に触られなかったサイトの、プログラムで作ったデータを消します。",
+        "だから、無くなると困る物は、手元だけに置きません。サーバーに送るか、書き出せるようにします。このサイトの進み具合も localStorage にあるので、設定の画面から書き出せます。"
+      ],
+      "sources": [
+        {
+          "label": "MDN Storage quotas and eviction criteria",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria"
+        }
+      ]
+    },
+    {
+      "heading": "追跡との、綱引き",
+      "text": [
+        "いろいろなサイトに同じ会社の部品 (広告など) が貼られていると、その会社の Cookie が、どのサイトでも同じように付いていきます。これで、だれがどのサイトを見たかをつなげられます。第三者 Cookie による追跡です。",
+        "守り方の 1 つが、置き場所を分けることです。Firefox は、同じ部品でも、どのサイトの中で開かれたかごとに、別の置き場所を渡します。a.example の中と b.example の中では、覚えている物が違うので、つながりません。",
+        "便利さのために足した「覚える」仕組みが、見張りにも使われ、今度は覚え方を絞る。ブラウザの歴史は、この行き来のくり返しでもあります。"
+      ],
+      "sources": [
+        {
+          "label": "MDN State Partitioning",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/Privacy/Guides/State_Partitioning"
+        },
+        {
+          "label": "MDN Using HTTP cookies",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Cookies"
+        }
+      ]
+    }
+  ]
+}

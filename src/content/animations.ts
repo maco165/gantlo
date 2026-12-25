@@ -16,7 +16,7 @@ export const ANIMATIONS: readonly AnimationMeta[] = [
     id: 'search-to-page',
     title: '検索してサイトが開くまで',
     summary: '手元のパソコンからルーターと DNS を通って Google のサーバーに届き、HTML をもらって画面に描き、検索して、選んだサイトが開くまでの行き来を、動く図で通して見ます。',
-    topics: ['uri', 'dns', 'tcp', 'tls', 'http', 'http-cache', 'arch-history-to-web'],
+    topics: ['uri', 'dns', 'tcp', 'tls', 'http', 'http-cache', 'browser-rendering', 'browser-js-screen', 'browser-isolation', 'browser-storage', 'browser-history', 'arch-history-to-web'],
     lessons: ['main-w2-l1', 'main-w2-l3', 'main-w2-l4', 'main-w1-l1', 'main-w1-l5', 'main-w2-l5'],
   },
   {

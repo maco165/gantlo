@@ -1,0 +1,293 @@
+{
+  "figures": [
+    {
+      "section": 1,
+      "kind": "seq",
+      "title": "札を渡して、次から持ってきてもらう",
+      "caption": "2 回目から、だれの続きかが分かります。",
+      "alt": "ブラウザが初めて頼み、サーバーが札を渡す。次の頼みでブラウザが札を一緒に送り、サーバーが続きを返す。",
+      "actors": [
+        {
+          "id": "b",
+          "label": "ブラウザ",
+          "tone": "accent"
+        },
+        {
+          "id": "s",
+          "label": "サーバー"
+        }
+      ],
+      "messages": [
+        {
+          "from": "b",
+          "to": "s",
+          "label": "本を見せて"
+        },
+        {
+          "from": "s",
+          "to": "b",
+          "label": "札 42 を渡す",
+          "dashed": true
+        },
+        {
+          "note": "ブラウザが札を覚える",
+          "over": [
+            "b"
+          ]
+        },
+        {
+          "from": "b",
+          "to": "s",
+          "label": "かごに入れて (札 42)"
+        },
+        {
+          "from": "s",
+          "to": "b",
+          "label": "42 番のかごに 1 冊",
+          "dashed": true
+        }
+      ]
+    },
+    {
+      "section": 2,
+      "kind": "table",
+      "title": "Cookie に付ける 3 つの属性",
+      "caption": "ログインの札には、3 つとも付けます。",
+      "alt": "HttpOnly は JavaScript から見えない。Secure は https だけで送る。SameSite はほかのサイトからの頼みに付けない。",
+      "head": [
+        "属性",
+        "絞ること",
+        "防ぐこと"
+      ],
+      "rows": [
+        [
+          "HttpOnly",
+          "JavaScript に見せない",
+          "盗み見"
+        ],
+        [
+          "Secure",
+          "https だけで送る",
+          "途中での盗み見"
+        ],
+        [
+          "SameSite",
+          "ほかのサイトからは付けない",
+          "なりすまし"
+        ]
+      ]
+    },
+    {
+      "section": 3,
+      "kind": "table",
+      "title": "Cookie と localStorage",
+      "caption": "送る必要があるかで選びます。",
+      "alt": "Cookie は頼みに自動で付き、4 KB ほど、サーバーが読む。localStorage は送られず、5 MiB、文字だけで、ページのプログラムが読む。",
+      "head": [
+        "",
+        "Cookie",
+        "localStorage"
+      ],
+      "rows": [
+        [
+          "送るか",
+          {
+            "text": "毎回送る",
+            "tone": "warn"
+          },
+          {
+            "text": "送らない",
+            "tone": "ok"
+          }
+        ],
+        [
+          "量",
+          "4 KB ほど",
+          "5 MiB まで"
+        ],
+        [
+          "入れる物",
+          "文字",
+          "文字"
+        ],
+        [
+          "使う人",
+          "おもにサーバー",
+          "ページのプログラム"
+        ]
+      ]
+    },
+    {
+      "section": 4,
+      "kind": "table",
+      "title": "手元のデータベース",
+      "caption": "量と形で、選び分けます。",
+      "alt": "localStorage は文字だけ、待つ、小さな設定向き。IndexedDB は物をそのまま、待たない、多くの記録向き。",
+      "head": [
+        "",
+        "localStorage",
+        "IndexedDB"
+      ],
+      "rows": [
+        [
+          "入れる物",
+          "文字だけ",
+          {
+            "text": "物をそのまま",
+            "tone": "ok"
+          }
+        ],
+        [
+          "読み書き",
+          {
+            "text": "終わるまで待つ",
+            "tone": "warn"
+          },
+          {
+            "text": "待たずに頼む",
+            "tone": "ok"
+          }
+        ],
+        [
+          "探す",
+          "名前だけ",
+          "索引で探せる"
+        ],
+        [
+          "向く物",
+          "小さな設定",
+          "多くの記録・写真"
+        ]
+      ]
+    },
+    {
+      "section": 5,
+      "kind": "graph",
+      "title": "間に入って、返す物を選ぶ",
+      "caption": "電波が無い時は、左の写しだけで返せます。",
+      "alt": "ページの頼みを Service Worker が受け取り、手元の写しがあれば返し、無ければネットワークへ取りに行く。",
+      "nodes": [
+        {
+          "id": "p",
+          "label": "ページ",
+          "row": 1,
+          "col": 1.5
+        },
+        {
+          "id": "s",
+          "label": "Service Worker",
+          "row": 2,
+          "col": 1.5,
+          "note": "間に入る",
+          "tone": "accent"
+        },
+        {
+          "id": "c",
+          "label": "手元の写し",
+          "row": 3,
+          "col": 1,
+          "note": "電波が無くても",
+          "tone": "ok"
+        },
+        {
+          "id": "n",
+          "label": "ネットワーク",
+          "row": 3,
+          "col": 2
+        }
+      ],
+      "edges": [
+        {
+          "from": "p",
+          "to": "s",
+          "label": "頼み"
+        },
+        {
+          "from": "s",
+          "to": "c",
+          "label": "あれば"
+        },
+        {
+          "from": "s",
+          "to": "n",
+          "label": "無ければ"
+        }
+      ],
+      "thumb": true
+    },
+    {
+      "section": 6,
+      "kind": "table",
+      "title": "消えるきっかけ",
+      "caption": "困る物は、手元だけに置きません。",
+      "alt": "空きが足りない時はブラウザが消す。利用者が設定で消す。Safari では 7 日触られないとプログラムで作ったデータが消える。",
+      "head": [
+        "きっかけ",
+        "消える物"
+      ],
+      "rows": [
+        [
+          "空きが足りない",
+          "オリジンごとに丸ごと"
+        ],
+        [
+          "利用者が消す",
+          "選んだ物"
+        ],
+        [
+          "Safari で 7 日触らない",
+          "プログラムで作ったデータ"
+        ]
+      ]
+    },
+    {
+      "section": 7,
+      "kind": "graph",
+      "title": "置き場所を、サイトごとに分ける",
+      "caption": "同じ部品でも、覚えている物が違います。",
+      "alt": "広告の部品は、a.example の中では置き場所 A、b.example の中では置き場所 B を使い、2 つはつながらない。",
+      "nodes": [
+        {
+          "id": "a",
+          "label": "a.example",
+          "row": 1,
+          "col": 1,
+          "note": "の中の広告"
+        },
+        {
+          "id": "b",
+          "label": "b.example",
+          "row": 1,
+          "col": 2,
+          "note": "の中の広告"
+        },
+        {
+          "id": "x",
+          "label": "置き場所 A",
+          "row": 2,
+          "col": 1,
+          "note": "札 7",
+          "tone": "ok"
+        },
+        {
+          "id": "y",
+          "label": "置き場所 B",
+          "row": 2,
+          "col": 2,
+          "note": "札 31",
+          "tone": "ok"
+        }
+      ],
+      "edges": [
+        {
+          "from": "a",
+          "to": "x"
+        },
+        {
+          "from": "b",
+          "to": "y"
+        }
+      ]
+    }
+  ]
+}

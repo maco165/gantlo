@@ -1,0 +1,287 @@
+{
+  "figures": [
+    {
+      "section": 1,
+      "kind": "table",
+      "title": "最初のブラウザと、今のブラウザ",
+      "caption": "初めは、書く道具でもありました。",
+      "alt": "WorldWideWeb はページを読んで書けた。文書だけを扱った。今のブラウザは読むのが中心で、アプリも動かす。",
+      "head": [
+        "",
+        "WorldWideWeb (1990)",
+        "今のブラウザ"
+      ],
+      "rows": [
+        [
+          "ページを書く",
+          {
+            "text": "できた",
+            "tone": "ok"
+          },
+          "ふつうはできない"
+        ],
+        [
+          "扱う物",
+          "文書",
+          "文書・動画・アプリ"
+        ],
+        [
+          "プログラム",
+          "動かない",
+          {
+            "text": "動く",
+            "tone": "accent"
+          }
+        ]
+      ]
+    },
+    {
+      "section": 2,
+      "kind": "table",
+      "title": "Mosaic が変えたこと",
+      "caption": "使う人の手間と、見え方の両方です。",
+      "alt": "入れるのが大変だったのが楽になり、文だけだった画面に絵が一緒に出るようになった。",
+      "head": [
+        "",
+        "それまで",
+        "Mosaic"
+      ],
+      "rows": [
+        [
+          "入れて動かす",
+          {
+            "text": "大変",
+            "tone": "warn"
+          },
+          {
+            "text": "楽",
+            "tone": "ok"
+          }
+        ],
+        [
+          "絵",
+          "文とは別",
+          {
+            "text": "文と一緒に出る",
+            "tone": "ok"
+          }
+        ],
+        [
+          "見え方",
+          "文書",
+          "雑誌のページ"
+        ]
+      ]
+    },
+    {
+      "section": 3,
+      "kind": "layers",
+      "title": "3 つの役を、分けて足した",
+      "caption": "中身だけの HTML に、後から 2 つが載りました。",
+      "alt": "上から、動きの JavaScript、見た目の CSS、中身の HTML。",
+      "layers": [
+        {
+          "label": "JavaScript",
+          "note": "動き",
+          "tone": "accent"
+        },
+        {
+          "label": "CSS",
+          "note": "見た目"
+        },
+        {
+          "label": "HTML",
+          "note": "中身"
+        }
+      ]
+    },
+    {
+      "section": 4,
+      "kind": "graph",
+      "title": "先頭の 1 行で、動きが決まる",
+      "caption": "古いページは、書かれたままで動き続けます。",
+      "alt": "文書の先頭に doctype があれば標準の動き、無ければ昔の動きをまねる。",
+      "nodes": [
+        {
+          "id": "d",
+          "label": "文書の先頭",
+          "row": 1,
+          "col": 1.5,
+          "note": "doctype はある?"
+        },
+        {
+          "id": "s",
+          "label": "標準の動き",
+          "row": 2,
+          "col": 1,
+          "note": "仕様のとおり",
+          "tone": "ok"
+        },
+        {
+          "id": "q",
+          "label": "昔の動き",
+          "row": 2,
+          "col": 2,
+          "note": "古いページを壊さない",
+          "tone": "warn"
+        }
+      ],
+      "edges": [
+        {
+          "from": "d",
+          "to": "s",
+          "label": "ある"
+        },
+        {
+          "from": "d",
+          "to": "q",
+          "label": "無い"
+        }
+      ]
+    },
+    {
+      "section": 5,
+      "kind": "flow",
+      "title": "ブラウザの移り変わり",
+      "caption": "左が年です。",
+      "alt": "1990 年 WorldWideWeb。1993 年 Mosaic。1996 年 CSS。1998 年 Mozilla の始まり。2004 年 Firefox と WHATWG。2008 年 Chrome。2019 年に仕様が 1 つになる。",
+      "steps": [
+        {
+          "label": "WorldWideWeb",
+          "note": "読んで書く",
+          "tag": "1990"
+        },
+        {
+          "label": "Mosaic",
+          "note": "絵と文を一緒に",
+          "tag": "1993"
+        },
+        {
+          "label": "CSS の勧告",
+          "note": "見た目を分ける",
+          "tag": "1996"
+        },
+        {
+          "label": "Mozilla",
+          "note": "ソースを公開",
+          "tag": "1998"
+        },
+        {
+          "label": "Firefox・WHATWG",
+          "note": "HTML を育て続ける",
+          "tone": "accent",
+          "tag": "2004"
+        },
+        {
+          "label": "Chrome",
+          "note": "タブを分けて守る",
+          "tag": "2008"
+        },
+        {
+          "label": "HTML の仕様が 1 つに",
+          "tone": "ok",
+          "tag": "2019"
+        }
+      ],
+      "thumb": true
+    },
+    {
+      "section": 6,
+      "kind": "graph",
+      "title": "エンジンの枝分かれ",
+      "caption": "同じ KHTML から、2 つの大きな家が出ました。",
+      "alt": "KHTML から WebKit が生まれ Safari が使う。WebKit から 2013 年に Blink が分かれる。Chrome は初め WebKit を使い、後に Blink に替えた。",
+      "nodes": [
+        {
+          "id": "k",
+          "label": "KHTML",
+          "row": 1,
+          "col": 1.5,
+          "note": "Konqueror"
+        },
+        {
+          "id": "w",
+          "label": "WebKit",
+          "row": 2,
+          "col": 1.5,
+          "note": "2001 から"
+        },
+        {
+          "id": "s",
+          "label": "Safari",
+          "row": 3,
+          "col": 1,
+          "note": "2003"
+        },
+        {
+          "id": "b",
+          "label": "Blink",
+          "row": 3,
+          "col": 2,
+          "note": "2013",
+          "tone": "accent"
+        },
+        {
+          "id": "c",
+          "label": "Chrome",
+          "row": 4,
+          "col": 2,
+          "note": "初めは WebKit"
+        }
+      ],
+      "edges": [
+        {
+          "from": "k",
+          "to": "w"
+        },
+        {
+          "from": "w",
+          "to": "s"
+        },
+        {
+          "from": "w",
+          "to": "b",
+          "label": "分かれる"
+        },
+        {
+          "from": "b",
+          "to": "c"
+        }
+      ]
+    },
+    {
+      "section": 7,
+      "kind": "table",
+      "title": "足された役目と、読む項目",
+      "caption": "困りごとごとに、部品が増えました。",
+      "alt": "画面を描く役目は HTML から画面まで、プログラムを動かす役目は JavaScript と画面、守る役目は分けて守る、覚える役目はブラウザが覚えるもの。",
+      "head": [
+        "役目",
+        "なぜ要ったか",
+        "読む項目"
+      ],
+      "rows": [
+        [
+          "描く",
+          "見た目を整えたい",
+          "HTML から画面まで"
+        ],
+        [
+          "動かす",
+          "画面を変えたい",
+          "JavaScript と画面"
+        ],
+        [
+          "守る",
+          "他人の物を動かす",
+          "分けて守る"
+        ],
+        [
+          "覚える",
+          "続きから使いたい",
+          "ブラウザが覚えるもの"
+        ]
+      ]
+    }
+  ]
+}

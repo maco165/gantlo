@@ -1,0 +1,341 @@
+{
+  "figures": [
+    {
+      "section": 1,
+      "kind": "graph",
+      "title": "1 本の流れに、仕事が集まる",
+      "caption": "並んだ仕事は、1 つずつしか進みません。",
+      "alt": "JavaScript を動かす、場所を計算する、押された合図を受ける、の 3 つがメインスレッドに集まる。",
+      "nodes": [
+        {
+          "id": "j",
+          "label": "JavaScript",
+          "row": 1,
+          "col": 1
+        },
+        {
+          "id": "l",
+          "label": "場所の計算",
+          "row": 1,
+          "col": 2
+        },
+        {
+          "id": "i",
+          "label": "押された合図",
+          "row": 1,
+          "col": 3
+        },
+        {
+          "id": "m",
+          "label": "メインスレッド",
+          "row": 2,
+          "col": 2,
+          "note": "1 つずつ進める",
+          "tone": "accent"
+        }
+      ],
+      "edges": [
+        {
+          "from": "j",
+          "to": "m"
+        },
+        {
+          "from": "l",
+          "to": "m"
+        },
+        {
+          "from": "i",
+          "to": "m"
+        }
+      ]
+    },
+    {
+      "section": 2,
+      "kind": "flow",
+      "title": "イベントループの 1 周",
+      "caption": "仕事の途中では、描き直しません。",
+      "alt": "列から仕事を 1 つ取って終わりまで行い、約束の続きを片づけ、機会が来ていれば画面を描き直す。これをくり返す。",
+      "steps": [
+        {
+          "label": "仕事を 1 つ、終わりまで",
+          "note": "タイマー・押された合図",
+          "tone": "accent"
+        },
+        {
+          "label": "約束の続きを全部",
+          "note": "Promise"
+        },
+        {
+          "label": "画面を描き直す",
+          "note": "機会が来ていれば",
+          "tone": "ok"
+        }
+      ],
+      "loop": "くり返す",
+      "thumb": true
+    },
+    {
+      "section": 3,
+      "kind": "bars",
+      "title": "合図が待たされた時間",
+      "caption": "仕事の合計は、どちらも 500 ミリ秒です。",
+      "alt": "一気にすると 501 ミリ秒待ち、20 ミリ秒ずつに分けると 40 ミリ秒待ち。",
+      "items": [
+        {
+          "label": "一気に",
+          "value": 501,
+          "tone": "warn"
+        },
+        {
+          "label": "分けて",
+          "value": 40,
+          "tone": "ok"
+        }
+      ],
+      "unit": " ミリ秒",
+      "line": {
+        "value": 50,
+        "label": "50"
+      }
+    },
+    {
+      "section": 4,
+      "kind": "table",
+      "title": "分けるか、任せるか",
+      "caption": "画面に触れるかどうかが、分かれ目です。",
+      "alt": "分ける方法は画面に触れ、切れる仕事に向く。Web Worker は画面に触れず、重い計算に向き、伝言でやり取りする。",
+      "head": [
+        "",
+        "分けて返す",
+        "Web Worker"
+      ],
+      "rows": [
+        [
+          "画面の部品",
+          {
+            "text": "触れる",
+            "tone": "ok"
+          },
+          {
+            "text": "触れない",
+            "tone": "warn"
+          }
+        ],
+        [
+          "向く仕事",
+          "細かく切れる",
+          "切れない計算"
+        ],
+        [
+          "やり取り",
+          "そのまま",
+          "伝言で渡す"
+        ]
+      ]
+    },
+    {
+      "section": 5,
+      "kind": "gantt",
+      "title": "script の 3 つの置き方",
+      "caption": "HTML を読む帯が、途切れるかを見ます。",
+      "alt": "ふつうの script は HTML を読むのを止めて取り寄せて動かす。async は取り寄せは並行し、済みしだい止めて動かす。defer は並行して取り寄せ、読み終えてから動かす。",
+      "unit": "拍",
+      "to": 11,
+      "rows": [
+        {
+          "label": "ふつう: HTML",
+          "bars": [
+            {
+              "from": 1,
+              "to": 3,
+              "label": "読"
+            },
+            {
+              "from": 8,
+              "to": 11,
+              "label": "読"
+            }
+          ]
+        },
+        {
+          "label": "ふつう: script",
+          "bars": [
+            {
+              "from": 4,
+              "to": 6,
+              "label": "取",
+              "tone": "warn"
+            },
+            {
+              "from": 7,
+              "to": 7,
+              "label": "動",
+              "tone": "accent"
+            }
+          ]
+        },
+        {
+          "label": "async: HTML",
+          "bars": [
+            {
+              "from": 1,
+              "to": 6,
+              "label": "読"
+            },
+            {
+              "from": 8,
+              "to": 8,
+              "label": "読"
+            }
+          ]
+        },
+        {
+          "label": "async: script",
+          "bars": [
+            {
+              "from": 4,
+              "to": 6,
+              "label": "取",
+              "tone": "warn"
+            },
+            {
+              "from": 7,
+              "to": 7,
+              "label": "動",
+              "tone": "accent"
+            }
+          ]
+        },
+        {
+          "label": "defer: HTML",
+          "bars": [
+            {
+              "from": 1,
+              "to": 7,
+              "label": "読"
+            }
+          ]
+        },
+        {
+          "label": "defer: script",
+          "bars": [
+            {
+              "from": 4,
+              "to": 6,
+              "label": "取",
+              "tone": "warn"
+            },
+            {
+              "from": 8,
+              "to": 8,
+              "label": "動",
+              "tone": "accent"
+            }
+          ]
+        }
+      ],
+      "legend": [
+        {
+          "key": "読",
+          "text": "HTML を読む"
+        },
+        {
+          "key": "取",
+          "text": "取り寄せる"
+        },
+        {
+          "key": "動",
+          "text": "動かす"
+        }
+      ]
+    },
+    {
+      "section": 6,
+      "kind": "seq",
+      "title": "重ねる係が、先に受け取る",
+      "caption": "見張りが無ければ、上の 2 つだけで終わります。",
+      "alt": "指の動きを重ねる係が受け取り、見張りが無ければ自分で層をずらす。見張りがあれば主な係に聞き、返事を待つ。",
+      "actors": [
+        {
+          "id": "u",
+          "label": "指"
+        },
+        {
+          "id": "c",
+          "label": "重ねる係",
+          "tone": "accent"
+        },
+        {
+          "id": "m",
+          "label": "主な係"
+        }
+      ],
+      "messages": [
+        {
+          "from": "u",
+          "to": "c",
+          "label": "スクロール"
+        },
+        {
+          "from": "c",
+          "to": "c",
+          "label": "層をずらす"
+        },
+        {
+          "note": "見張りがある時だけ",
+          "over": [
+            "c",
+            "m"
+          ]
+        },
+        {
+          "from": "c",
+          "to": "m",
+          "label": "止める?"
+        },
+        {
+          "from": "m",
+          "to": "c",
+          "label": "返事",
+          "dashed": true
+        }
+      ]
+    },
+    {
+      "section": 7,
+      "kind": "range",
+      "title": "INP の目安",
+      "caption": "押してから、次に画面が変わるまでの時間です (ミリ秒)。",
+      "alt": "200 以下は良い、200 を超えて 500 までは改善が要る、500 を超えると悪い。",
+      "axis": [
+        0,
+        200,
+        500,
+        700
+      ],
+      "linear": true,
+      "tracks": [
+        {
+          "bands": [
+            {
+              "from": 0,
+              "to": 200,
+              "label": "良い",
+              "tone": "ok"
+            },
+            {
+              "from": 200,
+              "to": 500,
+              "label": "直したい"
+            },
+            {
+              "from": 500,
+              "label": "悪い",
+              "tone": "warn"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

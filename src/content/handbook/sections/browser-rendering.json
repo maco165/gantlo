@@ -1,0 +1,146 @@
+{
+  "sections": [
+    {
+      "heading": "5 つの段で、点になる",
+      "text": [
+        "ブラウザに届くのは、ただの文字です。画面に出るまでに、大きく 5 つの段を通ります。木にする、見た目を決める、場所を決める、塗る、重ねる。",
+        "段に分けると、変わった所から後ろだけをやり直せます。色だけが変わったなら、場所の計算は要りません。どの段からやり直すかで、かかる手間が大きく変わります。",
+        "名前と分け方はブラウザごとに少し違います。この項目の「塗る」「重ねる」の細かい話は、Chrome の公開の説明をもとにしています。"
+      ],
+      "sources": [
+        {
+          "label": "MDN Critical rendering path",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/Critical_rendering_path"
+        },
+        {
+          "label": "Chrome RenderingNG architecture",
+          "url": "https://developer.chrome.com/docs/chromium/renderingng-architecture"
+        }
+      ]
+    },
+    {
+      "heading": "木を作る: 間違いにも、決まりがある",
+      "text": [
+        "まず、文字を読んでタグの入れ子を木にします。DOM と呼びます。届いた分から少しずつ作れるので、全部を待たずに始められます。",
+        "下の例では、段落の閉じ忘れ、太字と斜体の順番の間違い、表の中の迷子の文字をわざと入れました。ブラウザは断らず、直した木を作ります。段落は閉じられ、斜体は 2 つに分けられ、迷子の文字は表の前に出されました。",
+        "この直し方は、ブラウザの気まぐれではありません。HTML の仕様が、正しい文書も間違った文書も、どう読むかを決めています。だから、どのブラウザでも同じ木になります。"
+      ],
+      "code": {
+        "language": "js",
+        "text": "// 閉じ忘れ、入れ子の間違い、表の中の迷子の文字を、わざと入れる\nconst broken = '<p>あ<p>い<b>う<i>え</b>お</i><table>迷子<tr><td>1</table>';\nnew DOMParser().parseFromString(broken, 'text/html').body.innerHTML"
+      },
+      "output": "'<p>あ</p><p>い<b>う<i>え</i></b><i>お</i>迷子<table><tbody><tr><td>1</td></tr></tbody></table></p>'",
+      "note": "https://example.com/ を開き、開発者ツール (多くの PC で F12) のコンソールに貼って試します。",
+      "sources": [
+        {
+          "label": "HTML Standard 13.2 Parsing HTML documents",
+          "url": "https://html.spec.whatwg.org/multipage/parsing.html"
+        },
+        {
+          "label": "MDN Critical rendering path",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/Critical_rendering_path"
+        }
+      ]
+    },
+    {
+      "heading": "CSS は、そろうまで待つ",
+      "text": [
+        "CSS も木にして、HTML の木と合わせます。合わせるのは、描く物だけです。head の中や、display: none の部品は入りません。",
+        "HTML の木は少しずつ作れるのに、CSS はそうはいきません。後ろに書いた決まりが、前の決まりを上書きできるからです。途中で描くと、いったん出た見た目がすぐ変わってしまいます。だからブラウザは、CSS がそろうまで描くのを待ちます。",
+        "ここから、2 つの勧めが出てきます。初めの画面に要る CSS は小さくして早く届けること。使わない CSS を、初めに読ませないこと。"
+      ],
+      "sources": [
+        {
+          "label": "MDN Critical rendering path",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/Critical_rendering_path"
+        }
+      ]
+    },
+    {
+      "heading": "場所を決める: 「見えない」にも種類がある",
+      "text": [
+        "次に、画面の幅に合わせて、どの箱をどこに、どの大きさで置くかを計算します。レイアウトと呼びます。窓の幅を変えると、ここからやり直しです。",
+        "下の例は、真ん中の部品を 3 通りに変えて、箱の場所を測ったものです。visibility: hidden は、見えないだけで場所が残ります。display: none は、箱そのものが無くなり、下の部品が上がってきました。",
+        "transform で動かすと、b の位置だけが変わり、下の部品は動きません。場所の計算が済んだ後に、描いた物をずらすからです。"
+      ],
+      "code": {
+        "language": "js",
+        "text": "document.body.innerHTML = '<p id=\"a\">1</p><p id=\"b\">2</p><p id=\"c\">3</p>';\nconst size = () => ['a', 'b', 'c'].map((id) => { const r = document.getElementById(id).getBoundingClientRect(); return `${id}: 上から ${Math.round(r.top)}、高さ ${Math.round(r.height)}`; }).join(' / ');\nconsole.log('初め      ', size());\nb.style.visibility = 'hidden'; console.log('hidden    ', size());\nb.style.visibility = ''; b.style.display = 'none'; console.log('none      ', size());\nb.style.display = ''; b.style.transform = 'translateY(50px)'; console.log('transform ', size());"
+      },
+      "output": "初め       a: 上から 196、高さ 26 / b: 上から 238、高さ 26 / c: 上から 279、高さ 26\nhidden     a: 上から 196、高さ 26 / b: 上から 238、高さ 26 / c: 上から 279、高さ 26\nnone       a: 上から 196、高さ 26 / b: 上から 0、高さ 0 / c: 上から 238、高さ 26\ntransform  a: 上から 196、高さ 26 / b: 上から 288、高さ 26 / c: 上から 279、高さ 26",
+      "note": "https://example.com/ を開き、開発者ツール (多くの PC で F12) のコンソールに貼って試します。 数字は、窓の大きさと書体で変わります。",
+      "sources": [
+        {
+          "label": "MDN Critical rendering path",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/Critical_rendering_path"
+        },
+        {
+          "label": "web.dev How to create high-performance CSS animations",
+          "url": "https://web.dev/articles/animations-guide"
+        }
+      ]
+    },
+    {
+      "heading": "塗って、重ねる",
+      "text": [
+        "場所が決まったら、「ここにこの色の四角、ここにこの字」という描く手順の一覧を作り、それを画面の点に直します。Chrome では、細かいタイルに分け、画像の処理が得意な部品 (GPU) も使います。",
+        "ページ全体を 1 枚に描くと、少し動いただけで全部を塗り直すことになります。そこで、動く部品を別の層に描いておき、最後に重ねます。層をずらすだけなら、塗り直しは要りません。",
+        "アニメーションに transform と opacity が勧められるのは、このためです。Chrome では、場所の計算と塗り直しを飛ばせる変化なら、重ねる専用の係だけで動かせます。画面の主な係が忙しくても、なめらかに動きます。"
+      ],
+      "sources": [
+        {
+          "label": "Chrome RenderingNG architecture",
+          "url": "https://developer.chrome.com/docs/chromium/renderingng-architecture"
+        },
+        {
+          "label": "web.dev How to create high-performance CSS animations",
+          "url": "https://web.dev/articles/animations-guide"
+        }
+      ]
+    },
+    {
+      "heading": "同じ結果でも、書き方で桁が変わる",
+      "text": [
+        "1 秒に 60 回描き直す画面では、1 回に使える時間は約 16.67 ミリ秒です。この中で、プログラムと場所の計算と塗りを終える必要があります。",
+        "下の例は、3,000 個の箱の高さを読み、新しい高さを書きます。1 つずつ「読む、書く」を交互にすると、6.8 秒かかりました。先に全部を読み、後で全部を書くと、0.04 秒です。",
+        "理由は、書いた後にすぐ読むからです。正しい高さを答えるには、溜めておいた変更を反映して、場所を計算し直すしかありません。それを 3,000 回くり返していました。web.dev は、読むのを先に、書くのを後にまとめるよう勧めています。"
+      ],
+      "code": {
+        "language": "js",
+        "text": "document.body.innerHTML = '<div class=\"x\">箱</div>'.repeat(3000);\nconst boxes = [...document.querySelectorAll('.x')];\nconst time = (name, f) => { const t = performance.now(); f(); console.log(name, Math.round(performance.now() - t), 'ミリ秒'); };\ntime('読む→書くを交互に:', () => boxes.forEach((e, i) => { const h = e.offsetHeight; e.style.height = h + (i % 2) + 'px'; }));\ntime('先に全部読む     :', () => { const hs = boxes.map((e) => e.offsetHeight); boxes.forEach((e, i) => (e.style.height = hs[i] + 1 + 'px')); void document.body.offsetHeight; });"
+      },
+      "output": "読む→書くを交互に: 6832 ミリ秒\n先に全部読む     : 42 ミリ秒",
+      "note": "https://example.com/ を開き、開発者ツール (多くの PC で F12) のコンソールに貼って試します。 小さな PC で 1 回測った値で、機械によって大きく変わります。交互のほうは、数秒固まります。",
+      "sources": [
+        {
+          "label": "MDN How browsers work",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/How_browsers_work"
+        },
+        {
+          "label": "web.dev Avoid large, complex layouts and layout thrashing",
+          "url": "https://web.dev/articles/avoid-large-complex-layouts-and-layout-thrashing"
+        }
+      ]
+    },
+    {
+      "heading": "自分のページを、測ってみる",
+      "text": [
+        "開いたページの節目の時刻は、ブラウザが記録しています。下は example.com の例です。小さなページなので、0.1 秒ほどで終わりました。",
+        "遅いと感じたら、どの段が長いかを先に見ます。HTML が届くまでが長いなら、サーバーか通信です。届いてから木ができるまでが長いなら、途中で止めるプログラムや大きなページを疑います。",
+        "開発者ツールの Performance では、もっと細かく、どの仕事に何ミリ秒かかったかが分かります。"
+      ],
+      "code": {
+        "language": "js",
+        "text": "const t = performance.getEntriesByType('navigation')[0];\nfor (const [name, key] of [['HTML の 1 つ目が届く', 'responseStart'], ['HTML が全部届く', 'responseEnd'], ['木ができる', 'domInteractive'], ['読み込みが終わる', 'loadEventEnd']]) console.log(name, Math.round(t[key]), 'ミリ秒');"
+      },
+      "output": "HTML の 1 つ目が届く 40 ミリ秒\nHTML が全部届く 40 ミリ秒\n木ができる 112 ミリ秒\n読み込みが終わる 113 ミリ秒",
+      "note": "https://example.com/ を開き、開発者ツール (多くの PC で F12) のコンソールに貼って試します。 時間は、回線と混み具合で変わります。",
+      "sources": [
+        {
+          "label": "MDN How browsers work",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/How_browsers_work"
+        }
+      ]
+    }
+  ]
+}

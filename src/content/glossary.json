@@ -5148,6 +5148,127 @@
         }
       ],
       "lessons": []
+    },
+    {
+      "id": "dom",
+      "term": "DOM",
+      "aliases": [
+        "Document Object Model"
+      ],
+      "description": "HTML のタグの入れ子を、プログラムから触れる木の形にしたものです。",
+      "sources": [
+        {
+          "label": "MDN Critical rendering path",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/Critical_rendering_path"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "rendering-engine",
+      "term": "レンダリングエンジン",
+      "aliases": [
+        "rendering engine",
+        "ブラウザエンジン"
+      ],
+      "description": "HTML と CSS を読んで画面に描く、ブラウザの中心の部品です。Blink・WebKit・Gecko などがあります。",
+      "sources": [
+        {
+          "label": "Chromium Blog Blink (2013)",
+          "url": "https://blog.chromium.org/2013/04/blink-rendering-engine-for-chromium.html"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "main-thread",
+      "term": "メインスレッド",
+      "aliases": [
+        "main thread"
+      ],
+      "description": "ページの JavaScript と、見た目や場所の計算を 1 つずつ進める流れです。長い仕事があると、画面が固まります。",
+      "sources": [
+        {
+          "label": "web.dev Optimize long tasks",
+          "url": "https://web.dev/articles/optimize-long-tasks"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "web-worker",
+      "term": "Web Worker",
+      "aliases": [
+        "Web Workers"
+      ],
+      "description": "画面とは別の流れで JavaScript を動かす仕組みです。画面の部品には触れず、伝言でやり取りします。",
+      "sources": [
+        {
+          "label": "MDN Using Web Workers",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API/Using_web_workers"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "sandbox",
+      "term": "サンドボックス",
+      "aliases": [
+        "sandbox"
+      ],
+      "description": "権限を取り上げた囲いの中でプログラムを動かし、乗っ取られても外へ手を出せないようにする仕組みです。",
+      "sources": [
+        {
+          "label": "Chromium Sandbox",
+          "url": "https://chromium.googlesource.com/chromium/src/+/main/docs/design/sandbox.md"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "same-origin-policy",
+      "term": "同一オリジンポリシー",
+      "aliases": [
+        "same-origin policy"
+      ],
+      "description": "別のオリジンの中身を読むことを、ブラウザがふつうは止める決まりです。",
+      "sources": [
+        {
+          "label": "MDN Same-origin policy",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/Security/Same-origin_policy"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "local-storage",
+      "term": "localStorage",
+      "aliases": [
+        "ローカルストレージ"
+      ],
+      "description": "ブラウザの中に、オリジンごとに文字を置いておく場所です。サーバーには送られません。",
+      "sources": [
+        {
+          "label": "HTML Standard 12 Web storage",
+          "url": "https://html.spec.whatwg.org/multipage/webstorage.html"
+        }
+      ],
+      "lessons": []
+    },
+    {
+      "id": "service-worker",
+      "term": "Service Worker",
+      "aliases": [
+        "サービスワーカー"
+      ],
+      "description": "ページとネットワークの間に入り、手元の写しを返せるプログラムです。電波が無くても開けるようにできます。",
+      "sources": [
+        {
+          "label": "MDN Using Service Workers",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API/Using_Service_Workers"
+        }
+      ],
+      "lessons": []
     }
   ]
 }

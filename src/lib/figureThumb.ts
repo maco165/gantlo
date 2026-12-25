@@ -194,4 +194,6 @@ export const GROUP_THUMBS: Readonly<Record<string, string>> = {
   language: svg(line(66, 30, 48, 48) + line(48, 48, 66, 66) + line(174, 30, 192, 48) + line(192, 48, 174, 66) + box(80, 24, 50, 12) + box(94, 42, 66, 12, 'accent') + box(80, 60, 38, 12)),
   // 足の付いた部品
   computer: svg([0, 1, 2].map((i) => line(68, 32 + i * 16, 88, 32 + i * 16) + line(152, 32 + i * 16, 172, 32 + i * 16)).join('') + box(88, 18, 64, 60) + box(106, 34, 28, 28, 'accent')),
+  // 上に欄のある窓
+  browser: svg(box(64, 14, 112, 68, undefined, 5) + line(64, 32, 176, 32) + dot(74, 23, undefined, 3) + dot(84, 23, undefined, 3) + box(74, 42, 38, 30, 'accent') + `<rect class="ht-t" x="122" y="44" width="42" height="6" rx="3"/><rect class="ht-t" x="122" y="56" width="30" height="6" rx="3"/>`),
 };

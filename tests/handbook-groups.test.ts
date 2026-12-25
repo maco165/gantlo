@@ -3,7 +3,7 @@ import { act, createElement, Suspense } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { HANDBOOK } from '../src/content/handbook-all';
-import { groupTopics, HANDBOOK_GROUPS, topicGroup } from '../src/lib/handbook';
+import { codeTitle, groupTopics, HANDBOOK_GROUPS, topicGroup } from '../src/lib/handbook';
 import { handbookIndexBody } from '../src/prerender/pages';
 import Handbook from '../src/screens/Handbook';
 
@@ -24,6 +24,11 @@ describe('ハンドブックの一覧の分類', () => {
     // group を書いた項目は、コースより group を優先する
     expect(topicGroup({ course: 'tech-history', group: 'language' })).toBe('language');
     expect(topicGroup({ course: 'tech-history', group: 'computer' })).toBe('computer');
+    expect(topicGroup({ course: 'tech-history', group: 'browser' })).toBe('browser');
+  });
+
+  it('code の見出しは、図・コンソール・端末を言い分ける', () => {
+    expect(['text', 'js', 'bash'].map((language) => codeTitle({ language }))).toEqual(['図・表', 'ブラウザのコンソールで試す', '試すコマンド']);
   });
 
   it('全項目がちょうど 1 つの分類に入り、分類は決めた順で、項目の無い分類は出さず、分類の中は目録の順', () => {
