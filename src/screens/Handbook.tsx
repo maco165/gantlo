@@ -11,7 +11,7 @@ import { loadFigures, thumbOf } from '../content/handbook-figures';
 import { TERMS } from '../content/glossary';
 import { figureHtml, sectionFigures, type Figure } from '../lib/figures';
 import { GROUP_THUMBS } from '../lib/figureThumb';
-import { groupTopics, HANDBOOK_ANIMATION, HANDBOOK_HOWTO, HANDBOOK_LEAD, isFigure, type HandbookGroupId, type HandbookSection, type HandbookTopicMeta } from '../lib/handbook';
+import { codeTitle, groupTopics, HANDBOOK_ANIMATION, HANDBOOK_HOWTO, HANDBOOK_LEAD, isFigure, type HandbookGroupId, type HandbookSection, type HandbookTopicMeta } from '../lib/handbook';
 import { HANDBOOK_TITLE } from '../lib/pageMeta';
 import { termNames, topicTermLinker, type TermPiece } from '../lib/termLinks';
 import { animationHref, COURSES, handbookHref, lessonHref, pageHref } from '../lib/route';
@@ -119,7 +119,7 @@ function Section({ s, index, texts, figures }: { s: HandbookSection; index: numb
       {sectionFigures(figures, index + 1).map(({ fig, uid }) => (
         <div key={uid} dangerouslySetInnerHTML={{ __html: figureHtml(fig, uid) }} />
       ))}
-      {s.code && (isFigure(s.code) ? <Code title="図・表" text={s.code.text} figure={`${s.heading} の図・表`} /> : <Code title={`試すコマンド (${s.code.language})`} text={s.code.text} />)}
+      {s.code && (isFigure(s.code) ? <Code title="図・表" text={s.code.text} figure={`${s.heading} の図・表`} /> : <Code title={`${codeTitle(s.code)} (${s.code.language})`} text={s.code.text} />)}
       {s.output && <Code title="出力の例" text={s.output} />}
       {s.note && <Text type="supporting">{s.note}</Text>}
       <p className="hb-section__sources tap-links">

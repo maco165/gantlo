@@ -1,0 +1,138 @@
+{
+  "sections": [
+    {
+      "heading": "最初は、読むだけでなく書けた",
+      "text": [
+        "最初のブラウザは、1990 年に Tim Berners-Lee が作った WorldWideWeb です。名前が Web そのものと紛らわしいので、後に Nexus と呼び替えられました。",
+        "本人は、ブラウザというより「ブラウザ兼エディター」だったと書いています。ページを読む画面で、そのまま書いて、つなげられました。使ったのは NeXT というコンピューターで、部品がそろっていたので、ほかなら 1 年かかる物を 2 か月ほどで作れたそうです。",
+        "この時のブラウザは、つながった文書を、読んで書くための道具でした。"
+      ],
+      "sources": [
+        {
+          "label": "Tim Berners-Lee The WorldWideWeb browser",
+          "url": "https://www.w3.org/People/Berners-Lee/WorldWideWeb.html"
+        }
+      ]
+    },
+    {
+      "heading": "Mosaic: 絵と文が、同じ画面に",
+      "text": [
+        "広まるきっかけの 1 つが、NCSA の Mosaic です。それまでのブラウザは、入れて動かすまでが大変でした。Mosaic は入れやすく、しかも、文と一緒に絵を自動で出しました。雑誌のページのように見えたのです。",
+        "NCSA の記録では、1993 年 12 月に New York Times に載るころ、月に 5,000 本を超えて取り寄せられていました。",
+        "絵が出ると、使う人が増え、ページを作る人も見た目を気にし始めます。ここから、ブラウザに求められる物が変わっていきます。"
+      ],
+      "sources": [
+        {
+          "label": "NCSA Mosaic",
+          "url": "https://www.ncsa.illinois.edu/research/project-highlights/ncsa-mosaic/"
+        }
+      ]
+    },
+    {
+      "heading": "見た目の CSS と、動きの JavaScript",
+      "text": [
+        "初めの HTML には、見た目を細かく決める方法がありませんでした。新聞のような並べ方をしたい人たちの不満に応えて、1994 年に Håkon Wium Lie が CSS を提案します。中身と見た目を分ける、という考えです。",
+        "仕様として勧告になったのは 1996 年 12 月ですが、Internet Explorer 3 は、その前の 8 月にもう CSS を載せて出ていました。仕様が固まる前に製品が出るので、動きは食い違います。",
+        "動きを付ける JavaScript は、Netscape の Brendan Eich が作りました。文書の道具に、小さなプログラムを動かす力が入ったことになります。"
+      ],
+      "sources": [
+        {
+          "label": "W3C The CSS saga",
+          "url": "https://www.w3.org/Style/CSS20/history.html"
+        },
+        {
+          "label": "MDN JavaScript technologies overview",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/JavaScript_technologies_overview"
+        }
+      ]
+    },
+    {
+      "heading": "2 つの方言に、割れた時代",
+      "text": [
+        "MDN の説明によると、昔のページは、ふつう 2 通りに作られました。Netscape 用と、Internet Explorer 用です。W3C が標準を決めても、すぐには切り替えられません。今あるサイトの大半が崩れてしまうからです。",
+        "そこでブラウザは、動き方を大きく 2 つ持つことにしました。古いページには昔の動きをまねる後方互換モード、新しいページには標準の動きです。どちらにするかは、文書の先頭の <!doctype html> で決めます。",
+        "今でも、この 1 行を書き忘れると、昔の動きになります。意味の分からないおまじないに見える 1 行は、過去のページを壊さないための合図です。"
+      ],
+      "code": {
+        "language": "js",
+        "text": "const mode = (html) => new DOMParser().parseFromString(html, 'text/html').compatMode;\nconsole.log('あり:', mode('<!doctype html><p>本文'));\nconsole.log('なし:', mode('<p>本文'));"
+      },
+      "output": "あり: CSS1Compat\nなし: BackCompat",
+      "note": "https://example.com/ を開き、開発者ツール (多くの PC で F12) のコンソールに貼って試します。 BackCompat が、昔の動きをまねるモードです。",
+      "sources": [
+        {
+          "label": "MDN Understanding quirks and standards modes",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTML/Guides/Quirks_mode_and_standards_mode"
+        }
+      ]
+    },
+    {
+      "heading": "止まった時代と、作り直し",
+      "text": [
+        "1998 年、Netscape はブラウザのソースコードを公開し、Mozilla プロジェクトが始まります。それでも、Mozilla の記録では、2002 年には 90% を大きく超える人が Internet Explorer を使っていました。2004 年に Firefox 1.0 が出て、1 年もたたずに 1 億回以上取り寄せられます。",
+        "仕様のほうも道が分かれました。W3C は HTML を育てるのをやめ、XML で書き直した XHTML に進みます。一方、ブラウザを作る側は 2004 年に、今ある HTML を育て続けようと提案し、断られました。そこで始めたのが WHATWG です。",
+        "W3C も 2007 年に HTML5 作りへ戻りましたが、2011 年に、完成版を出すか、直し続けるかで考えが分かれます。WHATWG は版を固めず、直しながら使い続ける形を選びました。2019 年に両者が合意し、番号で区切らない 1 つの仕様になりました。"
+      ],
+      "sources": [
+        {
+          "label": "Mozilla History of the Mozilla Project",
+          "url": "https://www.mozilla.org/en-US/about/history/"
+        },
+        {
+          "label": "HTML Standard 1 Introduction",
+          "url": "https://html.spec.whatwg.org/multipage/introduction.html"
+        }
+      ]
+    },
+    {
+      "heading": "エンジンの家系図",
+      "text": [
+        "HTML を画面にする中心の部品を、レンダリングエンジンと呼びます。KDE の Konqueror が使っていた KHTML を、Apple が選んで手を入れ、2003 年に Safari を出しました。これが WebKit です。",
+        "Google は 2008 年に Chrome を出します。エンジンは WebKit、JavaScript は自前の V8、そしてタブごとの囲い (サンドボックス) が売りでした。ところが、この分け方がほかの WebKit のブラウザと違うので、互いに込み入ってしまいます。2013 年に枝分かれして、Blink になりました。",
+        "下の例は、ブラウザが名乗る名前です。Mozilla、AppleWebKit、KHTML、Chrome、Safari が 1 行に並んでいます。Mozilla/5.0 は、歴史的な理由で、今もほぼすべてのブラウザが付けています。相手の名前で動きを変えるサイトに断られないよう、先輩の名前を足し続けた跡です。"
+      ],
+      "code": {
+        "language": "js",
+        "text": "navigator.userAgent"
+      },
+      "output": "'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36'",
+      "note": "画面を出さずに動かしたので HeadlessChrome と出ています。ふつうに開くと Chrome になります。名前でブラウザを見分けるのは、当てになりません。",
+      "sources": [
+        {
+          "label": "Apple Safari (2003)",
+          "url": "https://www.apple.com/newsroom/2003/01/07Apple-Unveils-Safari/"
+        },
+        {
+          "label": "Google A fresh take on the browser (2008)",
+          "url": "https://googleblog.blogspot.com/2008/09/fresh-take-on-browser.html"
+        },
+        {
+          "label": "Chromium Blog Blink (2013)",
+          "url": "https://blog.chromium.org/2013/04/blink-rendering-engine-for-chromium.html"
+        },
+        {
+          "label": "MDN User-Agent",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/User-Agent"
+        },
+        {
+          "label": "MDN Browser detection using the user agent",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Browser_detection_using_the_user_agent"
+        }
+      ]
+    },
+    {
+      "heading": "文書の道具から、アプリの土台へ",
+      "text": [
+        "足された物を並べると、今のブラウザが大きい理由が見えます。文書を読む、絵を出す、見た目を整える、プログラムを動かす、他人のプログラムから守る、覚えておく。どれも、使われ方が変わるたびに足されました。",
+        "しかも、古いページを壊さない、という約束を守るので、減らすのは難しくなります。HTML の仕様も、多くの所が一見でたらめで一貫していないと認め、何十年もかけて、互いを知らない大勢が作ってきたからだと書いています。",
+        "この後の 4 項目で、画面を描く、プログラムを動かす、守る、覚える、の中身を順に見ます。"
+      ],
+      "sources": [
+        {
+          "label": "HTML Standard 1 Introduction",
+          "url": "https://html.spec.whatwg.org/multipage/introduction.html"
+        }
+      ]
+    }
+  ]
+}

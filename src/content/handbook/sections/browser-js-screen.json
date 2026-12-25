@@ -1,0 +1,120 @@
+{
+  "sections": [
+    {
+      "heading": "1 人の係が、両方をしている",
+      "text": [
+        "ページの中では、JavaScript を動かすのも、見た目と場所を計算するのも、押された合図を受けるのも、おもに 1 本の流れが受け持ちます。メインスレッドと呼びます。",
+        "分けてしまえばよさそうですが、JavaScript は画面の部品をいつでも書き換えられます。もし同時に動けば、場所を計算している途中で部品が消えるかもしれません。HTML の仕様も、同時に動く難しさを作り手に見せないよう、プログラムが 1 つずつ順に動くように見える作りにした、と書いています。",
+        "引き換えに、1 つの仕事が長いと、残りは全部待たされます。固まった画面の多くは、壊れたのではなく、順番を待っています。"
+      ],
+      "sources": [
+        {
+          "label": "web.dev Optimize long tasks",
+          "url": "https://web.dev/articles/optimize-long-tasks"
+        },
+        {
+          "label": "Chrome RenderingNG architecture",
+          "url": "https://developer.chrome.com/docs/chromium/renderingng-architecture"
+        },
+        {
+          "label": "HTML Standard 1 Introduction",
+          "url": "https://html.spec.whatwg.org/multipage/introduction.html"
+        }
+      ]
+    },
+    {
+      "heading": "待ち行列と、描き直しの機会",
+      "text": [
+        "係は、同じことをくり返しています。列から仕事を 1 つ取り、終わりまで行う。約束 (Promise) の続きのような小さな後始末を、空になるまで片づける。描き直す機会が来ていれば、画面を更新する。これがイベントループです。",
+        "大事なのは、仕事の途中では描き直さないことです。プログラムの中で文字を「計算中」に変えても、同じ仕事の中で長い計算を続けると、その字は計算が終わるまで出ません。",
+        "順番の細かい例は「並行処理」の項目にあります。"
+      ],
+      "sources": [
+        {
+          "label": "HTML Standard 8.1.7 Event loops",
+          "url": "https://html.spec.whatwg.org/multipage/webappapis.html"
+        }
+      ]
+    },
+    {
+      "heading": "長い仕事は、押した合図を待たせる",
+      "text": [
+        "web.dev は、50 ミリ秒を超える仕事を「長いタスク」と呼びます。短ければ、待たせても人は気づきません。長いと、押したのに反応しない、と感じます。",
+        "下の例は、10 ミリ秒ごとに来るはずの合図が、いちばん長くどれだけ空いたかを測ります。500 ミリ秒の仕事を一気にすると、501 ミリ秒空きました。",
+        "同じ量を 20 ミリ秒ずつに分け、合間に係を空けると、いちばん長くて 40 ミリ秒でした。全体の仕事は減っていません。割り込める隙間を作っただけです。"
+      ],
+      "code": {
+        "language": "js",
+        "text": "const work = (ms) => { const end = performance.now() + ms; while (performance.now() < end); };   // 画面の係を ms だけ占領する\nconst longestWait = async (job) => {       // 10 ミリ秒ごとの合図の間が、いちばん空いた時間\n  let last = performance.now(), worst = 0;\n  const timer = setInterval(() => { worst = Math.max(worst, performance.now() - last); last = performance.now(); }, 10);\n  await new Promise((r) => setTimeout(r, 50)); await job(); await new Promise((r) => setTimeout(r, 50));\n  clearInterval(timer); return Math.round(worst);\n};\nconst rest = () => new Promise((r) => setTimeout(r));\nconsole.log('500 ミリ秒を一気に  :', await longestWait(async () => work(500)), 'ミリ秒空いた');\nconsole.log('20 ミリ秒ずつ 25 回 :', await longestWait(async () => { for (let i = 0; i < 25; i++) { work(20); await rest(); } }), 'ミリ秒空いた');"
+      },
+      "output": "500 ミリ秒を一気に  : 501 ミリ秒空いた\n20 ミリ秒ずつ 25 回 : 40 ミリ秒空いた",
+      "note": "https://example.com/ を開き、開発者ツール (多くの PC で F12) のコンソールに貼って試します。 小さな PC で 1 回測った値です。仕事が無くても、10〜15 ミリ秒ほどになります。",
+      "sources": [
+        {
+          "label": "web.dev Optimize long tasks",
+          "url": "https://web.dev/articles/optimize-long-tasks"
+        }
+      ]
+    },
+    {
+      "heading": "分けるか、ほかの係に任せる",
+      "text": [
+        "直し方は 2 つあります。1 つ目は、上の例のように分けて、合間に係を返すことです。画面の更新を先に済ませ、記録の送信のような急がない仕事を後の列へ回します。",
+        "2 つ目は、Web Worker に任せることです。別の流れで動くので、重い計算をしても画面は止まりません。ただし、Worker は画面の部品に触れません。材料と結果を、伝言でやり取りします。",
+        "選び方の目安です。細かく切れる仕事なら分ける。切れない計算なら Worker に任せる。そもそも減らせないかを、先に考えます。"
+      ],
+      "sources": [
+        {
+          "label": "web.dev Optimize long tasks",
+          "url": "https://web.dev/articles/optimize-long-tasks"
+        },
+        {
+          "label": "MDN Using Web Workers",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API/Using_web_workers"
+        }
+      ]
+    },
+    {
+      "heading": "script の置き方で、順番が変わる",
+      "text": [
+        "HTML を読んでいる途中で、ふつうの script に出会うと、読むのを止めて、取り寄せて、動かします。プログラムがその場で文書を書き足せるので、先へ進めないのです。",
+        "別のファイルを読む script に defer を付けると、取り寄せは並行して行い、動かすのは木ができた後になります。async は、取り寄せが済みしだい動かすので、順番が決まりません。",
+        "ページの部品を触るプログラムには defer、ほかと関係のない計測などには async が向きます。type=\"module\" の script は、書かなくても、木ができた後に動きます。昔の「script は body の最後に置く」という勧めは、止めないための工夫でした。"
+      ],
+      "sources": [
+        {
+          "label": "HTML Standard 4.12 Scripting",
+          "url": "https://html.spec.whatwg.org/multipage/scripting.html"
+        }
+      ]
+    },
+    {
+      "heading": "固まっていても、スクロールは動く",
+      "text": [
+        "画面が固まっているのに、スクロールだけはできることがあります。Chrome では、塗り終えた層を重ねる係が別にいて、押された合図を先に受け取るからです。主な係に聞かなくてよいなら、自分だけで層をずらします。",
+        "ところが、ページの側が指の動きを見張っていると、話が変わります。プログラムがスクロールを止めるかもしれないので、重ねる係は返事を待たなければなりません。",
+        "見張る時に { passive: true } を付けると、「止めません」という約束になり、待たずに済みます。手元の Chromium 156 では、ページ全体 (document や body) に付けた touchstart は、書かなくてもこの扱いでした。部品ごとに付ける時は、自分で書きます。"
+      ],
+      "sources": [
+        {
+          "label": "Chrome Inside look at modern web browser (part 4)",
+          "url": "https://developer.chrome.com/blog/inside-browser-part4"
+        }
+      ]
+    },
+    {
+      "heading": "反応の速さを、数で見る",
+      "text": [
+        "反応の速さを表す代表の数が、INP です。押す、触る、打つ、といった操作から、次に画面が描かれるまでの時間を見ます。200 ミリ秒以下なら良い、500 ミリ秒を超えると悪い、とされます。",
+        "1 回の訪問では、ほぼいちばん遅かった操作の時間を取ります。サイト全体では、訪問ごとの値を並べた 75 パーセンタイルを見ます。訪問 4 回のうち 3 回は、この値以下だったという意味です。",
+        "手元の速い PC では、問題が見えにくいものです。使う人の端末は、もっと遅いことがあります。できれば、実際の利用者の値も集めます。"
+      ],
+      "sources": [
+        {
+          "label": "web.dev Interaction to Next Paint",
+          "url": "https://web.dev/articles/inp"
+        }
+      ]
+    }
+  ]
+}
