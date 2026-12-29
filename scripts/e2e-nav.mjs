@@ -24,8 +24,9 @@ export async function runNavToggle(browser, { base, check, noHorizontalOverflow 
     const mainLeft = async () => Math.round((await page.getByRole('main').boundingBox()).x);
 
     await page.goto(`${base}handbook/`);
-    // 書き出した HTML にも h1 があるので、描き終わったことは隠すボタンで見る
+    // 書き出した HTML にも h1 があるので、描き始めたことは隠すボタンで見る。本文はそのあとに読むので、出るまで待つ
     await hide.waitFor();
+    await page.locator('h1').first().waitFor();
     check((await menuCount()) === 1 && (await show.count()) === 0, `${tag} 初めはメニューが出ている`);
     await shot('open');
     const wideLeft = await mainLeft();
@@ -43,7 +44,7 @@ export async function runNavToggle(browser, { base, check, noHorizontalOverflow 
     check(Math.abs(after.x - before.x) <= 2 && Math.abs(after.y - before.y) <= 8, `${tag} 戻すボタンが同じ位置に出る (${before.x},${before.y} → ${after.x},${after.y})`);
     check(await show.evaluate((el) => el === document.activeElement), `${tag} 手元が戻すボタンへ移る`);
     check((await page.locator('h1').first().getAttribute('data-kept')) === '1', `${tag} 隠しても画面を作り直さない`);
-    check(scrolled > 0 && (await scroller.evaluate((el) => el.scrollTop)) > 0, `${tag} 隠してもスクロールの位置が先頭に戻らない`);
+    check(scrolled > 0 && (await scroller.evaluate((el) => el.scrollTop)) > 0, `${tag} 隠してもスクロールの位置が先頭に戻らない (隠す前 ${scrolled})`);
 
     for (const [name, path] of [['ホーム', ''], ['計画', 'plan/'], ['ハンドブック', 'handbook/'], ['用語集', 'glossary/'], ['進捗', 'progress/'], ['設定', 'settings/'], ['アニメーション', 'animation/'], ['模擬試験', 'exam/']]) {
       await page.goto(`${base}${path}`);
