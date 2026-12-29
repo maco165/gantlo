@@ -103,6 +103,17 @@ code {
   }
 }
 
+/* 左のメニューの頭: 隠すボタンと、サイトの名前 */
+.nav-head {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-1);
+}
+.nav-head > :last-child {
+  flex: 1;
+  min-width: 0;
+}
+
 /* スマホのメニューの中身。下端の「このサイト」の 2 つは、一覧が長くても下に留める (SideNav の footer と同じ置き方) */
 .mobile-nav-body {
   display: flex;
