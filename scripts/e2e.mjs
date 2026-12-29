@@ -21,6 +21,7 @@
 // 復習と設定の画面 (R-13) は scripts/e2e-review-settings.mjs が確かめる。
 // 進捗の画面と用語集 (R-14) は scripts/e2e-progress-glossary.mjs が確かめる。
 // メニューの下端の「このサイト」の 2 つ・上の帯の GitHub のボタン・このサイトについての画面 (B-023) は scripts/e2e-about.mjs が確かめる。
+// PC の左のメニューの開閉 (#140) は scripts/e2e-nav.mjs が確かめる。
 // コースの画面 (B-024) は scripts/e2e-course.mjs が確かめる。
 // 模擬試験の画面 (B-027) は scripts/e2e-exam.mjs が、テスト設計の模擬試験 (#84) は scripts/e2e-test-exam.mjs が、アーキテクチャの模擬試験 (#109) は scripts/e2e-arch-exam.mjs が確かめる。
 // 休みの札・週の目標・.ics・カレンダー・到達・まとめのカード (#55) は scripts/e2e-habits.mjs が確かめる。
@@ -64,6 +65,7 @@ import {
 } from './e2e-lessons.mjs';
 import { checkIntroGate, runIntro } from './e2e-intro.mjs';
 import { runNarrow } from './e2e-narrow.mjs';
+import { runNavToggle } from './e2e-nav.mjs';
 import { runProgressAndGlossary } from './e2e-progress-glossary.mjs';
 import { runReviewAndSettings } from './e2e-review-settings.mjs';
 import { runSchedule } from './e2e-schedule.mjs';
@@ -719,6 +721,8 @@ try {
   await runProgressAndGlossary(browser, { base: BASE, check, noHorizontalOverflow });
   // メニューの下端の 2 つ・上の帯の GitHub のボタン・このサイトについて (B-023)
   await runAbout(browser, { base: BASE, check, noHorizontalOverflow });
+  // PC の左のメニューの開閉 (#140)
+  await runNavToggle(browser, { base: BASE, check, noHorizontalOverflow });
   // アニメーション
   await runAnimation(browser, { base: BASE, check, noHorizontalOverflow });
   // ハンドブック (B-028)

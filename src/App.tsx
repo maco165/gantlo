@@ -9,11 +9,13 @@ import Breadcrumbs from './components/Breadcrumbs';
 import ChunkErrorBoundary from './components/ChunkErrorBoundary';
 import MobileBar from './components/MobileBar';
 import { findLessonMeta } from './content/catalog';
+import { useNavHidden } from './lib/navHidden';
 import { documentTitle, PAGE_TITLES, titleOf } from './lib/pageMeta';
 import { colorMode } from './lib/progress';
 import { useRoute } from './lib/route';
 import { NOT_FOUND, NOT_IMPLEMENTED } from './lib/status';
 import { useThemeColor } from './lib/themeColor';
+import { WIDE_QUERY, useMediaQuery } from './lib/useMediaQuery';
 import { useMobileNav } from './lib/useMobileNav';
 import { useProgress } from './lib/useProgress';
 import StatusPage from './screens/StatusPage';
@@ -40,6 +42,9 @@ export default function App() {
   const { route, nav, close } = useRoute();
   const title = titleOf(route);
   const [navOpen, setNavOpen] = useMobileNav(close);
+  // メニューを渡さないと AppShell はスマホの引き出しも出さないので、隠すのは PC の幅のときだけにする
+  const isWide = useMediaQuery(WIDE_QUERY);
+  const navHidden = useNavHidden() && isWide;
   const [progress, updateProgress] = useProgress();
   const mode = colorMode(progress);
   useThemeColor(mode);
@@ -79,10 +84,10 @@ export default function App() {
         <AppShell
           contentPadding={0}
           variant="section"
-          sideNav={<AppSideNav route={route} />}
+          sideNav={navHidden ? undefined : <AppSideNav route={route} />}
           mobileNav={{ hasToggle: false, isOpen: navOpen, onOpenChange: setNavOpen, content: <AppMobileNav route={route} /> }}
         >
-          <MobileBar />
+          <MobileBar navHidden={navHidden} />
           <Breadcrumbs route={route} />
           {/* 画面の JS を読んでいる間は、読み込み中とだけ出す。見出し (h1) は画面と一緒に出す
               (見出しが出たら画面ができた、と読む人や検査を待たせないため)。key で画面ごとに待ちをやり直す。

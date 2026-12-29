@@ -4,6 +4,7 @@ import { AdjustmentsHorizontalIcon, ArrowPathIcon, BookOpenIcon, ChartBarIcon, C
 import { useLayoutEffect, useRef } from 'react';
 import { animationHref, COURSES, courseHref, handbookHref, homeHref, pageHref, type Route } from '../lib/route';
 import { REPO_URL, SITE_NAME, SITE_TAGLINE } from '../lib/site';
+import NavToggle from './NavToggle';
 import { ExternalAnchor, GitHubMark } from './RepoLink';
 
 const Logo = () => <img src={`${import.meta.env.BASE_URL}favicon.svg`} width={24} height={24} alt="" aria-hidden="true" />;
@@ -46,10 +47,18 @@ function SiteItems({ route }: { route: Route }) {
   );
 }
 
-/** PC の左のメニュー (常に出す) */
+/** PC の左のメニュー。名前の左のボタンで隠せる (隠している間は App.tsx が描かず、戻すボタンは上の帯に出る) */
 export default function AppSideNav({ route }: { route: Route }) {
   return (
-    <SideNav header={heading} footer={<SiteItems route={route} />}>
+    <SideNav
+      header={
+        <div className="nav-head">
+          <NavToggle />
+          {heading}
+        </div>
+      }
+      footer={<SiteItems route={route} />}
+    >
       <NavItems route={route} />
     </SideNav>
   );
