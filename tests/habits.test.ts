@@ -11,7 +11,6 @@ import { COURSES } from '../src/lib/route';
 import { countMastery, courseMastery, masteryOf } from '../src/lib/mastery';
 import { completeReview, emptyProgress, parseProgressText, recordAnswer, setProfile, type Progress } from '../src/lib/progress';
 import { drawSummary, summaryOf, type CardTheme } from '../src/lib/summaryCard';
-import Home from '../src/screens/Home';
 import ProgressScreen from '../src/screens/ProgressScreen';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -216,9 +215,9 @@ describe('画面', () => {
     expect(host.querySelector('[data-header="X-Weekly-Target"] dd')?.textContent).toBe('今週 1 日 (週の目標は設定で決めます)');
   });
 
-  it('ホーム: 札と週の目標のヘッダー', async () => {
+  it('進捗: 札と週の目標のヘッダー', async () => {
     const p = setProfile(completeReview(emptyProgress(), 3, now), { weeklyGoalDays: 4 });
-    await act(async () => root.render(createElement(Home, { progress: p, now })));
+    await act(async () => root.render(createElement(ProgressScreen, { progress: p, now })));
     expect(host.querySelector('[data-header="X-Streak-Freeze"] dd')?.textContent).toBe('休みの札 0 / 2 · 次の札まで あと 6 日');
     expect(host.querySelector('[data-header="X-Weekly-Target"] dd')?.textContent).toBe('今週 1 / 4 日');
   });

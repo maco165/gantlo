@@ -283,8 +283,8 @@ export async function runLight(browser, { base, check }) {
     check(['400', '409', 'choice', '200'].every((k) => seen.has(k)), `${tag} レッスンの画面を全部測った (${[...seen].join(',')})`);
 
     await page.goto(base);
-    await page.locator('.net__row').first().waitFor();
-    await measure('ホーム', ['gantlo']);
+    await page.locator('.home-fields li').first().waitFor();
+    await measure('ホーム', ['How to use', 'くり返す']);
     if (width < 768) {
       await page.getByRole('button', { name: 'メニューを開く' }).click();
       await page.waitForFunction(() => [...document.querySelectorAll('dialog[open]')].some((d) => d.matches(':modal')));
@@ -297,7 +297,7 @@ export async function runLight(browser, { base, check }) {
       ['進捗', 'progress/', '.prog__table tbody tr'],
       ['用語集', 'glossary/', 'li.gloss-item'],
       ['模擬試験 (始める前)', 'exam/', 'h1'],
-      ['アニメーションの一覧', 'animation/', '.anim-card'],
+      ['アニメーションの一覧', 'animation/', '.film-pick'],
       ['アニメーション', 'animation/search-to-page/', '.anim-stage .as-svg'],
       ['ハンドブックの一覧', 'handbook/', 'h1'],
       // 図 (表・流れ・層) の字。SVG の字は測れないが、同じ色の組み合わせを使う
@@ -389,9 +389,9 @@ export async function runContrast(browser, { base, check }) {
     const response = (code) => page.locator(`section.response[data-status="${code}"]`).waitFor();
 
     await page.goto(base);
-    await page.locator('.net__row').first().waitFor();
+    await page.locator('.home-fields li').first().waitFor();
     await checkGothic(page, check, `${tag} ホーム`);
-    await measure('ホーム', ['gantlo']);
+    await measure('ホーム', ['How to use', 'くり返す']);
     if (width < 768) {
       // スマホのメニュー (左から開く引き出し) を開いた状態
       await page.getByRole('button', { name: 'メニューを開く' }).click();

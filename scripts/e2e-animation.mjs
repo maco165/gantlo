@@ -43,17 +43,37 @@ export async function runAnimation(browser, { base, check, noHorizontalOverflow 
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
     await page.goto(base);
-    await page.locator('.net__row').first().waitFor();
+    await page.locator('.home-fields li').first().waitFor();
     if (phone) {
       await page.getByRole('button', { name: 'メニューを開く' }).click();
       await page.waitForFunction(() => [...document.querySelectorAll('dialog[open]')].some((d) => d.matches(':modal')));
       await page.waitForTimeout(400);
     }
     await (phone ? page.locator('dialog[open]') : page.locator('nav.astryx-side-nav')).getByRole('link', { name: 'アニメーション' }).click();
-    await page.locator('.anim-card').first().waitFor();
-    await noHorizontalOverflow(page, width, `${tag} 一覧`);
-    const links = await page.locator('.anim-card a').evaluateAll((els) => els.map((e) => e.href));
-    check(links.length >= 2, `${tag} 一覧に 2 本以上ある (${links.length})`);
+    const picks = page.locator('.film-pick');
+    await picks.first().waitFor();
+    const links = [];
+    for (let i = 0; i < (await picks.count()); i++) {
+      await picks.nth(i).click();
+      const href = await page.getByRole('link', { name: 'はじめから見る' }).evaluate((e) => e.href);
+      const chapters = await page.locator('.film-chapters a').evaluateAll((els) => els.map((e) => e.href));
+      const n = Number(/(\d+) 章/.exec(await picks.nth(i).innerText())[1]);
+      check((await picks.nth(i).getAttribute('aria-pressed')) === 'true' && chapters.length === n && chapters.every((h, c) => h === `${href}#c${c + 1}`), `${tag} 一覧 ${i + 1} 本目: 選ぶと ${n} 章が並び、その章へのリンクになる`);
+      await noHorizontalOverflow(page, width, `${tag} 一覧 ${i + 1} 本目`);
+      if (phone) {
+        const low = await page.locator('.page--index :is(button, a)').evaluateAll((els) => els.filter((e) => e.offsetHeight < 44).map((e) => `${e.textContent} ${e.offsetHeight}`));
+        check(low.length === 0, `${tag} 一覧 ${i + 1} 本目: 押せる所がどれも高さ 44px 以上 ${low.join('・')}`);
+      }
+      links.push(href);
+    }
+    check(new Set(links).size >= 2, `${tag} 一覧に 2 本以上ある (${links.length})`);
+    // 章と「関係するレッスン」のリンクは、その場所へ送る
+    for (const [name, id] of [['4', 'c4'], ['関係するレッスン', 'anim-solve']]) {
+      await page.goto(`${base}animation/`);
+      await (id === 'c4' ? page.locator('.film-chapters a').nth(3) : page.locator('.film-after a').last()).click();
+      const near = await page.waitForFunction((x) => { const r = document.getElementById(x)?.getBoundingClientRect(); return r && r.top >= -5 && r.top < innerHeight; }, id, { timeout: 10_000 }).then(() => true, () => false);
+      check(near, `${tag} 一覧の「${name}」のリンクで、その場所 (#${id}) が開く`);
+    }
 
     /** ページの頭へ戻す (1 段目になる)。送っている途中の行き先が消える 1.5 秒を待つ */
     const toTop = async () => {

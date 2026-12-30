@@ -1,7 +1,7 @@
 // ホームと計画の画面の、ブラウザでの通しの検査。scripts/e2e.mjs (npm run e2e) から呼ぶ。
 // 空の localStorage から始め、次のことを確かめる:
-//   R-6  (390 幅と 1280 幅): 旅の 8 段がすべて未学習で、最初のレッスンだけが「次」。ホームの「次」のボタンでレッスンを開いて終え、
-//        ホームへ戻ると、そのレッスンが「完了」、紐づく段が「学習済み」、今日の XP が増えている。横にはみ出さず、文が「…」で切れない
+//   R-6  (390 幅と 1280 幅): ホームの「最初のレッスンを始める」でレッスンを開いて終え、ホームへ戻ると、分野の済んだ数と次のレッスンが進む。
+//        横にはみ出さず、文が「…」で切れない
 //   R-17 (390 幅): 計画の画面でコースを選び、上下のボタンとキーボード (Tab・Enter・Space) だけで並べ替えると帯の順が変わる。
 //        ボタンはどれも 44px 以上。PUT この順で学ぶ で 200 OK を出し、読み直しても同じ順 (予定と巻き・遅れは e2e-schedule.mjs)
 //   R-18 (1280 幅): 計画の帯・済みの塗り・今ここの印・次のレッスンへのリンクが出て、そのリンクでレッスンが開く
@@ -59,12 +59,12 @@ export async function runHomeAndPlan(browser, { base, check, noHorizontalOverflo
 
     // R-6: 空の localStorage のホーム
     await page.goto(base);
-    await page.locator('.net__row').first().waitFor();
-    const learned0 = await page.locator('.wf__row[data-learned="true"]').count();
-    check((await page.locator('.wf__row').count()) === 8 && learned0 === 0, `${tag} 空の localStorage では旅の 8 段がすべて未学習`);
-    const nextRows = await page.locator('.net__row[data-state="next"]').evaluateAll((rows) => rows.map((r) => r.getAttribute('data-lesson')));
-    check(nextRows.length === 1 && nextRows[0] === first.id, `${tag} 最初のレッスンだけが「次」 (${nextRows.join(',')})`);
-    check((await page.locator('[data-header="X-Today-XP"] dd').innerText()).startsWith('0 /'), `${tag} 今日の XP は 0`);
+    await page.locator('.home-fields li').first().waitFor();
+    const counts = () => page.locator('.home-fields li code').allInnerTexts();
+    check((await page.locator('h1').innerText()).includes('見て、読んで、解いて学ぶ。'), `${tag} 見出しに、何のサイトかが出る`);
+    check((await page.locator('.home-how li').count()) === 4, `${tag} 使い方が 4 段`);
+    const zero = await counts();
+    check(zero.length === 5 && zero.every((c) => c.startsWith('0/')), `${tag} 空の localStorage では 5 つの分野がすべて 0 (${zero.join(' ')})`);
     await overflow('空のホーム');
     const homeNext = page.locator('.home__next a');
     check((await homeNext.innerText()).replace(/\s+/g, ' ').trim() === `最初のレッスンを始める GET /lesson/${first.id}`, `${tag} 始めるボタンに何をするかの日本語 (最初のレッスンを始める) と GET の形が並ぶ`);
@@ -78,17 +78,15 @@ export async function runHomeAndPlan(browser, { base, check, noHorizontalOverflo
     check(new URL(page.url()).pathname.endsWith(`/lesson/${first.id}/`), `${tag} 次のボタンでレッスン (${first.id}) が開く`);
     await finishLesson(page, first);
     await page.getByRole('link', { name: 'ホームへ戻る' }).first().click();
-    await page.locator('.net__row').first().waitFor();
-    check((await page.locator(`.net__row[data-lesson="${first.id}"]`).getAttribute('data-state')) === 'done', `${tag} 終えたレッスンが「完了」`);
-    check((await page.locator(`.net__row[data-lesson="${first.id}"] .net__status`).innerText()).includes('完了'), `${tag} 完了の字が出る`);
-    const learned = await page.locator('.wf__row[data-learned="true"]').evaluateAll((rows) => rows.map((r) => r.getAttribute('data-stage')));
-    check(learned.length === 1 && learned[0] === first.stage, `${tag} 紐づく段 (${first.stage}) だけが学習済み (${learned.join(',')})`);
-    check((await page.locator(`.wf__row[data-stage="${first.stage}"]`).innerText()).includes('学習済み'), `${tag} 段に「学習済み」の字が出る`);
+    await page.locator('.home-fields li').first().waitFor();
+    check((await counts())[0] === zero[0].replace('0/', '1/'), `${tag} 終えたレッスンの分だけ、分野の済んだ数が増える (${(await counts()).join(' ')})`);
+    await overflow('レッスンを終えたあとのホーム');
+    await page.goto(`${base}progress/`);
+    await page.locator('[data-header="X-Today-XP"]').waitFor();
     const xp = Number((await page.locator('[data-header="X-Today-XP"] dd').innerText()).split('/')[0].trim());
     // 全問を正しく答えたときの XP を、問題のデータから数え直す (実習を除く問題が 1 問 3、実習が 10)
     const wantXp = first.questions.reduce((sum, q) => sum + (q.kind === 'lab' ? XP_PER_LAB : XP_PER_CORRECT), 0);
     check(xp === wantXp, `${tag} 今日の目標の XP が、全問正解のぶん増えた (${xp} = ${wantXp})`);
-    await overflow('レッスンを終えたあとのホーム');
 
     if (width < 768) {
       // R-17: 390 幅で、キーボードだけで並べ替える

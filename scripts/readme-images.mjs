@@ -185,7 +185,7 @@ try {
   {
     const page = await browser.newPage({ viewport: { width: 1280, height: 360 }, deviceScaleFactor: 2 });
     await page.goto(BASE);
-    await page.locator('.net__row').first().waitFor();
+    await page.locator('.home-fields li').first().waitFor();
     const t = await page.evaluate(() => {
       const cs = getComputedStyle(document.getElementById('astryx-app-shell-main'));
       const v = (n) => cs.getPropertyValue(n).trim();
@@ -216,7 +216,7 @@ try {
     // 共有用の画像は SNS が縮めて出すので、等倍の 1200×630 で撮る (og:image:width・height と同じ大きさ)
     const og = await browser.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 });
     await og.goto(BASE);
-    await og.locator('.net__row').first().waitFor();
+    await og.locator('.home-fields li').first().waitFor();
     await og.evaluate((html) => {
       document.body.innerHTML = html;
       document.body.style.margin = '0';
@@ -317,7 +317,7 @@ try {
   });
   await shoot('glossary-pc', { width: 1280, height: 800 }, 'glossary/', (page) => page.locator('#gloss-pane article.gloss').waitFor());
   await shoot('about-phone', phone, 'about/');
-  await shoot('handbook-phone', phone, 'handbook/', (page) => page.locator('.hb-card').first().waitFor());
+  await shoot('handbook-phone', phone, 'handbook/', (page) => page.locator('.hb-shelf').first().waitFor());
   await shoot('handbook-http-phone', phone, 'handbook/http/', async (page) => {
     // 最初の節の試すコマンドと出力の例が見える位置まで送る
     await page.locator('#s1').waitFor();

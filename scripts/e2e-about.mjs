@@ -2,15 +2,15 @@
 // scripts/e2e.mjs (npm run e2e) から呼ぶ。スマホ (390 幅) と PC (1280 幅) のそれぞれで、ホーム・計画・レッスン・用語集・404・
 // このサイトについての画面について次を確かめる:
 //   1. メニュー (PC は左の SideNav、スマホは左から開く引き出し) の下端に「このサイトについて」と「GitHub のリポジトリ」が出る。
-//      下端とは、2 つが一覧のどの項目 (コースの最後の行) よりも下にあり、画面の下の端から 120px 以内に見えていること。
+//      下端とは、2 つが一覧のどの項目 (設定の行) よりも下にあり、画面の下の端から 120px 以内に見えていること。
 //      スマホでは押せる範囲が 44px 以上
 //   2. 上の帯の右端 (右の端から 24px 以内) に GitHub のボタンがあり、リポジトリを新しいタブで開く。スマホでは 44px 以上
 //   3. メニューの「このサイトについて」を押すと /gantlo/about/ が開き、200 OK・題・ソースコードと Issue のボタンが出て、
 //      メニューの項目が選ばれた印 (aria-current) になる。直に開いても同じ
-//   4. メニューのコースには「準備中」が付かない (コースの画面がある)
+//   4. メニューは「学ぶ・調べる・記録」の 10 個と下端の 2 つだけ
 //   5. 横にはみ出さず、文が切れない。ページのエラーが無い
 //   6. 390x500 (メニューがスクロールする高さ) で、メニューを Tab で進むと、手元の行が下端に留めた 2 つの下に隠れない
-import { COURSE_ORDER, loadLessons, startLesson } from './e2e-lessons.mjs';
+import { loadLessons, startLesson } from './e2e-lessons.mjs';
 
 const MIN_TARGET = 44;
 /** レッスンの画面を見るのに使う、問題データの最初のレッスン */
@@ -55,7 +55,7 @@ export async function runAbout(browser, { base, check, noHorizontalOverflow }) {
     };
 
     const screens = [
-      ['ホーム', '', () => page.locator('.net__row').first().waitFor()],
+      ['ホーム', '', () => page.locator('.home-fields li').first().waitFor()],
       ['計画', 'plan/', () => page.locator('h1', { hasText: '計画' }).waitFor()],
       ['レッスン', `lesson/${LESSON.id}/`, async () => {
         await startLesson(page);
@@ -84,23 +84,24 @@ export async function runAbout(browser, { base, check, noHorizontalOverflow }) {
       const menu = await openMenu();
       const about = menu.getByRole('link', { name: 'このサイトについて', exact: true });
       const gh = menu.getByRole('link', { name: 'GitHub のリポジトリ', exact: true });
-      // 一覧が画面より長いとき (スマホ) は、下端の 2 つを留めたまま一覧だけが動く。最後のコースまで送ると、2 つの下に隠れずに見える
-      const lastCourse = menu.getByRole('link', { name: /^アーキテクチャ(?!の)/ });
-      await lastCourse.evaluate((el) => el.scrollIntoView({ block: 'end', behavior: 'instant' }));
-      const [ab, gb, cb] = [await about.boundingBox(), await gh.boundingBox(), await lastCourse.boundingBox()];
+      // 一覧が画面より長いとき (スマホ) は、下端の 2 つを留めたまま一覧だけが動く。最後の項目まで送ると、2 つの下に隠れずに見える
+      const lastItem = menu.getByRole('link', { name: '設定', exact: true });
+      await lastItem.evaluate((el) => el.scrollIntoView({ block: 'end', behavior: 'instant' }));
+      const [ab, gb, cb] = [await about.boundingBox(), await gh.boundingBox(), await lastItem.boundingBox()];
       const bottomOk = ab !== null && gb !== null && cb !== null && ab.y >= cb.y + cb.height && gb.y >= ab.y && gb.y + gb.height <= height && gb.y + gb.height >= height - NEAR_BOTTOM;
       check(
         bottomOk && (await about.isVisible()) && (await gh.isVisible()),
-        `${where}: メニューの下端に「このサイトについて」と「GitHub のリポジトリ」が出る (このサイト ${size(ab)}@${ab ? Math.round(ab.y) : '-'}・GitHub 下端 ${gb ? Math.round(gb.y + gb.height) : '-'}/${height}・最後のコース ${cb ? Math.round(cb.y) : '-'})`,
+        `${where}: メニューの下端に「このサイトについて」と「GitHub のリポジトリ」が出る (このサイト ${size(ab)}@${ab ? Math.round(ab.y) : '-'}・GitHub 下端 ${gb ? Math.round(gb.y + gb.height) : '-'}/${height}・最後の項目 ${cb ? Math.round(cb.y) : '-'})`,
       );
       check((await gh.getAttribute('href')) === REPO_URL, `${where}: メニューの GitHub のリポジトリの行はリポジトリを指す`);
       check((await gh.getAttribute('target')) === '_blank' && /noopener/.test((await gh.getAttribute('rel')) ?? ''), `${where}: メニューの GitHub のリポジトリの行は新しいタブで開く`);
       await target(about, `${label} のメニューの「このサイトについて」`);
       await target(gh, `${label} のメニューの「GitHub のリポジトリ」`);
       if (label === 'ホーム') {
-        // 4. コースの画面があるので、コースに「準備中」が付かない
-        const courses = await menu.getByRole('link', { name: /本編 4 週|Spring Boot の流れ|技術の歴史|管理の歴史|セキュリティ|テスト設計 (初級|中級|応用)|^アーキテクチャ(?!の)/ }).allInnerTexts();
-        check(courses.length === COURSE_ORDER.length && courses.every((t) => !t.includes('準備中')), `${where}: メニューのコースに「準備中」が付かない (${courses.map((t) => t.replace(/\s+/g, ' ')).join(' / ')})`);
+        // 4. メニューは「学ぶ・調べる・記録」の 10 個と、下端の 2 つだけ
+        const items = (await menu.locator('a:not(.nav-name)').allInnerTexts()).map((t) => t.trim());
+        const want = ['ホーム', '復習', '計画 (Gantt)', '模擬試験', 'ハンドブック', '用語集', 'アニメーション', '試す', '進捗', '設定'].concat(['このサイトについて', 'GitHub のリポジトリ']);
+        check(JSON.stringify(items) === JSON.stringify(want), `${where}: メニューは 10 個と下端の 2 つ (${items.join(' / ')})`);
       }
       await closeMenu();
       await noHorizontalOverflow(page, width, where);
@@ -108,7 +109,7 @@ export async function runAbout(browser, { base, check, noHorizontalOverflow }) {
 
     // 3. メニューから このサイトについて を開く
     await page.goto(base);
-    await page.locator('.net__row').first().waitFor();
+    await page.locator('.home-fields li').first().waitFor();
     const menu = await openMenu();
     await menu.getByRole('link', { name: 'このサイトについて', exact: true }).click();
     await page.locator('h1', { hasText: 'このサイトについて' }).waitFor();
@@ -139,7 +140,7 @@ async function tabStaysAboveFoot(browser, { base, check }) {
   const context = await browser.newContext({ viewport: { width: 390, height: 500 } });
   const page = await context.newPage();
   await page.goto(base);
-  await page.locator('.net__row').first().waitFor();
+  await page.locator('.home-fields li').first().waitFor();
   await page.getByRole('button', { name: 'メニューを開く' }).click();
   await page.waitForFunction(() => [...document.querySelectorAll('dialog[open]')].some((d) => d.matches(':modal')));
   await page.waitForTimeout(400);

@@ -5,7 +5,7 @@
 //   2. 2 つ以上のレッスンを持つコースで、1 つ目を済ませると 1 行目が「200 完了」、2 行目が「次」で、206 と
 //      次のレッスンのボタン (GET /lesson/<2 つ目>) が出る。ボタンでレッスンが開き、表の行のリンクでも開く
 //   3. 全部済ませると 200 で、次のレッスンのボタンは出ず「全部済ませました」と出る
-//   4. メニューのコースに「準備中」が付かず、開いたコースの行が選ばれた印 (aria-current) になる
+//   4. ホームの分野の行に全コースへのリンクが 1 つずつあり、押すとそのコースが開く
 //   5. 390 幅で、次のレッスンのボタンと表のレッスンのリンクの押せる範囲が 44px 以上。横にはみ出さない。ページのエラーが無い
 //   7. 画面の JS (レッスンのチャンク) を読めないとき、1 回だけ読み直し、それでも読めなければ白紙にせず
 //      「読み込めませんでした」と読み直すボタンを出す (新しい版を出したあとの開いたままのタブ)
@@ -115,23 +115,13 @@ export async function runCourse(browser, { base, check, noHorizontalOverflow }) 
     await noHorizontalOverflow(page, width, where);
     if (shots) await page.screenshot({ path: `${shots}/course-${name}.png`, fullPage: true });
 
-    // 4. メニュー: 準備中が付かず、開いたコースが選ばれた印
-    let menu = page.locator('nav.astryx-side-nav');
-    if (phone) {
-      await page.getByRole('button', { name: 'メニューを開く' }).click();
-      await page.waitForFunction(() => [...document.querySelectorAll('dialog[open]')].some((d) => d.matches(':modal')));
-      await page.waitForTimeout(400);
-      menu = page.locator('dialog[open]');
-    }
-    const items = menu.locator(`a[href^="/gantlo/course/"]`);
-    const texts = await items.allInnerTexts();
-    check(texts.length === COURSE_ORDER.length && texts.every((t) => !t.includes('準備中')), `${where}: メニューのコースに「準備中」が付かない (${texts.map((t) => t.replace(/\s+/g, ' ')).join(' / ')})`);
-    const current = await items.evaluateAll((as) => as.filter((a) => a.hasAttribute('aria-current')).map((a) => a.getAttribute('href')));
-    check(JSON.stringify(current) === JSON.stringify([`/gantlo/course/${multi}/`]), `${where}: メニューで開いたコースだけが選ばれた印 (${current.join(',')})`);
-    if (phone) {
-      await page.keyboard.press('Escape');
-      await page.waitForFunction(() => ![...document.querySelectorAll('dialog[open]')].some((d) => d.matches(':modal')));
-    }
+    // 4. ホームの分野の行から開く
+    await page.goto(base);
+    await page.locator('.home-fields li').first().waitFor();
+    const courseLinks = await page.locator('.home-fields a[href*="/course/"]').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
+    check(JSON.stringify([...courseLinks].sort()) === JSON.stringify(COURSE_ORDER.map((c) => `/gantlo/course/${c}/`).sort()), `${where}: ホームの分野に全コースへのリンクが 1 つずつある (${courseLinks.length})`);
+    await page.locator(`.home-fields a[href="/gantlo/course/${multi}/"]`).click();
+    await page.locator(`.page[data-course="${multi}"] .net__row`).first().waitFor();
 
     // 2. 次のレッスンのボタンで開く・表の行のリンクで開く
     await nextBtn.click();
@@ -175,8 +165,8 @@ export async function runCourse(browser, { base, check, noHorizontalOverflow }) 
       return route.fulfill({ status: 404, body: 'not found' });
     });
     await page.goto(base);
-    await page.locator('.net__row a').first().waitFor();
-    await page.locator('.net__row a').first().click();
+    await page.locator('.home-fields li').first().waitFor();
+    await page.locator('.home__next a').click();
     const alert = page.getByRole('alert');
     await alert.waitFor({ timeout: 15_000 }).catch(() => {});
     check(await alert.getByRole('heading', { name: '読み込めませんでした' }).isVisible(), `${tag} 白紙にせず「読み込めませんでした」を出す`);

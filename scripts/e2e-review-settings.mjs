@@ -1,10 +1,10 @@
 // 復習と設定の画面の、ブラウザでの通しの検査 (R-13)。scripts/e2e.mjs (npm run e2e) から呼ぶ。
 // 時計を決めた時刻に止め、UTC と手元の日付が違う時差で走らせる (スマホは東京、PC はロサンゼルス)。手元の日付で数えていなければ落ちる:
-//   1. 予定が今日 (手元の日付) の問題 2 つと、明日の問題 1 つを入れると、ホームの Retry-After と復習の画面に「今日の復習 2 問」が出る
+//   1. 予定が今日 (手元の日付) の問題 2 つと、明日の問題 1 つを入れると、進捗の Retry-After と復習の画面に「今日の復習 2 問」が出る
 //   2. 復習を始めて 2 問とも正解すると 200 で終わり、予定が 3 日後 (段階 1) に進み、XP が入る。レッスンの完了は付かない
-//   3. 復習の画面へ戻ると「今日の復習 0 問」と 204 No Content、次の予定 (明日に 1 問) が出る。ホームの Retry-After も 0 問
+//   3. 復習の画面へ戻ると「今日の復習 0 問」と 204 No Content、次の予定 (明日に 1 問) が出る。進捗の Retry-After も 0 問
 //   4. 設定はサイト名の小見出しと h1「設定」のあとに、学習の目標・カレンダーに学ぶ予定を入れる・画面の色・記録のカードが並ぶ。
-//      1 日の目標を 10 XP にすると記録に残り、200 が学習の目標のカードに出て、ホームの X-Today-XP に「/ 10」で出る
+//      1 日の目標を 10 XP にすると記録に残り、200 が学習の目標のカードに出て、進捗の X-Today-XP に「/ 10」で出る
 //   5. 書き出すと gantlo-progress-<手元の日付>.json が保存され、中身は今の記録と同じ
 //   6. 記録を消すは画面の中の確認 (dialog) を挟み、消すと記録は空で目標は残る
 //   7. 壊れたファイル (JSON でない・形が違う) は 422、1 MB を超えるファイルは 413 で読み込まず、理由を記録のカードに出し、記録は変わらない
@@ -69,7 +69,7 @@ export async function runReviewAndSettings(browser, { base, check, noHorizontalO
       const ok = box !== null && box.height >= MIN_TARGET && box.width >= MIN_TARGET;
       check(ok, `${tag} ${label}: 押せる範囲が ${MIN_TARGET}px 以上 (${box ? `${Math.round(box.width)}x${Math.round(box.height)}` : '見えない'})`);
     };
-    const homeHeader = async (k) => (await page.locator(`.headers__row[data-header="${k}"] dd`).innerText()).trim();
+    const progressHeader = async (k) => (await page.locator(`.headers__row[data-header="${k}"] dd`).innerText()).trim();
 
     // 1. 予定を入れる: 今日 (手元の日付) が 2 問、明日が 1 問
     check(new Date(r.now).toISOString().slice(0, 10) !== local, `${tag} UTC の日付 (${r.now.slice(0, 10)}) と手元の日付 (${local}) が違う時刻で走らせる`);
@@ -82,10 +82,14 @@ export async function runReviewAndSettings(browser, { base, check, noHorizontalO
       { k: KEY, ids: [qCmd.id, qChoice.id, qHttp.id], today: local, tomorrow: addDays(local, 1) },
     );
     await page.reload();
+    const homeReview = page.locator('.home-how a[href$="/review/"]');
+    await homeReview.waitFor();
+    check((await homeReview.innerText()).trim() === '復習 (今日 2 問)', `${tag} ホームの使い方に、今日の復習の数が出る (${(await homeReview.innerText()).trim()})`);
+    await page.goto(`${base}progress/`);
     await page.locator('.headers__row[data-header="Retry-After"]').waitFor();
     const pageNow = await page.evaluate(() => [new Date().toISOString(), Intl.DateTimeFormat().resolvedOptions().timeZone]);
     check(pageNow[0] === new Date(r.now).toISOString() && pageNow[1] === timezoneId, `${tag} ページの時計と時差が決めたとおり (${pageNow.join(' ')})`);
-    check((await homeHeader('Retry-After')) === '今日の復習 2 問', `${tag} ホームの Retry-After が今日の復習 2 問 (${await homeHeader('Retry-After')})`);
+    check((await progressHeader('Retry-After')) === '今日の復習 2 問', `${tag} 進捗の Retry-After が今日の復習 2 問 (${await progressHeader('Retry-After')})`);
 
     await page.goto(`${base}review/`);
     await page.getByRole('heading', { name: '今日の復習 2 問' }).waitFor();
@@ -140,9 +144,9 @@ export async function runReviewAndSettings(browser, { base, check, noHorizontalO
     check(await page.getByText('No Content', { exact: true }).isVisible(), `${tag} 今日の復習を解くと 0 問で 204 No Content`);
     check(await page.getByText(`今日の復習はありません。次は ${md(addDays(local, 1))} に 1 問です。`).isVisible(), `${tag} 次の予定の日と数が出る`);
     await noHorizontalOverflow(page, width, `${tag} 復習 0 問`);
-    await page.goto(base);
+    await page.goto(`${base}progress/`);
     await page.locator('.headers__row[data-header="Retry-After"]').waitFor();
-    check((await homeHeader('Retry-After')) === '今日の復習 0 問', `${tag} ホームの Retry-After も 0 問`);
+    check((await progressHeader('Retry-After')) === '今日の復習 0 問', `${tag} 進捗の Retry-After も 0 問`);
 
     // 4. 目標を 10 XP にする
     await page.goto(`${base}settings/`);
@@ -163,9 +167,9 @@ export async function runReviewAndSettings(browser, { base, check, noHorizontalO
     await settingsCard('goal').getByText('1 日の目標を 10 XP にしました').waitFor();
     check((await page.locator('.settings__outcome').count()) === 1, `${tag} 目標の結果は学習の目標のカードの中だけに出る`);
     check((await stored())?.profile?.dailyGoalXp === 10, `${tag} 目標を 10 XP にすると記録に残る`);
-    await page.goto(base);
+    await page.goto(`${base}progress/`);
     await page.locator('.headers__row[data-header="X-Today-XP"]').waitFor();
-    check((await homeHeader('X-Today-XP')) === '6 / 10', `${tag} ホームの X-Today-XP に今日の XP と目標 10 が出る (${await homeHeader('X-Today-XP')})`);
+    check((await progressHeader('X-Today-XP')) === '6 / 10', `${tag} 進捗の X-Today-XP に今日の XP と目標 10 が出る (${await progressHeader('X-Today-XP')})`);
 
     // 5. 書き出す
     await page.goto(`${base}settings/`);

@@ -1,16 +1,13 @@
-// ハンドブックの図 (src/lib/figures.ts・figureThumb.ts・figureCheck.ts) と、画面・書き出し・一覧のカード
+// ハンドブックの図 (src/lib/figures.ts・figureCheck.ts) と、画面・書き出し
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { act, createElement, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
 import { describe, expect, it, vi } from 'vitest';
 import { figuresOf, HANDBOOK } from '../src/content/handbook-all';
-import { thumbOf } from '../src/content/handbook-figures';
 import { checkFigure, checkFigures, KINDS } from '../src/lib/figureCheck';
 import { figureHtml, sectionFigures, type Figure } from '../src/lib/figures';
 import { wrapText } from '../src/lib/figureText';
-import { figureThumb, GROUP_THUMBS } from '../src/lib/figureThumb';
-import { HANDBOOK_GROUPS } from '../src/lib/handbook';
 import { handbookTopicBody } from '../src/prerender/pages';
 import Handbook from '../src/screens/Handbook';
 
@@ -156,51 +153,9 @@ describe('図の字の折り返し', () => {
   });
 });
 
-describe('一覧の小さな絵', () => {
-  it('図から描いた絵は、字を持たず、読み上げず、同じ大きさの枠 (240 × 96) で、枠からはみ出す箱が無い', () => {
-    for (const f of [...SAMPLES, ...withFigures.flatMap((t) => figuresOf(t.id))]) {
-      const s = dom(figureThumb(f)).querySelector('svg')!;
-      expect(s.getAttribute('aria-hidden')).toBe('true');
-      expect(s.getAttribute('viewBox')).toBe('0 0 240 96');
-      expect(s.querySelector('text'), f.title).toBeNull();
-      expect(s.textContent).toBe('');
-      expect(s.outerHTML).not.toMatch(/NaN|undefined|Infinity/);
-      for (const r of s.querySelectorAll('rect')) {
-        const [x, y, w, h] = ['x', 'y', 'width', 'height'].map((k) => Number(r.getAttribute(k)));
-        expect(x >= 0 && y >= 0 && x + w <= 240 && y + h <= 96, `${f.title} ${r.outerHTML}`).toBe(true);
-      }
-    }
-  });
-
+describe('ハンドブックの図の数', () => {
   it('ハンドブックのどの項目にも、図が 2 枚以上ある', () => {
     expect(HANDBOOK.filter((t) => figuresOf(t.id).length < 2).map((t) => t.id)).toEqual([]);
-  });
-
-  it('図のある項目はその 1 枚目 ("thumb": true があればそれ) の絵、無い項目は分類の絵になる', () => {
-    for (const t of HANDBOOK) {
-      const fs = figuresOf(t.id);
-      if (fs.length === 0) expect(thumbOf(t.id), t.id).toBeUndefined();
-      else expect(thumbOf(t.id), t.id).toBe(figureThumb(fs.find((f) => f.thumb) ?? fs[0]));
-    }
-    expect(Object.keys(GROUP_THUMBS).sort()).toEqual(HANDBOOK_GROUPS.map((g) => g.id).sort());
-  });
-
-  it('一覧のカードは、絵・分類の札・題 (h3 のリンク)・説明の順で、リンクは題だけを名前に持つ', { timeout: 30_000 }, async () => {
-    const host = document.createElement('div');
-    document.body.appendChild(host);
-    const root = createRoot(host);
-    await act(async () => root.render(createElement(Handbook, {})));
-    const cards = [...host.querySelectorAll('article.hb-card')];
-    expect(cards).toHaveLength(HANDBOOK.length);
-    for (const c of cards) {
-      expect([...c.children].map((x) => x.className)).toEqual(['hb-card__thumb', 'hb-card__group', 'hb-card__title', 'hb-card__summary']);
-      expect(c.querySelector('.hb-card__thumb')!.getAttribute('aria-hidden')).toBe('true');
-      expect(c.querySelectorAll('.hb-card__thumb svg')).toHaveLength(1);
-      expect(c.querySelectorAll('a')).toHaveLength(1);
-      expect(c.querySelector('h3 > a')!.textContent).toBe(c.querySelector('h3')!.textContent);
-    }
-    await act(async () => root.unmount());
-    host.remove();
   });
 });
 

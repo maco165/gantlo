@@ -99,7 +99,7 @@ try {
   // サイトの外へは取りに行かない
   await page.route((url) => !url.href.startsWith(HOST), (route) => route.abort());
   await page.goto(`${HOST}${BASE}`);
-  await page.locator('.net__row').first().waitFor();
+  await page.locator('.home-fields li').first().waitFor();
   const t = await page.evaluate(() => {
     const cs = getComputedStyle(document.getElementById('astryx-app-shell-main'));
     const v = (n) => cs.getPropertyValue(n).trim();

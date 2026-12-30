@@ -605,14 +605,14 @@ async function run(browser, name, width, height) {
   check(await page.getByText('404', { exact: true }).isVisible(), `${tag} 知らないレッスンの id は 404`);
   await noHorizontalOverflow(page, width, `${tag} 404`);
   if (width >= 768) {
-    check(await page.getByRole('link', { name: '学習' }).first().isVisible(), `${tag} 左のメニューが出ている`);
+    check(await page.getByRole('link', { name: 'ホーム', exact: true }).first().isVisible(), `${tag} 左のメニューが出ている`);
   } else {
     await page.getByRole('button', { name: 'メニューを開く' }).click();
-    const item = page.getByRole('link', { name: '学習' }).last();
+    const item = page.getByRole('link', { name: 'ホーム', exact: true }).last();
     await item.waitFor();
     // 引き出しが動き終わるまで待ってから位置を測る
     await page.waitForFunction(() => {
-      const links = [...document.querySelectorAll('a')].filter((a) => a.textContent?.trim() === '学習');
+      const links = [...document.querySelectorAll('a')].filter((a) => a.textContent?.trim() === 'ホーム');
       const rect = links.at(-1)?.getBoundingClientRect();
       return rect !== undefined && rect.x >= 0;
     });

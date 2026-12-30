@@ -4,13 +4,14 @@ import { createRoot, type Root } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import AnimationStage from '../src/components/AnimationStage';
-import AnimationThumb, { ANIMATION_THUMBS, THUMB_H } from '../src/components/AnimationThumb';
+import { chaptersOf } from '../src/content/animation-chapters';
 import { ANIMATIONS, animationsForTopic } from '../src/content/animations';
 import { ANIMATION_BODIES } from '../src/content/animations-all';
 import { TOPICS } from '../src/content/handbook';
 import { LESSONS } from '../src/content/index';
 import { flatSteps, STAGE_H, STAGE_W } from '../src/lib/animation';
 import { textWidth } from '../src/lib/figureText';
+import { FIELDS } from '../src/lib/fields';
 import { animationHref, parseRoute } from '../src/lib/route';
 import { sitePages } from '../src/prerender/pages';
 import AnimationScreen from '../src/screens/AnimationScreen';
@@ -71,21 +72,12 @@ describe('アニメーションのデータ', () => {
     expect(bad).toEqual([]);
   });
 
-  it('一覧のサムネイルは 1 本ずつあり、枠に収まり、読み上げない', () => {
-    expect(Object.keys(ANIMATION_THUMBS).sort()).toEqual(ANIMATIONS.map((a) => a.id).sort());
-    for (const [id, parts] of Object.entries(ANIMATION_THUMBS)) {
-      expect(new Set(parts.map((p) => p.id)).size, id).toBe(parts.length);
-      for (const p of parts) {
-        const pts = p.k === 'box' ? [[p.x, p.y], [p.x + p.w, p.y + p.h]] : p.k === 'text' ? [[p.x, p.y]] : p.points;
-        for (const [x, y] of pts) expect(x >= 0 && y >= 0 && x <= STAGE_W && y <= THUMB_H, `${id} ${p.id}`).toBe(true);
-        if (p.k === 'box' && p.t) expect(textWidth(p.t, 13), `${id} ${p.t}`).toBeLessThanOrEqual(p.w);
-      }
+  it('一覧の章の題は、中身から取り出したものと同じで、どの 1 本もちょうど 1 つの分野に入る', () => {
+    for (const a of ANIMATION_BODIES) {
+      expect(chaptersOf(a.id), a.id).toEqual(a.chapters.map((c) => c.title));
+      expect(FIELDS.filter((f) => f.animations.includes(a.id)), a.id).toHaveLength(1);
     }
-    vi.stubGlobal('matchMedia', (query: string) => ({ matches: true, media: query }));
-    const html = renderToStaticMarkup(createElement(AnimationThumb, { id: 'search-to-page' }));
-    vi.unstubAllGlobals();
-    expect(html).toContain('aria-hidden="true"');
-    expect(html).not.toContain('animateMotion');
+    expect(FIELDS.flatMap((f) => f.animations)).toHaveLength(ANIMATIONS.length);
   });
 
   it('書き出す HTML は、JS なしでも全部の説明と、章ごとの止まった図を持つ', () => {
