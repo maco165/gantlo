@@ -23,7 +23,7 @@
 
 <table>
   <tr>
-    <td width="33%"><img alt="ホーム: 進み具合と、リクエストの旅の 8 段" src="docs/images/home-phone.png"></td>
+    <td width="33%"><img alt="ホーム: 使い方の 4 段と、次のレッスン" src="docs/images/home-phone.png"></td>
     <td width="33%"><img alt="計画: 選んだコースと予定の帯" src="docs/images/plan-phone.png"></td>
     <td width="33%"><img alt="コマンドの穴埋め: 誤った答えの 400 Bad Request" src="docs/images/fill-phone.png"></td>
   </tr>
@@ -44,7 +44,7 @@
   </tr>
 </table>
 
-<img alt="PC のホーム: 左のメニューと、本文のウォーターフォール" src="docs/images/home-pc.png">
+<img alt="PC のホーム: 左のメニューと、使い方の 4 段・次のレッスン・5 つの分野" src="docs/images/home-pc.png">
 
 名前は、ガントチャート (Gantt) と、1969 年に ARPANET で最初に届いた 2 文字「lo」から取りました。
 
