@@ -1,4 +1,4 @@
-// リクエストの旅の 8 段の、学んだ具合。ホームのウォーターフォールとステータスに使う。
+// リクエストの旅の 8 段の、学んだ具合。進捗のウォーターフォールとステータスに使う。
 import { CATALOG, type LessonMeta } from '../content/catalog';
 import { STAGES, type Stage } from '../content/stages';
 import { isDone } from './plan';

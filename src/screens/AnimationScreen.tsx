@@ -2,20 +2,24 @@ import { Link } from '@astryxdesign/core/Link';
 import { Text } from '@astryxdesign/core/Text';
 import { use, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import AnimationStage from '../components/AnimationStage';
-import AnimationThumb from '../components/AnimationThumb';
 import StatusLine from '../components/StatusLine';
+import { chaptersOf } from '../content/animation-chapters';
 import { ANIMATIONS, findAnimation, loadAnimation, type AnimationMeta } from '../content/animations';
 import { findLessonMeta } from '../content/catalog';
 import { findTopic } from '../content/handbook';
 import { chapterId, dwell, flatSteps, NEXT, stepId, type Chapter } from '../lib/animation';
-import { ANIMATION_LEAD, ANIMATION_TITLE } from '../lib/pageMeta';
-import { animationHref, handbookHref, lessonHref } from '../lib/route';
+import { fieldOfAnimation } from '../lib/fields';
+import { ANIMATION_HOWTO, ANIMATION_LEAD, ANIMATION_TITLE } from '../lib/pageMeta';
+import { animationHref, handbookHref, lessonHref, replaceQuery } from '../lib/route';
 import { ANIMATION_OK, NOT_FOUND } from '../lib/status';
 import { useMediaQuery } from '../lib/useMediaQuery';
 import StatusPage from './StatusPage';
 
 /** 開いてから、1 段目へ送るまでの時間 (題と要約に目を通す間) */
 const INTRO_MS = 5000;
+
+/** 解くレッスンの一覧の場所 (一覧の画面の「関係するレッスン」から来る) */
+const SOLVE_ID = 'anim-solve';
 
 /** スクロールする箱。AppShell では main の箱 (route.ts の scrollToTop と同じ) */
 const scroller = (): HTMLElement => document.getElementById('astryx-app-shell-main') ?? (document.scrollingElement as HTMLElement);
@@ -30,22 +34,70 @@ function busy(): boolean {
 }
 
 function Index() {
+  const [at, setAt] = useState(() => (findAnimation(new URLSearchParams(window.location.search).get('pick') ?? '') ?? ANIMATIONS[0]).id);
+  const pick = (id: string) => {
+    setAt(id);
+    replaceQuery({ pick: id });
+  };
+  const a = findAnimation(at)!;
+  const chapters = chaptersOf(at);
+  const href = animationHref(at);
   return (
-    <div className="page anim-index">
-      <h1 className="page__title">{ANIMATION_TITLE}</h1>
-      <StatusLine status={ANIMATION_OK} request="GET /animation" />
-      <Text type="body">{ANIMATION_LEAD}</Text>
-      <ul className="anim-list">
-        {ANIMATIONS.map((a) => (
-          <li key={a.id} className="anim-card">
-            <AnimationThumb id={a.id} />
-            <h2 className="anim-card__title">
-              <a href={animationHref(a.id)}>{a.title}</a>
-            </h2>
-            <p>{a.summary}</p>
-          </li>
+    <div className="page page--wide page--index">
+      <header className="index-head">
+        <h1>{ANIMATION_TITLE}</h1>
+        <p>{ANIMATION_LEAD}</p>
+      </header>
+      <div role="group" aria-label="アニメーションを選ぶ" className="film-picks">
+        {ANIMATIONS.map((x) => (
+          <button key={x.id} type="button" className="film-pick" aria-pressed={x.id === at} onClick={() => pick(x.id)}>
+            <span className="film-pick__field">
+              {fieldOfAnimation(x.id)?.name}・{chaptersOf(x.id).length} 章
+            </span>
+            <span className="film-pick__title">{x.title}</span>
+          </button>
         ))}
-      </ul>
+      </div>
+      <section aria-labelledby="film-title">
+        <header className="film-head">
+          <div>
+            <h2 id="film-title">{a.title}</h2>
+            <p>{ANIMATION_HOWTO}</p>
+          </div>
+          <a className="btn btn--primary" href={href}>
+            はじめから見る
+          </a>
+        </header>
+        <ol className="film-chapters">
+          {chapters.map((t, i) => (
+            <li key={t}>
+              <a href={`${href}#${chapterId(i)}`}>
+                <code>{i + 1}</code>
+                <span>{t}</span>
+                <span className="film-chapters__track" aria-hidden="true">
+                  <span style={{ left: `${(i / chapters.length) * 100}%`, width: `${100 / chapters.length}%` }} />
+                </span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </section>
+      <section className="film-after">
+        <h2>
+          見たあとに読む <code>{a.topics.length}</code>
+        </h2>
+        <p>
+          {a.topics.map((id) => (
+            <a key={id} href={handbookHref(id)}>
+              {findTopic(id)?.title ?? id}
+            </a>
+          ))}
+        </p>
+        <h2>そのあと解く</h2>
+        <p>
+          <a href={`${href}#${SOLVE_ID}`}>関係するレッスン {a.lessons.length} つ</a>
+        </p>
+      </section>
     </div>
   );
 }
@@ -255,7 +307,9 @@ function Player({ meta }: { meta: AnimationMeta }) {
             </li>
           ))}
         </ul>
-        <h3 className="anim-step__title">{NEXT.solve}</h3>
+        <h3 className="anim-step__title" id={SOLVE_ID}>
+          {NEXT.solve}
+        </h3>
         <ul className="hb-links">
           {meta.lessons.map((id) => (
             <li key={id}>

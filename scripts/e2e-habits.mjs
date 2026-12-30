@@ -1,9 +1,9 @@
 // 学び続ける仕組み (#55) の、ブラウザでの通しの検査。scripts/e2e.mjs (npm run e2e) から呼ぶ。
 // スマホ (390 幅・東京) と PC (1280 幅・ロサンゼルス) で、時計を止めて次を確かめる:
-//   1. 休みの札: 2 日前まで学び札を 1 個持つ記録で、ホームの X-Streak が切れず、X-Streak-Freeze に「休みの札 1 / 2」と「次に学ぶと 1 個使って」。
+//   1. 休みの札: 2 日前まで学び札を 1 個持つ記録で、進捗の X-Streak が切れず、X-Streak-Freeze に「休みの札 1 / 2」と「次に学ぶと 1 個使って」。
 //      復習を 1 つ終えると連続が 1 増え、札は 0 で、使った日 (昨日) が出る
 //   2. 週の目標: 設定の学習の目標のカードで「なし・1〜7」が 1 列に並び (390 幅で 8 つとも幅 40px・高さ 44px 以上、390 幅と 320 幅で 1 日と週の切り替えの字が「…」に切れない)、
-//      3 日を選ぶと PATCH /me/profile の 200 がそのカードに出る。なし を選ぶと外れる。ホームの X-Weekly-Target が「今週 n / 3 日」
+//      3 日を選ぶと PATCH /me/profile の 200 がそのカードに出る。なし を選ぶと外れる。進捗の X-Weekly-Target が「今週 n / 3 日」
 //   3. .ics: カレンダーのカードの「予定を作る」で入力欄が開き、時刻と曜日 (月・水・金) を選んで書き出すと、CRLF・75 octet 以内・TZID が端末の時刻帯・RRULE の BYDAY・記録を含まない
 //   4. 進捗: 26 週 × 7 日のマス (日付と数の title)・14 日の復習・到達の表・札と週の行。横にはみ出さない
 //   5. まとめのカード: 保存すると 1080×1350 の PNG。共有に対応した端末 (navigator.share を差し替える) では files で渡し、文や URL を付けない
@@ -53,6 +53,7 @@ export async function runHabits(browser, { base, check, noHorizontalOverflow }) 
       const small = boxes.filter((b) => b === null || b.height < MIN_TARGET - 0.5 || b.width < minWidth - 0.5);
       check(boxes.length > 0 && small.length === 0, `${tag} ${label}: 押せる範囲が ${minWidth === MIN_TARGET ? `${MIN_TARGET}px` : `幅 ${minWidth}px・高さ ${MIN_TARGET}px`} 以上 (${boxes.length} 個${small.length ? `、届かない ${small.map((b) => (b ? `${Math.round(b.width)}x${Math.round(b.height)}` : '見えない')).join(' ')}` : ''})`);
     };
+    const streak = async () => (await page.locator('[data-stat="streak"] dd').innerText()).trim();
     const header = async (k) => (await page.locator(`.headers__row[data-header="${k}"] dd`).first().innerText()).trim();
 
     // 記録: 11-17〜11-23 の 7 日学び (札 1)、11-24 は休み。復習の予定を今日に 1 問・3 日後に 1 問
@@ -81,9 +82,9 @@ export async function runHabits(browser, { base, check, noHorizontalOverflow }) 
     await page.evaluate(([k, v]) => localStorage.setItem(k, JSON.stringify(v)), [KEY, progress]);
 
     // 1. 休みの札
-    await page.goto(base);
+    await page.goto(`${base}progress/`);
     await page.locator('.headers__row[data-header="X-Streak-Freeze"]').waitFor();
-    check((await header('X-Streak')) === '7 日連続', `${tag} 1 日休んでも札で埋められるうちは連続が切れない (${await header('X-Streak')})`);
+    check((await streak()) === '7 日', `${tag} 1 日休んでも札で埋められるうちは連続が切れない (${await streak()})`);
     const fz = await header('X-Streak-Freeze');
     check(fz.startsWith('休みの札 1 / 2') && fz.includes('次に学ぶと 1 個使って'), `${tag} X-Streak-Freeze に札の数と、次に使う数 (${fz})`);
     // 今週 (月曜 11-23 から) に学んだのは 11-23 の 1 日
@@ -96,10 +97,10 @@ export async function runHabits(browser, { base, check, noHorizontalOverflow }) 
     await page.locator('section.response[data-status="200"]').waitFor();
     await page.getByRole('button', { name: 'POST 結果を記録する' }).click();
     await page.getByRole('heading', { level: 1, name: '復習完了' }).waitFor();
-    await page.goto(base);
+    await page.goto(`${base}progress/`);
     await page.locator('.headers__row[data-header="X-Streak-Freeze"]').waitFor();
     const fz2 = await header('X-Streak-Freeze');
-    check((await header('X-Streak')) === '8 日連続', `${tag} 休んだ次の日に学ぶと、札を使って連続が 1 増える (${await header('X-Streak')})`);
+    check((await streak()) === '8 日', `${tag} 休んだ次の日に学ぶと、札を使って連続が 1 増える (${await streak()})`);
     const [, ym, yd] = yesterday.split('-').map(Number);
     check(fz2.startsWith('休みの札 0 / 2') && fz2.includes(`使った日 ${ym}/${yd}`), `${tag} 札が 0 になり、使った日 (昨日) が出る (${fz2})`);
 
@@ -178,9 +179,9 @@ export async function runHabits(browser, { base, check, noHorizontalOverflow }) 
     await noHorizontalOverflow(page, width, `${tag} 設定`);
 
     // 2 のつづき: ホーム
-    await page.goto(base);
+    await page.goto(`${base}progress/`);
     await page.locator('.headers__row[data-header="X-Weekly-Target"]').waitFor();
-    check((await header('X-Weekly-Target')) === '今週 2 / 3 日', `${tag} ホームの X-Weekly-Target が今週 2 / 3 日 (月曜区切り。${await header('X-Weekly-Target')})`);
+    check((await header('X-Weekly-Target')) === '今週 2 / 3 日', `${tag} 進捗の X-Weekly-Target が今週 2 / 3 日 (月曜区切り。${await header('X-Weekly-Target')})`);
 
     // 4. 進捗
     await page.goto(`${base}progress/`);

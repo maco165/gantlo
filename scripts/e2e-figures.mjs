@@ -1,7 +1,6 @@
-// ハンドブックの図と一覧のカードの、ブラウザでの検査。scripts/e2e-handbook.mjs から呼ぶ。390 幅と 1280 幅のそれぞれで次を確かめる:
+// ハンドブックの図の、ブラウザでの検査。scripts/e2e-handbook.mjs から呼ぶ。390 幅と 1280 幅のそれぞれで次を確かめる:
 //   1. 図のある全項目 (src/content/handbook/figures/) と、種類と数の上限の見本 (tests/fixtures/figures-max.json を項目のページに差し込む) について、
 //      図の数がデータと同じで、図の字が 12px 以上・SVG の枠と箱からはみ出さない・字どうしが重ならない・図の中が横にはみ出さない・ページが横にはみ出さない
-//   2. 一覧のカード: どのカードにも同じ高さの絵があり、PC は 2 列以上・スマホは 1 列。題でない所 (絵) を押しても項目が開く
 import './ts-loader.mjs';
 import { existsSync, readFileSync } from 'node:fs';
 
@@ -95,23 +94,6 @@ export async function runFigures(browser, { base, check, noHorizontalOverflow })
     const slim = under.filter(([s, w]) => textWidth(s, 13) < w * 0.98);
     check(slim.length === 0, `${tag} 字の幅の見積もりが本物より小さくない ${slim.map(([s]) => s).join('・')}`);
 
-    // 一覧のカード
-    await page.goto(`${base}handbook/`);
-    await page.locator('.hb-card').first().waitFor();
-    const cards = await page.evaluate(() =>
-      [...document.querySelectorAll('.hb-card')].map((c) => {
-        const r = c.getBoundingClientRect();
-        return { left: Math.round(r.left), thumb: Math.round(c.querySelector('.hb-card__thumb svg')?.getBoundingClientRect().height ?? 0) };
-      }),
-    );
-    const cols = new Set(cards.map((c) => c.left)).size;
-    check(cards.length === topics.length && new Set(cards.map((c) => c.thumb)).size === 1 && cards[0].thumb > 60, `${tag} 一覧: どのカードにも同じ高さの絵がある (${cards.length} 枚・高さ ${[...new Set(cards.map((c) => c.thumb))].join(',')})`);
-    check(width < 768 ? cols === 1 : cols >= 2, `${tag} 一覧: カードは ${width < 768 ? '1 列' : '2 列以上'} (${cols} 列)`);
-    const card = page.locator('.hb-card').first();
-    await card.click({ position: { x: 40, y: 40 } });
-    // 開かなければ、止まらずに下の検査で FAIL にする
-    await page.locator('section.hb-section').first().waitFor({ timeout: 10_000 }).catch(() => {});
-    check(new URL(page.url()).pathname === `${new URL(base).pathname}handbook/${topics[0].id}/`, `${tag} 一覧: カードの絵を押しても項目が開く (${page.url()})`);
     check(errors.length === 0, `${tag} ページのエラーが無い ${errors.join(' / ')}`);
     await page.close();
   }

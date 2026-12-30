@@ -11,7 +11,8 @@ import { SITE_NAME, SITE_TAGLINE } from './site';
 export const HANDBOOK_TITLE = 'ハンドブック';
 /** アニメーションの一覧の題と説明 */
 export const ANIMATION_TITLE = 'アニメーション';
-export const ANIMATION_LEAD = 'しくみを、動く図で初めから終わりまで通して見るページです。開くと自動で流れ、図の横の説明と一緒に 1 段ずつ進みます。自分でスクロールすれば、その場所から続きます。いつでも止められます。';
+export const ANIMATION_LEAD = '始まりから終わりまで、1 本の道を動く図で通して見る場所。細かい所は、見たあとにハンドブックで読みます。';
+export const ANIMATION_HOWTO = '開くと自動で流れます。いつでも止められ、自分でスクロールすれば、その場所から続きます。';
 
 export const PAGE_TITLES: Record<PageName, string> = { plan: '計画 (Gantt)', review: '復習', exam: '模擬試験', 'test-exam': 'テスト設計の模擬試験', 'arch-exam': 'アーキテクチャの模擬試験', progress: '進捗', glossary: '用語集', settings: '設定', about: 'このサイトについて', try: '試す (本物の API)' };
 

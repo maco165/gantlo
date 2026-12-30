@@ -11,11 +11,12 @@ import { PASS_MARK_NOTE } from '../src/lib/exam';
 import { documentTitle, PAGE_TITLES, TITLE_MAX, titleOf } from '../src/lib/pageMeta';
 import { BASE, COURSES, lessonHref, parseRoute } from '../src/lib/route';
 import { COURSE_GUIDES, LESSON_LIST_HEADING } from '../src/lib/courses';
-import { SITE_NAME, SITE_TAGLINE } from '../src/lib/site';
+import { SITE_NAME } from '../src/lib/site';
 import { renderPage, sitemapXml } from '../src/prerender/html';
 import { hasOwnOgImage, ogCard, ogCards } from '../src/prerender/og';
 import { SORTED } from '../src/content/glossary';
 import { ANIMATIONS } from '../src/content/animations';
+import { HOME_HEADING } from '../src/lib/home';
 import { HANDBOOK } from '../src/content/handbook-all';
 import { NOT_FOUND_PAGE, ORIGIN, sitePages, type SitePage } from '../src/prerender/pages';
 
@@ -46,8 +47,8 @@ const courseLessonLinks = (html: string) => [...new DOMParser().parseFromString(
 /** 本文の h2 の文字 */
 const courseHeadings = (html: string) => [...new DOMParser().parseFromString(html, 'text/html').querySelectorAll('#root h2')].map((h) => h.textContent);
 
-/** 本文の見出し。ホームは画面と同じ「gantlo — API と HTTP の基礎」、ほかは画面の題 (レッスンは題。画面の h1 は 1 問目の問題文) */
-const expectedH1 = (p: SitePage) => (p.path === '' ? `${SITE_NAME} — ${SITE_TAGLINE}` : titleOf(parseRoute(`${BASE}${p.path}`)));
+/** 本文の見出し。ホームは画面と同じ文 (lib/home.ts)、ほかは画面の題 (レッスンは題。画面の h1 は 1 問目の問題文) */
+const expectedH1 = (p: SitePage) => (p.path === '' ? HOME_HEADING.join('') : titleOf(parseRoute(`${BASE}${p.path}`)));
 
 const expectUnique = (values: string[], label: string) => {
   const dup = values.filter((v, i) => values.indexOf(v) !== i);

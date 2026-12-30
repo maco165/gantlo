@@ -1,4 +1,4 @@
-// 学び続ける仕組みの見せ方 (休みの札・週の目標)。ホームと進捗の画面が使う。記録の変え方は lib/progress.ts
+// 学び続ける仕組みの見せ方 (休みの札・週の目標)。進捗の画面が使う。記録の変え方は lib/progress.ts
 import { MAX_FREEZES, addDays, dayKey, freezeState, pendingFreezes, type Progress } from './progress';
 
 /** YYYY-MM-DD を「11/8」の形にする */
@@ -20,7 +20,7 @@ export function weekStudied(p: Progress, now: Date): number {
   return Object.keys(p.xp.byDay).filter((d) => d >= from && d <= today).length;
 }
 
-/** ホームと進捗に出す、今週の学んだ日と目標 (例: 今週 3 / 5 日)。目標を決めていなければ、決める場所を添える */
+/** 進捗に出す、今週の学んだ日と目標 (例: 今週 3 / 5 日)。目標を決めていなければ、決める場所を添える */
 export function weeklyTargetText(p: Progress, now: Date): string {
   const n = weekStudied(p, now);
   const goal = p.profile?.weeklyGoalDays;
@@ -32,7 +32,7 @@ export function weeklyTargetText(p: Progress, now: Date): string {
 export const freezeCountText = (p: Progress): string => `休みの札 ${freezeState(p).count} / ${MAX_FREEZES}`;
 
 /**
- * 休みの札の説明 (使った日と、次に学んだときに使う数)。ホームのヘッダーの値と進捗の画面に出す
+ * 休みの札の説明 (使った日と、次に学んだときに使う数)。進捗の画面に出す
  * (例: 休みの札 1 / 2 · 使った日 11/8・11/3)
  */
 export function freezeText(p: Progress, now: Date): string {

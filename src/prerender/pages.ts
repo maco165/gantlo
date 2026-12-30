@@ -9,7 +9,8 @@ import { ANIMATION_BODIES } from '../content/animations-all';
 import { SORTED } from '../content/glossary';
 import { figuresOf, HANDBOOK } from '../content/handbook-all';
 import { figureHtml, sectionFigures } from '../lib/figures';
-import { codeTitle, groupTopics, HANDBOOK_ANIMATION, HANDBOOK_HOWTO, HANDBOOK_LEAD, topicSources, topicsForLesson, topicsForTerm, type HandbookTopic } from '../lib/handbook';
+import { codeTitle, HANDBOOK_ANIMATION, HANDBOOK_HOWTO, HANDBOOK_INDEX_LEAD, HANDBOOK_LEAD, topicSources, topicsForLesson, topicsForTerm, type HandbookTopic } from '../lib/handbook';
+import { SHELVES } from '../content/handbook/shelves';
 import { LESSONS, findLesson } from '../content/index';
 import type { Lesson } from '../content/types';
 import type { GlossaryTerm } from '../lib/glossary';
@@ -20,6 +21,8 @@ import { animationHref, BASE, COURSES, courseHref, handbookHref, homeHref, lesso
 import { COURSE_EMPTY, COURSE_GUIDES, COURSE_LEADS, LESSON_LIST_HEADING } from '../lib/courses';
 import { ABOUT_ISSUE, ABOUT_LEAD, ABOUT_NOTES, ABOUT_SOURCE, LICENSE_NAME } from '../lib/about';
 import { NEW_ISSUE_URL, ORIGIN, REPO_URL, SITE_NAME, SITE_TAGLINE } from '../lib/site';
+import { FIELDS } from '../lib/fields';
+import { HOME_HEADING, HOME_LEAD, HOME_LEAD_NOTE, HOW_TO_USE } from '../lib/home';
 import { breadcrumbs, type Crumb } from '../lib/breadcrumbs';
 import { ARCH_EXAM, MAIN_EXAM, PASS_MARK, PASS_MARK_NOTE, TEST_EXAM, examBankFor, examTotal, weekOf, type ExamSpec } from '../lib/exam';
 import { kindLabel } from '../lib/questionKind';
@@ -199,17 +202,17 @@ export function courseGuideHtml(course: CourseId): string[] {
   return [`<h2>${esc(heading)}</h2>`, `<ul>${HANDBOOK.filter((t) => t.course === course).map((t) => `<li>${a(handbookHref(t.id), t.title)}: ${esc(t.summary)}</li>`).join('')}</ul>`];
 }
 
-/** ハンドブックの一覧の本文 */
+/** ハンドブックの一覧の本文。画面と同じ分野 (h2) と棚 (h3) の下に、項目 (h4) を並べる */
 export function handbookIndexBody(topics: readonly HandbookTopic[] = HANDBOOK): string[] {
-  // 項目ごとに要約と節の見出しを書く (JS なしでも、どの項目で何を読めるかが分かるように)
+  const item = (id: string) => {
+    const t = topics.find((x) => x.id === id);
+    // 項目ごとに要約と節の見出しを書く (JS なしでも、どの項目で何を読めるかが分かるように)
+    return t ? [`<h4>${a(handbookHref(t.id), t.title)}</h4>`, `<p>${esc(t.summary)}</p>`, `<ol>${t.sections.map((s, i) => `<li>${a(`${handbookHref(t.id)}#s${i + 1}`, s.heading)}</li>`).join('')}</ol>`] : [];
+  };
   return [
-    `<p>${esc(HANDBOOK_LEAD)}</p>`,
+    `<p>${esc(HANDBOOK_INDEX_LEAD)}</p>`,
+    ...FIELDS.flatMap((f) => [`<h2>${esc(f.name)}</h2>`, ...SHELVES[f.id].flatMap((s) => [`<h3>${esc(s.name)}</h3>`, ...s.topics.flatMap(item)])]),
     `<p>${esc(HANDBOOK_HOWTO)}</p>`,
-    // 画面と同じ分類ごとに、分類の見出し (h2) の下に項目 (h3) を置く
-    ...groupTopics(topics).flatMap((g) => [
-      `<h2>${esc(g.title)}</h2>`,
-      ...g.topics.flatMap((t) => [`<h3>${a(handbookHref(t.id), t.title)}</h3>`, `<p>${esc(t.summary)}</p>`, `<ol>${t.sections.map((s, i) => `<li>${a(`${handbookHref(t.id)}#s${i + 1}`, s.heading)}</li>`).join('')}</ol>`]),
-    ]),
   ];
 }
 
@@ -327,10 +330,13 @@ export function sitePages(lessons: readonly Lesson[] = LESSONS): SitePage[] {
     jsonLd: [{ '@type': 'WebSite', name: SITE_NAME, alternateName: `${SITE_NAME} — ${SITE_TAGLINE}`, url: absUrl(homeHref), description: HOME_DESCRIPTION, inLanguage: 'ja' }],
     body: [
       // 画面のホームと同じ見出し
-      `<h1>${esc(`${SITE_NAME} — ${SITE_TAGLINE}`)}</h1>`,
+      `<h1>${esc(HOME_HEADING[0])}<br>${esc(HOME_HEADING[1])}</h1>`,
+      `<p>${esc(HOME_LEAD)}${esc(HOME_LEAD_NOTE)}</p>`,
+      '<h2>このサイトの使い方</h2>',
+      `<ol>${HOW_TO_USE.map((x) => `<li>${esc(`${x.name}: ${x.text}`)}</li>`).join('')}</ol>`,
       '<p>gantlo は、ブラウザに URL を打ってから画面が出るまでの「リクエストの旅」に沿って API と HTTP の基礎の規格を学び、テスト設計のコースで同値分割・境界値分析から仕様の観点の洗い出しまでを練習する学習サイトです。名前は、ガントチャートと、1969 年に ARPANET で最初に届いた 2 文字「lo」から取りました。</p>',
-      '<h2>コース</h2>',
-      `<ul>${COURSES.map((c) => `<li>${a(courseHref(c.id), c.title)}: ${esc(COURSE_LEADS[c.id])}</li>`).join('')}</ul>`,
+      '<h2>学べる分野とコース</h2>',
+      ...FIELDS.flatMap((f) => [`<h3>${esc(f.name)}</h3>`, `<ul>${COURSES.filter((c) => f.courses.includes(c.id)).map((c) => `<li>${a(courseHref(c.id), c.title)}: ${esc(COURSE_LEADS[c.id])}</li>`).join('')}</ul>`]),
       '<h2>画面</h2>',
       `<ul><li>${a(animationHref(), ANIMATION_TITLE)}</li><li>${a(handbookHref(), HANDBOOK_TITLE)}</li>${(Object.keys(PAGE_TITLES) as PageName[]).map((p) => `<li>${a(pageHref(p), PAGE_TITLES[p])}</li>`).join('')}</ul>`,
       '<p>進み具合はブラウザの localStorage にだけ残り、サーバーには送りません。表示には JavaScript を使います。</p>',

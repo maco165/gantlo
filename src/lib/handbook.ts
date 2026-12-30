@@ -3,9 +3,12 @@
 // 様式は docs/content-format.md、検査は scripts/check-content.mjs (npm run check:content)。
 import type { CourseId } from './route';
 
-/** 一覧の画面と書き出す HTML の説明の文 (同じ文を使う) */
+/** 書き出す HTML の一覧の説明 (検索の結果に出る meta description) */
 export const HANDBOOK_LEAD =
   '規格・テスト設計・セキュリティ・Spring・アーキテクチャ・プログラミング言語・コンピューターとブラウザの仕組みの考え方と、管理と技術の歴史を、実例で流れから説明する読み物です。API と HTTP の項目は curl で実際のやり取りを見ながら、テスト設計の項目は小さな例で、セキュリティの項目は手元で試せるコマンドで、Spring の項目は docker の中で動かす小さなアプリで、歴史の項目は原典を読みながら手順を追い、アーキテクチャの項目は「何に困って、構造がどう変わったか」をたどり、プログラミング言語の項目は同じ動きをいくつもの言語で動かして比べ、コンピューターとブラウザの仕組みの項目は「なぜ今の形になったのか」を歴史からたどります。問題を解く前の下調べにも、間違えたあとの見直しにも使えます。どの節にも、一次情報の出典を節まで付けています。';
+
+/** 一覧の画面の頭の文 (書き出す HTML も同じ) */
+export const HANDBOOK_INDEX_LEAD = '仕組みを 1 つずつ、図と文で読む場所。知りたいことを引いても、分野の上から順に読んでも使えます。';
 
 /** 読み方の文 (一覧の画面と書き出す HTML で同じ文を使う) */
 export const HANDBOOK_HOWTO =
@@ -13,35 +16,6 @@ export const HANDBOOK_HOWTO =
 
 /** 項目の頭に出す、先にイメージをつかむアニメーションへの案内 */
 export const HANDBOOK_ANIMATION = '先にアニメーションで流れを見る';
-
-/** 一覧の分類。項目の group、無ければ standard か course から決める (並びはこの順) */
-export const HANDBOOK_GROUPS = [
-  { id: 'main', title: 'API と HTTP (本編)' },
-  { id: 'test', title: 'テスト設計' },
-  { id: 'security', title: 'セキュリティ' },
-  { id: 'spring', title: 'Spring' },
-  { id: 'history', title: '歴史' },
-  { id: 'architecture', title: 'アーキテクチャ' },
-  { id: 'language', title: 'プログラミング言語' },
-  { id: 'computer', title: 'コンピューターの仕組み' },
-  { id: 'browser', title: 'ブラウザの仕組み' },
-] as const;
-
-export type HandbookGroupId = (typeof HANDBOOK_GROUPS)[number]['id'];
-
-/** 項目の分類。group を書いた項目はその分類。ほかは、規格の項目と本編のコースは本編、テスト設計の 3 コースはテスト設計、歴史の 2 コースは歴史、アーキテクチャはアーキテクチャ */
-export function topicGroup(t: Pick<HandbookTopicMeta, 'standard' | 'course' | 'group'>): HandbookGroupId {
-  if (t.group !== undefined) return t.group;
-  if (t.standard !== undefined || t.course === undefined || t.course === 'main') return 'main';
-  if (t.course.startsWith('test-')) return 'test';
-  if (t.course === 'security' || t.course === 'spring' || t.course === 'architecture') return t.course;
-  return 'history';
-}
-
-/** 分類ごとの項目 (項目の無い分類は除く。分類の中の並びは目録の順) */
-export function groupTopics<T extends HandbookTopicMeta>(topics: readonly T[]): { id: HandbookGroupId; title: string; topics: T[] }[] {
-  return HANDBOOK_GROUPS.map((g) => ({ id: g.id, title: g.title, topics: topics.filter((t) => topicGroup(t) === g.id) })).filter((g) => g.topics.length > 0);
-}
 
 /** 節の code が、打つコマンドではなく図や表 (等幅の文字で書いたもの) か。折り返すと崩れるので、枠の中で横に送る */
 export const isFigure = (code: { language: string }): boolean => code.language === 'text';
@@ -73,8 +47,6 @@ export type HandbookTopicMeta = {
   standard?: string;
   /** 規格の無い題材 (テスト設計など) が扱うコース。standard とどちらか一方 */
   course?: CourseId;
-  /** 一覧の分類をコースと別にするとき (コースの無いシリーズ。プログラミング言語・コンピューターの仕組み・ブラウザの仕組み) */
-  group?: 'language' | 'computer' | 'browser';
   title: string;
   /** 一覧と検索の説明に使う短い要約 */
   summary: string;

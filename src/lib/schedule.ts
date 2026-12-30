@@ -285,7 +285,7 @@ export function setCourseDays(days: Plan['days'], course: CourseId, value: numbe
   return next;
 }
 
-/** 巻き・遅れの短い言い方 (ホームのヘッダーと帯の見出し) */
+/** 巻き・遅れの短い言い方 (進捗のヘッダーと帯の見出し) */
 export function verdictLabel(v: Verdict): string {
   switch (v.kind) {
     case 'ahead':
@@ -330,7 +330,7 @@ export function verdictTone(v: Verdict): 'success' | 'info' | 'error' | null {
 }
 
 /**
- * ホームの X-Schedule の値。計画を一度も保存していないうちは、巻き・遅れを出さず「204 計画なし」にする
+ * 進捗の X-Schedule の値。計画を一度も保存していないうちは、巻き・遅れを出さず「204 計画なし」にする
  * (組んでいない予定に遅れを言わない)。保存したあとは計画の画面と同じ数え方で「408 2 日遅れ」のように出す
  */
 export function scheduleHeader(p: Progress, now: Date, lessons: readonly LessonMeta[] = CATALOG): string {

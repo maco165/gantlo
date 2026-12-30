@@ -18,6 +18,7 @@ import Exam from '../src/screens/Exam';
 import { examBank, pickExam, seededRandom, toSavedExam } from '../src/lib/exam';
 import { EXAM_SAVE_KEY, saveExamRun } from '../src/lib/examSave';
 import { TOPICS } from '../src/content/handbook';
+import { fieldBars, FIELDS } from '../src/lib/fields';
 import { COURSES } from '../src/lib/route';
 import { sitePages } from '../src/prerender/pages';
 
@@ -48,35 +49,35 @@ function HomeProbe({ initial }: { initial: Progress }) {
 }
 
 describe('ホーム (R-6)', () => {
-  it('空の進捗では 8 段すべてが未学習で、最初のレッスンだけが次になる', async () => {
+  const counts = () => [...host.querySelectorAll('.home-fields code [aria-hidden]')].map((c) => c.textContent);
+  const totals = FIELDS.map((f) => LESSONS.filter((l) => f.courses.includes(l.course)).length);
+
+  it('空の進捗では、使い方の 4 段と 5 つの分野 (どれも 0) が出て、最初のレッスンへのボタンがある', async () => {
     await act(async () => root.render(createElement(HomeProbe, { initial: emptyProgress() })));
-    const stages = [...host.querySelectorAll('.wf__row')];
-    expect(stages).toHaveLength(8);
-    expect(stages.every((r) => r.getAttribute('data-learned') === 'false')).toBe(true);
-    const rows = [...host.querySelectorAll('.net__row')];
-    expect(rows).toHaveLength(LESSONS.length);
-    expect(rows.filter((r) => r.getAttribute('data-state') === 'next').map((r) => r.getAttribute('data-lesson'))).toEqual([LESSONS[0].id]);
-    expect(text('.status__code')).toBe('202');
-    expect(text('[data-header="X-Today-XP"] dd')).toBe('0 / 30');
+    expect(host.querySelectorAll('.home-how li')).toHaveLength(4);
+    expect(counts()).toEqual(totals.map((t) => `0/${t}`));
     expect(host.querySelector('.home__next a')?.getAttribute('href')).toBe(`/gantlo/lesson/${LESSONS[0].id}/`);
     // 始めるボタンは何をするかを日本語で書き、HTTP の形も残す (初めての人に GET だけを見せない)
     expect(text('.home__next a .btn__label')).toBe('最初のレッスンを始める');
     expect(text('.home__next a .btn__request')).toBe(`GET /lesson/${LESSONS[0].id}`);
+    // 全コースへの道が 1 つずつある (メニューには置かない)
+    expect([...host.querySelectorAll('.home-fields__courses a')].map((a) => a.getAttribute('href')).sort()).toEqual(COURSES.map((c) => `/gantlo/course/${c.id}/`).sort());
   });
 
-  it('最初のレッスンを終えると、完了・紐づく段の学習済み・今日の XP の増加が出る', async () => {
-    const first = LESSONS[0];
-    const p = completeLesson(emptyProgress(), first.id, { correct: 5, total: 5 }, 15, now);
+  it('最初のレッスンを終えると、その分野の数と帯が進み、次のレッスンに替わる', async () => {
+    const p = completeLesson(emptyProgress(), LESSONS[0].id, { correct: 5, total: 5 }, 15, now);
     await act(async () => root.render(createElement(HomeProbe, { initial: p })));
-    const row = host.querySelector(`.net__row[data-lesson="${first.id}"]`);
-    expect(row?.getAttribute('data-state')).toBe('done');
-    expect(row?.querySelector('.net__status')?.textContent).toContain('完了');
-    const learned = [...host.querySelectorAll('.wf__row[data-learned="true"]')].map((r) => r.getAttribute('data-stage'));
-    expect(learned).toEqual([first.stage]);
-    expect(host.querySelector(`.wf__row[data-stage="${first.stage}"]`)?.textContent).toContain('学習済み');
-    expect(text('[data-header="X-Today-XP"] dd')).toBe('15 / 30');
-    expect(text('[data-header="X-Streak"] dd')).toBe('1 日連続');
-    expect(text('.status__code')).toBe('206');
+    expect(counts()).toEqual(totals.map((t, i) => `${i === 0 ? 1 : 0}/${t}`));
+    expect((host.querySelector('.home-fields__track > span > span') as HTMLElement).style.width).toBe(`${(1 / totals[0]) * 100}%`);
+    expect(host.querySelector('.home__next a')?.getAttribute('href')).toBe(`/gantlo/lesson/${LESSONS[1].id}/`);
+    expect(text('.home__next a .btn__label')).toBe('次のレッスンを始める');
+  });
+
+  it('分野の帯は、前の分野が終わったところから始まり、合わせて 100%。どのコースもちょうど 1 つの分野に入る', () => {
+    const bars = fieldBars(emptyProgress(), LESSONS);
+    bars.forEach((b, i) => expect(b.left).toBeCloseTo(i === 0 ? 0 : bars[i - 1].left + bars[i - 1].width));
+    expect(bars.at(-1)!.left + bars.at(-1)!.width).toBeCloseTo(100);
+    expect(FIELDS.flatMap((f) => f.courses).sort()).toEqual(COURSES.map((c) => c.id).sort());
   });
 });
 

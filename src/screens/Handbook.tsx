@@ -4,21 +4,22 @@ import { use, useMemo, useState } from 'react';
 import SectionRail from '../components/SectionRail';
 import StatusLine from '../components/StatusLine';
 import TermTipArea from '../components/TermTip';
-import { animationsForTopic } from '../content/animations';
+import { animationsForTopic, findAnimation } from '../content/animations';
 import { findLessonMeta } from '../content/catalog';
 import { findTopic, loadSections, TOPICS } from '../content/handbook';
-import { loadFigures, thumbOf } from '../content/handbook-figures';
+import { fieldTopics, shelvesOf } from '../content/handbook-shelves';
+import { loadFigures } from '../content/handbook-figures';
 import { TERMS } from '../content/glossary';
+import { normalizeText } from '../lib/glossary';
 import { figureHtml, sectionFigures, type Figure } from '../lib/figures';
-import { GROUP_THUMBS } from '../lib/figureThumb';
-import { codeTitle, groupTopics, HANDBOOK_ANIMATION, HANDBOOK_HOWTO, HANDBOOK_LEAD, isFigure, type HandbookGroupId, type HandbookSection, type HandbookTopicMeta } from '../lib/handbook';
+import { courseTitle, FIELD_PARAM, FIELDS, type FieldId } from '../lib/fields';
+import { codeTitle, HANDBOOK_ANIMATION, HANDBOOK_HOWTO, HANDBOOK_INDEX_LEAD, isFigure, type HandbookSection, type HandbookTopicMeta } from '../lib/handbook';
 import { HANDBOOK_TITLE } from '../lib/pageMeta';
 import { termNames, topicTermLinker, type TermPiece } from '../lib/termLinks';
-import { animationHref, COURSES, handbookHref, lessonHref, pageHref } from '../lib/route';
+import { animationHref, courseHref, handbookHref, lessonHref, pageHref, replaceQuery } from '../lib/route';
 import { HANDBOOK_OK, NOT_FOUND } from '../lib/status';
 import StatusPage from './StatusPage';
 
-const courseTitle = (id: string) => COURSES.find((c) => c.id === id)?.title ?? id;
 const termName = (id: string) => TERMS.find((x) => x.id === id)?.term ?? id;
 const TERM_NAMES = termNames(TERMS);
 const termHref = (id: string) => `${pageHref('glossary')}#term-${id}`;
@@ -42,48 +43,94 @@ function Prose({ pieces }: { pieces: TermPiece[] }) {
   );
 }
 
-const GROUPS = groupTopics(TOPICS);
+/** ?field= で選んだ分野。無いか知らない名前なら最初の分野 */
+function initialField(): FieldId {
+  const id = new URLSearchParams(window.location.search).get(FIELD_PARAM);
+  return (FIELDS.find((f) => f.id === id) ?? FIELDS[0]).id;
+}
 
-/** 一覧 (/gantlo/handbook/)。分類 (本編・テスト設計など) ごとに項目の題と要約。分類の札で絞れる */
+/** 一覧 (/gantlo/handbook/)。5 つの分野を切り替えて棚ごとに題を並べる。題から探すと、全分野から当てはまる項目を出す */
 function Index() {
-  const [filter, setFilter] = useState<'all' | HandbookGroupId>('all');
-  const shown = filter === 'all' ? GROUPS : GROUPS.filter((g) => g.id === filter);
-  const filters = [{ id: 'all' as const, label: 'すべて', count: TOPICS.length }, ...GROUPS.map((g) => ({ id: g.id, label: g.title, count: g.topics.length }))];
+  const [at, setAt] = useState(initialField);
+  const [q, setQ] = useState(() => new URLSearchParams(window.location.search).get('q') ?? '');
+  const key = normalizeText(q);
+  const field = FIELDS.find((f) => f.id === at)!;
+  const groups = key
+    ? FIELDS.map((f) => ({ name: f.name, topics: fieldTopics(f.id).filter((t) => normalizeText(t.title).includes(key)) })).filter((g) => g.topics.length > 0)
+    : shelvesOf(at);
+  const pick = (id: FieldId) => {
+    setAt(id);
+    setQ('');
+    replaceQuery({ [FIELD_PARAM]: id, q: '' });
+  };
+  const search = (v: string) => {
+    setQ(v);
+    replaceQuery({ q: v.trim() });
+  };
+  const hits = groups.reduce((n, g) => n + g.topics.length, 0);
   return (
-    <div className="page hb hb--index">
-      <h1 className="page__title">{HANDBOOK_TITLE}</h1>
-      <StatusLine status={HANDBOOK_OK} request="GET /handbook" />
-      <Text type="body">{HANDBOOK_LEAD}</Text>
-      <Text type="supporting">{HANDBOOK_HOWTO}</Text>
-      <div role="group" aria-label="分類で絞る" className="gloss-filters">
-        {filters.map((f) => (
-          <button key={f.id} type="button" className="gloss-filter" aria-pressed={filter === f.id} onClick={() => setFilter(f.id)}>
-            {f.label} <span className="gloss-filter__count">{f.count}</span>
+    <div className="page page--wide page--index">
+      <header className="index-head">
+        <h1>{HANDBOOK_TITLE}</h1>
+        <p>{HANDBOOK_INDEX_LEAD}</p>
+      </header>
+      <div className="hb-search">
+        <label htmlFor="hb-q">{TOPICS.length} 項目の題から探す</label>
+        <input id="hb-q" type="search" value={q} onChange={(e) => search(e.target.value)} placeholder="DNS、トランザクション など" />
+      </div>
+      <div role="group" aria-label="分野" className="tabs tabs--stack">
+        {FIELDS.map((f) => (
+          <button key={f.id} type="button" aria-pressed={!key && f.id === at} onClick={() => pick(f.id)}>
+            {f.name} <code>{fieldTopics(f.id).length}</code>
           </button>
         ))}
       </div>
-      {shown.map((g) => (
-        <section key={g.id} className="hb-group" aria-labelledby={`hb-group-${g.id}`}>
-          <h2 className="hb-group__title" id={`hb-group-${g.id}`}>
-            {g.title} <span className="hb-group__count">{g.topics.length}</span>
-          </h2>
-          <ul className="hb-list">
-            {g.topics.map((t) => (
-              <li key={t.id}>
-                {/* カード全体を押せる (題のリンクを ::after で広げる)。リンクの名前は題だけにする */}
-                <article className="hb-card" aria-labelledby={`hb-${t.id}`}>
-                  <div className="hb-card__thumb" aria-hidden="true" dangerouslySetInnerHTML={{ __html: thumbOf(t.id) ?? GROUP_THUMBS[g.id] }} />
-                  <p className="hb-card__group">{g.title}</p>
-                  <h3 className="hb-card__title" id={`hb-${t.id}`}>
-                    <a href={handbookHref(t.id)}>{t.title}</a>
-                  </h3>
-                  <p className="hb-card__summary">{t.summary}</p>
-                </article>
-              </li>
+      {!key && (
+        <div className="hb-guide">
+          <p>
+            <span className="hb-guide__see">先に見る</span>
+            {field.animations.length === 0 && 'この分野のアニメーションはまだありません'}
+            {field.animations.map((id) => (
+              <a key={id} href={animationHref(id)}>
+                {findAnimation(id)?.title}
+              </a>
             ))}
-          </ul>
-        </section>
-      ))}
+          </p>
+          <p>
+            <span className="hb-guide__solve">読んだら解く</span>
+            {field.courses.map((c) => (
+              <a key={c} href={courseHref(c)}>
+                {courseTitle(c)}
+              </a>
+            ))}
+          </p>
+        </div>
+      )}
+      <p className="visually-hidden" role="status">
+        {key && `${hits} 項目が当てはまります`}
+      </p>
+      <div className="hb-shelves">
+        {groups.map((g) => (
+          <section key={g.name} className="hb-shelf">
+            <h2>
+              {g.name} <code>{g.topics.length}</code>
+            </h2>
+            <ul>
+              {g.topics.map((t) => (
+                <li key={t.id}>
+                  <a href={handbookHref(t.id)}>{t.title}</a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+        {groups.length === 0 && (
+          <p>
+            当てはまる項目がありません。<a href={pageHref('glossary')}>用語集</a>では、言葉ごとに引けます。
+          </p>
+        )}
+      </div>
+      <p className="hb-howto">{HANDBOOK_HOWTO}</p>
     </div>
   );
 }

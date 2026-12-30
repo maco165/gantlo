@@ -12,7 +12,7 @@
 //      Tab と Shift+Tab で移った語と吹き出しが上の帯 (.mobile-bar) に隠れない・押すと用語集のその語 (#term-<id>) へ移る・
 //      どの項目のどの語の吹き出しも画面に収まり隠れない・横にはみ出さない・タッチは 1 回目のタップで出て、外を押すと消え、
 //      出た吹き出しか同じ語の 2 回目のタップで用語集のその語へ移る
-//   7. 図と一覧のカード (scripts/e2e-figures.mjs)
+//   7. 図 (scripts/e2e-figures.mjs)
 import { readFileSync } from 'node:fs';
 import { runFigures } from './e2e-figures.mjs';
 
@@ -51,7 +51,7 @@ export async function runHandbook(browser, { base, check, noHorizontalOverflow }
 
     // 1. メニューから一覧を開く
     await page.goto(base);
-    await page.locator('.net__row').first().waitFor();
+    await page.locator('.home-fields li').first().waitFor();
     if (phone) {
       await page.getByRole('button', { name: 'メニューを開く' }).click();
       await page.waitForFunction(() => [...document.querySelectorAll('dialog[open]')].some((d) => d.matches(':modal')));
@@ -61,20 +61,58 @@ export async function runHandbook(browser, { base, check, noHorizontalOverflow }
     await menu.getByRole('link', { name: 'ハンドブック' }).click();
     await page.locator('h1', { hasText: 'ハンドブック' }).waitFor();
     check(new URL(page.url()).pathname === `${new URL(base).pathname}handbook/`, `${tag} メニューから /handbook/ が開く (${page.url()})`);
-    const status = await page.locator('.status__line').first().textContent();
-    check(/200\s*OK/.test(status ?? ''), `${tag} 一覧は 200 OK (${status})`);
     if (!phone) {
       const selected = await page.locator('nav.astryx-side-nav').getByRole('link', { name: 'ハンドブック' }).getAttribute('aria-current');
       check(selected === 'page', `${tag} メニューのハンドブックが選ばれた印になる (aria-current=${selected})`);
     }
-    for (const t of topics) check((await page.getByRole('link', { name: t.title }).count()) === 1, `${tag} 一覧に「${t.title}」へのリンクがある`);
-    await noHorizontalOverflow(page, width, `${tag} 一覧`);
+    // 5 つの分野を順に開くと、全部の項目へのリンクが 1 つずつある
+    const tabs = page.getByRole('group', { name: '分野' }).getByRole('button');
+    const seen = [];
+    for (let i = 0; i < (await tabs.count()); i++) {
+      await tabs.nth(i).click();
+      const hrefs = await page.locator('.hb-shelf li a').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
+      seen.push(...hrefs);
+      const pressed = await tabs.evaluateAll((bs) => bs.map((b) => b.getAttribute('aria-pressed')));
+      const count = Number(await tabs.nth(i).locator('code').innerText());
+      check(pressed.filter((x) => x === 'true').length === 1 && pressed[i] === 'true' && count === hrefs.length, `${tag} 分野 ${i + 1}: 選んだ札だけが押され、数 (${count}) が並ぶ項目と同じ`);
+      await noHorizontalOverflow(page, width, `${tag} 一覧 分野 ${i + 1}`);
+    }
+    check(JSON.stringify([...seen].sort()) === JSON.stringify(topics.map((t) => `/gantlo/handbook/${t.id}/`).sort()), `${tag} 分野を全部開くと、全 ${topics.length} 項目へのリンクが 1 つずつある (${seen.length})`);
+    // 項目を開いて戻ると、選んでいた分野のまま
+    await page.locator('.hb-shelf li a').first().click();
+    await page.locator('section.hb-section').first().waitFor();
+    await page.goBack();
+    await page.locator('.hb-shelf li a').first().waitFor();
+    check((await tabs.last().getAttribute('aria-pressed')) === 'true', `${tag} 項目から戻ると、選んでいた分野のまま`);
+    // 一覧にいるままメニューの「ハンドブック」を押すと最初の分野、戻ると前に選んだ分野 (URL と画面が食い違わない)
+    if (!phone) {
+      await menu.getByRole('link', { name: 'ハンドブック' }).click();
+      await page.waitForFunction(() => document.querySelector('.tabs button').getAttribute('aria-pressed') === 'true');
+      await page.goBack();
+      const same = await page.waitForFunction(() => location.search.includes('field=process') && [...document.querySelectorAll('.tabs button')].at(-1).getAttribute('aria-pressed') === 'true', null, { timeout: 5_000 }).then(() => true, () => false);
+      check(same, `${tag} 一覧どうしを戻ると、URL と同じ分野が出る (${await page.evaluate(() => location.search)})`);
+    }
+    if (phone) {
+      const low = await page.locator('.page--index :is(button, input, a)').evaluateAll((els) => els.filter((e) => e.offsetHeight > 0 && e.offsetHeight < 44 && !e.closest('p:not(.hb-guide p)')).map((e) => `${e.textContent} ${e.offsetHeight}`));
+      check(low.length === 0, `${tag} 一覧の押せる所がどれも高さ 44px 以上 ${low.join('・')}`);
+    }
+    const search = page.getByRole('searchbox');
+    // 全角でも当たり、項目から戻っても探した語が残る
+    await search.fill('ＤＮＳ');
+    await page.locator('.hb-shelf li a').first().click();
+    await page.locator('section.hb-section').first().waitFor();
+    await page.goBack();
+    await search.waitFor();
+    check((await search.inputValue()) === 'ＤＮＳ' && (await page.locator('.hb-shelf li a').count()) >= 1, `${tag} 全角の語で当たり、項目から戻っても残る (${await search.inputValue()})`);
+    await search.fill('そんな題は無い');
+    check(await page.getByText('当てはまる項目がありません。').isVisible(), `${tag} 当てはまる題が無ければ、そう出る`);
 
     // 2. 項目を開く
     for (const t of topics) {
       const sections = read(`sections/${t.id}.json`).sections;
       await page.goto(`${base}handbook/`);
-      await page.getByRole('link', { name: t.title }).click();
+      await page.getByRole('searchbox').fill(t.title);
+      await page.locator('.hb-shelf').getByRole('link', { name: t.title, exact: true }).click();
       await page.locator('h1', { hasText: t.title }).waitFor();
       await page.locator('section.hb-section').first().waitFor();
       const shown = await page.locator('section.hb-section[id^="s"]').count();

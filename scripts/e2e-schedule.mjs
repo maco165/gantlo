@@ -3,7 +3,7 @@
 // 計画に入れるコースとレッスンは問題データから選ぶ (レッスンが 3 つ以上ある最初のコース)。390 幅と 1280 幅で次を確かめる:
 //   - 計画の画面に予定の帯 (開始日から目安の日数ぶん)・今日の線・巻き/遅れのステータスが出る。既定 (1 レッスン 1 日) では 1 日遅れ (408)
 //   - 目安の日数を変えると、その場で帯 (最後の日と幅) と判定が変わる (1 レッスン 3 日で予定どおり、5 日で 2 日巻き 200)
-//   - 保存すると gantlo.v1 の plan に開始日と直した日数が残り、読み直しても同じ判定。ホームの X-Schedule にも同じ判定が出る
+//   - 保存すると gantlo.v1 の plan に開始日と直した日数が残り、読み直しても同じ判定。進捗の X-Schedule にも同じ判定が出る
 //   - 開始日を変えると帯が動く
 //   - 390 幅で、開始日と目安の日数の入力欄・ボタンが 44px 以上。横にはみ出さない。巻きと遅れの画面の文字のコントラストが 4.5:1 以上
 //   R-21: 帯の上に日付の目盛り (週の頭・月の境) が出て字が重ならず軸からはみ出さない。表示する期間 (全体・2 週・1 か月・指定) を
@@ -57,10 +57,10 @@ export async function runSchedule(browser, { base, check, noHorizontalOverflow }
       const at = new Date('2026-11-20T12:00:00').toISOString();
       localStorage.setItem('gantlo.v1', JSON.stringify({ v: 1, streak: { count: 0, lastDay: null }, xp: { total: 0, byDay: {} }, lessons: { [first]: { done: true, best: 1, at } }, answers: {} }));
     }, courseLessons[0].id);
-    await page.reload();
+    await page.goto(`${base}progress/`);
     await page.locator('[data-header="X-Schedule"]').waitFor();
     const noPlan = (await page.locator('[data-header="X-Schedule"] dd').innerText()).trim();
-    check(noPlan === '204 計画なし', `${tag} 計画を保存する前のホームの X-Schedule は「204 計画なし」 (${noPlan})`);
+    check(noPlan === '204 計画なし', `${tag} 計画を保存する前の進捗の X-Schedule は「204 計画なし」 (${noPlan})`);
 
     // 開始 11-23・今日 11-25。1 レッスン済み。既定の 1 レッスン 1 日なら、昨日までの予定 2 日に対して済みは 1 日 → 1 日遅れ
     await page.evaluate(
@@ -271,11 +271,11 @@ export async function runSchedule(browser, { base, check, noHorizontalOverflow }
     await page.locator('#plan-start').fill(addDays(START, -1));
     check((await row.getAttribute('data-first')) === addDays(START, -1) && (await row.getAttribute('data-last')) === addDays(START, 5 * n - 2), `${tag} 開始日を変えると帯が動く`);
 
-    // ホームの X-Schedule に保存した計画の判定が出る
-    await page.goto(base);
+    // 進捗の X-Schedule に保存した計画の判定が出る
+    await page.goto(`${base}progress/`);
     await page.locator('[data-header="X-Schedule"]').waitFor();
     const header = (await page.locator('[data-header="X-Schedule"] dd').innerText()).trim();
-    check(header === '200 2 日巻き', `${tag} ホームの X-Schedule が「200 2 日巻き」 (${header})`);
+    check(header === '200 2 日巻き', `${tag} 進捗の X-Schedule が「200 2 日巻き」 (${header})`);
     if (shots) await page.screenshot({ path: join(shots, `home-${width}.png`) });
 
     // W-003: 既定と同じ日数を打って保存すると、直した値として残らない

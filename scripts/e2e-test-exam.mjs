@@ -74,7 +74,7 @@ export async function runTestExam(browser, { base, check, noHorizontalOverflow }
       menu = page.locator('dialog[open]');
     }
     const current = await menu.locator('a').evaluateAll((as) => as.filter((a) => a.hasAttribute('aria-current')).map((a) => a.getAttribute('href')));
-    check(JSON.stringify(current) === JSON.stringify(['/gantlo/test-exam/']), `${tag} メニューの「${TITLE}」だけが選ばれた印 (${current.join(',')})`);
+    check(JSON.stringify(current) === JSON.stringify(['/gantlo/exam/']) && (await page.locator('.tabs [aria-current]').innerText()) === 'テスト設計', `${tag} メニューの「模擬試験」と、画面の中の「テスト設計」が選ばれた印 (${current.join(',')})`);
     if (phone) {
       await noHorizontalOverflow(page, width, `${tag} メニュー`);
       await page.keyboard.press('Escape');

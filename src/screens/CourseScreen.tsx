@@ -13,7 +13,7 @@ import { courseStatus } from '../lib/status';
 
 /**
  * コースの画面 = GET /course/<id> への応答。そのコースのレッスンを Network の表に順に並べ、済んだ行は 200 完了、
- * 最初の未完了の行を「次」にする。ステータスはホームと同じ決まり (まだ 202・途中 206・全部済み 200。レッスンが無ければ 204)。
+ * 最初の未完了の行を「次」にする。ステータスは進捗と同じ決まり (まだ 202・途中 206・全部済み 200。レッスンが無ければ 204)。
  * 見出し・紹介・一覧の順は書き出す HTML (src/prerender/pages.ts) と同じ
  */
 export default function CourseScreen({ course, progress, lessons = CATALOG }: { course: CourseId; progress: Progress; lessons?: readonly LessonMeta[] }) {

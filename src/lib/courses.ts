@@ -15,7 +15,7 @@ export const COURSE_LEADS: Record<CourseId, string> = {
 };
 
 /**
- * レッスンの一覧の見出し (開発者ツールの Network タブの見立て)。ホームとコースの画面の表 (components/LessonNetwork.tsx) と、
+ * レッスンの一覧の見出し (開発者ツールの Network タブの見立て)。コースの画面の表 (components/LessonNetwork.tsx) と、
  * 書き出す HTML のコースのページの見出しが同じものを使う (JS の画面と書き出しで見出しが食い違わないように)
  */
 export const LESSON_LIST_HEADING = 'Network';

@@ -12,7 +12,7 @@ export function progressStatus(done: number, total: number): Status {
 }
 
 /**
- * コースの画面 (GET /course/<id>) のステータス。ホームと同じ決まり (まだ 202・途中 206・全部済み 200) で、数えるのはそのコースのレッスン。
+ * コースの画面 (GET /course/<id>) のステータス。進捗と同じ決まり (まだ 202・途中 206・全部済み 200) で、数えるのはそのコースのレッスン。
  * レッスンがまだ無いコースは、返す本文が無いので 204
  */
 export function courseStatus(done: number, total: number): Status {
@@ -148,7 +148,7 @@ export function examIntroStatus(total: number, minutes: number, scope = '本編 
   return { code: 200, reason: 'OK', ja: `${scope}から ${total} 問、制限時間は ${minutes} 分です` };
 }
 
-/** 途中の回が残っている (GET /me/exams/current)。答えたのは一部なので、ホームの途中と同じ 206 */
+/** 途中の回が残っている (GET /me/exams/current)。答えたのは一部なので、進捗の途中と同じ 206 */
 export function examResumeStatus(answered: number, total: number): Status {
   return { code: 206, reason: 'Partial Content', ja: `途中の回があります。${total} 問のうち ${answered} 問に答えました` };
 }
