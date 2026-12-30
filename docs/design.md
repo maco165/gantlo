@@ -63,8 +63,7 @@ flowchart LR
   app --> stats["screens/ProgressScreen.tsx<br/>進捗 (GET /me/stats)"]
   app --> gloss["screens/Glossary.tsx<br/>用語集 (GET /glossary)"]
   statslib["lib/stats.ts<br/>正答率・7 日の XP・コースごと"] --> stats
-  habits["lib/habits.ts<br/>休みの札・週の目標の見せ方"] --> home
-  habits --> stats
+  habits["lib/habits.ts<br/>休みの札・週の目標の見せ方"] --> stats
   callib["lib/calendar.ts<br/>26 週のマス・14 日の復習"] --> stats
   mastery["lib/mastery.ts<br/>問題ごとの到達"] --> stats
   mastery --> cardlib["lib/summaryCard.ts<br/>まとめのカードの数と描き方"]
@@ -91,15 +90,13 @@ flowchart LR
   journey["lib/journey.ts<br/>段の学習済み"] --> wf
   planlib["lib/plan.ts<br/>帯・並べ替え・今ここ"] --> net["components/LessonNetwork.tsx<br/>Network の表"]
   schedlib["lib/schedule.ts<br/>予定の帯・表示する期間・目盛り・巻き/遅れ"] --> gantt["components/PlanGantt.tsx<br/>目盛り・期間の切り替え・予定の帯と巻き/遅れの色"]
-  schedlib -->|X-Schedule| home
+  schedlib -->|X-Schedule| stats
   planlib --> schedlib
   status["lib/status.ts<br/>進み具合 → ステータス"] --> line["components/StatusLine.tsx"]
-  wf --> home
   wf --> stats
-  net --> home
   net --> course
   gantt --> plan
-  line --> home
+  line --> stats
   line --> plan
   line --> ni
   line --> course
@@ -227,7 +224,7 @@ flowchart LR
 | `scripts/e2e-narrow.mjs` | `scripts/e2e.mjs` から呼ぶ、390 幅の崩れの検査 (B-025)。390 幅と 1280 幅で、問題データでいちばん長い出典を持つ問題に答え、出典 (`X-Source`) の外部リンクの箱と印の右端が応答の枠の内にあること、用語集で札 (出てくるレッスンと出典) がいちばん多い語を開き、どの札も説明の箱と画面の右端の内に収まることを見る |
 | `scripts/e2e-contrast.mjs` | `scripts/e2e.mjs` から呼ぶ、テーマと文字のコントラストの検査。390 幅と 1280 幅で、ホーム・計画・復習 (予定なしと今日の分あり)・レッスンの問題と応答 (400 / 200 / 409)・数値入力 (問題・422・誤答の 400)・記述 (問題・模範解答と観点・欠けた観点の 400)・完了 (201)・404・進捗・コース・用語集 (全角で探したあとも)・設定と記録を消す確かめの dialog・設定のカードの中の結果と読み込みの確かめ (`Banner`)・このサイトについてを開き、テーマが Gothic (地の token が `#101314`) であることと、文字を持つ見える要素 (本文・補助の文字・ボタン・リンク・ステータスのコード・入力欄) の文字の色と実際の地の色 (根から要素まで地を塗り重ね、opacity の祖先は字と地の両方を奥の地に重ねる) のコントラスト比が WCAG の相対輝度で 4.5:1 以上であることを見る。空の入力欄は placeholder を、390 幅ではスマホのメニューを開いた状態も測る。大きな文字の 3:1 の例外は使わず、押せないボタンは数えない。測り方は合成のページ (opacity 0.5 の群で約 3.98:1) で確かめる。画面の色の切り替え (既定はダーク・選ぶとすぐ変わって読み直しても残る・JS が動く前から選んだ色・端末に合わせると OS の設定の変化に付いていく) と、ライトの主な画面 (ダークより絞る) の 4.5:1 も見る |
 | `src/styles.css` | Astryx の部品で作れない所 (ステータス行・帯・ヘッダーの行) と、狭い画面 (768px 未満) の共通の決まりだけ。狭い画面ではボタン・入力欄の高さのトークン (`--size-element-*`) と 4 択・手順の行・入力欄の消すボタン・文の中に並ぶリンク (箱に `tap-links` を付ける) を 44px にそろえ、ページごとには大きさを書かない。色はテーマのトークンだけを使う。括弧の崩れはブラウザも build も黙って読むので、`tests/styles.test.ts` が postcss で読んで見つける |
-| `src/lib/habits.ts` | 休みの札 (`freezeText`) と週の目標 (`weeklyTargetText`。週の頭は月曜 `weekStart`) の見せ方。ホームと進捗が使う |
+| `src/lib/habits.ts` | 休みの札 (`freezeText`) と週の目標 (`weeklyTargetText`。週の頭は月曜 `weekStart`) の見せ方。進捗が使う |
 | `src/lib/calendar.ts` | 進捗のカレンダー (`studyCalendar`: 今週を含む 26 週 × 7 日。数えるのは学んだ日 (終えた日) に答えた数だけで、答えただけで終えていない日は 0。濃さの段は 0・1〜5・6〜15・16〜30・31 問以上で、数の記録が無い古い学んだ日は 1 段目) と、この先 14 日の復習 (`reviewForecast`。問題データにある問題だけ) |
 | `src/lib/mastery.ts` | 問題ごとの到達 (`masteryOf`: まだ・直近で誤り・1 回正解・2 回続けて正解) と、コースごとの数 (`courseMastery`。実習は数えない) |
 | `src/lib/summaryCard.ts`・`src/components/SummaryCard.tsx` | 学習のまとめのカード。数 (`summaryOf`: 学んだ期間・学んだ日・解いた問題の数 (答えたことのある問題の数。答えた回数ではない)・連続日数・コースごとの到達) を、テーマのトークンと書体 (描く前に `document.fonts.load` で読む) で 1080×1350 の canvas に描き (`drawSummary`)、PNG を保存する。`navigator.canShare({ files })` が真の端末だけ「共有するカードを作る」を出し、作った画像を「共有する」を押したその場で files だけで渡す (文・URL・題は付けない。描くのを待ってから share を呼ぶと、押した操作から時間がたって断られうるため)。共有の画面を閉じた (AbortError) とき以外の失敗は画面に出す。名前・答えの中身など個人を特定する情報は入れない。部品は進捗の画面に直に入れる (後から読む形にすると、rolldown が共有の部品を切り直し、どのページも最初に読む JS の本数が増えるため。ボタンも Astryx の Button でなく自前の .btn) |

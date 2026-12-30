@@ -103,8 +103,11 @@ function Fields({ progress, lessons }: { progress: Progress; lessons: readonly L
                 <span style={{ width: `${f.total > 0 ? (f.done / f.total) * 100 : 0}%` }} />
               </span>
             </span>
-            <code aria-label={`${f.total} レッスンのうち ${f.done} 済み`}>
-              {f.done}/{f.total}
+            <code>
+              <span aria-hidden="true">
+                {f.done}/{f.total}
+              </span>
+              <span className="visually-hidden">{`${f.total} レッスンのうち ${f.done} 済み`}</span>
             </code>
           </li>
         ))}

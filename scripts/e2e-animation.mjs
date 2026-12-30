@@ -67,12 +67,23 @@ export async function runAnimation(browser, { base, check, noHorizontalOverflow 
       links.push(href);
     }
     check(new Set(links).size >= 2, `${tag} 一覧に 2 本以上ある (${links.length})`);
+    // 選んだ 1 本は、中身を開いて戻っても残る
+    await page.locator('.film-head a').click();
+    await page.locator('.anim-stage').waitFor();
+    await page.goBack();
+    await picks.last().waitFor();
+    check((await picks.last().getAttribute('aria-pressed')) === 'true', `${tag} 中身から戻ると、選んでいた 1 本のまま`);
     // 章と「関係するレッスン」のリンクは、その場所へ送る
     for (const [name, id] of [['4', 'c4'], ['関係するレッスン', 'anim-solve']]) {
       await page.goto(`${base}animation/`);
       await (id === 'c4' ? page.locator('.film-chapters a').nth(3) : page.locator('.film-after a').last()).click();
       const near = await page.waitForFunction((x) => { const r = document.getElementById(x)?.getBoundingClientRect(); return r && r.top >= -5 && r.top < innerHeight; }, id, { timeout: 10_000 }).then(() => true, () => false);
       check(near, `${tag} 一覧の「${name}」のリンクで、その場所 (#${id}) が開く`);
+      if (id === 'anim-solve') {
+        // 送る動きが止まってから、見出しが上に留まる帯や図に隠れていないことを見る
+        const shown = await page.waitForFunction((x) => { const el = document.getElementById(x); const r = el.getBoundingClientRect(); return el.contains(document.elementFromPoint(r.left + 8, r.top + r.height / 2)); }, id, { timeout: 5_000 }).then(() => true, () => false);
+        check(shown, `${tag} 「${name}」の見出しが、上の帯に隠れない`);
+      }
     }
 
     /** ページの頭へ戻す (1 段目になる)。送っている途中の行き先が消える 1.5 秒を待つ */

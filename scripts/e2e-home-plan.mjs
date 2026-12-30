@@ -60,7 +60,7 @@ export async function runHomeAndPlan(browser, { base, check, noHorizontalOverflo
     // R-6: 空の localStorage のホーム
     await page.goto(base);
     await page.locator('.home-fields li').first().waitFor();
-    const counts = () => page.locator('.home-fields li code').allInnerTexts();
+    const counts = () => page.locator('.home-fields li code [aria-hidden]').allInnerTexts();
     check((await page.locator('h1').innerText()).includes('見て、読んで、解いて学ぶ。'), `${tag} 見出しに、何のサイトかが出る`);
     check((await page.locator('.home-how li').count()) === 4, `${tag} 使い方が 4 段`);
     const zero = await counts();
@@ -72,6 +72,11 @@ export async function runHomeAndPlan(browser, { base, check, noHorizontalOverflo
       const box = await homeNext.boundingBox();
       check(box !== null && box.height >= MIN_TARGET, `${tag} 次のレッスンのボタンが ${MIN_TARGET}px 以上 (${box ? Math.round(box.height) : '-'})`);
     }
+
+    // 使い方の「コース・問」のリンクは分野の見出しへ送り、上の帯に隠れない
+    await page.locator('.home-how a[href="#fields"]').click();
+    const shown = await page.waitForFunction(() => { const el = document.getElementById('home-fields'); const r = el.getBoundingClientRect(); return el.contains(document.elementFromPoint(r.left + 8, r.top + r.height / 2)); }, null, { timeout: 5_000 }).then(() => true, () => false);
+    check(shown, `${tag} 分野へのリンクで、見出しが上の帯に隠れずに見える`);
 
     // 次のボタンでレッスンを開いて終え、ホームへ戻る
     await homeNext.click();

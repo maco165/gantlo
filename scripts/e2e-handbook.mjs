@@ -84,11 +84,26 @@ export async function runHandbook(browser, { base, check, noHorizontalOverflow }
     await page.goBack();
     await page.locator('.hb-shelf li a').first().waitFor();
     check((await tabs.last().getAttribute('aria-pressed')) === 'true', `${tag} 項目から戻ると、選んでいた分野のまま`);
+    // 一覧にいるままメニューの「ハンドブック」を押すと最初の分野、戻ると前に選んだ分野 (URL と画面が食い違わない)
+    if (!phone) {
+      await menu.getByRole('link', { name: 'ハンドブック' }).click();
+      await page.waitForFunction(() => document.querySelector('.tabs button').getAttribute('aria-pressed') === 'true');
+      await page.goBack();
+      const same = await page.waitForFunction(() => location.search.includes('field=process') && [...document.querySelectorAll('.tabs button')].at(-1).getAttribute('aria-pressed') === 'true', null, { timeout: 5_000 }).then(() => true, () => false);
+      check(same, `${tag} 一覧どうしを戻ると、URL と同じ分野が出る (${await page.evaluate(() => location.search)})`);
+    }
     if (phone) {
       const low = await page.locator('.page--index :is(button, input, a)').evaluateAll((els) => els.filter((e) => e.offsetHeight > 0 && e.offsetHeight < 44 && !e.closest('p:not(.hb-guide p)')).map((e) => `${e.textContent} ${e.offsetHeight}`));
       check(low.length === 0, `${tag} 一覧の押せる所がどれも高さ 44px 以上 ${low.join('・')}`);
     }
     const search = page.getByRole('searchbox');
+    // 全角でも当たり、項目から戻っても探した語が残る
+    await search.fill('ＤＮＳ');
+    await page.locator('.hb-shelf li a').first().click();
+    await page.locator('section.hb-section').first().waitFor();
+    await page.goBack();
+    await search.waitFor();
+    check((await search.inputValue()) === 'ＤＮＳ' && (await page.locator('.hb-shelf li a').count()) >= 1, `${tag} 全角の語で当たり、項目から戻っても残る (${await search.inputValue()})`);
     await search.fill('そんな題は無い');
     check(await page.getByText('当てはまる項目がありません。').isVisible(), `${tag} 当てはまる題が無ければ、そう出る`);
 

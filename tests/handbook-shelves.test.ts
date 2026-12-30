@@ -82,6 +82,10 @@ describe('ハンドブックの一覧の画面 (札と見出しの段)', () => {
     await type(' dns ');
     expect(hrefs()).toEqual(['/gantlo/handbook/dns/']);
     expect(pressed()).not.toContain('true');
+    // 全角でも当たり、探した語は URL に残る (項目から戻っても同じ)
+    await type('ＤＮＳ');
+    expect(hrefs()).toEqual(['/gantlo/handbook/dns/']);
+    expect(new URLSearchParams(window.location.search).get('q')).toBe('ＤＮＳ');
     await type('トランザクション');
     expect(hrefs()).toEqual(['/gantlo/handbook/spring-transaction-proxy/', '/gantlo/handbook/arch-index-transaction/']);
     await type('そんな題は無い');

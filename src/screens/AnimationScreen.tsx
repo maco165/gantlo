@@ -10,7 +10,7 @@ import { findTopic } from '../content/handbook';
 import { chapterId, dwell, flatSteps, NEXT, stepId, type Chapter } from '../lib/animation';
 import { fieldOfAnimation } from '../lib/fields';
 import { ANIMATION_HOWTO, ANIMATION_LEAD, ANIMATION_TITLE } from '../lib/pageMeta';
-import { animationHref, handbookHref, lessonHref } from '../lib/route';
+import { animationHref, handbookHref, lessonHref, replaceQuery } from '../lib/route';
 import { ANIMATION_OK, NOT_FOUND } from '../lib/status';
 import { useMediaQuery } from '../lib/useMediaQuery';
 import StatusPage from './StatusPage';
@@ -34,7 +34,11 @@ function busy(): boolean {
 }
 
 function Index() {
-  const [at, setAt] = useState(ANIMATIONS[0].id);
+  const [at, setAt] = useState(() => (findAnimation(new URLSearchParams(window.location.search).get('pick') ?? '') ?? ANIMATIONS[0]).id);
+  const pick = (id: string) => {
+    setAt(id);
+    replaceQuery({ pick: id });
+  };
   const a = findAnimation(at)!;
   const chapters = chaptersOf(at);
   const href = animationHref(at);
@@ -46,7 +50,7 @@ function Index() {
       </header>
       <div role="group" aria-label="アニメーションを選ぶ" className="film-picks">
         {ANIMATIONS.map((x) => (
-          <button key={x.id} type="button" className="film-pick" aria-pressed={x.id === at} onClick={() => setAt(x.id)}>
+          <button key={x.id} type="button" className="film-pick" aria-pressed={x.id === at} onClick={() => pick(x.id)}>
             <span className="film-pick__field">
               {fieldOfAnimation(x.id)?.name}・{chaptersOf(x.id).length} 章
             </span>

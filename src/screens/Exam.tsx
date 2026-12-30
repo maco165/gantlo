@@ -210,15 +210,21 @@ export default function Exam({ progress, updateProgress, spec: specId = 'main' }
   return <Intro spec={spec} progress={progress} onStart={start} isStarting={starting} />;
 }
 
+const isLeftOpen = (p: keyof typeof EXAM_TAB) => {
+  const key = EXAM_SPECS.find((s) => s.title === PAGE_TITLES[p])?.saveKey;
+  return key !== undefined && savedRunId(undefined, key) !== null;
+};
+
 const EXAM_TAB = { exam: '本編 4 週', 'test-exam': 'テスト設計', 'arch-exam': 'アーキテクチャ' } as const;
 
-/** 3 つの模擬試験の切り替え (メニューの入口は 1 つ)。解いている間は出さない */
+/** 3 つの模擬試験の切り替え (メニューの入口は 1 つ)。解いている間は出さない。ほかの試験の途中の回は時間が進むので、残っていれば「途中」と添える */
 function ExamTabs({ spec }: { spec: ExamSpec }) {
   return (
     <nav className="tabs" aria-label="模擬試験を選ぶ">
       {(['exam', 'test-exam', 'arch-exam'] as const).map((p) => (
         <a key={p} href={pageHref(p)} aria-current={PAGE_TITLES[p] === spec.title ? 'page' : undefined}>
           {EXAM_TAB[p]}
+          {PAGE_TITLES[p] !== spec.title && isLeftOpen(p) && ' (途中)'}
         </a>
       ))}
     </nav>

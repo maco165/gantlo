@@ -10,12 +10,13 @@ import { findTopic, loadSections, TOPICS } from '../content/handbook';
 import { fieldTopics, shelvesOf } from '../content/handbook-shelves';
 import { loadFigures } from '../content/handbook-figures';
 import { TERMS } from '../content/glossary';
+import { normalizeText } from '../lib/glossary';
 import { figureHtml, sectionFigures, type Figure } from '../lib/figures';
 import { courseTitle, FIELD_PARAM, FIELDS, type FieldId } from '../lib/fields';
 import { codeTitle, HANDBOOK_ANIMATION, HANDBOOK_HOWTO, HANDBOOK_INDEX_LEAD, isFigure, type HandbookSection, type HandbookTopicMeta } from '../lib/handbook';
 import { HANDBOOK_TITLE } from '../lib/pageMeta';
 import { termNames, topicTermLinker, type TermPiece } from '../lib/termLinks';
-import { animationHref, courseHref, handbookHref, lessonHref, pageHref } from '../lib/route';
+import { animationHref, courseHref, handbookHref, lessonHref, pageHref, replaceQuery } from '../lib/route';
 import { HANDBOOK_OK, NOT_FOUND } from '../lib/status';
 import StatusPage from './StatusPage';
 
@@ -51,18 +52,22 @@ function initialField(): FieldId {
 /** 一覧 (/gantlo/handbook/)。5 つの分野を切り替えて棚ごとに題を並べる。題から探すと、全分野から当てはまる項目を出す */
 function Index() {
   const [at, setAt] = useState(initialField);
-  const [q, setQ] = useState('');
-  const key = q.trim().toLowerCase();
+  const [q, setQ] = useState(() => new URLSearchParams(window.location.search).get('q') ?? '');
+  const key = normalizeText(q);
   const field = FIELDS.find((f) => f.id === at)!;
   const groups = key
-    ? FIELDS.map((f) => ({ name: f.name, topics: fieldTopics(f.id).filter((t) => t.title.toLowerCase().includes(key)) })).filter((g) => g.topics.length > 0)
+    ? FIELDS.map((f) => ({ name: f.name, topics: fieldTopics(f.id).filter((t) => normalizeText(t.title).includes(key)) })).filter((g) => g.topics.length > 0)
     : shelvesOf(at);
   const pick = (id: FieldId) => {
     setAt(id);
     setQ('');
-    // 読み直しと、項目から戻ったときに同じ分野を出す (履歴は足さない)
-    window.history.replaceState(window.history.state, '', `${handbookHref()}?${FIELD_PARAM}=${id}`);
+    replaceQuery({ [FIELD_PARAM]: id, q: '' });
   };
+  const search = (v: string) => {
+    setQ(v);
+    replaceQuery({ q: v.trim() });
+  };
+  const hits = groups.reduce((n, g) => n + g.topics.length, 0);
   return (
     <div className="page page--wide page--index">
       <header className="index-head">
@@ -71,7 +76,7 @@ function Index() {
       </header>
       <div className="hb-search">
         <label htmlFor="hb-q">{TOPICS.length} 項目の題から探す</label>
-        <input id="hb-q" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="DNS、トランザクション など" />
+        <input id="hb-q" type="search" value={q} onChange={(e) => search(e.target.value)} placeholder="DNS、トランザクション など" />
       </div>
       <div role="group" aria-label="分野" className="tabs tabs--stack">
         {FIELDS.map((f) => (
@@ -101,7 +106,10 @@ function Index() {
           </p>
         </div>
       )}
-      <div className="hb-shelves" aria-live="polite">
+      <p className="visually-hidden" role="status">
+        {key && `${hits} 項目が当てはまります`}
+      </p>
+      <div className="hb-shelves">
         {groups.map((g) => (
           <section key={g.name} className="hb-shelf">
             <h2>

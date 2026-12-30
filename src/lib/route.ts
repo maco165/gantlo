@@ -132,6 +132,23 @@ function settleScroll(el: HTMLElement, until = Date.now() + 600) {
   step();
 }
 
+/** 最後に見た道と ? の後ろ。戻る・進むが # だけの移動かを見分けるのに使う */
+let lastUrl = '';
+const currentUrl = () => window.location.pathname + window.location.search;
+
+/** 画面の中で選んだものを ? の後ろに残す (履歴は足さない)。項目を開いて戻ったときと、読み直したときに同じ形で出すため。空の値は外す */
+export function replaceQuery(values: Record<string, string>): void {
+  const query = new URLSearchParams(window.location.search);
+  for (const [k, v] of Object.entries(values)) v ? query.set(k, v) : query.delete(k);
+  const s = query.toString();
+  try {
+    window.history.replaceState(window.history.state, '', window.location.pathname + (s && `?${s}`) + window.location.hash);
+  } catch {
+    // Safari は短い間に何度も書き換えると断る。選んだものは画面には出ているので、そのまま続ける
+  }
+  lastUrl = currentUrl();
+}
+
 /**
  * 今の画面と、2 つの合図を返す。
  * - nav: 画面を移る操作の回数。同じ画面のリンクを押したときも、戻るでも増える。
@@ -142,17 +159,17 @@ function settleScroll(el: HTMLElement, until = Date.now() + 600) {
 export function useRoute(): { route: Route; nav: number; close: number } {
   const [state, setState] = useState(() => ({ route: parseRoute(window.location.pathname), nav: 0, close: 0 }));
   useEffect(() => {
-    // # の移動でも popstate が来るので、道が変わったかを最後に見た道と比べる
-    let lastPath = window.location.pathname;
+    // # の移動でも popstate が来るので、道と ? の後ろが変わったかを最後に見たものと比べる
+    lastUrl = currentUrl();
     // # 付きの URL を直に開いたとき (共有や読み直し)。画面の本文はあとから読むので、ブラウザの # の移動に任せず、出るまで待って送る
     if (window.location.hash) scrollToHash(window.location.hash);
     const go = (pathname: string) => {
-      lastPath = pathname;
+      lastUrl = currentUrl();
       setState((s) => ({ route: parseRoute(pathname), nav: s.nav + 1, close: s.close + 1 }));
     };
     const onPop = () => {
-      // 道が同じ戻る・進むは # だけの移動 (同じ道を pushState することはない)。画面はそのままで、メニューだけ閉じる
-      if (window.location.pathname === lastPath) {
+      // 道も ? の後ろも同じ戻る・進むは # だけの移動 (同じものを pushState することはない)。画面はそのままで、メニューだけ閉じる
+      if (currentUrl() === lastUrl) {
         setState((s) => ({ ...s, close: s.close + 1 }));
         return;
       }

@@ -49,7 +49,7 @@ function HomeProbe({ initial }: { initial: Progress }) {
 }
 
 describe('ホーム (R-6)', () => {
-  const counts = () => [...host.querySelectorAll('.home-fields code')].map((c) => c.textContent);
+  const counts = () => [...host.querySelectorAll('.home-fields code [aria-hidden]')].map((c) => c.textContent);
   const totals = FIELDS.map((f) => LESSONS.filter((l) => f.courses.includes(l.course)).length);
 
   it('空の進捗では、使い方の 4 段と 5 つの分野 (どれも 0) が出て、最初のレッスンへのボタンがある', async () => {

@@ -29,6 +29,7 @@ import {
 import { ICS_DONE, ICS_INVALID, IMPORT_DONE, IMPORT_INVALID, IMPORT_TOO_LARGE, RESET_DONE, SAVE_FAILED, colorModeSaved, goalSaved, weeklyGoalSaved, type Status } from '../lib/status';
 import { SITE_NAME } from '../lib/site';
 import { WIDE_QUERY, useMediaQuery } from '../lib/useMediaQuery';
+import { pageHref } from '../lib/route';
 
 type Props = { progress: Progress; updateProgress: (fn: (p: Progress) => Progress) => void };
 
@@ -151,7 +152,7 @@ export default function Settings({ progress, updateProgress }: Props) {
                 <SegmentedControlItem key={g} value={String(g)} label={`${g} XP`} />
               ))}
             </SegmentedControl>
-            <Text type="supporting">ホームの X-Today-XP に、今日の XP と目標が出ます。1 問正解で 3 XP、実習で 10 XP です。</Text>
+            <Text type="supporting"><a href={pageHref('progress')}>進捗</a>の X-Today-XP に、今日の XP と目標が出ます。1 問正解で 3 XP、実習で 10 XP です。</Text>
           </VStack>
           <VStack gap={2}>
             <h3 className="settings__subtitle">週の目標</h3>
@@ -173,7 +174,7 @@ export default function Settings({ progress, updateProgress }: Props) {
               ))}
             </SegmentedControl>
             <Text type="supporting">
-              週に何日学ぶかの目標です (週は月曜から)。ホームの X-Weekly-Target に、今週学んだ日と目標が出ます。学んだ日は、レッスン・復習・模擬試験を終えた日です。
+              週に何日学ぶかの目標です (週は月曜から)。<a href={pageHref('progress')}>進捗</a>の X-Weekly-Target に、今週学んだ日と目標が出ます。学んだ日は、レッスン・復習・模擬試験を終えた日です。
             </Text>
           </VStack>
           {outcomeIn('goal')}

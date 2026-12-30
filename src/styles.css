@@ -1262,6 +1262,11 @@ code {
   font-size: var(--text-heading-4-size);
   font-weight: var(--text-heading-4-weight);
 }
+/* # で送ったとき、上に留まる帯 (.mobile-bar) に隠れないようにする */
+#fields,
+#anim-solve {
+  scroll-margin-top: 4.5rem;
+}
 .gloss-item {
   scroll-margin-top: 4rem;
 }

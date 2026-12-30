@@ -41,5 +41,5 @@ const QUESTION_IDS = new Set(CATALOG.flatMap((l) => l.questions.map((q) => q.id)
 /** 問題データにある問題の id か (復習の記録に、消えた問題が残っていても数えない) */
 export const isKnownQuestion = (questionId: string): boolean => QUESTION_IDS.has(questionId);
 
-/** 今日の復習の数 (ホームの Retry-After と復習の画面で同じ数を出す)。問題データから消えた id は数えない */
+/** 今日の復習の数 (ホームの使い方・進捗の Retry-After・復習の画面で同じ数を出す)。問題データから消えた id は数えない */
 export const dueReviewCount = (p: Progress, now: Date): number => dueReviewIds(p, now).filter(isKnownQuestion).length;
