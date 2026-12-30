@@ -6,6 +6,7 @@
 import type { Lesson, Question, QuestionKind } from '../content/types';
 import { XP_PER_CORRECT } from './grade';
 import { shuffleItems } from './order';
+import { mainWeek } from './plan';
 import { ARCH_EXAM_SAVE_KEY, EXAM_SAVE_KEY, TEST_EXAM_SAVE_KEY, migrateExamSave, type ExamStorage, type SavedExam, type SavedExamItem } from './examSave';
 import { MAX_EXAM_RECORDS, completeReview, recordAnswer, safeLocalStorage, type ExamField, type ExamRecord, type Progress } from './progress';
 import type { PageName } from './route';
@@ -33,11 +34,9 @@ export type ExamWeek = (typeof EXAM_WEEKS)[number]['week'];
 
 export const EXAM_TOTAL = EXAM_WEEKS.length * EXAM_PER_WEEK;
 
-/** 本編のレッスンの id (main-w<週>-l<番号>) から週を読む。本編でなければ null */
+/** 本編のレッスンの週 (模擬試験の範囲の 4 週)。本編でなければ null */
 export function weekOf(lesson: Pick<Lesson, 'id' | 'course'>): ExamWeek | null {
-  if (lesson.course !== 'main') return null;
-  const m = /^main-w(\d+)-/.exec(lesson.id);
-  const w = m ? Number(m[1]) : NaN;
+  const w = mainWeek(lesson);
   return EXAM_WEEKS.some((x) => x.week === w) ? (w as ExamWeek) : null;
 }
 

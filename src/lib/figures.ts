@@ -1,5 +1,5 @@
 // ハンドブックの図。データ (src/content/handbook/figures/<項目id>.json) から、図の HTML を返す純粋な関数。
-// 画面 (screens/Handbook.tsx) と書き出し (prerender/pages.ts) は、どちらも figureHtml だけを使う。一覧の小さな絵は figureThumb。
+// 画面 (screens/Handbook.tsx) と書き出し (prerender/pages.ts) は、どちらも figureHtml だけを使う。
 // 様式は docs/content-format.md、検査は lib/figureCheck.ts (scripts/check-content.mjs が呼ぶ。型を消すだけで動く書き方にする)。
 // 入口の JS を重くしないよう、ハンドブックの画面の外 (lib/handbook.ts・content/handbook.ts など) からは読まない。
 import { linesWidth, textWidth, wrapText } from './figureText.ts';

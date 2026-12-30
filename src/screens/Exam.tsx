@@ -50,7 +50,8 @@ import type { Lesson } from '../content/types';
 import { clearExamRun, newRunId, saveExamRun, savedRunId } from '../lib/examSave';
 import { XP_PER_CORRECT } from '../lib/grade';
 import { loadProgress, type Progress } from '../lib/progress';
-import { lessonHref, scrollToTop } from '../lib/route';
+import { PAGE_TITLES } from '../lib/pageMeta';
+import { lessonHref, pageHref, scrollToTop } from '../lib/route';
 import { examShare } from '../lib/share';
 import { examDone, examIntroStatus, examReviewStatus, examResumeStatus, type Status } from '../lib/status';
 import { WIDE_QUERY, useMediaQuery } from '../lib/useMediaQuery';
@@ -209,6 +210,21 @@ export default function Exam({ progress, updateProgress, spec: specId = 'main' }
   return <Intro spec={spec} progress={progress} onStart={start} isStarting={starting} />;
 }
 
+const EXAM_TAB = { exam: '本編 4 週', 'test-exam': 'テスト設計', 'arch-exam': 'アーキテクチャ' } as const;
+
+/** 3 つの模擬試験の切り替え (メニューの入口は 1 つ)。解いている間は出さない */
+function ExamTabs({ spec }: { spec: ExamSpec }) {
+  return (
+    <nav className="tabs" aria-label="模擬試験を選ぶ">
+      {(['exam', 'test-exam', 'arch-exam'] as const).map((p) => (
+        <a key={p} href={pageHref(p)} aria-current={PAGE_TITLES[p] === spec.title ? 'page' : undefined}>
+          {EXAM_TAB[p]}
+        </a>
+      ))}
+    </nav>
+  );
+}
+
 /**
  * 途中の回が残っているときの画面。続きから解くか、その回をやめて最初から始めるかを選ぶ (期限の前にやめた回は記録しない)。
  * 案内を出している間に期限が来たら、時間切れとして採点する (onExpire)
@@ -224,6 +240,7 @@ function ResumePrompt({ spec, saved, onResume, onRestart, onExpire }: { spec: Ex
   return (
     <div className="page" data-testid="exam-resume">
       <h1 className="page__title">{spec.title}の続き</h1>
+      <ExamTabs spec={spec} />
       <StatusLine status={examResumeStatus(answered, saved.items.length)} request={`GET ${spec.meApi}/current`} />
       <Text>
         途中の回があります。{saved.items.length} 問のうち {answered} 問に答え{saved.marks.length > 0 ? `、${saved.marks.length} 問に見直しの印を付け` : ''}、残り時間は {formatClock(saved.deadline - Date.now())} です (時間は閉じている間も進みます)。
@@ -245,6 +262,7 @@ function Intro({ spec, progress, onStart, isStarting }: { spec: ExamSpec; progre
   return (
     <div className="page">
       <h1 className="page__title">{spec.title}</h1>
+      <ExamTabs spec={spec} />
       <Text type="supporting">
         {spec.lead}解いている間は正誤を出さず、最後にまとめて採点します。{PASS_MARK_NOTE}
       </Text>

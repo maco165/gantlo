@@ -13,6 +13,12 @@ export function planOrder(p: Progress): CourseId[] {
   return p.plan && p.plan.courses.length > 0 ? [...p.plan.courses] : [...DEFAULT_ORDER];
 }
 
+/** 本編のレッスンの id (main-w<週>-l<番号>) から週を読む。本編でなければ null */
+export function mainWeek(lesson: { id: string; course: CourseId }): number | null {
+  const m = lesson.course === 'main' ? /^main-w(\d+)-/.exec(lesson.id) : null;
+  return m ? Number(m[1]) : null;
+}
+
 /** 選ぶ・外す。選んだコースは最後に足し、外したコースは順から抜く */
 export function toggleCourse(courses: readonly CourseId[], id: CourseId): CourseId[] {
   return courses.includes(id) ? courses.filter((c) => c !== id) : [...courses, id];

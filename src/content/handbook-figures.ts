@@ -3,8 +3,6 @@
 import type { Figure } from '../lib/figures';
 
 const FILES = import.meta.glob<{ figures: Figure[] }>('./handbook/figures/*.json', { import: 'default' });
-/** 一覧の小さな絵 (SVG の文字列)。組み立てのときに図のデータから作る (vite.config.ts の ?thumb) */
-const THUMBS = import.meta.glob<string>('./handbook/figures/*.json', { query: '?thumb', import: 'default', eager: true });
 
 const cache = new Map<string, Promise<Figure[]>>();
 
@@ -18,6 +16,3 @@ export function loadFigures(id: string): Promise<Figure[]> {
   }
   return p;
 }
-
-/** 項目の小さな絵。図のまだ無い項目は undefined */
-export const thumbOf = (id: string): string | undefined => THUMBS[`./handbook/figures/${id}.json`];

@@ -4,14 +4,15 @@ import { useState, type KeyboardEvent } from 'react';
 import StatusLine from '../components/StatusLine';
 import Waterfall from '../components/Waterfall';
 import SummaryCard from '../components/SummaryCard';
-import { CATALOG, type LessonMeta } from '../content/catalog';
+import { CATALOG, dueReviewCount, type LessonMeta } from '../content/catalog';
 import { STAGES } from '../content/stages';
 import { stageStates } from '../lib/journey';
 import { CALENDAR_WEEKS, FORECAST_DAYS, LEVEL_MIN, calendarTotals, reviewForecast, studyCalendar, type CalendarCell } from '../lib/calendar';
 import { freezeCountText, freezeText, weeklyTargetText } from '../lib/habits';
 import { MASTERY_ORDER, MASTERY_SHORT, courseMastery, share } from '../lib/mastery';
-import { currentStreak, type Progress } from '../lib/progress';
+import { currentStreak, goalXp, todayXp, type Progress } from '../lib/progress';
 import { lessonHref, pageHref } from '../lib/route';
+import { scheduleHeader } from '../lib/schedule';
 import { accuracy, courseProgress, formatRate, lessonAccuracy, weakest, weeklyXp } from '../lib/stats';
 import { progressStatus } from '../lib/status';
 
@@ -201,6 +202,24 @@ export default function ProgressScreen({ progress, now = new Date(), lessons = C
       </section>
 
       <dl className="headers__list prog__habits" data-testid="habits">
+        <div className="headers__row" data-header="X-Today-XP">
+          <dt>
+            <code>X-Today-XP</code>
+          </dt>
+          <dd>{todayXp(progress, now)} / {goalXp(progress)}</dd>
+        </div>
+        <div className="headers__row" data-header="X-Schedule">
+          <dt>
+            <code>X-Schedule</code>
+          </dt>
+          <dd>{scheduleHeader(progress, now, lessons)}</dd>
+        </div>
+        <div className="headers__row" data-header="Retry-After">
+          <dt>
+            <code>Retry-After</code>
+          </dt>
+          <dd>今日の復習 {dueReviewCount(progress, now)} 問</dd>
+        </div>
         <div className="headers__row" data-header="X-Streak-Freeze">
           <dt>
             <code>X-Streak-Freeze</code>

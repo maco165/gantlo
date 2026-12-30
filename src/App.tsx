@@ -65,8 +65,8 @@ export default function App() {
   else if (route.name === 'page' && route.page === 'about') screen = <About />;
   else if (route.name === 'page' && route.page === 'try') screen = <Try key={nav} />;
   else if (route.name === 'page') screen = <StatusPage title={PAGE_TITLES[route.page]} request={`GET /${route.page}`} status={NOT_IMPLEMENTED} />;
-  else if (route.name === 'handbook') screen = <Handbook topic={route.topic} />;
-  else if (route.name === 'animation') screen = <AnimationScreen id={route.id} />;
+  else if (route.name === 'handbook') screen = <Handbook key={nav} topic={route.topic} />;
+  else if (route.name === 'animation') screen = <AnimationScreen key={nav} id={route.id} />;
   else if (route.name === 'course') screen = <CourseScreen key={route.course} course={route.course} progress={progress} />;
   else if (route.name === 'lesson') {
     // あるかは目録で見る (問題の本文はレッスンの画面と一緒に読む)

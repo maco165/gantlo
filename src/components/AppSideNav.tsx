@@ -1,37 +1,40 @@
 import { MobileNav } from '@astryxdesign/core/MobileNav';
-import { SideNav, SideNavHeading, SideNavItem, SideNavSection } from '@astryxdesign/core/SideNav';
-import { AdjustmentsHorizontalIcon, ArrowPathIcon, BookOpenIcon, ChartBarIcon, ClipboardDocumentCheckIcon, ClipboardDocumentListIcon, ClipboardIcon, DocumentTextIcon, InformationCircleIcon, PlayCircleIcon, QueueListIcon, TableCellsIcon } from '@heroicons/react/24/outline';
+import { SideNav, SideNavItem, SideNavSection } from '@astryxdesign/core/SideNav';
 import { useLayoutEffect, useRef } from 'react';
-import { animationHref, COURSES, courseHref, handbookHref, homeHref, pageHref, type Route } from '../lib/route';
-import { REPO_URL, SITE_NAME, SITE_TAGLINE } from '../lib/site';
+import { animationHref, handbookHref, homeHref, pageHref, type Route } from '../lib/route';
+import { REPO_URL, SITE_NAME } from '../lib/site';
 import NavToggle from './NavToggle';
-import { ExternalAnchor, GitHubMark } from './RepoLink';
+import { ExternalAnchor } from './RepoLink';
 
-const Logo = () => <img src={`${import.meta.env.BASE_URL}favicon.svg`} width={24} height={24} alt="" aria-hidden="true" />;
-const heading = <SideNavHeading heading={SITE_NAME} subheading={SITE_TAGLINE} icon={<Logo />} headingHref={homeHref} />;
+const heading = (
+  <a className="nav-name display" href={homeHref}>
+    {SITE_NAME}
+  </a>
+);
 
-/** メニューの項目。PC の SideNav とスマホの MobileNav で同じものを使う (下端の「このサイト」は SiteItems) */
+/**
+ * メニューの項目。学ぶ・調べる・記録の 3 組。PC の SideNav とスマホの MobileNav で同じものを使う (下端の「このサイト」は SiteItems)。
+ * コースはホームの分野の中に、3 つの模擬試験は「模擬試験」の画面の中に置く (メニューを長くしないため)
+ */
 function NavItems({ route }: { route: Route }) {
-  const isPage = (p: string) => route.name === 'page' && route.page === p;
+  const isPage = (...pages: string[]) => route.name === 'page' && pages.includes(route.page);
   return (
     <>
-      <SideNavSection title="メニュー" isHeaderHidden>
-        <SideNavItem label="学習" icon={QueueListIcon} href={homeHref} isSelected={route.name === 'home'} />
-        <SideNavItem label="計画 (Gantt)" icon={TableCellsIcon} href={pageHref('plan')} isSelected={isPage('plan')} />
-        <SideNavItem label="復習" icon={ArrowPathIcon} href={pageHref('review')} isSelected={isPage('review')} />
-        <SideNavItem label="模擬試験" icon={ClipboardDocumentCheckIcon} href={pageHref('exam')} isSelected={isPage('exam')} />
-        <SideNavItem label="テスト設計の模擬試験" icon={ClipboardDocumentListIcon} href={pageHref('test-exam')} isSelected={isPage('test-exam')} />
-        <SideNavItem label="アーキテクチャの模擬試験" icon={ClipboardIcon} href={pageHref('arch-exam')} isSelected={isPage('arch-exam')} />
-        <SideNavItem label="進捗" icon={ChartBarIcon} href={pageHref('progress')} isSelected={isPage('progress')} />
-        <SideNavItem label="ハンドブック" icon={DocumentTextIcon} href={handbookHref()} isSelected={route.name === 'handbook'} />
-        <SideNavItem label="アニメーション" icon={PlayCircleIcon} href={animationHref()} isSelected={route.name === 'animation'} />
-        <SideNavItem label="用語集" icon={BookOpenIcon} href={pageHref('glossary')} isSelected={isPage('glossary')} />
-        <SideNavItem label="設定" icon={AdjustmentsHorizontalIcon} href={pageHref('settings')} isSelected={isPage('settings')} />
+      <SideNavSection title="学ぶ">
+        <SideNavItem label="ホーム" href={homeHref} isSelected={route.name === 'home'} />
+        <SideNavItem label="復習" href={pageHref('review')} isSelected={isPage('review')} />
+        <SideNavItem label="計画 (Gantt)" href={pageHref('plan')} isSelected={isPage('plan')} />
+        <SideNavItem label="模擬試験" href={pageHref('exam')} isSelected={isPage('exam', 'test-exam', 'arch-exam')} />
       </SideNavSection>
-      <SideNavSection title="コース">
-        {COURSES.map((c) => (
-          <SideNavItem key={c.id} label={c.title} href={courseHref(c.id)} isSelected={route.name === 'course' && route.course === c.id} />
-        ))}
+      <SideNavSection title="調べる">
+        <SideNavItem label="ハンドブック" href={handbookHref()} isSelected={route.name === 'handbook'} />
+        <SideNavItem label="用語集" href={pageHref('glossary')} isSelected={isPage('glossary')} />
+        <SideNavItem label="アニメーション" href={animationHref()} isSelected={route.name === 'animation'} />
+        <SideNavItem label="試す" href={pageHref('try')} isSelected={isPage('try')} />
+      </SideNavSection>
+      <SideNavSection title="記録">
+        <SideNavItem label="進捗" href={pageHref('progress')} isSelected={isPage('progress')} />
+        <SideNavItem label="設定" href={pageHref('settings')} isSelected={isPage('settings')} />
       </SideNavSection>
     </>
   );
@@ -41,8 +44,8 @@ function NavItems({ route }: { route: Route }) {
 function SiteItems({ route }: { route: Route }) {
   return (
     <SideNavSection title="このサイト" isHeaderHidden>
-      <SideNavItem label="このサイトについて" icon={InformationCircleIcon} href={pageHref('about')} isSelected={route.name === 'page' && route.page === 'about'} />
-      <SideNavItem label="GitHub のリポジトリ" icon={() => <GitHubMark size={20} />} href={REPO_URL} as={ExternalAnchor} />
+      <SideNavItem label="このサイトについて" href={pageHref('about')} isSelected={route.name === 'page' && route.page === 'about'} />
+      <SideNavItem label="GitHub のリポジトリ" href={REPO_URL} as={ExternalAnchor} />
     </SideNavSection>
   );
 }
